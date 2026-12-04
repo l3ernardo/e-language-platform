@@ -302,10 +302,47 @@ Product documentation
   owners/status.
 - docs/product/decisions/ --- Product Decision Records (PDRs).
 Architecture documentation
-- docs/architecture/ --- system design, technical direction,
-  integrations, security, and operational concerns.
+- docs/architecture/overview.md --- architecture intent, principles,
+  and document map.
+- docs/architecture/system-context.md --- actors, the platform, and
+  external systems.
+- docs/architecture/domain-model.md --- conceptual modules and
+  records for the pilot.
+- docs/architecture/technology-direction.md --- pointer to the
+  documents above.
 - docs/architecture/decisions/ --- Architecture Decision Records
   (ADRs).
+- docs/architecture/decisions/ADR-001-application-technology-stack.md
+  --- accepted Next.js, TypeScript, and one application deployment.
+- docs/architecture/decisions/ADR-002-modular-monolith-architecture.md
+  --- accepted modular monolith for the pilot.
+- docs/architecture/decisions/ADR-003-database-and-data-access-strategy.md
+  --- accepted PostgreSQL, Prisma, and Zod.
+- docs/architecture/decisions/ADR-004-authentication-authorization-strategy.md
+  --- accepted Better Auth, email and password, and teacher-controlled
+  student provisioning.
+- docs/architecture/decisions/ADR-005-fie-storage-media-management.md
+  --- filename reserved for file storage; the current text duplicates
+  ADR-004. File storage is not decided there.
+- docs/architecture/decisions/ADR-006-application-structure-and-module-boundaries.md
+  --- placeholder for the Next.js application structure.
+- docs/architecture/decisions/ADR-007-api-and-server-communication.md
+  --- placeholder for how the UI, modules, and server operations
+  communicate.
+- docs/architecture/decisions/ADR-008-deployment-and-hosting-strategy.md
+  --- placeholder for where the application and database run.
+- docs/architecture/decisions/ADR-009-email-and-notifications.md
+  --- placeholder for invitations, password recovery, and student
+  communications.
+- docs/architecture/decisions/ADR-010-testing-strategy.md
+  --- placeholder for unit, integration, and end-to-end testing.
+- docs/architecture/decisions/ADR-011-security-and-data-privacy.md
+  --- placeholder for protecting student information and access
+  boundaries.
+- docs/architecture/decisions/ADR-012-observability-and-error-handling.md
+  --- placeholder for logging, monitoring, and troubleshooting.
+- docs/architecture/decisions/ADR-013-backup-and-recovery.md
+  --- placeholder for protecting the database and learning records.
 Create or link documents as useful content becomes available. Do not
 create empty documents just to fill a proposed structure. Update this
 index when the repository structure changes.
