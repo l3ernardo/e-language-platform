@@ -1,10 +1,9 @@
-Digital Language Learning Platform
-Project initiation document
-Status: Initial draft --- product direction established, MVP
-details still being validated
-Version: 0.1
-Date: 2026-12-03
+Status                              Initial draft --- product direction
+established; MVP details remain
+subject to discovery
 
+  Version                             0.2
+Last updated                        2026-12-03
 1. Project overview
 This project aims to build a digital language-learning platform centered
 on a personalized learning experience that connects teachers, students,
@@ -13,7 +12,7 @@ live lessons, and learning activities.
 The product will start with a small, real-world teaching operation: one
 teacher (a co-founder) and approximately 3--4 private online students.
 This initial operation is the first validation environment for the
-product---not the intended limit of the business.
+product, not the intended limit of the business.
 
 The long-term ambition is to evolve the platform into a scalable digital
 learning product. Offering the technology as a SaaS product may be
@@ -32,6 +31,14 @@ availability, lessons, and learning materials.
 
 Product North Star: A platform where learning continues even when
 the lesson ends.
+
+The intended learning cycle is:
+
+Live lesson → Personalized feedback → Targeted practice → Next
+lesson
+
+The initial product should support this cycle in a simple, teacher-led
+way. It does not need to automate every step.
 3. Founders and complementary capabilities
 The project combines two complementary areas of experience:
 - Technology and engineering: approximately 16 years of software
@@ -47,42 +54,53 @@ The project combines two complementary areas of experience:
 These capabilities should guide product decisions: pedagogical and
 operational needs should shape the technology, rather than building
 features simply because they are technically interesting.
-4. Initial users
+
+Product and pedagogical decisions should be led by the educational and
+business needs. Technical decisions should enable the agreed product
+direction.
+4. Initial users and pilot
 Teacher
-The first teacher user is a co-founder. The initial teacher workspace
-should support:
+The first teacher user is a co-founder. The initial teacher workspace is
+expected to support:
 - Managing student profiles.
-- Managing availability and viewing the schedule.
+- Viewing the teaching schedule and availability.
 - Viewing upcoming and completed lessons.
 - Accessing the online lesson link.
 - Sharing learning materials with individual students.
-- Recording basic lesson history and feedback.
+- Recording basic lesson history and teacher-created feedback.
 Student
 The first student users will be a small group of private online
-students. Their Learning Space should support:
+students. Their Learning Space is expected to support:
 - Viewing upcoming lessons.
 - Accessing the online lesson.
 - Finding materials shared by the teacher.
 - Accessing assigned activities when available.
 - Reviewing basic lesson history and teacher feedback.
 The first student segment and age range have not yet been selected.
-5. MVP objective
-Validate whether a simple, integrated digital experience can:
+
+The pilot is expected to involve one teacher and approximately 3--4
+students. This is a validation context, not a constraint on the
+product's long-term audience or scale.
+5. MVP objective and status
+The initial product should help validate whether a simple, integrated
+digital experience can:
 1. Improve the student's experience beyond a video call and calendar
    invitation.
 2. Help the teacher manage students, lessons, and learning materials in
    a coherent workflow.
-3. Encourage students to use the platform between live lessons.
+3. Encourage students to use the Learning Space between live lessons.
 4. Provide enough value to justify continued use and inform the next
    product iteration.
-The initial pilot is expected to involve one teacher and approximately
-3--4 students.
+The MVP scope is preliminary. Detailed workflows, business rules,
+acceptance criteria, and pilot success measures must be agreed before
+implementation.
 
 The MVP is validated through real usage and feedback---not merely
 because the software has been implemented.
-6. Initial MVP scope
-The following is the proposed starting scope. Detailed workflows and
-acceptance criteria must be defined before implementation.
+6. Preliminary MVP direction
+The following capabilities represent the current starting direction.
+They are not a substitute for detailed requirements and acceptance
+criteria.
 Teacher workspace
 - Teacher authentication.
 - Create and manage student profiles.
@@ -91,6 +109,7 @@ Teacher workspace
 - View scheduled lessons.
 - Record lesson completion.
 - Share materials with a specific student.
+- Record basic lesson history and teacher-created feedback.
 Student Learning Space
 - Student authentication.
 - Individual student dashboard.
@@ -99,9 +118,11 @@ Student Learning Space
 - Access to teacher-provided materials.
 - Basic lesson history.
 - Basic teacher feedback or observations.
+- Access to assigned activities when those activities are defined and
+  available.
 Scheduling and online lessons
 - Make lesson availability discoverable.
-- Allow lessons to be booked.
+- Support lesson booking.
 - Define cancellation and rescheduling rules.
 - Send basic booking notifications.
 - Provide an online meeting link.
@@ -113,10 +134,18 @@ integration options, and suitability before committing to it.
 The platform should avoid becoming a thin wrapper around third-party
 tools. It should progressively own the student experience and the
 educational records that create product value.
+Payments and commercial operations
+Payment methods, pricing, packages, payment timing, and provider
+selection remain discovery topics. Do not assume that a payment
+integration or a financial-management module is part of the MVP.
+
+Where appropriate, the pilot may use a simple external or manual process
+while the commercial model is being validated.
 7. Explicitly out of scope for the initial MVP
-Unless discovery demonstrates a critical need, do not implement these in
-the first version:
+Unless discovery demonstrates a critical need and the scope is
+explicitly revised, do not implement these in the first version:
 - AI tutor or AI-powered learning features.
+- AI-generated or AI-assisted feedback reports.
 - Advanced gamification.
 - A full learning management system (LMS).
 - A proprietary video-conferencing system.
@@ -128,7 +157,15 @@ the first version:
 - Advanced learning analytics.
 - Full Kids, Teens, and Professionals program experiences.
 These are potential future capabilities, not commitments for the MVP.
+
+AI-assisted reports are a future roadmap possibility, not an MVP
+requirement. Initial feedback should be created and reviewed by the
+teacher. Any future AI-assisted workflow requires separate discovery and
+validation, including evidence capture, student attribution, pedagogical
+reliability, privacy, and teacher review.
 8. Product evolution
+The following phases describe possible evolution. They are directional,
+not delivery commitments.
 Phase 1 --- Operational and learning foundation
 Validate the core workflow with one teacher and a few students:
 - Teacher workspace.
@@ -137,7 +174,7 @@ Validate the core workflow with one teacher and a few students:
 - Scheduling and lesson records.
 - Online lesson access.
 - Individual learning materials.
-- Basic lesson history and feedback.
+- Basic lesson history and teacher-created feedback.
 Phase 2 --- Personalized learning experience
 Potential additions, subject to validation:
 - Personalized recorded videos.
@@ -146,6 +183,8 @@ Potential additions, subject to validation:
 - Assignments between lessons.
 - Structured pedagogical feedback.
 - Progress tracking.
+- AI-assisted reports, subject to separate pedagogical, privacy, and
+  operational validation.
 - Gamification.
 - Age- and segment-specific experiences.
 Phase 3 --- Operational expansion
@@ -179,6 +218,9 @@ Principles:
    hypothetical scale.
 8. Do not introduce microservices or complex infrastructure for the
    initial pilot.
+9. Let validated product and business rules drive technical design; do
+   not let the initial architecture dictate the pedagogy or business
+   model.
 Candidate domain areas:
 - Core: identity, authentication, users, and permissions.
 - Scheduling: availability, bookings, cancellations, and
@@ -187,11 +229,12 @@ Candidate domain areas:
   observations.
 - Learning Hub: materials and activities.
 - Progress: feedback and learning progress.
-These are conceptual boundaries, not a requirement to create a separate
-service or fully implement every module now.
+These are conceptual boundaries, not a requirement to create separate
+services or fully implement every area now.
 10. Initial validation signals
 The team should collect qualitative feedback and a small set of
-measurable signals.
+measurable signals. Quantitative success thresholds should be agreed
+before the pilot; do not invent targets after observing results.
 Student experience
 - Can students easily find their next lesson?
 - Can they access the online lesson without confusion?
@@ -211,10 +254,12 @@ Product and business
 - What creates the strongest perceived value?
 - What operational bottlenecks appear as usage grows?
 - Would other teachers plausibly benefit from the same product?
-Quantitative success thresholds should be agreed before the pilot. Do
-not invent targets after observing results.
-11. Open decisions --- resolve during discovery
-The following decisions are intentionally not assumed:
+11. Discovery principles and open decisions
+Discovery should distinguish validated findings, assumptions, proposals,
+and decisions. A proposal in a discovery document is not automatically
+an approved requirement.
+
+The following topics remain open until explicitly resolved:
 - Initial student segment and age range.
 - Whether the pilot is exclusively one-to-one lessons.
 - Lesson frequency, duration, packages, and commercial rules.
@@ -225,11 +270,46 @@ The following decisions are intentionally not assumed:
 - Initial content formats and file-storage approach.
 - What teacher feedback should be recorded.
 - Whether guardian access is needed for the first students.
+- Payment methods, provider, timing, and commercial model.
+- Activity design and whether activity completion affects booking or
+  progression.
 - MVP validation metrics and pilot duration.
 - Product name, brand, and public positioning.
-Record decisions and rationale in the project documentation as they are
-made.
-12. Delivery approach and project governance
+Record significant product, pedagogical, and business decisions in
+Product Decision Records (PDRs). Record significant technical decisions
+separately in Architecture Decision Records (ADRs). Keep the two
+decision types distinct.
+12. Documentation
+Detailed product and engineering information belongs in the
+documentation under docs/. This README should remain a concise entry
+point and project orientation document.
+Product documentation
+- docs/product/product-vision.md --- product purpose, vision,
+  principles, and long-term direction.
+- docs/product/product-owner-discovery.md --- original product-owner
+  discovery input; proposals are not approved requirements.
+- docs/product/discovery-decisions.md --- findings, validated
+  assumptions, and discovery decisions.
+- docs/product/student-journey.md --- student and teacher journey
+  across the service.
+- docs/product/learning-cycle.md --- pedagogical learning cycle and
+  responsibilities.
+- docs/product/business-rules.md --- operational and pedagogical
+  policies, with decision status.
+- docs/product/mvp-scope.md --- agreed MVP capabilities, exclusions,
+  and acceptance criteria.
+- docs/product/open-questions.md --- unresolved questions and their
+  owners/status.
+- docs/product/decisions/ --- Product Decision Records (PDRs).
+Architecture documentation
+- docs/architecture/ --- system design, technical direction,
+  integrations, security, and operational concerns.
+- docs/architecture/decisions/ --- Architecture Decision Records
+  (ADRs).
+Create or link documents as useful content becomes available. Do not
+create empty documents just to fill a proposed structure. Update this
+index when the repository structure changes.
+13. Delivery approach and project governance
 Development should follow a disciplined Research → Plan → Implement
 (RPI) cycle.
 
@@ -255,38 +335,24 @@ Working rules:
 - Do not commit, merge, or close work without the agreed approval.
 - Keep temporary experiments separate from production implementation
   and define their cleanup after review.
-13. Suggested initial repository documentation
-As the project evolves, keep durable product and engineering decisions
-in documentation. A possible starting structure is:
-/
-├── README.md
-├── docs/
-│   ├── product/
-│   │   ├── product-vision.md
-│   │   ├── mvp-scope.md
-│   │   └── discovery-decisions.md
-│   ├── architecture/
-│   │   └── architecture-overview.md
-│   ├── research/
-│   └── implementation/
-└── ...
-Do not create empty documents just to fill this structure. Add each
-document when there is useful content to preserve.
+- Obtain approval for the plan before implementation; approval of a
+  plan is not automatic approval to expand its scope.
 14. Immediate next steps
 1. Confirm the initial student segment and age range.
-2. Confirm that the pilot is based on one-to-one lessons.
+2. Confirm whether the pilot is based on one-to-one lessons.
 3. Map the teacher's current workflow from student onboarding through
    lesson completion and follow-up.
 4. Map the desired student journey through the Learning Space.
-5. Decide which scheduling and online-meeting tools to use for the
-   pilot.
-6. Convert the agreed workflows into a concise MVP requirements
-   document.
-7. Define acceptance criteria and pilot validation measures.
+5. Describe the intended learning cycle and what the teacher and
+   student do at each stage.
+6. Resolve the key operational and commercial questions, including
+   scheduling and payment approach.
+7. Agree the MVP scope, acceptance criteria, and pilot validation
+   measures.
 8. Only then approve the initial technical design and implementation
    backlog.
-
-
-Document status: This README establishes the project direction and
-working principles. It is not a final PRD, technical specification, or
-authorization to implement every capability described above.
+Document status: This README establishes the current project
+direction and working principles. It is not a final PRD, a technical
+specification, or authorization to implement every capability described
+above. Product proposals and preliminary scope must be validated and
+approved through the project's discovery and decision-making process.
