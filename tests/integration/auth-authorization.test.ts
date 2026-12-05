@@ -194,6 +194,20 @@ describe("auth-authorization", () => {
         requirePermission("teacher-workspace"),
       ).rejects.toThrow("NEXT_REDIRECT:/sign-in");
     });
+
+    it("redirects users with an unknown role to unauthorized", async () => {
+      getSessionMock.mockResolvedValue({
+        user: {
+          id: "user-1",
+          email: "unknown@test.com",
+          role: "UNKNOWN",
+        },
+      });
+
+      await expect(
+        requirePermission("teacher-workspace"),
+      ).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+    });
   });
 });
 

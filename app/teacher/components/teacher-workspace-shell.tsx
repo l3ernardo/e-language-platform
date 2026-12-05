@@ -1,0 +1,98 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+
+import { LogoutButton } from "@/app/dashboard/logout-button";
+import { TeacherNavigation } from "@/app/teacher/components/teacher-navigation";
+
+const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
+
+export function TeacherWorkspaceShell({
+  children,
+  displayName,
+}: {
+  children: ReactNode;
+  displayName: string;
+}) {
+  const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const desktopOverviewLinkRef = useRef<HTMLAnchorElement>(null);
+
+  const closeMobileNavigation = useCallback(() => {
+    setIsMobileNavigationOpen(false);
+  }, []);
+
+  const restoreNavigationFocus = useCallback(() => {
+    if (window.matchMedia(DESKTOP_MEDIA_QUERY).matches) {
+      desktopOverviewLinkRef.current?.focus();
+      return;
+    }
+
+    menuButtonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    const desktopMediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const closeNavigationOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        setIsMobileNavigationOpen(false);
+      }
+    };
+
+    desktopMediaQuery.addEventListener("change", closeNavigationOnDesktop);
+
+    return () => {
+      desktopMediaQuery.removeEventListener(
+        "change",
+        closeNavigationOnDesktop,
+      );
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
+      <TeacherNavigation
+        desktopOverviewLinkRef={desktopOverviewLinkRef}
+        isOpen={isMobileNavigationOpen}
+        onClose={closeMobileNavigation}
+        onDialogClose={restoreNavigationFocus}
+      />
+
+      <main className="min-h-screen lg:pl-60">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              ref={menuButtonRef}
+              aria-controls="teacher-navigation-drawer"
+              aria-expanded={isMobileNavigationOpen}
+              aria-label="Open navigation menu"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100 lg:hidden"
+              onClick={() => setIsMobileNavigationOpen(true)}
+              type="button"
+            >
+              <span aria-hidden="true" className="flex flex-col gap-1">
+                <span className="h-0.5 w-5 rounded bg-current" />
+                <span className="h-0.5 w-5 rounded bg-current" />
+                <span className="h-0.5 w-5 rounded bg-current" />
+              </span>
+            </button>
+            <h1 className="min-w-0 text-xl font-semibold tracking-tight">
+              Overview
+            </h1>
+          </div>
+
+          <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
+            <span className="max-w-56 break-words text-right text-sm text-neutral-700 dark:text-neutral-300">
+              {displayName}
+            </span>
+            <LogoutButton />
+          </div>
+        </header>
+
+        <div className="mx-auto w-full max-w-[1152px] px-5 py-8 sm:px-8 sm:py-10">
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}

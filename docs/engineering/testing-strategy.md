@@ -163,18 +163,18 @@ For `lib/auth-authorization.ts`, validate:
 | Scenario | Expected behavior |
 |---|---|
 | No authenticated session | Redirect to `/sign-in` |
-| ADMIN accessing ADMIN resource | Access granted |
-| ADMIN accessing TEACHER resource | Redirect to `/unauthorized` |
-| ADMIN accessing STUDENT resource | Redirect to `/unauthorized` |
-| TEACHER accessing TEACHER resource | Access granted |
-| TEACHER accessing ADMIN resource | Redirect to `/unauthorized` |
-| TEACHER accessing STUDENT resource | Redirect to `/unauthorized` |
-| STUDENT accessing STUDENT resource | Access granted |
-| STUDENT accessing ADMIN resource | Redirect to `/unauthorized` |
-| STUDENT accessing TEACHER resource | Redirect to `/unauthorized` |
-| Invalid role | Access denied |
+| ADMIN accessing `teacher-workspace` | Access granted |
+| ADMIN accessing `student-learning-space` | Access granted |
+| ADMIN accessing `administrative-functions` | Access granted |
+| TEACHER accessing `teacher-workspace` | Access granted |
+| TEACHER accessing another permission | Redirect to `/unauthorized` |
+| STUDENT accessing `student-learning-space` | Access granted |
+| STUDENT accessing `teacher-workspace` or `administrative-functions` | Redirect to `/unauthorized` |
+| Invalid role accessing any permission | Redirect to `/unauthorized` |
 
 The tests should verify both authentication enforcement and role enforcement.
+Permissions are explicit: ADMIN's `teacher-workspace` permission does not imply
+that role definitions should be changed or treated as an inheritance hierarchy.
 
 ### 6.3 Test Boundaries
 

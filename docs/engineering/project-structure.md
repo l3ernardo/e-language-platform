@@ -103,6 +103,30 @@ A `page.tsx` file should primarily compose the page and connect it to the approp
 
 Avoid placing extensive business logic or large collections of UI components directly inside page files.
 
+### Current Teacher Workspace
+
+The initial Teacher Workspace is implemented under `app/teacher/`:
+
+```text
+app/teacher/
+├── layout.tsx
+├── page.tsx
+├── teacher-workspace-access.ts
+└── components/
+    ├── teacher-navigation.tsx
+    └── teacher-workspace-shell.tsx
+```
+
+The layout and page are Server Components. Both use the shared
+`requireTeacherWorkspaceAccess` helper, which delegates to
+`requirePermission("teacher-workspace")` and memoizes the user lookup only for
+the current React render. The page-level check remains necessary; authorization
+must not rely on layout rendering or navigation visibility alone.
+
+The workspace shell and navigation use Client Components only for responsive
+navigation state and browser interaction. Authenticated identity is resolved
+on the server and only the display name is passed to the shell.
+
 ### Route Groups
 
 Use Next.js route groups to organize related routes without changing their public URLs.

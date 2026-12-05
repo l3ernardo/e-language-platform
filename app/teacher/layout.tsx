@@ -1,0 +1,39 @@
+import { Suspense, type ReactNode } from "react";
+
+import { TeacherWorkspaceShell } from "@/app/teacher/components/teacher-workspace-shell";
+import { requireTeacherWorkspaceAccess } from "@/app/teacher/teacher-workspace-access";
+
+export default function TeacherLayout({
+  children,
+}: LayoutProps<"/teacher">) {
+  return (
+    <Suspense fallback={<WorkspaceLoadingFallback />}>
+      <AuthenticatedTeacherWorkspace>{children}</AuthenticatedTeacherWorkspace>
+    </Suspense>
+  );
+}
+
+async function AuthenticatedTeacherWorkspace({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const user = await requireTeacherWorkspaceAccess();
+
+  return (
+    <TeacherWorkspaceShell displayName={user.name}>
+      {children}
+    </TeacherWorkspaceShell>
+  );
+}
+
+function WorkspaceLoadingFallback() {
+  return (
+    <main
+      aria-busy="true"
+      className="min-h-screen bg-neutral-50 p-6 font-sans text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100"
+    >
+      <p role="status">Loading Teacher Workspace...</p>
+    </main>
+  );
+}
