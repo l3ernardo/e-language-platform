@@ -1,9 +1,7 @@
 
 import { Suspense } from "react";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 
+import { requireAuth } from "@/lib/auth-authorization";
 import { LogoutButton } from "./logout-button";
 
 export default function DashboardPage() {
@@ -15,13 +13,7 @@ export default function DashboardPage() {
 }
 
 async function AuthenticatedDashboard() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/sign-in");
-  }
+  const user = await requireAuth();
 
   return (
     <main className="min-h-screen p-8">
@@ -29,7 +21,7 @@ async function AuthenticatedDashboard() {
 
       <section className="mt-6 rounded-lg border p-6">
         <h2 className="text-xl font-semibold">
-          Welcome, {session.user.name}!
+          Welcome, {user.name}!
         </h2>
 
         <p className="mt-2 text-gray-600">
@@ -37,11 +29,15 @@ async function AuthenticatedDashboard() {
         </p>
 
         <p className="mt-4 text-sm">
-          Email: {session.user.email}
+          Email: {user.email}
         </p>
-      </section>
 
-      <LogoutButton />
+        <p className="mt-2 text-sm">
+          Role: {user.role}
+        </p>
+
+        <LogoutButton />
+      </section>
     </main>
   );
 }
