@@ -282,7 +282,8 @@ decision types distinct.
 12. Documentation
 Detailed product and engineering information belongs in the
 documentation under docs/. This README should remain a concise entry
-point and project orientation document.
+point and project orientation document. The maintained documentation
+index is docs/README.md.
 Product documentation
 - docs/product/product-vision.md --- product purpose, vision,
   principles, and long-term direction.

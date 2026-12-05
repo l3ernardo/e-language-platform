@@ -85,7 +85,8 @@ e-language-platform/
 │
 ├── docs/
 │   ├── architecture/
-│   └── development/
+│   ├── engineering/
+│   └── product/
 │
 ├── public/
 ├── AGENTS.md
