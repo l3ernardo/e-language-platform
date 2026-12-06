@@ -15,14 +15,13 @@ import {
 
 import { prisma } from "@/lib/prisma";
 
-
-export async function getCurrentUser() {
+export async function getCurrentUserState() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
   if (!session?.user) {
-    return null;
+    return { status: "unauthenticated" } as const;
   }
 
   const currentUser = await prisma.user.findUnique({
@@ -37,7 +36,7 @@ export async function getCurrentUser() {
   });
 
   if (!currentUser) {
-    return null;
+    return { status: "unauthenticated" } as const;
   }
 
   const suspended =
@@ -46,13 +45,22 @@ export async function getCurrentUser() {
       currentUser.banExpires >= new Date());
 
   if (suspended) {
-    return null;
+    return { status: "suspended" } as const;
   }
 
   return {
-    ...session.user,
-    role: currentUser.role,
-  };
+    status: "authenticated",
+    user: {
+      ...session.user,
+      role: currentUser.role,
+    },
+  } as const;
+}
+
+export async function getCurrentUser() {
+  const state = await getCurrentUserState();
+
+  return state.status === "authenticated" ? state.user : null;
 }
 
 

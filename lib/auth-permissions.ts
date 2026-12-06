@@ -15,7 +15,6 @@ import {
   const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
     ADMIN: [
       "teacher-workspace",
-      "student-learning-space",
       "administrative-functions",
     ],
     TEACHER: [

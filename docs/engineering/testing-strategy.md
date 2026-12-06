@@ -130,10 +130,18 @@ tests/
 
 The current test files are:
 
-- `tests/unit/auth-roles.test.ts`
-- `tests/unit/auth-permissions.test.ts`
+- `tests/unit/account-status.test.ts`
+- `tests/unit/activation-service.test.ts`
 - `tests/unit/auth-config.test.ts`
+- `tests/unit/auth-permissions.test.ts`
+- `tests/unit/auth-roles.test.ts`
+- `tests/unit/role-management.test.ts`
+- `tests/unit/student-management.test.ts`
+- `tests/unit/student-provisioning.test.ts`
+- `tests/unit/workspace-routing.test.ts`
 - `tests/integration/auth-authorization.test.ts`
+- `tests/integration/dashboard-routing.test.ts`
+- `tests/integration/student-workspace-authorization.test.ts`
 
 The authorization test mocks session retrieval and redirects. It validates
 the helper's policy decisions, but it does not exercise Better Auth with
@@ -180,17 +188,28 @@ Next.js redirect boundaries. They validate:
 |---|---|
 | No authenticated session | Redirect to `/sign-in` |
 | ADMIN accessing `teacher-workspace` | Access granted |
-| ADMIN accessing `student-learning-space` | Access granted |
+| ADMIN accessing `student-learning-space` | Redirect to `/unauthorized` |
 | ADMIN accessing `administrative-functions` | Access granted |
 | TEACHER accessing `teacher-workspace` | Access granted |
-| TEACHER accessing another permission | Redirect to `/unauthorized` |
-| STUDENT accessing `student-learning-space` | Access granted |
+| TEACHER accessing `student-learning-space` | Redirect to `/unauthorized` |
+| STUDENT accessing the `student-learning-space` permission | Permission granted |
+| STUDENT Workspace request without a linked ACTIVE profile | Redirect to `/unauthorized` |
 | STUDENT accessing `teacher-workspace` or `administrative-functions` | Redirect to `/unauthorized` |
 | Invalid role accessing any permission | Redirect to `/unauthorized` |
 
 The tests should verify both authentication enforcement and role enforcement.
 Permissions are explicit: ADMIN's `teacher-workspace` permission does not imply
-that role definitions should be changed or treated as an inheritance hierarchy.
+any Student Workspace access. Student data access additionally checks the
+authenticated user's profile ownership and ACTIVE academic status.
+
+Student Workspace authorization is covered by
+`tests/integration/student-workspace-authorization.test.ts`; fixed dashboard
+destinations are covered by `tests/integration/dashboard-routing.test.ts` and
+`tests/unit/workspace-routing.test.ts`. These tests use mocked session and
+database boundaries. They do not prove real database isolation, concurrent
+session behavior, or cross-request cache isolation. The sequential identity
+test verifies that profile queries use each current authenticated user ID; it
+does not substitute for database-backed or running-route isolation tests.
 
 ### 6.3 Test Boundaries
 

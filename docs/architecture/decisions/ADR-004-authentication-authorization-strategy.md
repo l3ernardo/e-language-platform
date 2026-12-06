@@ -27,12 +27,13 @@ The precise invitation delivery mechanism and email service provider are impleme
 The application role set for the initial platform includes:
 - `ADMIN` — platform-level administrative access.
 - `TEACHER` — teacher workspace and teacher-authorized operations.
-- `STUDENT` — student learning-space access.
+- `STUDENT` — personal Student Workspace access.
 
 Permissions are explicit. `ADMIN` does not implicitly inherit `TEACHER`
 permissions; each workspace permission must be granted by the application's
-authorization policy. In the current Teacher Workspace policy, `ADMIN` and
-`TEACHER` are allowed and `STUDENT` is denied.
+authorization policy. `ADMIN` and `TEACHER` may access the Teacher Workspace.
+Only `STUDENT` may access the personal Student Workspace. `ADMIN` has no
+student preview, impersonation, or cross-student access.
 
 The application owns role assignment and authorization decisions. Roles must be assigned and changed through trusted server-side application logic; they must not be accepted from client-controlled input.
 
@@ -47,6 +48,12 @@ These will be modeled as distinct concepts and explicitly linked when a student 
 A student may access only their own permitted learning space and associated records.
 
 The teacher may access and manage student records within the teacher's authorized scope. These ownership and relationship checks must be enforced server-side, including when data is accessed through routes, server actions, APIs, or file references.
+
+Student Workspace access additionally requires an authenticated,
+non-suspended account whose current database role is `STUDENT`, a linked
+academic Student profile with `ACTIVE` status, and ownership derived only from
+the authenticated user ID. Missing, inactive, or mismatched profiles are
+denied. The policy does not provide administrative preview or impersonation.
 7. Session and persistence strategy
 Better Auth will manage authentication sessions, with persistence aligned to the PostgreSQL and Prisma strategy defined in ADR-003.
 

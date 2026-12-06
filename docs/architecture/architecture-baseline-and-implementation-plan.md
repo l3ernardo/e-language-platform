@@ -16,11 +16,16 @@ This document is not an implementation authorization. Accepted ADRs record appro
 The platform's central product principle is:
 A platform where learning continues even when the lesson ends.
 
-The intended learning cycle is:
+The current pedagogical framework is the four-stage Learning Cycle:
 
-Live lesson → Personalized feedback → Targeted practice → Next lesson
+Explore → Connect → Reflect → Practise
 
-The first version is intended to support a small pilot, initially involving one teacher and a small number of private students. The architecture should therefore be proportionate to that scale and avoid premature distributed-system complexity.
+The framework and its relationship to the previous sequence are defined in
+[PDR-0004](../product/decisions/PDR-0004-four-stage-learning-cycle.md).
+The first version is intended to support a small pilot, initially involving
+one teacher and a small number of private students. The architecture should
+therefore be proportionate to that scale and avoid premature
+distributed-system complexity.
 
 The two core experiences are:
 - Teacher Workspace: the teacher's place to manage students, lessons, learning materials and teacher-created feedback.

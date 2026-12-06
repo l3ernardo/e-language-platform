@@ -42,10 +42,18 @@ e-language-platform/
 │   ├── api/
 │   │   ├── auth/[...all]/route.ts
 │   │   └── students/route.ts
+│   ├── activate/
+│   ├── admin/
 │   ├── dashboard/
 │   │   ├── logout-button.tsx
+│   │   ├── dashboard-resolver.ts
 │   │   └── page.tsx
 │   ├── sign-in/page.tsx
+│   ├── student/
+│   │   ├── components/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── profile/page.tsx
 │   ├── teacher/
 │   │   ├── components/
 │   │   ├── layout.tsx
@@ -61,6 +69,11 @@ e-language-platform/
 │   ├── auth-client.ts
 │   ├── auth-roles.ts
 │   ├── auth-authorization.ts
+│   ├── workspace-routing.ts
+│   ├── admin/
+│   ├── invitations/
+│   ├── students/
+│   ├── validations/
 │   └── prisma.ts
 │
 ├── tests/
@@ -95,7 +108,8 @@ Avoid placing extensive business logic or large collections of UI components dir
 
 ### Current Teacher Workspace
 
-The initial Teacher Workspace is implemented under `app/teacher/`:
+The Teacher Workspace and teacher-owned student management routes are
+implemented under `app/teacher/`:
 
 ```text
 app/teacher/
@@ -116,6 +130,44 @@ must not rely on layout rendering or navigation visibility alone.
 The workspace shell and navigation use Client Components only for responsive
 navigation state and browser interaction. Authenticated identity is resolved
 on the server and only the display name is passed to the shell.
+
+### Current Admin Workspace
+
+The Admin Workspace and account-management routes are under `app/admin/`.
+Server layouts, pages, and server-side services enforce administrative access.
+Its responsive shell is a Client Component and reuses the sign-out control
+from `app/dashboard/logout-button.tsx`.
+
+### Current Student Workspace
+
+The personal Student Workspace is implemented under `app/student/`:
+
+```text
+app/student/
+├── layout.tsx
+├── page.tsx
+├── profile/page.tsx
+└── components/
+    ├── student-navigation.tsx
+    └── student-workspace-shell.tsx
+```
+
+The layout and each page call the server-side
+`requireStudentWorkspaceAccess` helper in `lib/students/student-workspace.ts`.
+It requires the current database role to be `STUDENT` and resolves only the
+ACTIVE Student profile linked to that authenticated user ID. The profile query
+does not accept a student ID from the URL or client.
+
+The shell and navigation are Client Components only for responsive navigation
+state and browser interaction. Session and profile data are resolved on the
+server; only the display name is passed to the shell. React `cache()` is used
+only to deduplicate within a render pass, not as a persistent per-user cache.
+
+`/dashboard` is the canonical server-side role resolver. Its fixed destinations
+are `/admin`, `/teacher`, and `/student`; unauthenticated, suspended, unknown,
+or ineligible accounts are redirected to the appropriate sign-in or
+unauthorized route. Each destination retains its own server-side authorization
+boundary.
 
 ### Route Groups
 

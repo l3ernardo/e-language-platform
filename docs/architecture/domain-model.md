@@ -21,9 +21,9 @@ Identity, Scheduling, Academic, Learning Hub, and Progress are the candidate are
 
 ## Records
 
-**User.** A person who can sign in. In the pilot, a user is either the teacher or a student.
+**User.** A person who can sign in. The platform assigns an application role; a User is not itself an academic Student profile.
 
-**Student profile.** The teacher's record of a learner: who they are and the background the teacher needs. Creating a profile and creating a login are related steps. Discovery has not closed onboarding, so the model does not force them to happen together.
+**Student profile.** The teacher's academic record of a learner. A profile may be linked to one `STUDENT` User when the teacher provisions an account; the account and academic record remain distinct.
 
 **Availability.** A time the teacher can teach. During the pilot this may be read from the scheduling provider.
 
@@ -43,18 +43,24 @@ Identity, Scheduling, Academic, Learning Hub, and Progress are the candidate are
 
 ## Learning cycle
 
-| Stage | Record that carries it | Written by |
-| --- | --- | --- |
-| Live lesson | Lesson, meeting link, then lesson history | Teacher, after the lesson |
-| Personalized feedback | Feedback | Teacher |
-| Targeted practice | Practice, and any material attached to it | Teacher |
-| Next lesson | Booking and the next lesson | Teacher or student, once booking rules are decided |
+The current pedagogical framework is Explore → Connect → Reflect → Practise,
+as defined by [PDR-0004](../product/decisions/PDR-0004-four-stage-learning-cycle.md).
+It does not imply that every stage has an implemented record or feature.
 
-Each stage should leave something the next stage can show. The fields themselves remain a discovery item, as stated in [PDR-0002](../product/decisions/PDR-0002-learning-cycle.md).
+| Stage | Existing or candidate records | Notes |
+| --- | --- | --- |
+| Explore | Materials or preparation activities, if later approved | Discovery, exposure, and asynchronous preparation |
+| Connect | Lesson, meeting link, and lesson history | Live lessons, interaction, and meaningful language use |
+| Reflect | Feedback | Reflection and personalized teacher feedback |
+| Practise | Practice and related materials | Consolidation and individualized learning activities |
+
+The next lesson begins another Connect stage. Exact records, fields, and
+learning evidence remain subject to separate product and technical decisions.
 
 ## Rules already fixed
 
 - One teacher and a handful of students. No second teacher, group, or organization in this model.
+- Student account provisioning is teacher-controlled. The optional User link does not replace the academic Student profile.
 - Materials in the pilot are shared with a specific student, not published to a catalog.
 - Provider scheduling data and platform lesson data stay different records.
 - Student-facing feedback is teacher-written.
@@ -65,7 +71,6 @@ Each stage should leave something the next stage can show. The fields themselves
 - Who creates the booking, and the cancellation and rescheduling policy.
 - Whether practice completion gates the next lesson.
 - What a feedback note must contain.
-- How a student account is created and linked to a profile.
 
 ## Related
 

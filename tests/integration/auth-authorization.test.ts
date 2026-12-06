@@ -47,6 +47,7 @@ import {
   requireAuth,
   requireRole,
   requirePermission,
+  getCurrentUserState,
 } from "@/lib/auth-authorization";
 
 import type { UserRole } from "@/lib/auth-roles";
@@ -101,6 +102,25 @@ describe("auth-authorization", () => {
       await expect(getCurrentUser()).resolves.toBeNull();
 
       expect(findUniqueMock).not.toHaveBeenCalled();
+    });
+
+    it("distinguishes an unauthenticated request", async () => {
+      await expect(getCurrentUserState()).resolves.toEqual({
+        status: "unauthenticated",
+      });
+    });
+
+    it("distinguishes a suspended account", async () => {
+      mockAuthenticatedUser("STUDENT");
+      findUniqueMock.mockResolvedValue({
+        role: "STUDENT",
+        banned: true,
+        banExpires: null,
+      });
+
+      await expect(getCurrentUserState()).resolves.toEqual({
+        status: "suspended",
+      });
     });
   });
 
@@ -159,7 +179,6 @@ describe("auth-authorization", () => {
   describe("requirePermission", () => {
     it.each([
       ["ADMIN", "teacher-workspace"],
-      ["ADMIN", "student-learning-space"],
       ["ADMIN", "administrative-functions"],
       ["TEACHER", "teacher-workspace"],
       ["STUDENT", "student-learning-space"],
@@ -177,6 +196,7 @@ describe("auth-authorization", () => {
     );
 
     it.each([
+      ["ADMIN", "student-learning-space"],
       ["TEACHER", "student-learning-space"],
       ["TEACHER", "administrative-functions"],
       ["STUDENT", "teacher-workspace"],

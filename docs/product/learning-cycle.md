@@ -1,28 +1,72 @@
-Purpose: Describe the pedagogical process that differentiates the platform.
+# Learning Cycle
 
-This deserves its own document because it is central to the product vision.
+The Learning Cycle describes the pedagogical process that guides continuous,
+personalized, teacher-led language learning. It is a product and methodology
+framework, not a description of which application features are currently
+implemented.
 
-Recommended structure:
-1. Learning-cycle overview.
-2. Live lesson.
-3. Personalized feedback.
-4. Targeted practice.
-5. Next lesson.
-6. How information flows between stages.
-7. Teacher responsibilities.
-8. Student responsibilities.
-9. Learning evidence and progress.
-10. Future opportunities.
-For each stage, document:
-Element	Example
-Objective	Reinforce what was taught
-Teacher responsibility	Identify relevant learning gaps
-Student responsibility	Complete assigned practice
-Platform support	Provide access to activities
-Information generated	Activity completion and teacher observations
-Future possibilities	AI-assisted recommendations
+The current framework is defined by [PDR-0004](decisions/PDR-0004-four-stage-learning-cycle.md)
+and supersedes the earlier sequence recorded in
+[PDR-0002](decisions/PDR-0002-learning-cycle.md).
 
-Also document the distinction between the MVP and future evolution:
-- MVP: teacher-created feedback and teacher-directed practice.
-- Future: AI-assisted observation, feedback drafts, and personalized recommendations.
-This document should explain the educational process, not the application architecture.
+## The four stages
+
+### Explore
+
+**Purpose:** Support discovery, exposure to language, and asynchronous
+preparation.
+
+Students encounter ideas and language at a pace and in a context suited to
+their learning. Teachers guide what is relevant without assuming that a
+particular resource or activity is available.
+
+### Connect
+
+**Purpose:** Use live lessons, interaction, and meaningful language use.
+
+Teacher and student connect learning to communication. A lesson is one
+possible expression of this stage, not the only learning activity.
+
+### Reflect
+
+**Purpose:** Help the student notice learning and receive personalized
+feedback.
+
+Reflection and teacher feedback can help identify what is working and what
+could be developed next.
+
+### Practise
+
+**Purpose:** Consolidate learning through individualized learning activities.
+
+Teachers guide practice in response to the student's needs. The cycle does
+not prescribe a fixed activity, completion rule, or progress measure.
+
+## How the cycle repeats
+
+Explore can prepare a student to Connect; reflection can inform what to
+Explore or Practise next. The stages are connected, not a rigid workflow.
+The next live lesson is another Connect stage in the repeating cycle.
+
+The previous model—live lesson, personalized feedback, targeted practice,
+next lesson—maps to Connect, Reflect, Practise, and the next Connect stage.
+Explore extends that framing with discovery, exposure, and asynchronous
+preparation.
+
+## Responsibilities and evidence
+
+- **Teacher:** guides the learning, selects relevant feedback and activities,
+  and adapts the cycle to the student.
+- **Student:** engages with the learning and reflects or practises as
+  appropriate.
+- **Platform:** may support these activities over time; this framework alone
+  does not specify a feature or data record.
+
+No lesson, materials, AI, Learning GPS, or progress functionality should be
+inferred from the stage names. Any such capability requires its own approved
+scope and acceptance criteria.
+
+## Related decisions
+
+- [PDR-0004 — Four-stage Learning Cycle](decisions/PDR-0004-four-stage-learning-cycle.md)
+- [PDR-0002 — Learning cycle (superseded)](decisions/PDR-0002-learning-cycle.md)

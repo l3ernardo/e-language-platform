@@ -14,8 +14,11 @@ Value proposition	Value for students and teachers
 Product principles	Pedagogy before technology, personalized learning, continuity
 Long-term direction	Potential evolution into a broader digital learning platform
 
-Important: This document should explain the continuous learning concept:
+The current student-facing Learning Cycle is Explore → Connect → Reflect →
+Practise. Its pedagogical meaning is defined in
+[learning-cycle.md](learning-cycle.md) and [PDR-0004](decisions/PDR-0004-four-stage-learning-cycle.md).
 
-Live lesson → Personalized feedback → Targeted practice → Next lesson.
+This document should explain the continuous learning concept, not define how
+activities are technically implemented.
 
 It should not define how activities are technically implemented.
