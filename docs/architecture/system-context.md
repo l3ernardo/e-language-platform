@@ -18,6 +18,7 @@ A parent or guardian is not an actor in this context. Guardian access is still a
 The platform is one web application. In the pilot it is responsible for:
 
 - Signing the teacher and each student in, and showing each role only its own experience.
+- Storing the teacher's first-party availability preferences and recurring or date-specific availability settings in PostgreSQL, as defined by [PDR-0005](../product/decisions/PDR-0005-teacher-availability-source-of-truth.md).
 - Storing the student profile and the lesson record the teacher keeps.
 - Showing upcoming lessons and the link used to join the live lesson.
 - Storing materials shared with a specific student, and teacher-written feedback.
@@ -28,12 +29,14 @@ The platform is not responsible for hosting the video call, operating a payment 
 
 ## External systems
 
-These systems may be used. None of them is selected yet.
+External booking, calendar synchronization, video, notification, storage, and
+payment systems remain unselected. Teacher availability settings themselves
+are first-party PostgreSQL data; external booking is outside Task 008.
 
 | System | Role in the pilot | Platform relationship |
 | --- | --- | --- |
-| Scheduling service | Availability, booking, cancellation, rescheduling | Adapter. Provider events are not the educational record. |
-| Calendar | Teacher and student time | Usually reached through the scheduling service. |
+| Scheduling service | Possible future booking, cancellation, and rescheduling | Not selected. It is not the source of truth for Task 008 availability. |
+| Calendar | Possible external calendar synchronization | Not selected. Task 008's calendar visualizes first-party configured availability. |
 | Video conferencing | The live lesson | The platform stores and shows the meeting link. It does not carry the call. |
 | Notification channel | Booking notices | Adapter, once the channel is chosen. |
 | File storage | Teacher-shared materials | Adapter, once formats are chosen. The permission to see a file stays in the platform. |
@@ -54,7 +57,7 @@ flowchart LR
 
   teacher --> platform
   student --> platform
-  platform --> schedule
+  platform -.->|future booking, if approved| schedule
   platform --> files
   platform --> notify
   platform -->|meeting link only| video
@@ -63,6 +66,9 @@ flowchart LR
 ```
 
 The student and the teacher work in the platform before and after the lesson. The live lesson itself happens in the video tool. A booking in the scheduling service becomes a lesson in the platform only when the platform records it as such. Completing a lesson, writing feedback, and assigning practice happen in the platform even if the calendar event lives elsewhere.
+
+Task 008 adds teacher-owned configured availability, but does not book
+students, create lesson events, or synchronize an external calendar.
 
 ## Related
 

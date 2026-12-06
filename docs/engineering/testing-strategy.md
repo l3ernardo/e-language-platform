@@ -130,10 +130,22 @@ tests/
 
 The current test files are:
 
-- `tests/unit/auth-roles.test.ts`
-- `tests/unit/auth-permissions.test.ts`
+- `tests/unit/account-status.test.ts`
+- `tests/unit/activation-service.test.ts`
 - `tests/unit/auth-config.test.ts`
+- `tests/unit/auth-permissions.test.ts`
+- `tests/unit/auth-roles.test.ts`
+- `tests/unit/role-management.test.ts`
+- `tests/unit/student-management.test.ts`
+- `tests/unit/student-provisioning.test.ts`
+- `tests/unit/workspace-routing.test.ts`
 - `tests/integration/auth-authorization.test.ts`
+- `tests/integration/dashboard-routing.test.ts`
+- `tests/integration/student-workspace-authorization.test.ts`
+- `tests/unit/availability-domain.test.ts`
+- `tests/unit/availability-schema.test.ts`
+- `tests/unit/availability-service.test.ts`
+- `tests/unit/calendar-events.test.ts`
 
 The authorization test mocks session retrieval and redirects. It validates
 the helper's policy decisions, but it does not exercise Better Auth with
@@ -180,17 +192,28 @@ Next.js redirect boundaries. They validate:
 |---|---|
 | No authenticated session | Redirect to `/sign-in` |
 | ADMIN accessing `teacher-workspace` | Access granted |
-| ADMIN accessing `student-learning-space` | Access granted |
+| ADMIN accessing `student-learning-space` | Redirect to `/unauthorized` |
 | ADMIN accessing `administrative-functions` | Access granted |
 | TEACHER accessing `teacher-workspace` | Access granted |
-| TEACHER accessing another permission | Redirect to `/unauthorized` |
-| STUDENT accessing `student-learning-space` | Access granted |
+| TEACHER accessing `student-learning-space` | Redirect to `/unauthorized` |
+| STUDENT accessing the `student-learning-space` permission | Permission granted |
+| STUDENT Workspace request without a linked ACTIVE profile | Redirect to `/unauthorized` |
 | STUDENT accessing `teacher-workspace` or `administrative-functions` | Redirect to `/unauthorized` |
 | Invalid role accessing any permission | Redirect to `/unauthorized` |
 
 The tests should verify both authentication enforcement and role enforcement.
 Permissions are explicit: ADMIN's `teacher-workspace` permission does not imply
-that role definitions should be changed or treated as an inheritance hierarchy.
+any Student Workspace access. Student data access additionally checks the
+authenticated user's profile ownership and ACTIVE academic status.
+
+Student Workspace authorization is covered by
+`tests/integration/student-workspace-authorization.test.ts`; fixed dashboard
+destinations are covered by `tests/integration/dashboard-routing.test.ts` and
+`tests/unit/workspace-routing.test.ts`. These tests use mocked session and
+database boundaries. They do not prove real database isolation, concurrent
+session behavior, or cross-request cache isolation. The sequential identity
+test verifies that profile queries use each current authenticated user ID; it
+does not substitute for database-backed or running-route isolation tests.
 
 ### 6.3 Test Boundaries
 
@@ -221,7 +244,34 @@ remain technical debt before external production release:
 Do not use the development or production database to run these tests. They
 require an explicitly isolated, dedicated test database.
 
-### 6.4 Security Considerations
+### 6.4 Scheduling and Calendar Tests
+
+Task 008's automated tests cover:
+
+- Interval boundaries, adjacency, overlap, multiple intervals, and the
+  cross-midnight policy.
+- IANA time-zone validation and UTC conversion.
+- DST gaps, folds, and intervals spanning a DST transition.
+- Date override replacement and all-day unavailability semantics.
+- Current-teacher scoping, server-side role rechecks, and stale revisions.
+- A mocked serialized-write scenario in which a stale concurrent request is
+  rejected.
+- Calendar event mapping that distinguishes configured availability from
+  all-day unavailability and does not invent lessons or bookings.
+
+The service tests mock Prisma. The concurrent-write test simulates transaction
+serialization and verifies revision handling; it does **not** prove
+PostgreSQL `FOR UPDATE` behavior, database constraints, or real transaction
+isolation. Those checks remain pending until an explicitly isolated
+PostgreSQL test database is approved and available.
+
+React Testing Library and browser automation are not installed. Responsive
+calendar controls, keyboard interaction, focus visibility, screen-reader
+announcements, and mobile layouts therefore require manual browser validation.
+Source-level labels and automated linting do not establish accessibility
+conformance.
+
+### 6.5 Security Considerations
 
 Tests must verify that:
 
@@ -241,6 +291,11 @@ When testing database behavior:
 - Clean up data created by tests.
 - Avoid destructive operations against development or production databases.
 - Validate migration behavior when database schema changes are introduced.
+
+Task 008's generated scheduling migration has not been applied. Automated
+Prisma validation checks the Prisma model, while interval-boundary checks in
+the migration and transaction locks have not been exercised against a
+database.
 
 Use transactions or explicit cleanup strategies where appropriate.
 

@@ -1,6 +1,6 @@
 # PDR-0002: Learning cycle
 
-- **Status:** Accepted
+- **Status:** Superseded by [PDR-0004](PDR-0004-four-stage-learning-cycle.md)
 - **Date:** 2026-12-03
 
 ## Context
@@ -29,3 +29,4 @@ The cycle describes the educational process. How each step is implemented belong
 - [learning-cycle.md](../learning-cycle.md)
 - [product-vision.md](../product-vision.md)
 - [student-journey.md](../student-journey.md)
+- [PDR-0004: Four-stage Learning Cycle](PDR-0004-four-stage-learning-cycle.md)

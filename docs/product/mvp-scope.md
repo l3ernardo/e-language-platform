@@ -9,7 +9,8 @@ Teacher workspace
 - Teacher authentication.
 - Create and manage student profiles.
 - View the teaching schedule.
-- Manage or connect teacher availability.
+- Manage teacher-owned availability in PostgreSQL, as approved by
+  [PDR-0005](decisions/PDR-0005-teacher-availability-source-of-truth.md).
 - View scheduled lessons.
 - Record lesson completion.
 - Share materials with a specific student.
@@ -26,13 +27,20 @@ Student Learning Space
 
 Scheduling and online lessons
 
-- Make lesson availability discoverable.
+- Configure teacher-owned availability in the platform, as approved by
+  [PDR-0005](decisions/PDR-0005-teacher-availability-source-of-truth.md).
+- Make lesson availability discoverable after a separate booking decision.
 - Allow lessons to be booked.
 - Define cancellation and rescheduling rules.
 - Send basic booking notifications.
 - Provide an online meeting link.
 
-An existing scheduling service and calendar or video-conferencing tools may be used for the pilot. Confirm the provider’s current capabilities, plan limits, and integration options before committing. Scheduling-provider records stay separate from the platform’s educational records.
+Task 008 stores configured availability in PostgreSQL and does not implement
+booking or external calendar synchronization. A scheduling service, calendar,
+or video-conferencing integration may be considered later. Confirm any
+provider's capabilities, plan limits, and integration options before
+committing. Provider records stay separate from the platform's educational
+records.
 
 The platform should own the student experience and the learning records that create product value, and grow that ownership over time.
 

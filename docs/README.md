@@ -16,11 +16,13 @@ Product documents describe what the platform is for. Accepted product decisions 
 | [product-owner-discovery.md](product/product-owner-discovery.md) | Writing brief. Original discovery input has not been copied here. Proposals in discovery material are not approved requirements. |
 | [discovery-decisions.md](product/discovery-decisions.md) | Writing brief. Findings have not been recorded here. |
 | [student-journey.md](product/student-journey.md) | Writing brief for the seven-stage journey. |
-| [learning-cycle.md](product/learning-cycle.md) | Writing brief. The accepted cycle is PDR-0002. |
+| [learning-cycle.md](product/learning-cycle.md) | Writing brief for the current framework in PDR-0004; PDR-0002 is historical. |
 | [mvp-scope.md](product/mvp-scope.md) | Proposed. Workflows and acceptance criteria are still to be defined. |
 | [PDR-0001: Initial pilot model](product/decisions/PDR-0001-initial-pilot-model.md) | Accepted. |
 | [PDR-0002: Learning cycle](product/decisions/PDR-0002-learning-cycle.md) | Accepted. |
 | [PDR-0003: AI-assisted feedback roadmap](product/decisions/PDR-0003-ai-assisted-feedback-roadmap.md) | Accepted. AI-assisted feedback is deferred from the pilot. |
+| [PDR-0004: Four-stage Learning Cycle](product/decisions/PDR-0004-four-stage-learning-cycle.md) | Accepted. Supersedes PDR-0002. |
+| [PDR-0005: Teacher availability source of truth](product/decisions/PDR-0005-teacher-availability-source-of-truth.md) | Accepted. Defines Task 008's first-party availability scope. |
 
 ## Architecture
 
@@ -46,6 +48,7 @@ Architecture documents describe how the system is designed. An ADR does not chan
 | [ADR-011: Security and data privacy](architecture/decisions/ADR-011-security-and-data-privacy.md) | Placeholder. Not decided. |
 | [ADR-012: Observability and error handling](architecture/decisions/ADR-012-observability-and-error-handling.md) | Placeholder. Not decided. |
 | [ADR-013: Backup and recovery](architecture/decisions/ADR-013-backup-and-recovery.md) | Placeholder. Not decided. |
+| [ADR-014: Teacher-owned availability and calendar](architecture/decisions/ADR-014-teacher-availability.md) | Accepted. Defines Task 008's data, time-zone, and concurrency rules. |
 
 ## Engineering
 
@@ -64,5 +67,7 @@ These files do not carry a status line. They are working guidance. They do not r
 | Document | Status in the file |
 | --- | --- |
 | [Task 004 milestone handoff](engineering/task-004-milestone-handoff.md) | Records the Teacher Workspace implementation inventory, validation evidence, unresolved acceptance work, and Task 005 readiness. |
+| [Task 007 Student Workspace handoff](engineering/task-007-student-workspace-handoff.md) | Records implementation, owner-reported manual validation, and outstanding security evidence. |
+| [Task 008 scheduling handoff](engineering/task-008-scheduling-availability-handoff.md) | Records implementation, validation, migration status, and outstanding verification. |
 
 Delivery rules and the Research, Plan, Implement cycle are in the root [README.md](../README.md). Possible product evolution phases in that README are directional. Implementation phases in the architecture baseline are a planning proposal and are not an approved roadmap.

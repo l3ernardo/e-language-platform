@@ -42,12 +42,27 @@ e-language-platform/
 │   ├── api/
 │   │   ├── auth/[...all]/route.ts
 │   │   └── students/route.ts
+│   ├── activate/
+│   ├── admin/
 │   ├── dashboard/
 │   │   ├── logout-button.tsx
+│   │   ├── dashboard-resolver.ts
 │   │   └── page.tsx
 │   ├── sign-in/page.tsx
+│   ├── student/
+│   │   ├── components/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── profile/page.tsx
 │   ├── teacher/
 │   │   ├── components/
+│   │   ├── calendar/
+│   │   │   ├── availability/
+│   │   │   ├── availability-calendar.tsx
+│   │   │   ├── availability-editor.tsx
+│   │   │   ├── actions.ts
+│   │   │   └── page.tsx
+│   │   ├── students/
 │   │   ├── layout.tsx
 │   │   ├── page.tsx
 │   │   └── teacher-workspace-access.ts
@@ -56,11 +71,20 @@ e-language-platform/
 │   ├── layout.tsx
 │   └── favicon.ico
 │
+├── components/
+│   └── calendar/
+│
 ├── lib/
 │   ├── auth.ts
 │   ├── auth-client.ts
 │   ├── auth-roles.ts
 │   ├── auth-authorization.ts
+│   ├── workspace-routing.ts
+│   ├── admin/
+│   ├── invitations/
+│   ├── scheduling/
+│   ├── students/
+│   ├── validations/
 │   └── prisma.ts
 │
 ├── tests/
@@ -81,9 +105,10 @@ e-language-platform/
 └── README.md
 ```
 
-There are no top-level `components/` or `features/` directories yet. Add
-feature-specific organization or browser end-to-end tests only when an
-approved implementation requires them.
+The top-level `components/` directory currently contains the reusable
+FullCalendar boundary. There is no `features/` directory; add feature-specific
+organization or browser end-to-end tests only when an approved implementation
+requires them.
 
 ## 4. Application Routes — `app/`
 
@@ -95,27 +120,83 @@ Avoid placing extensive business logic or large collections of UI components dir
 
 ### Current Teacher Workspace
 
-The initial Teacher Workspace is implemented under `app/teacher/`:
+The Teacher Workspace and teacher-owned student management routes are
+implemented under `app/teacher/`:
 
 ```text
 app/teacher/
 ├── layout.tsx
 ├── page.tsx
+├── calendar/
+│   ├── actions.ts
+│   ├── availability-calendar.tsx
+│   ├── availability-editor.tsx
+│   ├── page.tsx
+│   └── availability/page.tsx
+├── students/
 ├── teacher-workspace-access.ts
 └── components/
     ├── teacher-navigation.tsx
     └── teacher-workspace-shell.tsx
 ```
 
-The layout and page are Server Components. Both use the shared
-`requireTeacherWorkspaceAccess` helper, which delegates to
+The Teacher Workspace layout and Overview page are Server Components. Both
+use the shared `requireTeacherWorkspaceAccess` helper, which delegates to
 `requirePermission("teacher-workspace")` and memoizes the user lookup only for
 the current React render. The page-level check remains necessary; authorization
 must not rely on layout rendering or navigation visibility alone.
 
 The workspace shell and navigation use Client Components only for responsive
 navigation state and browser interaction. Authenticated identity is resolved
-on the server and only the display name is passed to the shell.
+on the server; only the display name and a navigation capability flag are
+passed to the shell. Teacher-owned Students and Calendar navigation is shown
+only for TEACHER accounts.
+
+The `/teacher/calendar` and `/teacher/calendar/availability` pages use
+server-side scheduling services that enforce `requireTeacher`. Calendar
+actions independently authorize every read and mutation. Ownership is derived
+from the authenticated user ID, not client input. The reusable
+`components/calendar/workspace-calendar.tsx` Client Component receives
+serializable events; it does not access Prisma or implement availability
+rules. Domain calculations and persistence are under `lib/scheduling/`.
+
+### Current Admin Workspace
+
+The Admin Workspace and account-management routes are under `app/admin/`.
+Server layouts, pages, and server-side services enforce administrative access.
+Its responsive shell is a Client Component and reuses the sign-out control
+from `app/dashboard/logout-button.tsx`.
+
+### Current Student Workspace
+
+The personal Student Workspace is implemented under `app/student/`:
+
+```text
+app/student/
+├── layout.tsx
+├── page.tsx
+├── profile/page.tsx
+└── components/
+    ├── student-navigation.tsx
+    └── student-workspace-shell.tsx
+```
+
+The layout and each page call the server-side
+`requireStudentWorkspaceAccess` helper in `lib/students/student-workspace.ts`.
+It requires the current database role to be `STUDENT` and resolves only the
+ACTIVE Student profile linked to that authenticated user ID. The profile query
+does not accept a student ID from the URL or client.
+
+The shell and navigation are Client Components only for responsive navigation
+state and browser interaction. Session and profile data are resolved on the
+server; only the display name is passed to the shell. React `cache()` is used
+only to deduplicate within a render pass, not as a persistent per-user cache.
+
+`/dashboard` is the canonical server-side role resolver. Its fixed destinations
+are `/admin`, `/teacher`, and `/student`; unauthenticated, suspended, unknown,
+or ineligible accounts are redirected to the appropriate sign-in or
+unauthorized route. Each destination retains its own server-side authorization
+boundary.
 
 ### Route Groups
 
@@ -140,6 +221,11 @@ Avoid placing complex business rules directly inside route handlers.
 ## 5. Components — `components/`
 
 The `components/` directory contains reusable UI components.
+
+`components/calendar/workspace-calendar.tsx` is a reusable FullCalendar
+rendering boundary. It receives events, a time zone, and visible-range
+callbacks; feature-specific queries, authorization, and domain rules remain
+outside the component.
 
 ### `components/ui/`
 

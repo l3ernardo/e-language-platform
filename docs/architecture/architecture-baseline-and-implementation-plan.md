@@ -3,7 +3,10 @@ Version: 0.1 — Working Draft
 Date: 2026-12-03
 Status: Draft for collaborative review — not approved for implementation
 1. Purpose
-This document consolidates the current architectural direction for the language-learning platform and provides a structure for completing the architecture before implementation begins.
+This document consolidates architectural direction and remaining questions.
+It predates accepted Task 007 and Task 008 decisions; where its draft material
+differs, accepted PDRs and ADRs are authoritative. It does not authorize
+implementation.
 
 It is intended to:
 - Bring the accepted Architecture Decision Records (ADRs) together into one coherent baseline.
@@ -16,11 +19,16 @@ This document is not an implementation authorization. Accepted ADRs record appro
 The platform's central product principle is:
 A platform where learning continues even when the lesson ends.
 
-The intended learning cycle is:
+The current pedagogical framework is the four-stage Learning Cycle:
 
-Live lesson → Personalized feedback → Targeted practice → Next lesson
+Explore → Connect → Reflect → Practise
 
-The first version is intended to support a small pilot, initially involving one teacher and a small number of private students. The architecture should therefore be proportionate to that scale and avoid premature distributed-system complexity.
+The framework and its relationship to the previous sequence are defined in
+[PDR-0004](../product/decisions/PDR-0004-four-stage-learning-cycle.md).
+The first version is intended to support a small pilot, initially involving
+one teacher and a small number of private students. The architecture should
+therefore be proportionate to that scale and avoid premature
+distributed-system complexity.
 
 The two core experiences are:
 - Teacher Workspace: the teacher's place to manage students, lessons, learning materials and teacher-created feedback.
@@ -35,7 +43,12 @@ ADR-001	Application Technology Stack	Next.js, TypeScript, one full-stack web app
 ADR-002	Modular Monolith Architecture	One application, one deployment and one PostgreSQL database, organized into internal modules; no microservices for the MVP
 ADR-003	Database and Data Access Strategy	PostgreSQL, Prisma ORM, Prisma Migrate, Zod at application boundaries; persistence details should not leak into business logic
 ADR-004	Authentication and Authorization	Better Auth; email/password login only; teacher-invited student accounts; application-managed roles and server-side authorization
+ADR-014	Teacher-owned availability and calendar	First-party PostgreSQL availability, teacher ownership, local-time intervals, DST-aware conversion, and serialized revision-checked writes
 
+The current pedagogical framework is defined by accepted
+[PDR-0004](../product/decisions/PDR-0004-four-stage-learning-cycle.md).
+Task 008's first-party availability scope is defined by accepted
+[PDR-0005](../product/decisions/PDR-0005-teacher-availability-source-of-truth.md).
 
 3.1 Important boundaries of accepted decisions
 The accepted ADRs do not yet settle every implementation detail. In particular:
@@ -65,7 +78,7 @@ At a high level, the intended system is one Next.js application backed by one Po
                  │   Identity & Access          │
                  │   Student Management         │
                  │   Learning                   │
-                 │   Scheduling (candidate)     │
+                 │   Scheduling (availability)  │
                  │                              │
                  ├──────────────────────────────┤
                  │   Application Services       │
@@ -85,7 +98,7 @@ Candidate module	Possible responsibility area	Current status
 Identity & Access	User accounts, authentication integration, roles and access rules	Direction accepted; detailed boundaries pending
 Student Management	Student profiles and related records	Candidate module
 Learning	Lessons, learning materials, teacher-created feedback and activities	Candidate module
-Scheduling	Availability and bookings	Candidate module; MVP scope needs confirmation
+Scheduling	Teacher-owned availability; future bookings	Availability is defined by PDR-0005 and ADR-014; booking remains a separate future decision
 
 
 Do not create all candidate modules or implement all listed capabilities merely because they appear here. The first implementation increment should be driven by the approved MVP workflow.

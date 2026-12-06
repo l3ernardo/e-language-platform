@@ -1,0 +1,1206 @@
+import type { Prisma } from "@/app/generated/prisma/client";
+import type {
+  LessonBookingStatus,
+  LessonKind,
+  LessonStatus,
+} from "@/app/generated/prisma/enums";
+import { prisma } from "@/lib/prisma";
+import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
+import { requireTeacher } from "@/lib/students/require-teacher";
+import {
+  canTransitionBookingStatus,
+  canTransitionLessonStatus,
+  hasRemainingCapacity,
+  isIntervalWithinAvailability,
+  getLocalAvailabilityDate,
+  type BookingActor,
+  type InstantInterval,
+} from "@/lib/booking/booking-domain";
+import {
+  assignLessonStudentsSchema,
+  bookingIdInputSchema,
+  createLessonSchema,
+  lessonIdInputSchema,
+  lessonRevisionSchema,
+} from "@/lib/validations/booking.schema";
+import { canonicalizeIanaTimeZone } from "@/lib/scheduling/availability-domain";
+
+
+
+type Transaction = Prisma.TransactionClient;
+
+type BookingFailureReason =
+  | "VALIDATION"
+  | "FORBIDDEN"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "NOT_AVAILABLE"
+  | "FULL"
+  | "TIME_ZONE_REQUIRED"
+  | "STALE_REVISION"
+  | "INVALID_TRANSITION"
+  | "ALREADY_EXISTS";
+
+export type BookingResult<T> =
+  | { success: true; data: T }
+  | {
+      success: false;
+      reason: BookingFailureReason;
+      message: string;
+    };
+
+type LockedUser = {
+  id: string;
+  role: string;
+  banned: boolean | null;
+  banExpires: Date | null;
+};
+
+type LockedStudent = {
+  id: string;
+  teacherId: string | null;
+  userId: string | null;
+  status: string;
+};
+
+type LockedLesson = {
+  id: string;
+  teacherId: string;
+  kind: LessonKind;
+  status: LessonStatus;
+  capacity: number;
+  startsAt: Date;
+  endsAt: Date;
+  timeZone: string;
+  revision: number;
+};
+
+type LockedBooking = {
+  id: string;
+  lessonId: string;
+  studentId: string;
+  status: LessonBookingStatus;
+};
+
+class BookingOperationError extends Error {
+  constructor(
+    readonly reason: BookingFailureReason,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+function reject(
+  reason: BookingFailureReason,
+  message: string,
+): never {
+  throw new BookingOperationError(reason, message);
+}
+
+async function runBookingOperation<T>(
+  operation: () => Promise<T>,
+): Promise<BookingResult<T>> {
+  try {
+    return { success: true, data: await operation() };
+  } catch (error) {
+    if (error instanceof BookingOperationError) {
+      return {
+        success: false,
+        reason: error.reason,
+        message: error.message,
+      };
+    }
+
+    throw error;
+  }
+}
+
+function validationFailure<T>(): BookingResult<T> {
+  return {
+    success: false,
+    reason: "VALIDATION",
+    message: "Review the lesson or booking details and try again.",
+  };
+}
+
+function isSuspended(user: {
+  banned: boolean | null;
+  banExpires: Date | null;
+}): boolean {
+  return (
+    Boolean(user.banned) &&
+    (!user.banExpires || user.banExpires >= new Date())
+  );
+}
+
+// Mutations lock teacher, student account/profile, lesson, then booking rows.
+async function lockUser(
+  transaction: Transaction,
+  userId: string,
+): Promise<LockedUser | null> {
+  const users = await transaction.$queryRaw<LockedUser[]>`
+    SELECT "id", "role", "banned", "banExpires"
+    FROM "user"
+    WHERE "id" = ${userId}
+    FOR UPDATE
+  `;
+
+  return users[0] ?? null;
+}
+
+async function lockTeacher(
+  transaction: Transaction,
+  teacherId: string,
+): Promise<void> {
+  const teacher = await lockUser(transaction, teacherId);
+
+  if (
+    !teacher ||
+    teacher.role !== "TEACHER" ||
+    isSuspended(teacher)
+  ) {
+    reject("FORBIDDEN", "Teacher access is no longer active.");
+  }
+}
+
+async function lockStudent(
+  transaction: Transaction,
+  studentId: string,
+  teacherId: string,
+  options: {
+    authenticatedUserId?: string;
+    requireActive: boolean;
+  },
+): Promise<LockedStudent> {
+  const reference = await transaction.student.findUnique({
+    where: { id: studentId },
+    select: { userId: true },
+  });
+
+  if (
+    !reference ||
+    (options.authenticatedUserId &&
+      reference.userId !== options.authenticatedUserId)
+  ) {
+    reject("FORBIDDEN", "Student access is not authorized.");
+  }
+
+  const user = reference.userId
+    ? await lockUser(transaction, reference.userId)
+    : null;
+  const students = await transaction.$queryRaw<LockedStudent[]>`
+    SELECT "id", "teacherId", "userId", "status"
+    FROM "Student"
+    WHERE "id" = ${studentId}
+    FOR UPDATE
+  `;
+  const student = students[0];
+
+  if (
+    !student ||
+    student.teacherId !== teacherId ||
+    student.userId !== reference.userId
+  ) {
+    reject("FORBIDDEN", "Student is not assigned to this teacher.");
+  }
+
+  if (options.authenticatedUserId) {
+    if (
+      !user ||
+      user.id !== options.authenticatedUserId ||
+      user.role !== "STUDENT" ||
+      isSuspended(user) ||
+      student.status !== "ACTIVE"
+    ) {
+      reject("FORBIDDEN", "Student access is no longer active.");
+    }
+  } else if (
+    options.requireActive &&
+    (!user || user.role !== "STUDENT" || isSuspended(user) ||
+      student.status !== "ACTIVE")
+  ) {
+    reject("FORBIDDEN", "Student access is no longer active.");
+  }
+
+  return student;
+}
+
+async function lockLesson(
+  transaction: Transaction,
+  lessonId: string,
+  teacherId: string,
+): Promise<LockedLesson> {
+  const lessons = await transaction.$queryRaw<LockedLesson[]>`
+    SELECT
+      "id", "teacherId", "kind", "status", "capacity",
+      "startsAt", "endsAt", "timeZone", "revision"
+    FROM "Lesson"
+    WHERE "id" = ${lessonId} AND "teacherId" = ${teacherId}
+    FOR UPDATE
+  `;
+  const lesson = lessons[0];
+
+  if (!lesson) {
+    reject("NOT_FOUND", "Lesson not found.");
+  }
+
+  return lesson;
+}
+
+async function lockBooking(
+  transaction: Transaction,
+  bookingId: string,
+  lessonId: string,
+  studentId: string,
+): Promise<LockedBooking> {
+  const bookings = await transaction.$queryRaw<LockedBooking[]>`
+    SELECT "id", "lessonId", "studentId", "status"
+    FROM "LessonBooking"
+    WHERE "id" = ${bookingId}
+      AND "lessonId" = ${lessonId}
+      AND "studentId" = ${studentId}
+    FOR UPDATE
+  `;
+  const booking = bookings[0];
+
+  if (!booking) {
+    reject("NOT_FOUND", "Booking not found.");
+  }
+
+  return booking;
+}
+
+function assertFutureLesson(lesson: InstantInterval): void {
+  if (lesson.start <= new Date()) {
+    reject("INVALID_TRANSITION", "The lesson has already started.");
+  }
+}
+
+function toDatabaseDate(date: string): Date {
+  return new Date(`${date}T00:00:00.000Z`);
+}
+
+function toDateString(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+async function getTeacherAvailability(
+  transaction: Transaction,
+  teacherId: string,
+  interval: InstantInterval,
+) {
+  const preferences = await transaction.teacherSchedulingPreferences.findUnique({
+    where: { teacherId },
+    select: {
+      id: true,
+      timeZone: true,
+      weeklyIntervals: {
+        select: {
+          dayOfWeek: true,
+          startMinute: true,
+          endMinute: true,
+        },
+      },
+    },
+  });
+
+  if (!preferences?.timeZone) {
+    reject("TIME_ZONE_REQUIRED", "Configure a time zone and availability first.");
+  }
+
+  const localDate = getLocalAvailabilityDate(
+    interval.start,
+    preferences.timeZone,
+  );
+
+  if (!localDate) {
+    throw new Error("Stored scheduling time zone is invalid.");
+  }
+
+  const dateOverride = await transaction.availabilityDateOverride.findUnique({
+    where: {
+      preferencesId_date: {
+        preferencesId: preferences.id,
+        date: toDatabaseDate(localDate),
+      },
+    },
+    select: {
+      date: true,
+      intervals: {
+        select: { startMinute: true, endMinute: true },
+      },
+    },
+  });
+  const canonicalTimeZone = canonicalizeIanaTimeZone(preferences.timeZone);
+
+  if (!canonicalTimeZone) {
+    throw new Error("Stored scheduling time zone is invalid.");
+  }
+
+  return {
+    timeZone: canonicalTimeZone,
+    weeklyIntervals: preferences.weeklyIntervals,
+    dateOverrides: dateOverride
+      ? [
+          {
+            date: toDateString(dateOverride.date),
+            intervals: dateOverride.intervals,
+          },
+        ]
+      : [],
+  };
+}
+
+async function assertLessonAvailable(
+  transaction: Transaction,
+  teacherId: string,
+  lesson: LockedLesson,
+): Promise<void> {
+  const availability = await getTeacherAvailability(
+    transaction,
+    teacherId,
+    { start: lesson.startsAt, end: lesson.endsAt },
+  );
+  const withinAvailability = isIntervalWithinAvailability({
+    interval: { start: lesson.startsAt, end: lesson.endsAt },
+    ...availability,
+  });
+
+  if (!withinAvailability) {
+    reject("NOT_AVAILABLE", "The lesson is outside configured availability.");
+  }
+
+  const conflictingLesson = await transaction.lesson.findFirst({
+    where: {
+      teacherId,
+      id: { not: lesson.id },
+      status: { in: ["PUBLISHED", "COMPLETED"] },
+      startsAt: { lt: lesson.endsAt },
+      endsAt: { gt: lesson.startsAt },
+    },
+    select: { id: true },
+  });
+
+  if (conflictingLesson) {
+    reject("CONFLICT", "The teacher already has a lesson at that time.");
+  }
+}
+
+async function assertStudentHasNoConflict(
+  transaction: Transaction,
+  studentId: string,
+  lesson: LockedLesson,
+): Promise<void> {
+  const conflictingBooking = await transaction.lessonBooking.findFirst({
+    where: {
+      studentId,
+      status: "CONFIRMED",
+      lesson: {
+        is: {
+          id: { not: lesson.id },
+          status: { in: ["PUBLISHED", "COMPLETED"] },
+          startsAt: { lt: lesson.endsAt },
+          endsAt: { gt: lesson.startsAt },
+        },
+      },
+    },
+    select: { id: true },
+  });
+
+  if (conflictingBooking) {
+    reject("CONFLICT", "The student already has a lesson at that time.");
+  }
+}
+
+async function getBookingReference(bookingId: string) {
+  return prisma.lessonBooking.findUnique({
+    where: { id: bookingId },
+    select: {
+      lessonId: true,
+      studentId: true,
+      lesson: { select: { teacherId: true } },
+    },
+  });
+}
+
+export async function createLesson(
+  input: unknown,
+): Promise<BookingResult<{ lessonId: string; revision: number }>> {
+  const teacher = await requireTeacher();
+  const parsed = createLessonSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+      const preferences =
+        await transaction.teacherSchedulingPreferences.findUnique({
+          where: { teacherId: teacher.id },
+          select: { timeZone: true },
+        });
+
+      if (!preferences?.timeZone) {
+        reject("TIME_ZONE_REQUIRED", "Configure a time zone first.");
+      }
+
+      const timeZone = canonicalizeIanaTimeZone(preferences.timeZone);
+
+      if (!timeZone) {
+        throw new Error("Stored scheduling time zone is invalid.");
+      }
+
+      const lesson = await transaction.lesson.create({
+        data: {
+          teacherId: teacher.id,
+          title: parsed.data.title,
+          kind: parsed.data.kind,
+          capacity: parsed.data.capacity,
+          startsAt: parsed.data.startsAt,
+          endsAt: parsed.data.endsAt,
+          timeZone,
+          status: "DRAFT",
+        },
+        select: { id: true, revision: true },
+      });
+
+      return { lessonId: lesson.id, revision: lesson.revision };
+    }),
+  );
+}
+
+export async function publishLesson(
+  input: unknown,
+): Promise<BookingResult<{ lessonId: string; revision: number }>> {
+  const teacher = await requireTeacher();
+  const parsed = lessonRevisionSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+      const lesson = await lockLesson(
+        transaction,
+        parsed.data.lessonId,
+        teacher.id,
+      );
+
+      if (lesson.revision !== parsed.data.revision) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      if (!canTransitionLessonStatus(lesson.status, "PUBLISHED")) {
+        reject("INVALID_TRANSITION", "This lesson cannot be published.");
+      }
+
+      assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
+      await assertLessonAvailable(transaction, teacher.id, lesson);
+
+      const updated = await transaction.lesson.updateMany({
+        where: {
+          id: lesson.id,
+          teacherId: teacher.id,
+          status: lesson.status,
+          revision: lesson.revision,
+        },
+        data: {
+          status: "PUBLISHED",
+          revision: { increment: 1 },
+        },
+      });
+
+      if (updated.count !== 1) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      return { lessonId: lesson.id, revision: lesson.revision + 1 };
+    }),
+  );
+}
+
+export async function requestLessonBooking(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; status: "REQUESTED" }>> {
+  const { user, student } = await requireStudentWorkspaceAccess();
+  const parsed = lessonIdInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const reference = await prisma.lesson.findUnique({
+    where: { id: parsed.data.lessonId },
+    select: { teacherId: true },
+  });
+
+  if (!reference) {
+    return {
+      success: false,
+      reason: "NOT_FOUND",
+      message: "Lesson not found.",
+    };
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, reference.teacherId);
+      await lockStudent(
+        transaction,
+        student.id,
+        reference.teacherId,
+        {
+          authenticatedUserId: user.id,
+          requireActive: true,
+        },
+      );
+      const lesson = await lockLesson(
+        transaction,
+        parsed.data.lessonId,
+        reference.teacherId,
+      );
+
+      if (lesson.status !== "PUBLISHED") {
+        reject("INVALID_TRANSITION", "This lesson is not open for booking.");
+      }
+
+      assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
+      await assertLessonAvailable(
+        transaction,
+        reference.teacherId,
+        lesson,
+      );
+      await assertStudentHasNoConflict(transaction, student.id, lesson);
+
+      const existing = await transaction.lessonBooking.findUnique({
+        where: {
+          lessonId_studentId: {
+            lessonId: lesson.id,
+            studentId: student.id,
+          },
+        },
+        select: { id: true },
+      });
+
+      if (existing) {
+        reject("ALREADY_EXISTS", "A booking request already exists.");
+      }
+
+      const booking = await transaction.lessonBooking.create({
+        data: {
+          lessonId: lesson.id,
+          studentId: student.id,
+          status: "REQUESTED",
+          requestedAt: new Date(),
+        },
+        select: { id: true },
+      });
+
+      return { bookingId: booking.id, status: "REQUESTED" as const };
+    }),
+  );
+}
+
+export async function confirmLessonBooking(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; status: "CONFIRMED" }>> {
+  const teacher = await requireTeacher();
+  const parsed = bookingIdInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const reference = await getBookingReference(parsed.data.bookingId);
+
+  if (!reference) {
+    return {
+      success: false,
+      reason: "NOT_FOUND",
+      message: "Booking not found.",
+    };
+  }
+
+  if (reference.lesson.teacherId !== teacher.id) {
+    return {
+      success: false,
+      reason: "FORBIDDEN",
+      message: "This booking is not owned by your teacher account.",
+    };
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+      await lockStudent(
+        transaction,
+        reference.studentId,
+        teacher.id,
+        { requireActive: true },
+      );
+      const lesson = await lockLesson(
+        transaction,
+        reference.lessonId,
+        teacher.id,
+      );
+      const booking = await lockBooking(
+        transaction,
+        parsed.data.bookingId,
+        lesson.id,
+        reference.studentId,
+      );
+
+      if (booking.status !== "REQUESTED") {
+        reject("INVALID_TRANSITION", "This booking request is no longer pending.");
+      }
+
+      if (
+        !canTransitionBookingStatus(
+          booking.status,
+          "CONFIRMED",
+          "TEACHER",
+        )
+      ) {
+        reject("INVALID_TRANSITION", "This booking cannot be confirmed.");
+      }
+
+      if (lesson.status !== "PUBLISHED") {
+        reject("INVALID_TRANSITION", "This lesson is not open for booking.");
+      }
+
+      assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
+      await assertLessonAvailable(transaction, teacher.id, lesson);
+      await assertStudentHasNoConflict(
+        transaction,
+        reference.studentId,
+        lesson,
+      );
+
+      const confirmedBookings = await transaction.lessonBooking.count({
+        where: { lessonId: lesson.id, status: "CONFIRMED" },
+      });
+
+      if (
+        !hasRemainingCapacity(
+          lesson.kind,
+          lesson.capacity,
+          confirmedBookings,
+        )
+      ) {
+        reject("FULL", "No confirmed booking capacity remains.");
+      }
+
+      const updated = await transaction.lessonBooking.updateMany({
+        where: {
+          id: booking.id,
+          lessonId: lesson.id,
+          studentId: reference.studentId,
+          status: "REQUESTED",
+        },
+        data: {
+          status: "CONFIRMED",
+          confirmedAt: new Date(),
+        },
+      });
+
+      if (updated.count !== 1) {
+        reject("CONFLICT", "The booking changed. Refresh and try again.");
+      }
+
+      return { bookingId: booking.id, status: "CONFIRMED" as const };
+    }),
+  );
+}
+
+async function changeBookingStatus<
+  Status extends "DECLINED" | "CANCELLED",
+>({
+  bookingId,
+  actor,
+  targetStatus,
+  teacherId,
+  studentId,
+  studentUserId,
+}: {
+  bookingId: string;
+  actor: BookingActor;
+  targetStatus: Status;
+  teacherId: string;
+  studentId?: string;
+  studentUserId?: string;
+}): Promise<BookingResult<{ bookingId: string; status: Status }>> {
+  const reference = await getBookingReference(bookingId);
+
+  if (!reference) {
+    return {
+      success: false,
+      reason: "NOT_FOUND",
+      message: "Booking not found.",
+    };
+  }
+
+  if (
+    reference.lesson.teacherId !== teacherId ||
+    (studentId && reference.studentId !== studentId)
+  ) {
+    return {
+      success: false,
+      reason: "FORBIDDEN",
+      message: "This booking is not accessible to your account.",
+    };
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacherId);
+      await lockStudent(
+        transaction,
+        reference.studentId,
+        teacherId,
+        {
+          authenticatedUserId: studentUserId,
+          requireActive: Boolean(studentUserId),
+        },
+      );
+      const lesson = await lockLesson(
+        transaction,
+        reference.lessonId,
+        teacherId,
+      );
+      const booking = await lockBooking(
+        transaction,
+        bookingId,
+        lesson.id,
+        reference.studentId,
+      );
+
+      if (!canTransitionBookingStatus(booking.status, targetStatus, actor)) {
+        reject("INVALID_TRANSITION", "This booking cannot be changed.");
+      }
+
+      const now = new Date();
+      const updated = await transaction.lessonBooking.updateMany({
+        where: {
+          id: booking.id,
+          lessonId: lesson.id,
+          studentId: reference.studentId,
+          status: booking.status,
+        },
+        data:
+          targetStatus === "DECLINED"
+            ? { status: targetStatus, declinedAt: now }
+            : { status: targetStatus, cancelledAt: now },
+      });
+
+      if (updated.count !== 1) {
+        reject("CONFLICT", "The booking changed. Refresh and try again.");
+      }
+
+      return { bookingId: booking.id, status: targetStatus };
+    }),
+  );
+}
+
+export async function declineLessonBooking(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; status: "DECLINED" }>> {
+  const teacher = await requireTeacher();
+  const parsed = bookingIdInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return changeBookingStatus({
+    bookingId: parsed.data.bookingId,
+    actor: "TEACHER",
+    targetStatus: "DECLINED",
+    teacherId: teacher.id,
+  });
+}
+
+export async function cancelBookingAsTeacher(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; status: "CANCELLED" }>> {
+  const teacher = await requireTeacher();
+  const parsed = bookingIdInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return changeBookingStatus({
+    bookingId: parsed.data.bookingId,
+    actor: "TEACHER",
+    targetStatus: "CANCELLED",
+    teacherId: teacher.id,
+  });
+}
+
+export async function cancelBookingAsStudent(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; status: "CANCELLED" }>> {
+  const { user, student } = await requireStudentWorkspaceAccess();
+  const parsed = bookingIdInputSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const reference = await getBookingReference(parsed.data.bookingId);
+
+  if (!reference) {
+    return {
+      success: false,
+      reason: "NOT_FOUND",
+      message: "Booking not found.",
+    };
+  }
+
+  return changeBookingStatus({
+    bookingId: parsed.data.bookingId,
+    actor: "STUDENT",
+    targetStatus: "CANCELLED",
+    teacherId: reference.lesson.teacherId,
+    studentId: student.id,
+    studentUserId: user.id,
+  });
+}
+
+export async function cancelLesson(
+  input: unknown,
+): Promise<BookingResult<{ lessonId: string; revision: number }>> {
+  const teacher = await requireTeacher();
+  const parsed = lessonRevisionSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+      const lesson = await lockLesson(
+        transaction,
+        parsed.data.lessonId,
+        teacher.id,
+      );
+
+      if (lesson.revision !== parsed.data.revision) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      if (!canTransitionLessonStatus(lesson.status, "CANCELLED")) {
+        reject("INVALID_TRANSITION", "This lesson cannot be cancelled.");
+      }
+
+      const now = new Date();
+      await transaction.lessonBooking.updateMany({
+        where: {
+          lessonId: lesson.id,
+          status: { in: ["REQUESTED", "CONFIRMED"] },
+        },
+        data: { status: "CANCELLED", cancelledAt: now },
+      });
+
+      const updated = await transaction.lesson.updateMany({
+        where: {
+          id: lesson.id,
+          teacherId: teacher.id,
+          status: lesson.status,
+          revision: lesson.revision,
+        },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: now,
+          revision: { increment: 1 },
+        },
+      });
+
+      if (updated.count !== 1) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      return { lessonId: lesson.id, revision: lesson.revision + 1 };
+    }),
+  );
+}
+
+export async function completeLesson(
+  input: unknown,
+): Promise<BookingResult<{ lessonId: string; revision: number }>> {
+  const teacher = await requireTeacher();
+  const parsed = lessonRevisionSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+      const lesson = await lockLesson(
+        transaction,
+        parsed.data.lessonId,
+        teacher.id,
+      );
+
+      if (lesson.revision !== parsed.data.revision) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      if (
+        !canTransitionLessonStatus(lesson.status, "COMPLETED") ||
+        lesson.endsAt > new Date()
+      ) {
+        reject("INVALID_TRANSITION", "This lesson cannot be completed yet.");
+      }
+
+      const updated = await transaction.lesson.updateMany({
+        where: {
+          id: lesson.id,
+          teacherId: teacher.id,
+          status: lesson.status,
+          revision: lesson.revision,
+        },
+        data: {
+          status: "COMPLETED",
+          revision: { increment: 1 },
+        },
+      });
+
+      if (updated.count !== 1) {
+        reject("STALE_REVISION", "The lesson changed. Refresh and try again.");
+      }
+
+      return { lessonId: lesson.id, revision: lesson.revision + 1 };
+    }),
+  );
+}
+
+export async function assignLessonStudents(
+  input: unknown,
+): Promise<
+  BookingResult<{
+    lessonId: string;
+    revision: number;
+    bookingIds: string[];
+    confirmedCount: number;
+  }>
+> {
+  const teacher = await requireTeacher();
+
+  const parsed =
+    assignLessonStudentsSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const { lessonId, revision } = parsed.data;
+
+  const studentIds = [...parsed.data.studentIds].sort();
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      // Lock the authenticated teacher first.
+      await lockTeacher(transaction, teacher.id);
+
+      // Lock selected students in deterministic order.
+      for (const studentId of studentIds) {
+        await lockStudent(
+          transaction,
+          studentId,
+          teacher.id,
+          { requireActive: true },
+        );
+      }
+
+      // Lock the teacher-owned lesson.
+      const lesson = await lockLesson(
+        transaction,
+        lessonId,
+        teacher.id,
+      );
+
+      if (lesson.revision !== revision) {
+        reject(
+          "STALE_REVISION",
+          "The lesson changed. Refresh and try again.",
+        );
+      }
+
+      if (lesson.status !== "PUBLISHED") {
+        reject(
+          "INVALID_TRANSITION",
+          "Students can only be assigned to published lessons.",
+        );
+      }
+
+      assertFutureLesson({
+        start: lesson.startsAt,
+        end: lesson.endsAt,
+      });
+
+      await assertLessonAvailable(
+        transaction,
+        teacher.id,
+        lesson,
+      );
+
+      // Check available capacity.
+      const confirmedCount =
+        await transaction.lessonBooking.count({
+          where: {
+            lessonId: lesson.id,
+            status: "CONFIRMED",
+          },
+        });
+
+      if (
+        !hasRemainingCapacity(
+          lesson.kind,
+          lesson.capacity,
+          confirmedCount,
+        ) ||
+        confirmedCount + studentIds.length >
+          lesson.capacity
+      ) {
+        reject(
+          "FULL",
+          "There is not enough capacity for the selected students.",
+        );
+      }
+
+      const bookingIds: string[] = [];
+      const now = new Date();
+
+      for (const studentId of studentIds) {
+        await assertStudentHasNoConflict(
+          transaction,
+          studentId,
+          lesson,
+        );
+
+        const existing =
+          await transaction.lessonBooking.findUnique({
+            where: {
+              lessonId_studentId: {
+                lessonId: lesson.id,
+                studentId,
+              },
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        if (existing) {
+          const booking = await lockBooking(
+            transaction,
+            existing.id,
+            lesson.id,
+            studentId,
+          );
+
+          if (booking.status === "CONFIRMED") {
+            reject(
+              "ALREADY_EXISTS",
+              "A selected student already has a confirmed booking.",
+            );
+          }
+
+          if (
+            !canTransitionBookingStatus(
+              booking.status,
+              "CONFIRMED",
+              "TEACHER",
+            )
+          ) {
+            reject(
+              "INVALID_TRANSITION",
+              "An existing booking cannot be confirmed.",
+            );
+          }
+
+          const updated =
+            await transaction.lessonBooking.updateMany({
+              where: {
+                id: booking.id,
+                lessonId: lesson.id,
+                studentId,
+                status: "REQUESTED",
+              },
+              data: {
+                status: "CONFIRMED",
+                confirmedAt: now,
+              },
+            });
+
+          if (updated.count !== 1) {
+            reject(
+              "CONFLICT",
+              "A booking changed. Refresh and try again.",
+            );
+          }
+
+          bookingIds.push(booking.id);
+
+          continue;
+        }
+
+        // Teacher-initiated confirmed booking.
+        const booking =
+          await transaction.lessonBooking.create({
+            data: {
+              lessonId: lesson.id,
+              studentId,
+              status: "CONFIRMED",
+              confirmedAt: now,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        bookingIds.push(booking.id);
+      }
+
+      // Increment the lesson revision once for the batch.
+      const updatedLesson =
+        await transaction.lesson.updateMany({
+          where: {
+            id: lesson.id,
+            teacherId: teacher.id,
+            revision: lesson.revision,
+            status: "PUBLISHED",
+          },
+          data: {
+            revision: {
+              increment: 1,
+            },
+          },
+        });
+
+      if (updatedLesson.count !== 1) {
+        reject(
+          "STALE_REVISION",
+          "The lesson changed. Refresh and try again.",
+        );
+      }
+
+      return {
+        lessonId: lesson.id,
+        revision: lesson.revision + 1,
+        bookingIds,
+        confirmedCount:
+          confirmedCount + bookingIds.length,
+      };
+    }),
+  );
+}

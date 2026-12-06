@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -23,7 +25,8 @@ export default function SignInPage() {
       if (result.error) {
         setMessage(result.error.message ?? "Authentication failed.");
       } else {
-        setMessage("Signed in successfully!");
+        router.replace("/dashboard");
+        router.refresh();
       }
     } catch {
       setMessage("Something went wrong. Please try again.");

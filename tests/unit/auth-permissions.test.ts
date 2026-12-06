@@ -6,7 +6,6 @@ import { canAccessPermission } from "@/lib/auth-permissions";
 describe("canAccessPermission", () => {
   it.each([
     ["ADMIN", "teacher-workspace"],
-    ["ADMIN", "student-learning-space"],
     ["ADMIN", "administrative-functions"],
     ["TEACHER", "teacher-workspace"],
     ["STUDENT", "student-learning-space"],
@@ -18,6 +17,7 @@ describe("canAccessPermission", () => {
   );
 
   it.each([
+    ["ADMIN", "student-learning-space"],
     ["TEACHER", "student-learning-space"],
     ["TEACHER", "administrative-functions"],
     ["STUDENT", "teacher-workspace"],

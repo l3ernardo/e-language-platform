@@ -4,19 +4,30 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { LogoutButton } from "@/app/dashboard/logout-button";
 import { TeacherNavigation } from "@/app/teacher/components/teacher-navigation";
+import { usePathname } from "next/navigation";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
 
 export function TeacherWorkspaceShell({
   children,
   displayName,
+  isTeacher,
 }: {
   children: ReactNode;
   displayName: string;
+  isTeacher: boolean;
 }) {
+  const pathname = usePathname();
   const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const desktopOverviewLinkRef = useRef<HTMLAnchorElement>(null);
+  const pageTitle = pathname.startsWith("/teacher/calendar/availability")
+    ? "Availability settings"
+    : pathname.startsWith("/teacher/calendar")
+      ? "Calendar"
+      : pathname.startsWith("/teacher/students")
+        ? "Students"
+        : "Overview";
 
   const closeMobileNavigation = useCallback(() => {
     setIsMobileNavigationOpen(false);
@@ -54,6 +65,7 @@ export function TeacherWorkspaceShell({
       <TeacherNavigation
         desktopOverviewLinkRef={desktopOverviewLinkRef}
         isOpen={isMobileNavigationOpen}
+        isTeacher={isTeacher}
         onClose={closeMobileNavigation}
         onDialogClose={restoreNavigationFocus}
       />
@@ -77,7 +89,7 @@ export function TeacherWorkspaceShell({
               </span>
             </button>
             <h1 className="min-w-0 text-xl font-semibold tracking-tight">
-              Overview
+              {pageTitle}
             </h1>
           </div>
 

@@ -1,13 +1,28 @@
+
 import { z } from "zod";
 
 export const createStudentSchema = z.object({
-  name: z.string().trim().min(2, "Name must have at least 2 characters"),
+  name: z.string().trim().min(2).max(120),
 
-  email: z.email("Please provide a valid email address"),
+  email: z.union([
+    z.string().trim().toLowerCase().email().max(254),
+    z.literal(""),
+  ]).optional(),
 
-  age: z.number().int().positive().optional(),
+  phone: z.string().trim().max(40).optional(),
 });
 
-export type CreateStudentInput = z.infer<
-  typeof createStudentSchema
->;
+export const updateStudentSchema =
+  createStudentSchema.extend({
+    status: z.enum([
+      "ACTIVE",
+      "INACTIVE",
+      "ARCHIVED",
+    ]),
+  });
+
+export type CreateStudentInput =
+  z.infer<typeof createStudentSchema>;
+
+export type UpdateStudentInput =
+  z.infer<typeof updateStudentSchema>;

@@ -13,13 +13,56 @@ import {
   type Permission,
 } from "@/lib/auth-permissions";
 
-export async function getCurrentUser() {
+import { prisma } from "@/lib/prisma";
+
+export async function getCurrentUserState() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  return session?.user ?? null;
+  if (!session?.user) {
+    return { status: "unauthenticated" } as const;
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+    select: {
+      role: true,
+      banned: true,
+      banExpires: true,
+    },
+  });
+
+  if (!currentUser) {
+    return { status: "unauthenticated" } as const;
+  }
+
+  const suspended =
+    Boolean(currentUser.banned) &&
+    (!currentUser.banExpires ||
+      currentUser.banExpires >= new Date());
+
+  if (suspended) {
+    return { status: "suspended" } as const;
+  }
+
+  return {
+    status: "authenticated",
+    user: {
+      ...session.user,
+      role: currentUser.role,
+    },
+  } as const;
 }
+
+export async function getCurrentUser() {
+  const state = await getCurrentUserState();
+
+  return state.status === "authenticated" ? state.user : null;
+}
+
 
 export async function requireAuth() {
   const user = await getCurrentUser();
