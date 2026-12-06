@@ -20,6 +20,8 @@ model Student {
   teacher User? @relation("TeacherStudents", fields: [teacherId], references: [id], onDelete: Restrict)
   user    User? @relation("StudentAccount", fields: [userId], references: [id], onDelete: SetNull)
 
+  lessonBookings LessonBooking[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -52,9 +54,11 @@ model User {
   accounts   Account[]
   invitation Invitation?
 
-  students       Student[] @relation("TeacherStudents")
-  studentProfile Student?  @relation("StudentAccount")
+  students              Student[]                     @relation("TeacherStudents")
+  studentProfile        Student?                      @relation("StudentAccount")
   schedulingPreferences TeacherSchedulingPreferences?
+
+  lessons Lesson[] @relation("TeacherLessons")
 
   @@unique([email])
   @@map("user")
@@ -68,19 +72,19 @@ model TeacherSchedulingPreferences {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  teacher        User                        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacher         User                         @relation(fields: [teacherId], references: [id], onDelete: Restrict)
   weeklyIntervals WeeklyAvailabilityInterval[]
   dateOverrides   AvailabilityDateOverride[]
 }
 
 model WeeklyAvailabilityInterval {
-  id             String           @id @default(uuid())
-  preferencesId  String
-  dayOfWeek      AvailabilityWeekday
-  startMinute    Int
-  endMinute      Int
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id            String              @id @default(uuid())
+  preferencesId String
+  dayOfWeek     AvailabilityWeekday
+  startMinute   Int
+  endMinute     Int
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
 
   preferences TeacherSchedulingPreferences @relation(fields: [preferencesId], references: [id], onDelete: Cascade)
 
@@ -94,19 +98,19 @@ model AvailabilityDateOverride {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  preferences TeacherSchedulingPreferences          @relation(fields: [preferencesId], references: [id], onDelete: Cascade)
+  preferences TeacherSchedulingPreferences       @relation(fields: [preferencesId], references: [id], onDelete: Cascade)
   intervals   AvailabilityDateOverrideInterval[]
 
   @@unique([preferencesId, date])
 }
 
 model AvailabilityDateOverrideInterval {
-  id            String   @id @default(uuid())
-  overrideId    String
-  startMinute   Int
-  endMinute     Int
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id          String   @id @default(uuid())
+  overrideId  String
+  startMinute Int
+  endMinute   Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   override AvailabilityDateOverride @relation(fields: [overrideId], references: [id], onDelete: Cascade)
 
@@ -121,6 +125,74 @@ enum AvailabilityWeekday {
   FRIDAY
   SATURDAY
   SUNDAY
+}
+
+model Lesson {
+  id        String       @id @default(uuid())
+  teacherId String
+  title     String
+  kind      LessonKind
+  status    LessonStatus @default(DRAFT)
+  capacity  Int          @default(1)
+
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt   DateTime @db.Timestamptz(3)
+  timeZone String
+
+  revision Int @default(0)
+
+  cancelledAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teacher User @relation("TeacherLessons", fields: [teacherId], references: [id], onDelete: Restrict)
+
+  bookings LessonBooking[]
+
+  @@index([teacherId, startsAt])
+  @@index([teacherId, status, startsAt])
+}
+
+model LessonBooking {
+  id        String              @id @default(uuid())
+  lessonId  String
+  studentId String
+  status    LessonBookingStatus @default(REQUESTED)
+
+  requestedAt DateTime? @db.Timestamptz(3)
+  confirmedAt DateTime? @db.Timestamptz(3)
+  declinedAt  DateTime? @db.Timestamptz(3)
+  cancelledAt DateTime? @db.Timestamptz(3)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@unique([lessonId, studentId])
+  @@index([studentId, status])
+  @@index([lessonId, status])
+}
+
+enum LessonKind {
+  INDIVIDUAL
+  GROUP
+}
+
+enum LessonStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+}
+
+enum LessonBookingStatus {
+  REQUESTED
+  CONFIRMED
+  DECLINED
+  CANCELLED
 }
 
 model Session {
