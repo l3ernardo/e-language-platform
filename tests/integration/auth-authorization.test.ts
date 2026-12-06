@@ -1,22 +1,20 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  getCurrentUser,
-  requireAuth,
-  requireRole,
-  requirePermission,
-} from "@/lib/auth-authorization";
-
-
-
-const { getSessionMock, redirectMock } = vi.hoisted(() => ({
+const {
+  getSessionMock,
+  redirectMock,
+  findUniqueMock,
+} = vi.hoisted(() => ({
   getSessionMock: vi.fn(),
+  findUniqueMock: vi.fn(),
+
   redirectMock: vi.fn((path: string): never => {
     throw new Error(`NEXT_REDIRECT:${path}`);
   }),
 }));
 
+// Mock Better Auth
 vi.mock("@/lib/auth", () => ({
   auth: {
     api: {
@@ -25,57 +23,97 @@ vi.mock("@/lib/auth", () => ({
   },
 }));
 
+// Mock Prisma
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    user: {
+      findUnique: findUniqueMock,
+    },
+  },
+}));
+
+// Mock Next.js headers
 vi.mock("next/headers", () => ({
   headers: vi.fn().mockResolvedValue(new Headers()),
 }));
 
+// Mock Next.js redirects
 vi.mock("next/navigation", () => ({
   redirect: redirectMock,
 }));
 
+import {
+  getCurrentUser,
+  requireAuth,
+  requireRole,
+  requirePermission,
+} from "@/lib/auth-authorization";
 
-describe("auth-authorization", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+import type { UserRole } from "@/lib/auth-roles";
+
+// Shared authenticated user fixture
+function mockAuthenticatedUser(role: string) {
+  const user = {
+    id: "user-1",
+    email: "user@test.com",
+    role,
+  };
+
+  getSessionMock.mockResolvedValue({ user });
+
+  findUniqueMock.mockResolvedValue({
+    role,
+    banned: false,
+    banExpires: null,
   });
 
+  return user;
+}
+
+// Reset mocks before every test
+beforeEach(() => {
+  vi.clearAllMocks();
+
+  getSessionMock.mockReset();
+  findUniqueMock.mockReset();
+
+  getSessionMock.mockResolvedValue(null);
+  findUniqueMock.mockResolvedValue(null);
+});
+
+describe("auth-authorization", () => {
   describe("getCurrentUser", () => {
     it("returns the current user when a session exists", async () => {
-      const user = {
-        id: "user-1",
-        email: "teacher@test.com",
-        role: "TEACHER",
-      };
-
-      getSessionMock.mockResolvedValue({ user });
+      const user = mockAuthenticatedUser("TEACHER");
 
       await expect(getCurrentUser()).resolves.toEqual(user);
+
+      expect(getSessionMock).toHaveBeenCalled();
+
+      expect(findUniqueMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: user.id },
+        }),
+      );
     });
 
     it("returns null when no session exists", async () => {
-      getSessionMock.mockResolvedValue(null);
-
       await expect(getCurrentUser()).resolves.toBeNull();
+
+      expect(findUniqueMock).not.toHaveBeenCalled();
     });
   });
 
   describe("requireAuth", () => {
     it("returns the user when authenticated", async () => {
-      const user = {
-        id: "user-1",
-        email: "teacher@test.com",
-        role: "TEACHER",
-      };
-
-      getSessionMock.mockResolvedValue({ user });
+      const user = mockAuthenticatedUser("TEACHER");
 
       await expect(requireAuth()).resolves.toEqual(user);
+
       expect(redirectMock).not.toHaveBeenCalled();
     });
 
     it("redirects unauthenticated users to sign-in", async () => {
-      getSessionMock.mockResolvedValue(null);
-
       await expect(requireAuth()).rejects.toThrow(
         "NEXT_REDIRECT:/sign-in",
       );
@@ -84,26 +122,17 @@ describe("auth-authorization", () => {
 
   describe("requireRole", () => {
     it("allows a user with an authorized role", async () => {
-      const user = {
-        id: "user-1",
-        email: "teacher@test.com",
-        role: "TEACHER",
-      };
+      const user = mockAuthenticatedUser("TEACHER");
 
-      getSessionMock.mockResolvedValue({ user });
+      await expect(
+        requireRole("TEACHER"),
+      ).resolves.toEqual(user);
 
-      await expect(requireRole("TEACHER")).resolves.toEqual(user);
       expect(redirectMock).not.toHaveBeenCalled();
     });
 
     it("allows a user when their role is in the allowed roles array", async () => {
-      const user = {
-        id: "user-1",
-        email: "admin@test.com",
-        role: "ADMIN",
-      };
-
-      getSessionMock.mockResolvedValue({ user });
+      const user = mockAuthenticatedUser("ADMIN");
 
       await expect(
         requireRole(["ADMIN", "TEACHER"]),
@@ -111,27 +140,15 @@ describe("auth-authorization", () => {
     });
 
     it("redirects users with an unauthorized role", async () => {
-      getSessionMock.mockResolvedValue({
-        user: {
-          id: "user-1",
-          email: "student@test.com",
-          role: "STUDENT",
-        },
-      });
+      mockAuthenticatedUser("STUDENT");
 
-      await expect(requireRole("TEACHER")).rejects.toThrow(
-        "NEXT_REDIRECT:/unauthorized",
-      );
+      await expect(
+        requireRole("TEACHER"),
+      ).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
     });
 
     it("rejects users with an invalid role", async () => {
-      getSessionMock.mockResolvedValue({
-        user: {
-          id: "user-1",
-          email: "unknown@test.com",
-          role: "UNKNOWN",
-        },
-      });
+      mockAuthenticatedUser("UNKNOWN");
 
       await expect(
         requireRole(["ADMIN", "TEACHER", "STUDENT"]),
@@ -149,22 +166,16 @@ describe("auth-authorization", () => {
     ] as const)(
       "allows %s to access %s",
       async (role, permission) => {
-        const user = {
-          id: "user-1",
-          email: "user@test.com",
-          role,
-        };
-  
-        getSessionMock.mockResolvedValue({ user });
-  
+        const user = mockAuthenticatedUser(role);
+
         await expect(
           requirePermission(permission),
         ).resolves.toEqual(user);
-  
+
         expect(redirectMock).not.toHaveBeenCalled();
       },
     );
-  
+
     it.each([
       ["TEACHER", "student-learning-space"],
       ["TEACHER", "administrative-functions"],
@@ -173,36 +184,22 @@ describe("auth-authorization", () => {
     ] as const)(
       "denies %s access to %s",
       async (role, permission) => {
-        getSessionMock.mockResolvedValue({
-          user: {
-            id: "user-1",
-            email: "user@test.com",
-            role,
-          },
-        });
-  
+        mockAuthenticatedUser(role);
+
         await expect(
           requirePermission(permission),
         ).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
       },
     );
-  
+
     it("redirects unauthenticated users to sign-in", async () => {
-      getSessionMock.mockResolvedValue(null);
-  
       await expect(
         requirePermission("teacher-workspace"),
       ).rejects.toThrow("NEXT_REDIRECT:/sign-in");
     });
 
     it("redirects users with an unknown role to unauthorized", async () => {
-      getSessionMock.mockResolvedValue({
-        user: {
-          id: "user-1",
-          email: "unknown@test.com",
-          role: "UNKNOWN",
-        },
-      });
+      mockAuthenticatedUser("UNKNOWN");
 
       await expect(
         requirePermission("teacher-workspace"),
@@ -211,30 +208,107 @@ describe("auth-authorization", () => {
   });
 });
 
+describe("Workspace authorization", () => {
+  it.each([
+    ["ADMIN", "TEACHER"],
+    ["ADMIN", "STUDENT"],
+    ["ADMIN", "ADMIN"],
+    ["TEACHER", "TEACHER"],
+    ["STUDENT", "STUDENT"],
+  ] as const)(
+    "allows role %s to access the %s workspace",
+    async (userRole, requiredRole) => {
+      const user = mockAuthenticatedUser(userRole);
 
-it.each([
-  ["ADMIN", "TEACHER"],
-  ["ADMIN", "STUDENT"],
-  ["ADMIN", "ADMIN"],
-  ["TEACHER", "TEACHER"],
-  ["STUDENT", "STUDENT"],
-])(
-  "allows role %s to access the %s workspace",
-  async (userRole, requiredRole) => {
-    const user = {
-      id: "user-1",
-      email: "user@test.com",
-      role: userRole,
-    };
+      const allowedRoles: UserRole[] =
+        userRole === "ADMIN"
+          ? ["ADMIN", requiredRole]
+          : [requiredRole];
 
-    getSessionMock.mockResolvedValue({ user });
+      await expect(
+        requireRole(allowedRoles),
+      ).resolves.toEqual(user);
 
-    await expect(requireRole(
-      userRole === "ADMIN"
-        ? ["ADMIN", requiredRole as "TEACHER" | "STUDENT" | "ADMIN"]
-        : requiredRole as "TEACHER" | "STUDENT" | "ADMIN",
-    )).resolves.toEqual(user);
+      expect(redirectMock).not.toHaveBeenCalled();
+    },
+  );
+});
 
-    expect(redirectMock).not.toHaveBeenCalled();
-  },
-);
+describe("Database-backed authorization", () => {
+  it("rejects a session when the database user no longer exists", async () => {
+    mockAuthenticatedUser("TEACHER");
+
+    findUniqueMock.mockResolvedValue(null);
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+
+    expect(findUniqueMock).toHaveBeenCalled();
+  });
+
+  it("rejects an indefinitely suspended user", async () => {
+    mockAuthenticatedUser("TEACHER");
+
+    findUniqueMock.mockResolvedValue({
+      role: "TEACHER",
+      banned: true,
+      banExpires: null,
+    });
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+
+    expect(findUniqueMock).toHaveBeenCalled();
+
+    await expect(requireAuth()).rejects.toThrow(
+      "NEXT_REDIRECT:/sign-in",
+    );
+  });
+
+  it("rejects a temporarily suspended user", async () => {
+    mockAuthenticatedUser("TEACHER");
+
+    findUniqueMock.mockResolvedValue({
+      role: "TEACHER",
+      banned: true,
+      banExpires: new Date(Date.now() + 3600000),
+    });
+
+    await expect(getCurrentUser()).resolves.toBeNull();
+
+    expect(findUniqueMock).toHaveBeenCalled();
+  });
+
+  it("allows access after a temporary suspension expires", async () => {
+    const user = mockAuthenticatedUser("TEACHER");
+
+    findUniqueMock.mockResolvedValue({
+      role: "TEACHER",
+      banned: true,
+      banExpires: new Date(Date.now() - 3600000),
+    });
+
+    await expect(getCurrentUser()).resolves.toEqual(user);
+
+    expect(findUniqueMock).toHaveBeenCalled();
+  });
+
+  it("uses the current database role instead of a stale session role", async () => {
+    const user = mockAuthenticatedUser("ADMIN");
+
+    findUniqueMock.mockResolvedValue({
+      role: "STUDENT",
+      banned: false,
+      banExpires: null,
+    });
+
+    await expect(getCurrentUser()).resolves.toEqual({
+      ...user,
+      role: "STUDENT",
+    });
+
+    await expect(
+      requirePermission("administrative-functions"),
+    ).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+
+    expect(findUniqueMock).toHaveBeenCalled();
+  });
+});

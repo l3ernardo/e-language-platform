@@ -13,13 +13,48 @@ import {
   type Permission,
 } from "@/lib/auth-permissions";
 
+import { prisma } from "@/lib/prisma";
+
+
 export async function getCurrentUser() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  return session?.user ?? null;
+  if (!session?.user) {
+    return null;
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: {
+      id: session.user.id,
+    },
+    select: {
+      role: true,
+      banned: true,
+      banExpires: true,
+    },
+  });
+
+  if (!currentUser) {
+    return null;
+  }
+
+  const suspended =
+    Boolean(currentUser.banned) &&
+    (!currentUser.banExpires ||
+      currentUser.banExpires >= new Date());
+
+  if (suspended) {
+    return null;
+  }
+
+  return {
+    ...session.user,
+    role: currentUser.role,
+  };
 }
+
 
 export async function requireAuth() {
   const user = await getCurrentUser();

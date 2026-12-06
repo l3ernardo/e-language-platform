@@ -8,11 +8,10 @@ import {
   type AccountStatus,
 } from "@/lib/admin/account-status";
 
-import type {
-  ManagedUser,
-} from "@/lib/admin/user-management";
+import type { ManagedUser } from "@/lib/admin/user-management";
 
 import { InvitationButton } from "./invitation-button";
+import { AccountManagementButton } from "./account-management-button";
 
 const STATUS_STYLES: Record<AccountStatus, string> = {
   ACTIVE:
@@ -228,6 +227,7 @@ export function UsersTable({
                 key={user.id}
                 className="hover:bg-neutral-50 dark:hover:bg-neutral-800"
               >
+                {/* User */}
                 <td className="px-5 py-4">
                   <p className="font-medium">
                     {user.name}
@@ -237,12 +237,14 @@ export function UsersTable({
                   </p>
                 </td>
 
+                {/* Role */}
                 <td className="px-5 py-4">
                   <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium dark:bg-neutral-800">
                     {user.role}
                   </span>
                 </td>
 
+                {/* Status */}
                 <td className="px-5 py-4">
                   <span
                     className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
@@ -253,6 +255,7 @@ export function UsersTable({
                   </span>
                 </td>
 
+                {/* Created date */}
                 <td className="whitespace-nowrap px-5 py-4 text-neutral-500">
                   {new Date(user.createdAt).toLocaleDateString(
                     "en-GB",
@@ -260,17 +263,41 @@ export function UsersTable({
                   )}
                 </td>
 
+                {/* Account actions */}
                 <td className="px-5 py-4">
-                  {user.role === "TEACHER" &&
-                  user.status === "PENDING_ACTIVATION" ? (
-                    <InvitationButton userId={user.id} />
-                  ) : (
-                    <span className="text-xs text-neutral-500">
-                      {user.hasCredential
-                        ? "Credential configured"
-                        : "—"}
-                    </span>
-                  )}
+                  <div className="space-y-3">
+
+                    {/* Invitation management */}
+                    {user.role === "TEACHER" &&
+                    user.status === "PENDING_ACTIVATION" ? (
+                      <InvitationButton userId={user.id} />
+                    ) : (
+                      <span className="text-xs text-neutral-500">
+                        {user.hasCredential
+                          ? "Credential configured"
+                          : "No credential configured"}
+                      </span>
+                    )}
+
+                    {/* Suspension and reactivation */}
+                    {(user.role === "TEACHER" ||
+                      user.role === "STUDENT") && (
+                      <AccountManagementButton
+                        userId={user.id}
+                        suspended={
+                          user.status === "SUSPENDED"
+                        }
+                      />
+                    )}
+
+                    {/* Protected administrator account */}
+                    {user.role === "ADMIN" && (
+                      <p className="text-xs text-neutral-500">
+                        Protected account
+                      </p>
+                    )}
+
+                  </div>
                 </td>
               </tr>
             ))}

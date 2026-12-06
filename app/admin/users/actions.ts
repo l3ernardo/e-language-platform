@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 
 import { createTeacher } from "@/lib/admin/user-provisioning";
 
+import { manageAccount } from "@/lib/admin/account-management";
+
 export type CreateTeacherState = {
   message: string;
 };
@@ -32,13 +34,10 @@ export async function createTeacherAction(
   redirect("/admin/users");
 }
 
-
-
 export type InvitationState = {
   url: string;
   message: string;
 };
-
 
 export async function generateInvitationAction(
   _previousState: InvitationState,
@@ -76,5 +75,27 @@ export async function generateInvitationAction(
       message: "Unable to generate invitation.",
     };
   }
+}
+
+
+export type AccountManagementState = {
+  success: boolean;
+  message: string;
+};
+
+export async function manageAccountAction(
+  _previousState: AccountManagementState,
+  formData: FormData,
+): Promise<AccountManagementState> {
+  const result = await manageAccount({
+    userId: formData.get("userId"),
+    operation: formData.get("operation"),
+  });
+
+  if (result.success) {
+    revalidatePath("/admin/users");
+  }
+
+  return result;
 }
 
