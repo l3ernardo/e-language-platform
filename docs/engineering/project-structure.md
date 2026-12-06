@@ -29,43 +29,32 @@ Follow these principles:
 6. Avoid creating empty folders for hypothetical future functionality.
 7. Prefer simple organization over excessive abstraction.
 
-## 3. Intended Directory Structure
+## 3. Current Application and Engineering Structure
 
-The following structure represents the intended direction. It should evolve incrementally as actual implementation needs arise.
+The following selected tree reflects the current application routes and
+maintained engineering areas. Generated Prisma Client files are omitted;
+they live under `app/generated/prisma/` and must not be edited manually.
 
 ```text
 e-language-platform/
 │
 ├── app/
-│   ├── (auth)/
-│   │   └── sign-in/
-│   │       └── page.tsx
-│   │
-│   ├── (dashboard)/
-│   │   └── dashboard/
-│   │       ├── page.tsx
-│   │       └── components/
-│   │
-│   ├── unauthorized/
-│   │   └── page.tsx
-│   │
 │   ├── api/
-│   │   ├── auth/
-│   │   └── students/
-│   │
+│   │   ├── auth/[...all]/route.ts
+│   │   └── students/route.ts
+│   ├── dashboard/
+│   │   ├── logout-button.tsx
+│   │   └── page.tsx
+│   ├── sign-in/page.tsx
+│   ├── teacher/
+│   │   ├── components/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── teacher-workspace-access.ts
+│   ├── unauthorized/page.tsx
+│   ├── globals.css
 │   ├── layout.tsx
-│   └── page.tsx
-│
-├── components/
-│   ├── ui/
-│   ├── layout/
-│   └── shared/
-│
-├── features/
-│   ├── authentication/
-│   ├── students/
-│   ├── lessons/
-│   └── learning-materials/
+│   └── favicon.ico
 │
 ├── lib/
 │   ├── auth.ts
@@ -76,8 +65,7 @@ e-language-platform/
 │
 ├── tests/
 │   ├── unit/
-│   ├── integration/
-│   └── e2e/
+│   └── integration/
 │
 ├── prisma/
 │   ├── schema.prisma
@@ -93,7 +81,9 @@ e-language-platform/
 └── README.md
 ```
 
-Directories such as `features/lessons`, `features/learning-materials`, and `tests/e2e` are examples of future organization. Create them only when implementation requires them.
+There are no top-level `components/` or `features/` directories yet. Add
+feature-specific organization or browser end-to-end tests only when an
+approved implementation requires them.
 
 ## 4. Application Routes — `app/`
 
@@ -129,21 +119,9 @@ on the server and only the display name is passed to the shell.
 
 ### Route Groups
 
-Use Next.js route groups to organize related routes without changing their public URLs.
-
-Examples:
-
-- `(auth)` for authentication-related pages.
-- `(dashboard)` for authenticated application experiences.
-
-Route groups use parentheses and do not appear in the URL.
-
-For example:
-
-- `app/(auth)/sign-in/page.tsx` maps to `/sign-in`.
-- `app/(dashboard)/dashboard/page.tsx` maps to `/dashboard`.
-
-Do not create duplicate routes with the same resulting URL.
+The current routes are not organized into route groups. Route groups may be
+introduced later to organize related routes without changing their public
+URLs. If introduced, avoid duplicate routes with the same resulting URL.
 
 ### API Routes
 
