@@ -84,24 +84,29 @@ End-to-end testing can be introduced as the application develops.
 
 Do not introduce a browser automation framework before the first workflows justify it.
 
-## 4. Proposed Testing Tools
+## 4. Testing Tools
 
-The following tools are proposed for the project.
+The project currently uses Vitest for unit and mocked authorization helper
+tests.
 
-| Purpose | Proposed tool | Status |
+| Purpose | Tool | Status |
 |---|---|---|
-| Unit testing | Vitest | To be evaluated and adopted |
-| Integration testing | Vitest | To be evaluated and adopted |
-| React component testing | React Testing Library | As needed |
-| Browser end-to-end testing | Playwright | Future consideration |
-| Static analysis | ESLint | Existing project tooling |
-| Type checking | TypeScript compiler | Existing project tooling |
-| Production build validation | Next.js build | Existing project tooling |
-| Database schema validation | Prisma CLI | Existing project tooling |
+| Unit testing | Vitest | In use; run with `npm test` |
+| Authorization helper testing | Vitest | In use with mocked session and redirect boundaries |
+| Database-backed authentication testing | Vitest with dedicated PostgreSQL | Deferred; required before external production release |
+| React component testing | React Testing Library | Not currently installed; consider only if needed |
+| Browser end-to-end testing | Playwright | Future consideration; not currently installed |
+| Static analysis | ESLint | In use |
+| Type checking | TypeScript compiler | In use |
+| Production build validation | Next.js build | In use |
+| Database schema validation | Prisma CLI | Available |
 
-Do not assume a proposed testing dependency is installed until the package configuration confirms it.
+Do not assume a proposed testing dependency is installed until the package
+configuration confirms it.
 
-Before adopting a new tool, verify compatibility with the current Next.js, TypeScript, and Node.js versions.
+No new testing dependencies are authorized by this strategy. Before adopting
+another tool, verify compatibility with the current Next.js, TypeScript, and
+Node.js versions.
 
 ## 5. Test Organization
 
@@ -123,7 +128,17 @@ tests/
     └── teacher-workspace/
 ```
 
-This is a proposed structure. Create directories as tests are introduced.
+The current test files are:
+
+- `tests/unit/auth-roles.test.ts`
+- `tests/unit/auth-permissions.test.ts`
+- `tests/unit/auth-config.test.ts`
+- `tests/integration/auth-authorization.test.ts`
+
+The authorization test mocks session retrieval and redirects. It validates
+the helper's policy decisions, but it does not exercise Better Auth with
+Prisma or a real HTTP request. Keep any future database-backed runtime suite
+opt-in so the ordinary `npm test` command does not require a database.
 
 Test files should have descriptive names ending in:
 
@@ -156,9 +171,10 @@ For `lib/auth-roles.ts`, validate:
 | Number | Invalid |
 | Object | Invalid |
 
-### 6.2 Authorization Integration Tests
+### 6.2 Authorization Helper Tests
 
-For `lib/auth-authorization.ts`, validate:
+The existing tests for `lib/auth-authorization.ts` mock the session and
+Next.js redirect boundaries. They validate:
 
 | Scenario | Expected behavior |
 |---|---|
@@ -190,6 +206,21 @@ Separate tests should validate the integration with the actual authentication an
 
 Do not expose test-only routes in the production application.
 
+The project owner has deferred a dedicated test database and real session
+lifecycle integration tests. These cases are **pending, not passed**, and
+remain technical debt before external production release:
+
+- Expired and invalid sessions are rejected.
+- A signed-out session remains unusable when its previous cookie is replayed.
+- Protected routes reject requests after sign-out.
+- Authenticated requests for two users remain isolated.
+- ADMIN and TEACHER access and STUDENT denial are verified through the
+  running protected route.
+- A direct public sign-up request is rejected and creates no account.
+
+Do not use the development or production database to run these tests. They
+require an explicitly isolated, dedicated test database.
+
 ### 6.4 Security Considerations
 
 Tests must verify that:
@@ -215,9 +246,14 @@ Use transactions or explicit cleanup strategies where appropriate.
 
 Do not assume that a unit test validates database constraints or transaction behavior.
 
+The current project does not have a dedicated authentication test database
+configured. Do not fall back to the application `.env` database for
+integration tests. Provision an isolated test database and obtain approval
+before any schema setup or migration is run against it.
+
 ## 8. Validation Before Completion
 
-The current project already uses the following validation commands:
+The current project uses the following validation commands:
 
 ```bash
 npx tsc --noEmit
@@ -228,9 +264,7 @@ npx prisma validate
 
 Run the commands relevant to the change.
 
-Once a test runner is adopted, add the corresponding test command to the project scripts.
-
-The intended validation workflow will include:
+The standard validation workflow is:
 
 ```bash
 npm test
@@ -238,8 +272,6 @@ npx tsc --noEmit
 npm run lint
 npm run build
 ```
-
-The exact test command must match the configured package scripts.
 
 For database-related changes, also validate the Prisma schema and migration state as appropriate.
 
@@ -281,7 +313,7 @@ The implementation report must identify the commands executed and their actual r
 
 The testing strategy should evolve with the product.
 
-Initially, prioritize:
+Continue prioritizing:
 
 1. Authentication and authorization.
 2. Database operations.
@@ -289,6 +321,8 @@ Initially, prioritize:
 4. Student management.
 5. Teacher workflows.
 
-Introduce component and end-to-end testing as meaningful user workflows become available.
+Introduce component and end-to-end testing only as meaningful user workflows
+justify them. The real-session security scenarios listed above are a release
+gate even though their implementation has been deferred.
 
 The objective is to build confidence in the platform without creating an unnecessarily complex testing infrastructure.

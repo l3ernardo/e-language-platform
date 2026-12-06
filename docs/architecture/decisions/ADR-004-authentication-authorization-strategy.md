@@ -24,9 +24,16 @@ The teacher will create or invite student accounts. The implementation must ensu
 
 The precise invitation delivery mechanism and email service provider are implementation details to be selected separately. This ADR does not choose an email delivery vendor.
 4. Roles and authorization ownership
-The application will initially support these roles:
-- Teacher
-- Student
+The application role set for the initial platform includes:
+- `ADMIN` — platform-level administrative access.
+- `TEACHER` — teacher workspace and teacher-authorized operations.
+- `STUDENT` — student learning-space access.
+
+Permissions are explicit. `ADMIN` does not implicitly inherit `TEACHER`
+permissions; each workspace permission must be granted by the application's
+authorization policy. In the current Teacher Workspace policy, `ADMIN` and
+`TEACHER` are allowed and `STUDENT` is denied.
+
 The application owns role assignment and authorization decisions. Roles must be assigned and changed through trusted server-side application logic; they must not be accepted from client-controlled input.
 
 Authorization checks must be performed on the server for protected pages, server actions, API endpoints, and access to protected learning data. Hiding a user interface element is not an authorization control.

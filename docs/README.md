@@ -61,6 +61,8 @@ These files do not carry a status line. They are working guidance. They do not r
 
 ## Project
 
-No separate project-delivery documents have been written.
+| Document | Status in the file |
+| --- | --- |
+| [Task 004 milestone handoff](engineering/task-004-milestone-handoff.md) | Records the Teacher Workspace implementation inventory, validation evidence, unresolved acceptance work, and Task 005 readiness. |
 
 Delivery rules and the Research, Plan, Implement cycle are in the root [README.md](../README.md). Possible product evolution phases in that README are directional. Implementation phases in the architecture baseline are a planning proposal and are not an approved roadmap.
