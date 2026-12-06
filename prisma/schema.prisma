@@ -8,42 +8,65 @@ datasource db {
 }
 
 model Student {
-  id        String   @id @default(uuid())
-  name      String
+  id     String        @id @default(uuid())
+  name   String
+  email  String?
+  phone  String?
+  status StudentStatus @default(ACTIVE)
+
+  teacherId String?
+  userId    String? @unique
+
+  teacher User? @relation("TeacherStudents", fields: [teacherId], references: [id], onDelete: Restrict)
+  user    User? @relation("StudentAccount", fields: [userId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([teacherId])
+  @@index([teacherId, status])
+}
+
+enum StudentStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
 }
 
 model User {
-  id            String      @id
+  id            String  @id
   name          String
   email         String
-  emailVerified Boolean     @default(false)
+  emailVerified Boolean @default(false)
   image         String?
-  role          String      @default("STUDENT")
-  banned        Boolean?    @default(false)
-  banReason     String?
-  banExpires    DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  invitation    Invitation?
+  role          String  @default("STUDENT")
+
+  banned     Boolean?  @default(false)
+  banReason  String?
+  banExpires DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions   Session[]
+  accounts   Account[]
+  invitation Invitation?
+
+  students       Student[] @relation("TeacherStudents")
+  studentProfile Student?  @relation("StudentAccount")
 
   @@unique([email])
   @@map("user")
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ipAddress String?
-  userAgent String?
-
-  // Admin plugin field — NEW
+  id             String   @id
+  expiresAt      DateTime
+  token          String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
   impersonatedBy String?
 
   userId String
