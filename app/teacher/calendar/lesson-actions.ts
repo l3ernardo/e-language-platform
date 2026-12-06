@@ -1,0 +1,129 @@
+
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { Temporal } from "temporal-polyfill";
+
+import {
+  createLesson,
+  publishLesson,
+  confirmLessonBooking,
+  declineLessonBooking,
+} from "@/lib/booking/booking-service";
+
+import {
+  getTeacherLessons,
+} from "@/lib/booking/lesson-queries";
+
+import {
+  mapLessonsToCalendarEvents,
+} from "@/lib/booking/lesson-calendar-events";
+
+import {
+  getAvailabilityCalendarData,
+} from "@/lib/scheduling/availability-service";
+
+import type {
+  VisibleCalendarRange,
+} from "@/components/calendar/workspace-calendar";
+
+export async function loadTeacherCalendarLessons(
+  input: unknown,
+) {
+  return getTeacherLessons(input);
+}
+
+export async function loadTeachingCalendarRange(
+  input: VisibleCalendarRange,
+) {
+  const availability =
+    await getAvailabilityCalendarData(input);
+
+  if (!availability.timeZone) {
+    return {
+      timeZone: null,
+      events: [],
+    };
+  }
+
+  const timeZone = availability.timeZone;
+
+  const startsAt = Temporal.PlainDate.from(
+    input.fromDate,
+  )
+    .toZonedDateTime(timeZone)
+    .toInstant()
+    .toString();
+
+  const endsAt = Temporal.PlainDate.from(
+    input.toDateExclusive,
+  )
+    .toZonedDateTime(timeZone)
+    .toInstant()
+    .toString();
+
+  const lessons = await getTeacherLessons({
+    start: startsAt,
+    end: endsAt,
+  });
+
+  return {
+    timeZone,
+    events: [
+      ...availability.events,
+      ...mapLessonsToCalendarEvents(lessons),
+    ],
+  };
+}
+
+export async function createTeacherLesson(
+  input: unknown,
+) {
+  const result = await createLesson(input);
+
+  if (result.success) {
+    revalidatePath("/teacher/calendar");
+  }
+
+  return result;
+}
+
+export async function publishTeacherLesson(
+  input: unknown,
+) {
+  const result = await publishLesson(input);
+
+  if (result.success) {
+    revalidatePath("/teacher/calendar");
+
+    revalidatePath(
+      `/teacher/calendar/lessons/${result.data.lessonId}`,
+    );
+  }
+
+  return result;
+}
+
+export async function confirmTeacherBooking(
+  input: unknown,
+) {
+  const result = await confirmLessonBooking(input);
+
+  if (result.success) {
+    revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}
+
+export async function declineTeacherBooking(
+  input: unknown,
+) {
+  const result = await declineLessonBooking(input);
+
+  if (result.success) {
+    revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}

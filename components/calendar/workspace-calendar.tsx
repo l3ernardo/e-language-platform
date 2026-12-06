@@ -1,3 +1,4 @@
+
 "use client";
 
 import FullCalendar from "@fullcalendar/react";
@@ -26,18 +27,24 @@ export type VisibleCalendarRange = {
   toDateExclusive: string;
 };
 
+type WorkspaceCalendarProps = {
+  events: WorkspaceCalendarEvent[];
+  timeZone: string;
+  onVisibleRangeChange: (
+    range: VisibleCalendarRange,
+  ) => void;
+  onLessonClick?: (lessonId: string) => void;
+};
+
 export function WorkspaceCalendar({
   events,
   timeZone,
   onVisibleRangeChange,
-}: {
-  events: WorkspaceCalendarEvent[];
-  timeZone: string;
-  onVisibleRangeChange: (range: VisibleCalendarRange) => void;
-}) {
+  onLessonClick,
+}: WorkspaceCalendarProps) {
   return (
     <div
-      aria-label="Availability calendar"
+      aria-label="Teaching calendar"
       className={styles.calendar}
       role="region"
     >
@@ -52,6 +59,17 @@ export function WorkspaceCalendar({
         editable={false}
         eventDisplay="block"
         events={events}
+        eventClick={({ event }) => {
+          const { eventType, lessonId } =
+            event.extendedProps;
+
+          if (
+            eventType === "lesson" &&
+            typeof lessonId === "string"
+          ) {
+            onLessonClick?.(lessonId);
+          }
+        }}
         headerToolbar={{
           left: "prev,next today",
           center: "title",
@@ -59,7 +77,11 @@ export function WorkspaceCalendar({
         }}
         height="auto"
         initialView="timeGridWeek"
-        plugins={[dayGridPlugin, timeGridPlugin, listPlugin]}
+        plugins={[
+          dayGridPlugin,
+          timeGridPlugin,
+          listPlugin,
+        ]}
         slotMaxTime="24:00:00"
         slotMinTime="00:00:00"
         timeZone={timeZone}

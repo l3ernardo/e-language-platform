@@ -1,0 +1,203 @@
+
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { getTeacherLessonDetails } from "@/lib/booking/lesson-queries";
+import { LessonControls } from "./lesson-controls";
+
+type LessonPageProps = {
+  params: Promise<{
+    lessonId: string;
+  }>;
+};
+
+const statusLabels = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  CANCELLED: "Cancelled",
+  COMPLETED: "Completed",
+};
+
+function formatLessonDate(
+  value: string,
+  timeZone: string,
+) {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "full",
+    timeStyle: "short",
+    timeZone,
+  }).format(new Date(value));
+}
+
+async function LessonDetailsContent({
+  params,
+}: LessonPageProps) {
+  const { lessonId } = await params;
+
+  const lesson = await getTeacherLessonDetails(lessonId);
+
+  if (!lesson) {
+    notFound();
+  }
+
+  const confirmedCount = lesson.bookings.filter(
+    (booking) => booking.status === "CONFIRMED",
+  ).length;
+
+  const duration =
+    (new Date(lesson.endsAt).getTime() -
+      new Date(lesson.startsAt).getTime()) /
+    60_000;
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <Link
+        href="/teacher/calendar"
+        className="text-sm text-neutral-500 hover:underline"
+      >
+        ← Back to calendar
+      </Link>
+
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {lesson.title}
+          </h2>
+
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            {lesson.kind === "INDIVIDUAL"
+              ? "Individual lesson"
+              : "Group lesson"}
+          </p>
+        </div>
+
+        <span className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium dark:border-neutral-700">
+          {statusLabels[lesson.status]}
+        </span>
+      </header>
+
+      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+        <h3 className="text-lg font-semibold">
+          Lesson information
+        </h3>
+
+        <dl className="grid gap-5 sm:grid-cols-2">
+          <div className="space-y-1">
+            <dt className="text-sm text-neutral-500">
+              Starts
+            </dt>
+            <dd className="text-sm font-medium">
+              {formatLessonDate(
+                lesson.startsAt,
+                lesson.timeZone,
+              )}
+            </dd>
+          </div>
+
+          <div className="space-y-1">
+            <dt className="text-sm text-neutral-500">
+              Ends
+            </dt>
+            <dd className="text-sm font-medium">
+              {formatLessonDate(
+                lesson.endsAt,
+                lesson.timeZone,
+              )}
+            </dd>
+          </div>
+
+          <div className="space-y-1">
+            <dt className="text-sm text-neutral-500">
+              Duration
+            </dt>
+            <dd className="text-sm font-medium">
+              {duration} minutes
+            </dd>
+          </div>
+
+          <div className="space-y-1">
+            <dt className="text-sm text-neutral-500">
+              Time zone
+            </dt>
+            <dd className="text-sm font-medium">
+              {lesson.timeZone}
+            </dd>
+          </div>
+
+          <div className="space-y-1">
+            <dt className="text-sm text-neutral-500">
+              Capacity
+            </dt>
+            <dd className="text-sm font-medium">
+              {confirmedCount} / {lesson.capacity} confirmed
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+        <h3 className="text-lg font-semibold">
+          Participants
+        </h3>
+
+        {lesson.bookings.length === 0 ? (
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            No student bookings yet.
+          </p>
+        ) : (
+          <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+            {lesson.bookings.map((booking) => (
+              <li
+                key={booking.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
+                <div>
+                  <p className="text-sm font-medium">
+                    {booking.student.name}
+                  </p>
+
+                  {booking.student.email && (
+                    <p className="text-xs text-neutral-500">
+                      {booking.student.email}
+                    </p>
+                  )}
+                </div>
+
+                <span className="text-sm text-neutral-600 dark:text-neutral-400">
+                  {booking.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <LessonControls
+        key={`${lesson.id}:${lesson.revision}`}
+        lessonId={lesson.id}
+        revision={lesson.revision}
+        status={lesson.status}
+      />
+    </div>
+  );
+}
+
+export default function LessonDetailsPage(
+  props: LessonPageProps,
+) {
+  return (
+    <Suspense
+      fallback={
+        <div
+          role="status"
+          className="p-6 text-sm text-neutral-500"
+        >
+          Loading lesson...
+        </div>
+      }
+    >
+      <LessonDetailsContent {...props} />
+    </Suspense>
+  );
+}
