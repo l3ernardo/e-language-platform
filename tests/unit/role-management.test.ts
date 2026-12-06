@@ -125,34 +125,41 @@ describe("Controlled role management", () => {
     expect(transactionMock).not.toHaveBeenCalled();
   });
 
-  it("enforces account eligibility in the database update", async () => {
-    await changeUserRole({
-      userId: "user-1",
-      role: "STUDENT",
-    });
-
-    expect(updateManyMock).toHaveBeenCalledWith({
-      where: {
-        id: "user-1",
-        role: {
-          in: ["TEACHER", "STUDENT"],
-          not: "STUDENT",
-        },
-        OR: [
-          { banned: false },
-          { banned: null },
-        ],
-        accounts: {
-          none: {
-            providerId: "credential",
-          },
-        },
-      },
-      data: {
-        role: "STUDENT",
-      },
-    });
+it("enforces account eligibility in the database update", async () => {
+  await changeUserRole({
+    userId: "user-1",
+    role: "STUDENT",
   });
+
+  expect(updateManyMock).toHaveBeenCalledWith({
+    where: {
+      id: "user-1",
+      role: {
+        in: ["TEACHER", "STUDENT"],
+        not: "STUDENT",
+      },
+      OR: [
+        { banned: false },
+        { banned: null },
+      ],
+      accounts: {
+        none: {
+          providerId: "credential",
+        },
+      },
+      studentProfile: {
+        is: null,
+      },
+      students: {
+        none: {},
+      },
+    },
+    data: {
+      role: "STUDENT",
+    },
+  });
+});
+
 
   it("rejects an ineligible account", async () => {
     updateManyMock.mockResolvedValue({

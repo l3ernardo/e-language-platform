@@ -6,6 +6,10 @@ import { notFound } from "next/navigation";
 import { getStudent } from "@/lib/students/student-management";
 import { StudentForm } from "../student-form";
 
+import { ProvisionAccountButton } from "../provision-account-button";
+
+import { StudentInvitationButton } from "../student-invitation-button";
+
 type PageProps = {
   params: Promise<{
     studentId: string;
@@ -75,22 +79,73 @@ async function StudentProfileContent({
           </dl>
         </section>
 
-        <section className="rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
-          <h2 className="text-sm font-medium">
-            Platform account
-          </h2>
 
-          <p className="mt-4 text-sm text-neutral-500">
-            {student.userId
-              ? "Platform account linked."
-              : "No platform account has been configured."}
-          </p>
 
-          <p className="mt-2 text-xs text-neutral-500">
-            Account invitation and activation will be
-            available in a future increment.
-          </p>
-        </section>
+<section className="rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
+  <h2 className="text-sm font-medium">
+    Platform account
+  </h2>
+
+  {!student.userId ? (
+    <div className="mt-4 space-y-3">
+      <p className="text-sm text-neutral-500">
+        No platform account has been configured.
+      </p>
+
+      {student.status !== "ACTIVE" ? (
+        <p className="text-xs text-neutral-500">
+          Only active students can receive a platform account.
+        </p>
+      ) : !student.email ? (
+        <p className="text-xs text-amber-600">
+          Add and save a valid email address first.
+        </p>
+      ) : (
+        <ProvisionAccountButton
+          studentId={student.id}
+        />
+      )}
+    </div>
+  ) : !student.user ||
+      student.user.role !== "STUDENT" ? (
+    <p className="mt-4 text-sm text-red-600">
+      Invalid account relationship. Contact an administrator.
+    </p>
+  ) : student.user.banned ? (
+    <p className="mt-4 text-sm font-medium text-red-600">
+      Account suspended
+    </p>
+  ) : student.user.accounts.length > 0 ? (
+    <div className="mt-4 space-y-2">
+      <p className="text-sm font-medium text-green-600 dark:text-green-400">
+        Account activated
+      </p>
+
+      <p className="text-xs text-neutral-500">
+        The student has configured their login credentials.
+      </p>
+    </div>
+  ) : (
+    <div className="mt-4 space-y-3">
+      <p className="text-sm font-medium text-amber-600">
+        Pending activation
+      </p>
+
+      {student.status === "ACTIVE" ? (
+        <StudentInvitationButton
+          studentId={student.id}
+        />
+      ) : (
+        <p className="text-xs text-neutral-500">
+          Restore active academic status before
+          generating an invitation.
+        </p>
+      )}
+    </div>
+  )}
+</section>
+
+
       </div>
 
       <section className="space-y-4">

@@ -8,6 +8,7 @@ import {
 
 import { requireTeacher } from "./require-teacher";
 
+
 const studentSelect = {
   id: true,
   name: true,
@@ -17,7 +18,24 @@ const studentSelect = {
   userId: true,
   createdAt: true,
   updatedAt: true,
+
+  user: {
+    select: {
+      role: true,
+      banned: true,
+      banExpires: true,
+      accounts: {
+        where: {
+          providerId: "credential",
+        },
+        select: {
+          id: true,
+        },
+      },
+    },
+  },
 } as const;
+
 
 export async function getStudents() {
   const teacher = await requireTeacher();
@@ -70,6 +88,7 @@ export async function createStudent(input: unknown) {
         status: "ACTIVE",
       },
       select: studentSelect,
+      
     });
 
     return {

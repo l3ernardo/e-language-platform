@@ -1,5 +1,6 @@
 
 import { createHash, randomBytes } from "node:crypto";
+
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin/require-admin";
 
@@ -24,35 +25,6 @@ export async function generateTeacherInvitation(
 
   const invitationUrl = new URL("/activate", baseUrl);
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      role: true,
-      banned: true,
-      accounts: {
-        where: {
-          providerId: "credential",
-        },
-        select: {
-          id: true,
-        },
-      },
-    },
-  });
-
-  if (!user || user.role !== "TEACHER") {
-    throw new Error("Invalid teacher account.");
-  }
-
-  if (user.banned) {
-    throw new Error("Account is suspended.");
-  }
-
-  if (user.accounts.length > 0) {
-    throw new Error("Account is already activated.");
-  }
-
   const token = randomBytes(32).toString("hex");
   const tokenHash = hashInvitationToken(token);
 
@@ -61,6 +33,57 @@ export async function generateTeacherInvitation(
   );
 
   await prisma.$transaction(async (tx) => {
+    // Use the same locking order as account activation.
+    const lockedUsers = await tx.$queryRaw<
+      { id: string }[]
+    >`
+      SELECT "id"
+      FROM "user"
+      WHERE "id" = ${userId}
+      FOR UPDATE
+    `;
+
+    if (lockedUsers.length !== 1) {
+      throw new Error("Invalid teacher account.");
+    }
+
+    const user = await tx.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        role: true,
+        banned: true,
+        banExpires: true,
+        accounts: {
+          where: {
+            providerId: "credential",
+          },
+          select: {
+            id: true,
+          },
+        },
+      },
+    });
+
+    if (!user || user.role !== "TEACHER") {
+      throw new Error("Invalid teacher account.");
+    }
+
+    const suspended =
+      Boolean(user.banned) &&
+      (!user.banExpires ||
+        user.banExpires >= new Date());
+
+    if (suspended) {
+      throw new Error("Account is suspended.");
+    }
+
+    if (user.accounts.length > 0) {
+      throw new Error("Account is already activated.");
+    }
+
     await tx.invitation.upsert({
       where: {
         userId: user.id,
@@ -76,18 +99,6 @@ export async function generateTeacherInvitation(
         expiresAt,
       },
     });
-
-    const credential = await tx.account.findFirst({
-      where: {
-        userId: user.id,
-        providerId: "credential",
-      },
-      select: { id: true },
-    });
-
-    if (credential) {
-      throw new Error("Account is already activated.");
-    }
   });
 
   invitationUrl.searchParams.set("token", token);

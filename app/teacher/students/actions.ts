@@ -9,10 +9,14 @@ import {
   updateStudent,
 } from "@/lib/students/student-management";
 
+import { provisionStudentAccount } from "@/lib/students/student-provisioning";
+
 export type StudentFormState = {
   success: boolean;
   message: string;
 };
+
+import { generateStudentInvitation } from "@/lib/invitations/student-invitation-service";
 
 export async function createStudentAction(
   _previousState: StudentFormState,
@@ -64,4 +68,61 @@ export async function updateStudentAction(
     success: true,
     message: "Student profile updated successfully.",
   };
+}
+
+
+export async function provisionStudentAccountAction(
+  _previousState: StudentFormState,
+  formData: FormData,
+): Promise<StudentFormState> {
+  const studentId = formData.get("studentId");
+
+  if (typeof studentId !== "string" || !studentId) {
+    return {
+      success: false,
+      message: "Invalid student identifier.",
+    };
+  }
+
+  const result = await provisionStudentAccount(studentId);
+
+  if (result.success) {
+    revalidatePath("/teacher/students");
+    revalidatePath(`/teacher/students/${studentId}`);
+    revalidatePath("/admin/users");
+  }
+
+  return result;
+}
+
+
+export type StudentInvitationState = {
+  success: boolean;
+  message: string;
+  url?: string;
+  expiresAt?: string;
+};
+
+export async function generateStudentInvitationAction(
+  _previousState: StudentInvitationState,
+  formData: FormData,
+): Promise<StudentInvitationState> {
+  const studentId = formData.get("studentId");
+
+  if (typeof studentId !== "string" || !studentId) {
+    return {
+      success: false,
+      message: "Invalid student identifier.",
+    };
+  }
+
+  const result = await generateStudentInvitation(
+    studentId,
+  );
+
+  if (result.success) {
+    revalidatePath(`/teacher/students/${studentId}`);
+  }
+
+  return result;
 }

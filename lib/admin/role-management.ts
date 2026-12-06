@@ -31,43 +31,62 @@ export async function changeUserRole(input: unknown) {
   }
 
   try {
-    await prisma.$transaction(async (tx) => {
-      const updated = await tx.user.updateMany({
-        where: {
-          id: userId,
-          role: {
-            in: ["TEACHER", "STUDENT"],
-            not: role,
-          },
-          OR: [
-            { banned: false },
-            { banned: null },
-          ],
-          accounts: {
-            none: {
-              providerId: "credential",
+    await prisma.$transaction(
+      async (tx) => {
+        const updated = await tx.user.updateMany({
+          where: {
+            id: userId,
+
+            role: {
+              in: ["TEACHER", "STUDENT"],
+              not: role,
+            },
+
+            OR: [
+              { banned: false },
+              { banned: null },
+            ],
+
+            accounts: {
+              none: {
+                providerId: "credential",
+              },
+            },
+
+            // Protect users linked to academic student profiles.
+            studentProfile: {
+              is: null,
+            },
+
+            // Protect teachers who own academic student records.
+            students: {
+              none: {},
             },
           },
-        },
-        data: {
-          role,
-        },
-      });
 
-      if (updated.count !== 1) {
-        throw new Error("Role change not permitted.");
-      }
+          data: {
+            role,
+          },
+        });
 
-      await tx.session.deleteMany({
-        where: { userId },
-      });
+        if (updated.count !== 1) {
+          throw new Error("Role change not permitted.");
+        }
 
-      await tx.invitation.deleteMany({
-        where: { userId },
-      });
-    }, {
-      isolationLevel: "Serializable",
-    });
+        // Revoke existing sessions.
+        await tx.session.deleteMany({
+          where: { userId },
+        });
+
+        // Invalidate existing invitations.
+        await tx.invitation.deleteMany({
+          where: { userId },
+        });
+      },
+      {
+        isolationLevel: "Serializable",
+      },
+    );
 
     return {
       success: true,
@@ -77,7 +96,7 @@ export async function changeUserRole(input: unknown) {
     return {
       success: false,
       message:
-        "Role change denied. Only unactivated, non-suspended teacher and student accounts can change roles.",
+        "Role change denied. Only unactivated, non-suspended accounts without academic relationships can change roles.",
     };
   }
 }
