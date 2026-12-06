@@ -32,13 +32,13 @@ availability, lessons, and learning materials.
 Product North Star: A platform where learning continues even when
 the lesson ends.
 
-The intended learning cycle is:
+The current four-stage Learning Cycle is defined by accepted
+[PDR-0004](docs/product/decisions/PDR-0004-four-stage-learning-cycle.md):
 
-Live lesson → Personalized feedback → Targeted practice → Next
-lesson
+Explore → Connect → Reflect → Practise
 
-The initial product should support this cycle in a simple, teacher-led
-way. It does not need to automate every step.
+It is a pedagogical framework, not a claim that every stage has an
+implemented feature.
 3. Founders and complementary capabilities
 The project combines two complementary areas of experience:
 - Technology and engineering: approximately 16 years of software
@@ -105,7 +105,8 @@ Teacher workspace
 - Teacher authentication.
 - Create and manage student profiles.
 - View the teaching schedule.
-- Manage or connect teacher availability.
+- Manage teacher-owned availability in PostgreSQL, as defined by
+  [PDR-0005](docs/product/decisions/PDR-0005-teacher-availability-source-of-truth.md).
 - View scheduled lessons.
 - Record lesson completion.
 - Share materials with a specific student.
@@ -121,14 +122,15 @@ Student Learning Space
 - Access to assigned activities when those activities are defined and
   available.
 Scheduling and online lessons
-- Make lesson availability discoverable.
+- Configure teacher-owned availability in the platform.
 - Support lesson booking.
 - Define cancellation and rescheduling rules.
 - Send basic booking notifications.
 - Provide an online meeting link.
-An existing scheduling service (for example, Calendly) and
-calendar/video-conferencing tools may be used initially. The team must
-verify the selected provider's current capabilities, plan limitations,
+Task 008 implements availability settings only. Student booking,
+cancellation, rescheduling, notifications, and external calendar
+synchronization require separate approval. An external scheduling service
+may be considered later; verify its current capabilities, plan limitations,
 integration options, and suitability before committing to it.
 
 The platform should avoid becoming a thin wrapper around third-party

@@ -54,9 +54,73 @@ model User {
 
   students       Student[] @relation("TeacherStudents")
   studentProfile Student?  @relation("StudentAccount")
+  schedulingPreferences TeacherSchedulingPreferences?
 
   @@unique([email])
   @@map("user")
+}
+
+model TeacherSchedulingPreferences {
+  id        String   @id @default(uuid())
+  teacherId String   @unique
+  timeZone  String?
+  revision  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teacher        User                        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  weeklyIntervals WeeklyAvailabilityInterval[]
+  dateOverrides   AvailabilityDateOverride[]
+}
+
+model WeeklyAvailabilityInterval {
+  id             String           @id @default(uuid())
+  preferencesId  String
+  dayOfWeek      AvailabilityWeekday
+  startMinute    Int
+  endMinute      Int
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  preferences TeacherSchedulingPreferences @relation(fields: [preferencesId], references: [id], onDelete: Cascade)
+
+  @@index([preferencesId, dayOfWeek, startMinute])
+}
+
+model AvailabilityDateOverride {
+  id            String   @id @default(uuid())
+  preferencesId String
+  date          DateTime @db.Date
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  preferences TeacherSchedulingPreferences          @relation(fields: [preferencesId], references: [id], onDelete: Cascade)
+  intervals   AvailabilityDateOverrideInterval[]
+
+  @@unique([preferencesId, date])
+}
+
+model AvailabilityDateOverrideInterval {
+  id            String   @id @default(uuid())
+  overrideId    String
+  startMinute   Int
+  endMinute     Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  override AvailabilityDateOverride @relation(fields: [overrideId], references: [id], onDelete: Cascade)
+
+  @@index([overrideId, startMinute])
+}
+
+enum AvailabilityWeekday {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
 }
 
 model Session {

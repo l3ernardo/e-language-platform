@@ -142,6 +142,10 @@ The current test files are:
 - `tests/integration/auth-authorization.test.ts`
 - `tests/integration/dashboard-routing.test.ts`
 - `tests/integration/student-workspace-authorization.test.ts`
+- `tests/unit/availability-domain.test.ts`
+- `tests/unit/availability-schema.test.ts`
+- `tests/unit/availability-service.test.ts`
+- `tests/unit/calendar-events.test.ts`
 
 The authorization test mocks session retrieval and redirects. It validates
 the helper's policy decisions, but it does not exercise Better Auth with
@@ -240,7 +244,34 @@ remain technical debt before external production release:
 Do not use the development or production database to run these tests. They
 require an explicitly isolated, dedicated test database.
 
-### 6.4 Security Considerations
+### 6.4 Scheduling and Calendar Tests
+
+Task 008's automated tests cover:
+
+- Interval boundaries, adjacency, overlap, multiple intervals, and the
+  cross-midnight policy.
+- IANA time-zone validation and UTC conversion.
+- DST gaps, folds, and intervals spanning a DST transition.
+- Date override replacement and all-day unavailability semantics.
+- Current-teacher scoping, server-side role rechecks, and stale revisions.
+- A mocked serialized-write scenario in which a stale concurrent request is
+  rejected.
+- Calendar event mapping that distinguishes configured availability from
+  all-day unavailability and does not invent lessons or bookings.
+
+The service tests mock Prisma. The concurrent-write test simulates transaction
+serialization and verifies revision handling; it does **not** prove
+PostgreSQL `FOR UPDATE` behavior, database constraints, or real transaction
+isolation. Those checks remain pending until an explicitly isolated
+PostgreSQL test database is approved and available.
+
+React Testing Library and browser automation are not installed. Responsive
+calendar controls, keyboard interaction, focus visibility, screen-reader
+announcements, and mobile layouts therefore require manual browser validation.
+Source-level labels and automated linting do not establish accessibility
+conformance.
+
+### 6.5 Security Considerations
 
 Tests must verify that:
 
@@ -260,6 +291,11 @@ When testing database behavior:
 - Clean up data created by tests.
 - Avoid destructive operations against development or production databases.
 - Validate migration behavior when database schema changes are introduced.
+
+Task 008's generated scheduling migration has not been applied. Automated
+Prisma validation checks the Prisma model, while interval-boundary checks in
+the migration and transaction locks have not been exercised against a
+database.
 
 Use transactions or explicit cleanup strategies where appropriate.
 

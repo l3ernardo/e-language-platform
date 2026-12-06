@@ -21,7 +21,10 @@ async function AuthenticatedTeacherWorkspace({
   const user = await requireTeacherWorkspaceAccess();
 
   return (
-    <TeacherWorkspaceShell displayName={user.name}>
+    <TeacherWorkspaceShell
+      displayName={user.name}
+      isTeacher={user.role === "TEACHER"}
+    >
       {children}
     </TeacherWorkspaceShell>
   );

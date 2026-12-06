@@ -53,14 +53,19 @@ export async function changeUserRole(input: unknown) {
               },
             },
 
-            // Protect users linked to academic student profiles.
+            // Protect linked academic student profiles.
             studentProfile: {
               is: null,
             },
 
-            // Protect teachers who own academic student records.
+            // Protect teacher-owned student records.
             students: {
               none: {},
+            },
+
+            // Protect teacher scheduling records.
+            schedulingPreferences: {
+              is: null,
             },
           },
 
@@ -73,12 +78,10 @@ export async function changeUserRole(input: unknown) {
           throw new Error("Role change not permitted.");
         }
 
-        // Revoke existing sessions.
         await tx.session.deleteMany({
           where: { userId },
         });
 
-        // Invalidate existing invitations.
         await tx.invitation.deleteMany({
           where: { userId },
         });
@@ -96,7 +99,7 @@ export async function changeUserRole(input: unknown) {
     return {
       success: false,
       message:
-        "Role change denied. Only unactivated, non-suspended accounts without academic relationships can change roles.",
+        "Role change denied. Only unactivated, non-suspended accounts without academic or scheduling relationships can change roles.",
     };
   }
 }

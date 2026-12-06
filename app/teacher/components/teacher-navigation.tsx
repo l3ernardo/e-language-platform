@@ -7,17 +7,30 @@ import { usePathname } from "next/navigation";
 export function TeacherNavigation({
   desktopOverviewLinkRef,
   isOpen,
+  isTeacher,
   onClose,
   onDialogClose,
 }: {
   desktopOverviewLinkRef: RefObject<HTMLAnchorElement | null>;
   isOpen: boolean;
+  isTeacher: boolean;
   onClose: () => void;
   onDialogClose: () => void;
 }) {
   const pathname = usePathname();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isOverviewActive = pathname === "/teacher";
+  const isStudentsActive = pathname.startsWith("/teacher/students");
+  const isCalendarActive = pathname.startsWith("/teacher/calendar");
+
+  function workspaceLinkClass(isActive: boolean) {
+    return [
+      "mb-1 block rounded-md px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
+      isActive
+        ? "bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-100"
+        : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800",
+    ].join(" ");
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -43,11 +56,29 @@ export function TeacherNavigation({
           <Link
             ref={desktopOverviewLinkRef}
             aria-current={isOverviewActive ? "page" : undefined}
-            className="block rounded-md bg-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-950 outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 dark:focus-visible:outline-neutral-100"
+            className={workspaceLinkClass(isOverviewActive)}
             href="/teacher"
           >
             Overview
           </Link>
+          {isTeacher ? (
+            <>
+              <Link
+                aria-current={isStudentsActive ? "page" : undefined}
+                className={workspaceLinkClass(isStudentsActive)}
+                href="/teacher/students"
+              >
+                Students
+              </Link>
+              <Link
+                aria-current={isCalendarActive ? "page" : undefined}
+                className={workspaceLinkClass(isCalendarActive)}
+                href="/teacher/calendar"
+              >
+                Calendar
+              </Link>
+            </>
+          ) : null}
         </nav>
       </aside>
 
@@ -88,12 +119,32 @@ export function TeacherNavigation({
           <nav aria-label="Teacher workspace navigation" className="mt-8">
             <Link
               aria-current={isOverviewActive ? "page" : undefined}
-              className="block rounded-md bg-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-950 outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:bg-neutral-800 dark:text-neutral-100 dark:focus-visible:outline-neutral-100"
+              className={workspaceLinkClass(isOverviewActive)}
               href="/teacher"
               onClick={onClose}
             >
               Overview
             </Link>
+            {isTeacher ? (
+              <>
+                <Link
+                  aria-current={isStudentsActive ? "page" : undefined}
+                  className={workspaceLinkClass(isStudentsActive)}
+                  href="/teacher/students"
+                  onClick={onClose}
+                >
+                  Students
+                </Link>
+                <Link
+                  aria-current={isCalendarActive ? "page" : undefined}
+                  className={workspaceLinkClass(isCalendarActive)}
+                  href="/teacher/calendar"
+                  onClick={onClose}
+                >
+                  Calendar
+                </Link>
+              </>
+            ) : null}
           </nav>
         </div>
       </dialog>

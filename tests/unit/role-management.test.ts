@@ -153,6 +153,9 @@ it("enforces account eligibility in the database update", async () => {
       students: {
         none: {},
       },
+      schedulingPreferences: {
+        is: null,
+      },
     },
     data: {
       role: "STUDENT",

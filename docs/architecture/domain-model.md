@@ -12,7 +12,7 @@ The pilot is one application. These modules are boundaries inside it. See [ADR-0
 | Module | Owns | Does not own |
 | --- | --- | --- |
 | Identity | Users, sign-in, and the teacher or student role | Student academic history |
-| Scheduling | Availability, bookings, cancellation, rescheduling, and the link to a provider event | Lesson history and feedback |
+| Scheduling | First-party teacher availability settings; future bookings, cancellation, rescheduling, and any provider-event link | Lesson history and feedback |
 | Academic | Student profiles, lessons, completion, and lesson history | Provider calendar payloads |
 | Learning Hub | Materials shared with a student, and assigned practice | Whether a booking is allowed |
 | Progress | Teacher-written feedback and the thin progress record the pilot needs | Generated feedback |
@@ -25,9 +25,9 @@ Identity, Scheduling, Academic, Learning Hub, and Progress are the candidate are
 
 **Student profile.** The teacher's academic record of a learner. A profile may be linked to one `STUDENT` User when the teacher provisions an account; the account and academic record remain distinct.
 
-**Availability.** A time the teacher can teach. During the pilot this may be read from the scheduling provider.
+**Availability.** A teacher-owned setting that describes when the teacher is available. The approved Task 008 source of truth is PostgreSQL, as defined in [PDR-0005](../product/decisions/PDR-0005-teacher-availability-source-of-truth.md) and [ADR-014](decisions/ADR-014-teacher-availability.md). Recurring intervals use local wall-clock minutes in a confirmed IANA time zone; date overrides replace the weekly schedule for that local date. Configured availability is not a booking or a guarantee that a slot is bookable.
 
-**Booking.** The agreement that a lesson will happen at a time, including a later cancellation or reschedule. A booking may point at an external event. The external event is not the booking.
+**Booking.** The agreement that a lesson will happen at a time, including a later cancellation or reschedule. Student booking is outside Task 008 and requires separate approval. A future booking must preserve its absolute scheduled instant; an external event is not itself the booking.
 
 **Lesson.** The educational event for one student and the teacher. It has a time, a meeting link, and a completion state. A lesson refers to a booking. It does not embed the provider's record.
 
@@ -59,11 +59,22 @@ learning evidence remain subject to separate product and technical decisions.
 
 ## Rules already fixed
 
-- One teacher and a handful of students. No second teacher, group, or organization in this model.
+- The initial pilot has one teacher and a handful of students. Availability
+  records are teacher-owned so additional teachers can be supported later;
+  that does not expand the pilot scope.
 - Student account provisioning is teacher-controlled. The optional User link does not replace the academic Student profile.
 - Materials in the pilot are shared with a specific student, not published to a catalog.
 - Provider scheduling data and platform lesson data stay different records.
 - Student-facing feedback is teacher-written.
+- Task 008's first-party availability settings are owned by the authenticated
+  teacher. ADMIN access to the Teacher Workspace does not grant schedule
+  access.
+- Weekly intervals are half-open, adjacent intervals are allowed, and
+  overlapping or cross-midnight intervals are rejected. An empty date override
+  means unavailable all day.
+- Changing the configured time zone preserves local dates and wall-clock
+  hours while changing their UTC mapping. DST gaps produce no available
+  instants; folds may produce two.
 
 ## Rules still open
 
