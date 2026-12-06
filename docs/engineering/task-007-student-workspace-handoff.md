@@ -83,10 +83,11 @@ results were not supplied in this handoff. This is owner-reported evidence,
 not independent agent verification.
 
 **Agent-executed manual validation:** The agent did not perform authenticated
-browser validation. No isolated Student test accounts or dedicated PostgreSQL
-test database were available or authorized; existing personal student data
-was not used. The owner-reported checklist does not establish database-backed
-isolation, session lifecycle behavior, or formal security acceptance.
+browser validation. The agent did not have authorization for isolated Student
+test accounts or a dedicated PostgreSQL test database and did not use existing
+personal student data. The owner-reported checklist does not establish
+database-backed isolation, session lifecycle behavior, or formal security
+acceptance.
 
 The following remain **pending verification**, not passed:
 
