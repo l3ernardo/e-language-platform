@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { Temporal } from "temporal-polyfill";
 
 import {
+  assignLessonStudents,
   createLesson,
   publishLesson,
   confirmLessonBooking,
@@ -123,6 +124,21 @@ export async function declineTeacherBooking(
 
   if (result.success) {
     revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}
+export async function assignTeacherLessonStudents(
+  input: unknown,
+) {
+  const result = await assignLessonStudents(input);
+
+  if (result.success) {
+    revalidatePath("/teacher/calendar");
+
+    revalidatePath(
+      `/teacher/calendar/lessons/${result.data.lessonId}`,
+    );
   }
 
   return result;

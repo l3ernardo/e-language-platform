@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import {
@@ -7,10 +8,17 @@ import {
 
 const lessonIdSchema = z.string().uuid();
 const bookingIdSchema = z.string().uuid();
-const revisionSchema = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-const instantSchema = z.iso.datetime({ offset: true }).transform(
-  (value) => new Date(value),
-);
+const studentIdSchema = z.string().uuid();
+
+const revisionSchema = z
+  .number()
+  .int()
+  .nonnegative()
+  .max(Number.MAX_SAFE_INTEGER);
+
+const instantSchema = z.iso
+  .datetime({ offset: true })
+  .transform((value) => new Date(value));
 
 export const createLessonSchema = z
   .object({
@@ -54,4 +62,21 @@ export const bookingIdInputSchema = z.object({
 
 export const lessonIdInputSchema = z.object({
   lessonId: lessonIdSchema,
+});
+
+export const assignLessonStudentsSchema = z.object({
+  lessonId: lessonIdSchema,
+  revision: revisionSchema,
+
+  studentIds: z
+    .array(studentIdSchema)
+    .min(1, "Select at least one student.")
+    .max(100, "Too many students selected.")
+    .refine(
+      (studentIds) =>
+        new Set(studentIds).size === studentIds.length,
+      {
+        message: "Duplicate students are not allowed.",
+      },
+    ),
 });

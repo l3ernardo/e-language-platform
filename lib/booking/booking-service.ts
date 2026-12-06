@@ -17,12 +17,15 @@ import {
   type InstantInterval,
 } from "@/lib/booking/booking-domain";
 import {
+  assignLessonStudentsSchema,
   bookingIdInputSchema,
   createLessonSchema,
   lessonIdInputSchema,
   lessonRevisionSchema,
 } from "@/lib/validations/booking.schema";
 import { canonicalizeIanaTimeZone } from "@/lib/scheduling/availability-domain";
+
+
 
 type Transaction = Prisma.TransactionClient;
 
@@ -976,6 +979,228 @@ export async function completeLesson(
       }
 
       return { lessonId: lesson.id, revision: lesson.revision + 1 };
+    }),
+  );
+}
+
+export async function assignLessonStudents(
+  input: unknown,
+): Promise<
+  BookingResult<{
+    lessonId: string;
+    revision: number;
+    bookingIds: string[];
+    confirmedCount: number;
+  }>
+> {
+  const teacher = await requireTeacher();
+
+  const parsed =
+    assignLessonStudentsSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const { lessonId, revision } = parsed.data;
+
+  const studentIds = [...parsed.data.studentIds].sort();
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      // Lock the authenticated teacher first.
+      await lockTeacher(transaction, teacher.id);
+
+      // Lock selected students in deterministic order.
+      for (const studentId of studentIds) {
+        await lockStudent(
+          transaction,
+          studentId,
+          teacher.id,
+          { requireActive: true },
+        );
+      }
+
+      // Lock the teacher-owned lesson.
+      const lesson = await lockLesson(
+        transaction,
+        lessonId,
+        teacher.id,
+      );
+
+      if (lesson.revision !== revision) {
+        reject(
+          "STALE_REVISION",
+          "The lesson changed. Refresh and try again.",
+        );
+      }
+
+      if (lesson.status !== "PUBLISHED") {
+        reject(
+          "INVALID_TRANSITION",
+          "Students can only be assigned to published lessons.",
+        );
+      }
+
+      assertFutureLesson({
+        start: lesson.startsAt,
+        end: lesson.endsAt,
+      });
+
+      await assertLessonAvailable(
+        transaction,
+        teacher.id,
+        lesson,
+      );
+
+      // Check available capacity.
+      const confirmedCount =
+        await transaction.lessonBooking.count({
+          where: {
+            lessonId: lesson.id,
+            status: "CONFIRMED",
+          },
+        });
+
+      if (
+        !hasRemainingCapacity(
+          lesson.kind,
+          lesson.capacity,
+          confirmedCount,
+        ) ||
+        confirmedCount + studentIds.length >
+          lesson.capacity
+      ) {
+        reject(
+          "FULL",
+          "There is not enough capacity for the selected students.",
+        );
+      }
+
+      const bookingIds: string[] = [];
+      const now = new Date();
+
+      for (const studentId of studentIds) {
+        await assertStudentHasNoConflict(
+          transaction,
+          studentId,
+          lesson,
+        );
+
+        const existing =
+          await transaction.lessonBooking.findUnique({
+            where: {
+              lessonId_studentId: {
+                lessonId: lesson.id,
+                studentId,
+              },
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        if (existing) {
+          const booking = await lockBooking(
+            transaction,
+            existing.id,
+            lesson.id,
+            studentId,
+          );
+
+          if (booking.status === "CONFIRMED") {
+            reject(
+              "ALREADY_EXISTS",
+              "A selected student already has a confirmed booking.",
+            );
+          }
+
+          if (
+            !canTransitionBookingStatus(
+              booking.status,
+              "CONFIRMED",
+              "TEACHER",
+            )
+          ) {
+            reject(
+              "INVALID_TRANSITION",
+              "An existing booking cannot be confirmed.",
+            );
+          }
+
+          const updated =
+            await transaction.lessonBooking.updateMany({
+              where: {
+                id: booking.id,
+                lessonId: lesson.id,
+                studentId,
+                status: "REQUESTED",
+              },
+              data: {
+                status: "CONFIRMED",
+                confirmedAt: now,
+              },
+            });
+
+          if (updated.count !== 1) {
+            reject(
+              "CONFLICT",
+              "A booking changed. Refresh and try again.",
+            );
+          }
+
+          bookingIds.push(booking.id);
+
+          continue;
+        }
+
+        // Teacher-initiated confirmed booking.
+        const booking =
+          await transaction.lessonBooking.create({
+            data: {
+              lessonId: lesson.id,
+              studentId,
+              status: "CONFIRMED",
+              confirmedAt: now,
+            },
+            select: {
+              id: true,
+            },
+          });
+
+        bookingIds.push(booking.id);
+      }
+
+      // Increment the lesson revision once for the batch.
+      const updatedLesson =
+        await transaction.lesson.updateMany({
+          where: {
+            id: lesson.id,
+            teacherId: teacher.id,
+            revision: lesson.revision,
+            status: "PUBLISHED",
+          },
+          data: {
+            revision: {
+              increment: 1,
+            },
+          },
+        });
+
+      if (updatedLesson.count !== 1) {
+        reject(
+          "STALE_REVISION",
+          "The lesson changed. Refresh and try again.",
+        );
+      }
+
+      return {
+        lessonId: lesson.id,
+        revision: lesson.revision + 1,
+        bookingIds,
+        confirmedCount:
+          confirmedCount + bookingIds.length,
+      };
     }),
   );
 }
