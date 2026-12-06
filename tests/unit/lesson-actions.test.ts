@@ -1,0 +1,485 @@
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  revalidatePath: vi.fn(),
+  createLesson: vi.fn(),
+  publishLesson: vi.fn(),
+  confirmLessonBooking: vi.fn(),
+  declineLessonBooking: vi.fn(),
+  assignLessonStudents: vi.fn(),
+  getTeacherLessons: vi.fn(),
+  getAvailabilityCalendarData: vi.fn(),
+}));
+
+vi.mock("next/cache", () => ({
+  revalidatePath: mocks.revalidatePath,
+}));
+
+vi.mock("@/lib/booking/booking-service", () => ({
+  createLesson: mocks.createLesson,
+  publishLesson: mocks.publishLesson,
+  confirmLessonBooking: mocks.confirmLessonBooking,
+  declineLessonBooking: mocks.declineLessonBooking,
+  assignLessonStudents: mocks.assignLessonStudents,
+}));
+
+vi.mock("@/lib/booking/lesson-queries", () => ({
+  getTeacherLessons: mocks.getTeacherLessons,
+}));
+
+vi.mock("@/lib/scheduling/availability-service", () => ({
+  getAvailabilityCalendarData:
+    mocks.getAvailabilityCalendarData,
+}));
+
+import {
+  createTeacherLesson,
+  publishTeacherLesson,
+  confirmTeacherBooking,
+  declineTeacherBooking,
+  assignTeacherLessonStudents,
+  loadTeacherCalendarLessons,
+  loadTeachingCalendarRange,
+} from "@/app/teacher/calendar/lesson-actions";
+
+const lessonId =
+  "550e8400-e29b-41d4-a716-446655440001";
+
+const studentId =
+  "550e8400-e29b-41d4-a716-446655440002";
+
+const bookingId =
+  "550e8400-e29b-41d4-a716-446655440003";
+
+const calendarPath = "/teacher/calendar";
+
+const lessonPath =
+  `${calendarPath}/lessons/${lessonId}`;
+
+const failure = {
+  success: false,
+  reason: "CONFLICT",
+  message: "The requested operation conflicts with existing data.",
+};
+
+const lessonInput = {
+  title: "English conversation",
+  kind: "GROUP",
+  capacity: 4,
+  startsAt: "2027-02-08T13:00:00.000Z",
+  endsAt: "2027-02-08T14:00:00.000Z",
+};
+
+const revisionInput = {
+  lessonId,
+  revision: 1,
+};
+
+const assignmentInput = {
+  lessonId,
+  revision: 1,
+  studentIds: [studentId],
+};
+
+const calendarRange = {
+  fromDate: "2027-02-08",
+  toDateExclusive: "2027-02-15",
+};
+
+beforeEach(() => {
+  vi.resetAllMocks();
+
+  mocks.getTeacherLessons.mockResolvedValue([]);
+
+  mocks.getAvailabilityCalendarData.mockResolvedValue({
+    timeZone: "America/Sao_Paulo",
+    events: [],
+  });
+});
+
+describe("teacher lesson creation action", () => {
+  it("delegates lesson creation to the booking service", async () => {
+    const success = {
+      success: true,
+      data: {
+        lessonId,
+        revision: 0,
+      },
+    };
+
+    mocks.createLesson.mockResolvedValue(success);
+
+    expect(
+      await createTeacherLesson(lessonInput),
+    ).toEqual(success);
+
+    expect(mocks.createLesson).toHaveBeenCalledWith(
+      lessonInput,
+    );
+  });
+
+  it("revalidates the calendar after successful creation", async () => {
+    mocks.createLesson.mockResolvedValue({
+      success: true,
+      data: {
+        lessonId,
+        revision: 0,
+      },
+    });
+
+    await createTeacherLesson(lessonInput);
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(calendarPath);
+  });
+
+  it("does not revalidate after failed creation", async () => {
+    mocks.createLesson.mockResolvedValue(failure);
+
+    expect(
+      await createTeacherLesson(lessonInput),
+    ).toEqual(failure);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});
+
+describe("teacher lesson publishing action", () => {
+  it("delegates lesson publishing to the booking service", async () => {
+    const success = {
+      success: true,
+      data: {
+        lessonId,
+        revision: 2,
+      },
+    };
+
+    mocks.publishLesson.mockResolvedValue(success);
+
+    expect(
+      await publishTeacherLesson(revisionInput),
+    ).toEqual(success);
+
+    expect(
+      mocks.publishLesson,
+    ).toHaveBeenCalledWith(revisionInput);
+  });
+
+  it("revalidates the calendar and lesson details", async () => {
+    mocks.publishLesson.mockResolvedValue({
+      success: true,
+      data: {
+        lessonId,
+        revision: 2,
+      },
+    });
+
+    await publishTeacherLesson(revisionInput);
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(calendarPath);
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(lessonPath);
+  });
+
+  it("does not revalidate after failed publishing", async () => {
+    mocks.publishLesson.mockResolvedValue(failure);
+
+    expect(
+      await publishTeacherLesson(revisionInput),
+    ).toEqual(failure);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});
+
+describe("teacher booking confirmation action", () => {
+  it("delegates booking confirmation and revalidates the calendar", async () => {
+    const success = {
+      success: true,
+      data: {
+        bookingId,
+        status: "CONFIRMED",
+      },
+    };
+
+    mocks.confirmLessonBooking.mockResolvedValue(success);
+
+    expect(
+      await confirmTeacherBooking({ bookingId }),
+    ).toEqual(success);
+
+    expect(
+      mocks.confirmLessonBooking,
+    ).toHaveBeenCalledWith({ bookingId });
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(
+      calendarPath,
+      "layout",
+    );
+  });
+
+  it("does not revalidate after failed confirmation", async () => {
+    mocks.confirmLessonBooking.mockResolvedValue(failure);
+
+    expect(
+      await confirmTeacherBooking({ bookingId }),
+    ).toEqual(failure);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});
+
+describe("teacher booking decline action", () => {
+  it("delegates booking decline and revalidates the calendar", async () => {
+    const success = {
+      success: true,
+      data: {
+        bookingId,
+        status: "DECLINED",
+      },
+    };
+
+    mocks.declineLessonBooking.mockResolvedValue(success);
+
+    expect(
+      await declineTeacherBooking({ bookingId }),
+    ).toEqual(success);
+
+    expect(
+      mocks.declineLessonBooking,
+    ).toHaveBeenCalledWith({ bookingId });
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(
+      calendarPath,
+      "layout",
+    );
+  });
+
+  it("does not revalidate after failed decline", async () => {
+    mocks.declineLessonBooking.mockResolvedValue(failure);
+
+    expect(
+      await declineTeacherBooking({ bookingId }),
+    ).toEqual(failure);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});
+
+describe("teacher participant assignment action", () => {
+  const success = {
+    success: true,
+    data: {
+      lessonId,
+      revision: 2,
+      bookingIds: [bookingId],
+      confirmedCount: 1,
+    },
+  };
+
+  it("delegates participant assignment to the booking service", async () => {
+    mocks.assignLessonStudents.mockResolvedValue(success);
+
+    expect(
+      await assignTeacherLessonStudents(assignmentInput),
+    ).toEqual(success);
+
+    expect(
+      mocks.assignLessonStudents,
+    ).toHaveBeenCalledWith(assignmentInput);
+  });
+
+  it("revalidates the calendar and lesson details after assignment", async () => {
+    mocks.assignLessonStudents.mockResolvedValue(success);
+
+    await assignTeacherLessonStudents(assignmentInput);
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(calendarPath);
+
+    expect(
+      mocks.revalidatePath,
+    ).toHaveBeenCalledWith(lessonPath);
+  });
+
+  it("does not revalidate after failed assignment", async () => {
+    mocks.assignLessonStudents.mockResolvedValue(failure);
+
+    expect(
+      await assignTeacherLessonStudents(assignmentInput),
+    ).toEqual(failure);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("propagates unexpected service errors without revalidation", async () => {
+    mocks.assignLessonStudents.mockRejectedValue(
+      new Error("Database unavailable"),
+    );
+
+    await expect(
+      assignTeacherLessonStudents(assignmentInput),
+    ).rejects.toThrow("Database unavailable");
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});
+
+describe("teacher calendar loading actions", () => {
+  it("delegates raw lesson retrieval to the teacher query service", async () => {
+    const range = {
+      start: "2027-02-08T00:00:00.000Z",
+      end: "2027-02-15T00:00:00.000Z",
+    };
+
+    expect(
+      await loadTeacherCalendarLessons(range),
+    ).toEqual([]);
+
+    expect(
+      mocks.getTeacherLessons,
+    ).toHaveBeenCalledWith(range);
+  });
+
+  it("loads availability using the requested calendar range", async () => {
+    await loadTeachingCalendarRange(calendarRange);
+
+    expect(
+      mocks.getAvailabilityCalendarData,
+    ).toHaveBeenCalledWith(calendarRange);
+  });
+
+  it("converts local calendar dates into absolute instants", async () => {
+    await loadTeachingCalendarRange(calendarRange);
+
+    expect(
+      mocks.getTeacherLessons,
+    ).toHaveBeenCalledTimes(1);
+
+    const [range] =
+      mocks.getTeacherLessons.mock.calls[0];
+
+    expect(new Date(range.start).toISOString()).toBe(
+      "2027-02-08T03:00:00.000Z",
+    );
+
+    expect(new Date(range.end).toISOString()).toBe(
+      "2027-02-15T03:00:00.000Z",
+    );
+  });
+
+  it("combines availability and lesson calendar events", async () => {
+    const availabilityEvent = {
+      id: "availability-1",
+      title: "Configured availability",
+      start: "2027-02-08T12:00:00Z",
+      end: "2027-02-08T16:00:00Z",
+    };
+
+    mocks.getAvailabilityCalendarData.mockResolvedValue({
+      timeZone: "America/Sao_Paulo",
+      events: [availabilityEvent],
+    });
+
+    mocks.getTeacherLessons.mockResolvedValue([
+      {
+        id: lessonId,
+        title: "English conversation",
+        kind: "GROUP",
+        status: "PUBLISHED",
+        capacity: 4,
+        confirmedCount: 1,
+        startsAt: "2027-02-08T13:00:00.000Z",
+        endsAt: "2027-02-08T14:00:00.000Z",
+        timeZone: "America/Sao_Paulo",
+        revision: 2,
+      },
+    ]);
+
+    const result =
+      await loadTeachingCalendarRange(calendarRange);
+
+    expect(result.timeZone).toBe(
+      "America/Sao_Paulo",
+    );
+
+    expect(result.events).toHaveLength(2);
+
+    expect(result.events).toEqual(
+      expect.arrayContaining([
+        availabilityEvent,
+        expect.objectContaining({
+          id: `lesson-${lessonId}`,
+          title: "English conversation · Published · 1/4",
+          extendedProps: expect.objectContaining({
+            eventType: "lesson",
+            lessonId,
+          }),
+        }),
+      ]),
+    );
+  });
+
+  it("returns an empty calendar when no time zone is configured", async () => {
+    mocks.getAvailabilityCalendarData.mockResolvedValue({
+      timeZone: null,
+      events: [],
+    });
+
+    expect(
+      await loadTeachingCalendarRange(calendarRange),
+    ).toEqual({
+      timeZone: null,
+      events: [],
+    });
+
+    expect(
+      mocks.getTeacherLessons,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("does not retrieve lessons when availability authorization fails", async () => {
+    mocks.getAvailabilityCalendarData.mockRejectedValue(
+      new Error("Forbidden"),
+    );
+
+    await expect(
+      loadTeachingCalendarRange(calendarRange),
+    ).rejects.toThrow("Forbidden");
+
+    expect(
+      mocks.getTeacherLessons,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("does not revalidate paths during read-only calendar operations", async () => {
+    await loadTeachingCalendarRange(calendarRange);
+
+    expect(
+      mocks.revalidatePath,
+    ).not.toHaveBeenCalled();
+  });
+});

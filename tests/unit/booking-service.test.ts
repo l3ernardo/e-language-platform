@@ -42,6 +42,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import type { Prisma } from "@/app/generated/prisma/client";
 import {
+  assignLessonStudents,
   cancelBookingAsTeacher,
   confirmLessonBooking,
   createLesson,
@@ -514,5 +515,228 @@ describe("booking persistence and authorization", () => {
         data: expect.objectContaining({ status: "CANCELLED" }),
       }),
     );
+  });
+});
+
+describe("direct teacher participant assignment", () => {
+  const input = { lessonId, revision: 1, studentIds: [studentId] };
+
+  function expectNoBookingWrites() {
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  }
+
+  it("creates a confirmed individual booking", async () => {
+    expect(await assignLessonStudents(input)).toEqual({
+      success: true,
+      data: { lessonId, revision: 2, bookingIds: [bookingId], confirmedCount: 1 },
+    });
+    expect(mocks.bookingCreate).toHaveBeenCalledWith({
+      data: { lessonId, studentId, status: "CONFIRMED", confirmedAt: expect.any(Date) },
+      select: { id: true },
+    });
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("locks teacher, student and lesson in order", async () => {
+    expect((await assignLessonStudents(input)).success).toBe(true);
+    expect(lockOrder).toEqual([
+      `user:${teacherId}`, `user:${studentUserId}`, `Student:${studentId}`, `Lesson:${lessonId}`,
+    ]);
+  });
+
+  it("increments the lesson revision after assignment", async () => {
+    expect((await assignLessonStudents(input)).success).toBe(true);
+    expect(mocks.lessonUpdateMany).toHaveBeenCalledWith({
+      where: { id: lessonId, teacherId, revision: 1, status: "PUBLISHED" },
+      data: { revision: { increment: 1 } },
+    });
+  });
+
+  it("confirms an existing pending request", async () => {
+    mocks.bookingFindUnique.mockResolvedValue({ id: bookingId });
+    bookingStatus = "REQUESTED";
+    expect((await assignLessonStudents(input)).success).toBe(true);
+    expect(mocks.bookingUpdateMany).toHaveBeenCalledWith({
+      where: { id: bookingId, lessonId, studentId, status: "REQUESTED" },
+      data: { status: "CONFIRMED", confirmedAt: expect.any(Date) },
+    });
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects an existing confirmed booking", async () => {
+    lessonForUpdate = { ...lockedLesson, kind: "GROUP", capacity: 4 };
+    mocks.bookingCount.mockResolvedValue(1);
+    mocks.bookingFindUnique.mockResolvedValue({ id: bookingId });
+    bookingStatus = "CONFIRMED";
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "ALREADY_EXISTS" });
+    expectNoBookingWrites();
+  });
+
+  it.each(["DECLINED", "CANCELLED"] as const)("rejects an existing %s booking", async (status) => {
+    mocks.bookingFindUnique.mockResolvedValue({ id: bookingId });
+    bookingStatus = status;
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects assignment when capacity is exhausted", async () => {
+    mocks.bookingCount.mockResolvedValue(1);
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FULL" });
+    expectNoBookingWrites();
+  });
+
+  it("allows assignment when group capacity remains", async () => {
+    lessonForUpdate = { ...lockedLesson, kind: "GROUP", capacity: 4 };
+    mocks.bookingCount.mockResolvedValue(2);
+    expect(await assignLessonStudents(input)).toMatchObject({ success: true, data: { confirmedCount: 3 } });
+  });
+
+  it("rejects a student owned by another teacher", async () => {
+    studentTeacherId = "another-teacher";
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects inactive students", async () => {
+    studentStatus = "INACTIVE";
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects suspended student accounts", async () => {
+    studentBanned = true;
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects suspended teacher accounts", async () => {
+    teacherBanned = true;
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects a teacher scheduling conflict", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({ id: "conflicting-lesson" });
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "CONFLICT" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects a student scheduling conflict", async () => {
+    mocks.bookingFindFirst.mockResolvedValue({ id: "conflicting-booking" });
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "CONFLICT" });
+    expectNoBookingWrites();
+  });
+
+  it("rechecks teacher availability overrides", async () => {
+    mocks.dateOverrideFindUnique.mockResolvedValue({
+      date: new Date(`${lessonStart.toISOString().slice(0, 10)}T00:00:00.000Z`), intervals: [],
+    });
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "NOT_AVAILABLE" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects a stale lesson revision", async () => {
+    expect(await assignLessonStudents({ ...input, revision: 0 })).toMatchObject({ success: false, reason: "STALE_REVISION" });
+    expectNoBookingWrites();
+  });
+
+  it.each(["DRAFT", "CANCELLED", "COMPLETED"] as const)("rejects assignment to a %s lesson", async (status) => {
+    lessonForUpdate = { ...lockedLesson, status };
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expectNoBookingWrites();
+  });
+
+  it("rejects duplicate student IDs before starting a transaction", async () => {
+    expect(await assignLessonStudents({ ...input, studentIds: [studentId, studentId] })).toMatchObject({ success: false, reason: "VALIDATION" });
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects a lesson that has already started", async () => {
+    lessonForUpdate = { ...lockedLesson, startsAt: new Date(Date.now() - 60_000), endsAt: new Date(Date.now() + 60_000) };
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expectNoBookingWrites();
+  });
+
+  it("reports failure when the lesson revision update fails", async () => {
+    mocks.lessonUpdateMany.mockResolvedValue({ count: 0 });
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "STALE_REVISION" });
+    expect(mocks.bookingCreate).toHaveBeenCalledTimes(1);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("multi-student assignment transactions", () => {
+  const secondStudentId = "550e8400-e29b-41d4-a716-446655440004";
+  const secondStudentUserId = "student-user-2";
+  const secondBookingId = "550e8400-e29b-41d4-a716-446655440005";
+  const input = { lessonId, revision: 1, studentIds: [studentId, secondStudentId] };
+
+  beforeEach(() => {
+    lessonForUpdate = { ...lockedLesson, kind: "GROUP", capacity: 4 };
+    mocks.studentFindUnique.mockImplementation(async ({ where }: { where: { id: string } }) => {
+      if (where.id === studentId) return { userId: studentUserId };
+      if (where.id === secondStudentId) return { userId: secondStudentUserId };
+      return null;
+    });
+    mocks.queryRaw.mockImplementation((strings: TemplateStringsArray, ...values: unknown[]) => {
+      const sql = strings.join("");
+      const id = String(values[0]);
+      if (sql.includes('FROM "user"')) {
+        lockOrder.push(`user:${id}`);
+        return Promise.resolve([{ id, role: id === teacherId ? "TEACHER" : "STUDENT", banned: false, banExpires: null }]);
+      }
+      if (sql.includes('FROM "Student"')) {
+        lockOrder.push(`Student:${id}`);
+        return Promise.resolve([{ id, teacherId, userId: id === studentId ? studentUserId : secondStudentUserId, status: "ACTIVE" }]);
+      }
+      if (sql.includes('FROM "Lesson"')) {
+        lockOrder.push(`Lesson:${id}`);
+        return Promise.resolve([lessonForUpdate]);
+      }
+      throw new Error(`Unexpected locking query: ${sql}`);
+    });
+    mocks.bookingCreate.mockImplementation(async ({ data }: { data: { studentId: string } }) => ({
+      id: data.studentId === studentId ? bookingId : secondBookingId,
+    }));
+  });
+
+  it("confirms two distinct students in one transaction", async () => {
+    expect(await assignLessonStudents(input)).toEqual({
+      success: true,
+      data: { lessonId, revision: 2, bookingIds: [bookingId, secondBookingId], confirmedCount: 2 },
+    });
+    expect(mocks.bookingCreate).toHaveBeenCalledTimes(2);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    expect(mocks.lessonUpdateMany).toHaveBeenCalledTimes(1);
+  });
+
+  it("locks selected students in deterministic order", async () => {
+    expect((await assignLessonStudents({ ...input, studentIds: [secondStudentId, studentId] })).success).toBe(true);
+    expect(lockOrder).toEqual([
+      `user:${teacherId}`, `user:${studentUserId}`, `Student:${studentId}`,
+      `user:${secondStudentUserId}`, `Student:${secondStudentId}`, `Lesson:${lessonId}`,
+    ]);
+  });
+
+  it("rejects a batch larger than remaining capacity", async () => {
+    mocks.bookingCount.mockResolvedValue(3);
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FULL" });
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+    expect(mocks.lessonUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects multiple students for an individual lesson", async () => {
+    lessonForUpdate = { ...lockedLesson, kind: "INDIVIDUAL", capacity: 1 };
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "FULL" });
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+  });
+
+  it("aborts the transaction callback when a later student has a conflict", async () => {
+    mocks.bookingFindFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ id: "conflicting-booking" });
+    expect(await assignLessonStudents(input)).toMatchObject({ success: false, reason: "CONFLICT" });
+    expect(mocks.bookingCreate).toHaveBeenCalledTimes(1);
+    expect(mocks.transaction).toHaveBeenCalledTimes(1);
+    expect(mocks.lessonUpdateMany).not.toHaveBeenCalled();
   });
 });
