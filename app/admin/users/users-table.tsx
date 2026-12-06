@@ -12,6 +12,8 @@ import type { ManagedUser } from "@/lib/admin/user-management";
 
 import { InvitationButton } from "./invitation-button";
 import { AccountManagementButton } from "./account-management-button";
+import { RoleManagementButton } from "./role-management-button";
+import { UserDetails } from "./user-details";
 
 const STATUS_STYLES: Record<AccountStatus, string> = {
   ACTIVE:
@@ -207,17 +209,21 @@ export function UsersTable({
 
           <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
             <tr>
-              {["User", "Role", "Status", "Created", "Actions"].map(
-                (heading) => (
-                  <th
-                    key={heading}
-                    scope="col"
-                    className="px-5 py-4 font-medium"
-                  >
-                    {heading}
-                  </th>
-                ),
-              )}
+              {[
+                "User",
+                "Role",
+                "Status",
+                "Created",
+                "Actions",
+              ].map((heading) => (
+                <th
+                  key={heading}
+                  scope="col"
+                  className="px-5 py-4 font-medium"
+                >
+                  {heading}
+                </th>
+              ))}
             </tr>
           </thead>
 
@@ -228,24 +234,29 @@ export function UsersTable({
                 className="hover:bg-neutral-50 dark:hover:bg-neutral-800"
               >
                 {/* User */}
-                <td className="px-5 py-4">
+                <td className="px-5 py-4 align-top">
                   <p className="font-medium">
                     {user.name}
                   </p>
+
                   <p className="break-all text-xs text-neutral-500">
                     {user.email}
                   </p>
+
+                  <div className="mt-3">
+                    <UserDetails user={user} />
+                  </div>
                 </td>
 
                 {/* Role */}
-                <td className="px-5 py-4">
+                <td className="px-5 py-4 align-top">
                   <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium dark:bg-neutral-800">
                     {user.role}
                   </span>
                 </td>
 
                 {/* Status */}
-                <td className="px-5 py-4">
+                <td className="px-5 py-4 align-top">
                   <span
                     className={`whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-medium ${
                       STATUS_STYLES[user.status]
@@ -256,15 +267,16 @@ export function UsersTable({
                 </td>
 
                 {/* Created date */}
-                <td className="whitespace-nowrap px-5 py-4 text-neutral-500">
-                  {new Date(user.createdAt).toLocaleDateString(
-                    "en-GB",
-                    { timeZone: "UTC" },
-                  )}
+                <td className="whitespace-nowrap px-5 py-4 align-top text-neutral-500">
+                  {new Date(
+                    user.createdAt,
+                  ).toLocaleDateString("en-GB", {
+                    timeZone: "UTC",
+                  })}
                 </td>
 
                 {/* Account actions */}
-                <td className="px-5 py-4">
+                <td className="px-5 py-4 align-top">
                   <div className="space-y-3">
 
                     {/* Invitation management */}
@@ -290,7 +302,18 @@ export function UsersTable({
                       />
                     )}
 
-                    {/* Protected administrator account */}
+                    {/* Controlled role changes */}
+                    {user.status === "PENDING_ACTIVATION" &&
+                      (user.role === "TEACHER" ||
+                        user.role === "STUDENT") && (
+                        <RoleManagementButton
+                          key={`${user.id}:${user.role}`}
+                          userId={user.id}
+                          currentRole={user.role}
+                        />
+                      )}
+
+                    {/* Protected administrator */}
                     {user.role === "ADMIN" && (
                       <p className="text-xs text-neutral-500">
                         Protected account

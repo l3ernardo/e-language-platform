@@ -13,6 +13,7 @@ export type CreateTeacherState = {
 };
 
 import { generateTeacherInvitation } from "@/lib/invitations/invitation-service";
+import { changeUserRole } from "@/lib/admin/role-management";
 
 export async function createTeacherAction(
   _previousState: CreateTeacherState,
@@ -99,3 +100,24 @@ export async function manageAccountAction(
   return result;
 }
 
+
+export type RoleManagementState = {
+  success: boolean;
+  message: string;
+};
+
+export async function changeRoleAction(
+  _previousState: RoleManagementState,
+  formData: FormData,
+): Promise<RoleManagementState> {
+  const result = await changeUserRole({
+    userId: formData.get("userId"),
+    role: formData.get("role"),
+  });
+
+  if (result.success) {
+    revalidatePath("/admin/users");
+  }
+
+  return result;
+}
