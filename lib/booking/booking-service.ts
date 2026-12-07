@@ -783,6 +783,20 @@ async function changeBookingStatus<
         reject("INVALID_TRANSITION", "This booking cannot be changed.");
       }
 
+      if (actor === "STUDENT" && targetStatus === "CANCELLED") {
+        if (lesson.status !== "PUBLISHED") {
+          reject(
+            "INVALID_TRANSITION",
+            "This lesson is no longer open for cancellation.",
+          );
+        }
+
+        assertFutureLesson({
+          start: lesson.startsAt,
+          end: lesson.endsAt,
+        });
+      }
+
       const now = new Date();
       const updated = await transaction.lessonBooking.updateMany({
         where: {

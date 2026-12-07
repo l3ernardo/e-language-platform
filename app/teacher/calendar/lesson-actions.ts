@@ -95,6 +95,7 @@ export async function publishTeacherLesson(
   const result = await publishLesson(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar");
 
     revalidatePath(
@@ -111,6 +112,7 @@ export async function confirmTeacherBooking(
   const result = await confirmLessonBooking(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar", "layout");
   }
 
@@ -123,17 +125,20 @@ export async function declineTeacherBooking(
   const result = await declineLessonBooking(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar", "layout");
   }
 
   return result;
 }
+
 export async function assignTeacherLessonStudents(
   input: unknown,
 ) {
   const result = await assignLessonStudents(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar");
 
     revalidatePath(
