@@ -1,34 +1,27 @@
 
 import { Suspense } from "react";
-
 import Link from "next/link";
 
-import {
-  notFound,
-} from "next/navigation";
-
-import {
-  connection,
-} from "next/server";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import {
   requireTeacher,
 } from "@/lib/students/require-teacher";
 
 import {
-  DEVELOPMENT_CAPSULES,
-  DEVELOPMENT_CONTENT_PACKS,
-} from "@/lib/content/content-catalog-fixtures";
+  getContentPackDetails,
+} from "@/lib/content/content-query-service";
 
 import {
-  buildContentPackCatalog,
-  findContentPack,
-  getCapsulesForContentPack,
-} from "@/lib/content/content-pack-catalog";
+  CONTENT_STATUS_LABELS,
+} from "@/lib/content/content-catalog";
 
 import {
-  ContentCatalog,
-} from "../../content-catalog";
+  ContentPackForm,
+} from "../../components/content-pack-form";
+
+import { ContentCatalog } from "../../content-catalog";
 
 async function ContentPackDetails({
   params,
@@ -38,91 +31,52 @@ async function ContentPackDetails({
   }>;
 }) {
   await connection();
-
   await requireTeacher();
 
   const { packId } = await params;
 
-  /**
-   * Development fixtures must not resolve
-   * as real persisted records in production.
-   */
-  if (
-    process.env.NODE_ENV !== "development"
-  ) {
+  const pack = await getContentPackDetails(packId);
+
+  if (!pack) {
     notFound();
   }
-
-  const packs = buildContentPackCatalog(
-    DEVELOPMENT_CONTENT_PACKS,
-    DEVELOPMENT_CAPSULES,
-  );
-
-  const pack = findContentPack(
-    packs,
-    packId,
-  );
-
-  if (pack === null) {
-    notFound();
-  }
-
-  const capsules =
-    getCapsulesForContentPack(
-      pack.id,
-      DEVELOPMENT_CAPSULES,
-    );
 
   return (
     <div className="space-y-6">
       <Link
         href="/teacher/content/packs"
-        className="inline-flex min-h-10 items-center rounded-md px-2 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        className="text-sm text-neutral-600 hover:underline dark:text-neutral-400"
       >
-        <span
-          aria-hidden="true"
-          className="mr-2"
-        >
-          ←
-        </span>
-
-        All Content Packs
+        ← All Content Packs
       </Link>
 
-      <header className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-          Content Pack
-        </p>
-
-        <h2 className="break-words text-2xl font-semibold tracking-tight">
+      <header className="space-y-2">
+        <h2 className="break-words text-2xl font-semibold">
           {pack.title}
         </h2>
 
-        {pack.description && (
-          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-            {pack.description}
-          </p>
-        )}
-
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {pack.totalCapsules}{" "}
-          {pack.totalCapsules === 1
-            ? "learning capsule"
-            : "learning capsules"}
+        <p className="text-sm text-neutral-500">
+          {CONTENT_STATUS_LABELS[pack.status]}
           {" · "}
-          {pack.publishedCapsules} published
+          {pack.capsules.length} learning capsules
         </p>
       </header>
 
+      <ContentPackForm
+        key={`${pack.id}-${pack.revision}`}
+        pack={pack}
+      />
+
       <ContentCatalog
-        capsules={capsules}
-        contentPacks={
-          DEVELOPMENT_CONTENT_PACKS.filter(
-            (item) =>
-              item.id === pack.id,
-          )
-        }
-        isDevelopmentPreview={true}
+        capsules={pack.capsules}
+        contentPacks={[
+          {
+            id: pack.id,
+            title: pack.title,
+          },
+        ]}
+        initialContentPackId={pack.id}
+        showCreateButton={pack.status !== "ARCHIVED"}
       />
     </div>
   );
@@ -138,17 +92,12 @@ export default function ContentPackDetailsPage({
   return (
     <Suspense
       fallback={
-        <p
-          role="status"
-          className="p-6 text-sm text-neutral-500"
-        >
+        <p role="status" className="text-sm">
           Loading Content Pack...
         </p>
       }
     >
-      <ContentPackDetails
-        params={params}
-      />
+      <ContentPackDetails params={params} />
     </Suspense>
   );
 }

@@ -1,11 +1,7 @@
 
 import { Suspense } from "react";
-
+import { notFound } from "next/navigation";
 import { connection } from "next/server";
-
-import {
-  notFound,
-} from "next/navigation";
 
 import {
   requireTeacher,
@@ -16,35 +12,60 @@ import {
 } from "@/lib/content/capsule-editor";
 
 import {
-  DEVELOPMENT_CONTENT_PACKS,
-} from "@/lib/content/content-catalog-fixtures";
+  getContentPackOptions,
+} from "@/lib/content/content-query-service";
 
 import {
   CapsuleEditor,
 } from "../../components/capsule-editor";
 
-async function NewCapsuleContent() {
+type NewCapsuleSearchParams = Promise<{
+  packId?: string | string[];
+}>;
+
+async function NewCapsuleContent({
+  searchParams,
+}: {
+  searchParams: NewCapsuleSearchParams;
+}) {
   await connection();
   await requireTeacher();
 
-  if (
-    process.env.NODE_ENV !== "development"
-  ) {
-    notFound();
+  const { packId } = await searchParams;
+
+  const packs = await getContentPackOptions();
+
+  const initialState =
+    createEmptyCapsuleEditor();
+
+  if (packId !== undefined) {
+    if (
+      typeof packId !== "string" ||
+      !packs.some((pack) => pack.id === packId)
+    ) {
+      notFound();
+    }
+
+    initialState.contentPackIds = [packId];
   }
 
   return (
     <CapsuleEditor
-      initialState={createEmptyCapsuleEditor()}
-      contentPacks={DEVELOPMENT_CONTENT_PACKS}
-      status="DRAFT"
+      key={packId ?? "new-capsule"}
+      initialState={initialState}
+      contentPacks={packs}
+      capsuleStatus="DRAFT"
+      versionStatus="DRAFT"
       versionNumber={1}
-      isNew={true}
     />
   );
 }
 
-export default function NewCapsulePage() {
+export default function NewCapsulePage({
+  searchParams,
+}: {
+  searchParams: NewCapsuleSearchParams;
+}) {
   return (
     <Suspense
       fallback={
@@ -53,7 +74,9 @@ export default function NewCapsulePage() {
         </p>
       }
     >
-      <NewCapsuleContent />
+      <NewCapsuleContent
+        searchParams={searchParams}
+      />
     </Suspense>
   );
 }

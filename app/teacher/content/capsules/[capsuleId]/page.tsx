@@ -1,81 +1,95 @@
 
 import { Suspense } from "react";
-
-import {
-  notFound,
-} from "next/navigation";
-
-import {
-  connection,
-} from "next/server";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 
 import {
   requireTeacher,
 } from "@/lib/students/require-teacher";
 
 import {
-  DEVELOPMENT_CAPSULES,
-  DEVELOPMENT_CONTENT_PACKS,
-} from "@/lib/content/content-catalog-fixtures";
-
-import {
-  createCapsuleEditorFromCatalog,
-} from "@/lib/content/capsule-editor";
+  getCapsuleEditorData,
+  getContentPackOptions,
+} from "@/lib/content/content-query-service";
 
 import {
   CapsuleEditor,
 } from "../../components/capsule-editor";
 
-async function CapsuleDetailsContent({
-  params,
-}: {
+type CapsulePageProps = {
   params: Promise<{
     capsuleId: string;
   }>;
-}) {
+
+  searchParams: Promise<{
+    versionId?: string | string[];
+  }>;
+};
+
+async function CapsuleDetailsContent({
+  params,
+  searchParams,
+}: CapsulePageProps) {
   await connection();
   await requireTeacher();
 
-  if (
-    process.env.NODE_ENV !== "development"
-  ) {
+  const { capsuleId } = await params;
+  const { versionId } = await searchParams;
+
+  if (Array.isArray(versionId)) {
     notFound();
   }
 
-  const { capsuleId } = await params;
-
-  const capsule =
-    DEVELOPMENT_CAPSULES.find(
-      (item) => item.id === capsuleId,
-    );
+  const [capsule, packs] =
+    await Promise.all([
+      getCapsuleEditorData(
+        capsuleId,
+        versionId,
+      ),
+      getContentPackOptions(true),
+    ]);
 
   if (!capsule) {
     notFound();
   }
 
+  const eligiblePacks = packs.filter(
+    (pack) =>
+      pack.status !== "ARCHIVED" ||
+      capsule.initialState.contentPackIds
+        .includes(pack.id),
+  );
+
   return (
     <CapsuleEditor
-      key={capsule.id}
-      initialState={
-        createCapsuleEditorFromCatalog(capsule)
-      }
-      contentPacks={DEVELOPMENT_CONTENT_PACKS}
-      status={capsule.status}
+      key={[
+        capsule.capsuleId,
+        capsule.capsuleVersionId,
+        capsule.revision,
+      ].join("-")}
+      initialState={capsule.initialState}
+      identity={{
+        capsuleId: capsule.capsuleId,
+        capsuleVersionId:
+          capsule.capsuleVersionId,
+        revision: capsule.revision,
+      }}
+      contentPacks={eligiblePacks}
+      capsuleStatus={capsule.capsuleStatus}
+      versionStatus={capsule.versionStatus}
       versionNumber={capsule.versionNumber}
-      isNew={false}
       hasActiveDraft={capsule.hasActiveDraft}
-      existingResourceCount={capsule.resourceCount}
+      currentPublishedVersionId={
+        capsule.currentPublishedVersionId
+      }
+      versions={capsule.versions}
     />
   );
 }
 
-export default function CapsuleDetailsPage({
-  params,
-}: {
-  params: Promise<{
-    capsuleId: string;
-  }>;
-}) {
+export default function CapsuleDetailsPage(
+  props: CapsulePageProps,
+) {
   return (
     <Suspense
       fallback={
@@ -84,7 +98,7 @@ export default function CapsuleDetailsPage({
         </p>
       }
     >
-      <CapsuleDetailsContent params={params} />
+      <CapsuleDetailsContent {...props} />
     </Suspense>
   );
 }

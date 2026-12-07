@@ -4,11 +4,11 @@
 import {
   useEffect,
   useState,
+  useTransition,
+  useRef,
 } from "react";
 
-import {
-  useRouter,
-} from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import type {
   ContentStatus,
@@ -17,37 +17,59 @@ import type {
 import {
   hasEditorChanges,
   toggleEditorPack,
-  validateCapsuleEditor,
 } from "@/lib/content/capsule-editor";
 
 import type {
   CapsuleEditorState,
-  EditorSection,
 } from "@/lib/content/capsule-editor";
+
+import {
+  createCapsuleDraftSchema,
+} from "@/lib/validations/content-draft.schema";
 
 import {
   CONTENT_STATUS_LABELS,
 } from "@/lib/content/content-catalog";
 
 import {
-  ResourceEditor,
-} from "./resource-editor";
+  createCapsuleDraftAction,
+  saveCapsuleDraftAction,
+  openNewCapsuleVersionAction,
+  publishCapsuleVersionAction,
+  archiveLearningCapsuleAction,
+} from "../actions";
+
+import { ResourceEditor } from "./resource-editor";
+import { MetadataEditor } from "./metadata-editor";
+import { CapsulePreview } from "./capsule-preview";
 
 import {
-  MetadataEditor,
-} from "./metadata-editor";
+  CapsuleVersionHistory,
+  type CapsuleVersionHistoryItem,
+} from "./capsule-version-history";
 
-import {
-  CapsulePreview,
-} from "./capsule-preview";
+type Section =
+  | "overview"
+  | "resources"
+  | "metadata"
+  | "organization"
+  | "preview"
+  | "versions";
 
 type ContentPackOption = {
   id: string;
   title: string;
+  status: ContentStatus;
+};
+
+type CapsuleIdentity = {
+  capsuleId: string;
+  capsuleVersionId: string;
+  revision: number;
 };
 
 const sections: {
-  key: EditorSection;
+  key: Section;
   label: string;
 }[] = [
   { key: "overview", label: "Overview" },
@@ -55,6 +77,7 @@ const sections: {
   { key: "metadata", label: "Metadata" },
   { key: "organization", label: "Organization" },
   { key: "preview", label: "Preview" },
+  { key: "versions", label: "Versions" },
 ];
 
 const fieldClass =
@@ -63,22 +86,29 @@ const fieldClass =
 const buttonClass =
   "rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700";
 
+const primaryButtonClass =
+  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900";
+
 export function CapsuleEditor({
   initialState,
+  identity = null,
   contentPacks,
-  status,
+  capsuleStatus,
+  versionStatus,
   versionNumber,
-  isNew,
   hasActiveDraft = false,
-  existingResourceCount = 0,
+  currentPublishedVersionId = null,
+  versions = [],
 }: {
   initialState: CapsuleEditorState;
+  identity?: CapsuleIdentity | null;
   contentPacks: readonly ContentPackOption[];
-  status: ContentStatus;
+  capsuleStatus: ContentStatus;
+  versionStatus: ContentStatus;
   versionNumber: number;
-  isNew: boolean;
   hasActiveDraft?: boolean;
-  existingResourceCount?: number;
+  currentPublishedVersionId?: string | null;
+  versions?: CapsuleVersionHistoryItem[];
 }) {
   const router = useRouter();
 
@@ -92,49 +122,61 @@ export function CapsuleEditor({
       () => structuredClone(initialState),
     );
 
+  const [currentIdentity, setCurrentIdentity] =
+    useState(identity);
+
   const [section, setSection] =
-    useState<EditorSection>("overview");
-
-  const [workingStatus, setWorkingStatus] =
-    useState<ContentStatus>(status);
-
-  const [workingVersion, setWorkingVersion] =
-    useState(versionNumber);
-
-  const [newDraftPreview, setNewDraftPreview] =
-    useState(false);
+    useState<Section>("overview");
 
   const [errors, setErrors] =
     useState<string[]>([]);
 
   const [notice, setNotice] = useState("");
 
+  const [pending, startTransition] = useTransition();
+
+  const [resourceEditorKey, setResourceEditorKey] =
+    useState(0);
+
+  const resourceEditorRef =
+    useRef<HTMLDivElement>(null);
+
+  const [resourceFormDirty, setResourceFormDirty] =
+    useState(false);
+
+  const [completedMutation, setCompletedMutation] =
+    useState(false);
+
+  const isNew = currentIdentity === null;
+
   const readOnly =
-    workingStatus !== "DRAFT";
+    capsuleStatus === "ARCHIVED" ||
+    versionStatus !== "DRAFT";
 
   const dirty =
-    newDraftPreview ||
-    hasEditorChanges(baseline, state);
+    hasEditorChanges(baseline, state) ||
+    resourceFormDirty;
+
+  const busy = pending || completedMutation;
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !pending) return;
 
-    function handleBeforeUnload(
+    function beforeUnload(
       event: BeforeUnloadEvent,
     ) {
       event.preventDefault();
       event.returnValue = "";
     }
 
-    function handleNavigationClick(
+    function guardLink(
       event: MouseEvent,
     ) {
       const target = event.target;
 
       if (!(target instanceof Element)) return;
 
-      const anchor =
-        target.closest("a[href]");
+      const anchor = target.closest("a[href]");
 
       if (
         !(anchor instanceof HTMLAnchorElement) ||
@@ -142,20 +184,16 @@ export function CapsuleEditor({
         event.ctrlKey ||
         event.metaKey ||
         event.shiftKey ||
-        event.altKey
-      ) {
-        return;
-      }
-
-      if (
+        event.altKey ||
         anchor.href === window.location.href
       ) {
         return;
       }
 
       if (
+        pending ||
         !window.confirm(
-          "Leave this page? Temporary draft changes will be lost.",
+          "Leave this page? Unsaved changes will be lost.",
         )
       ) {
         event.preventDefault();
@@ -165,28 +203,28 @@ export function CapsuleEditor({
 
     window.addEventListener(
       "beforeunload",
-      handleBeforeUnload,
+      beforeUnload,
     );
 
     document.addEventListener(
       "click",
-      handleNavigationClick,
+      guardLink,
       true,
     );
 
     return () => {
       window.removeEventListener(
         "beforeunload",
-        handleBeforeUnload,
+        beforeUnload,
       );
 
       document.removeEventListener(
         "click",
-        handleNavigationClick,
+        guardLink,
         true,
       );
     };
-  }, [dirty]);
+  }, [dirty, pending]);
 
   function update<
     Key extends keyof CapsuleEditorState,
@@ -194,94 +232,285 @@ export function CapsuleEditor({
     key: Key,
     value: CapsuleEditorState[Key],
   ) {
-    if (readOnly) return;
+    if (readOnly || busy) return;
 
     setState((current) => ({
       ...current,
       [key]: value,
     }));
 
-    setNotice("");
+    if (key === "resources") {
+      setResourceFormDirty(false);
+    }
+
     setErrors([]);
+    setNotice("");
   }
 
-  function validateDraft() {
-    const result =
-      validateCapsuleEditor(state);
-
-    setErrors(result.errors);
-
-    setNotice(
-      result.valid
-        ? "Draft validation passed. Changes are temporary and have not been persisted."
-        : "",
+  function resourceFormIsOpen(): boolean {
+    return Boolean(
+      resourceEditorRef.current?.querySelector("form"),
     );
+  }
+
+  function confirmNavigation(): boolean {
+    if (busy) return false;
+
+    return (
+      (!dirty && !resourceFormIsOpen()) ||
+      window.confirm(
+        "Discard unsaved changes and continue?",
+      )
+    );
+  }
+
+  function capsuleUrl(
+    capsuleId: string,
+    versionId?: string,
+  ): string {
+    const base =
+      `/teacher/content/capsules/${encodeURIComponent(capsuleId)}`;
+
+    return versionId
+      ? `${base}?versionId=${encodeURIComponent(versionId)}`
+      : base;
   }
 
   function resetDraft() {
+    if (busy) return;
+
     if (
-      dirty &&
-      !window.confirm(
-        "Discard temporary changes?",
-      )
+      (dirty || resourceFormIsOpen()) &&
+      !window.confirm("Discard unsaved changes?")
     ) {
       return;
     }
 
-    setState(
-      structuredClone(initialState),
-    );
-
-    setBaseline(
-      structuredClone(initialState),
-    );
-
-    setWorkingStatus(status);
-    setWorkingVersion(versionNumber);
-    setNewDraftPreview(false);
+    setState(structuredClone(baseline));
+    setResourceEditorKey((value) => value + 1);
+    setResourceFormDirty(false);
     setErrors([]);
     setNotice("");
   }
 
-  function createDraftPreview() {
+  function saveDraft() {
+    if (readOnly || busy) return;
+
+    if (resourceFormIsOpen()) {
+      setSection("resources");
+      setErrors([
+        "Apply or cancel the open resource form before saving.",
+      ]);
+      return;
+    }
+
+    const parsed =
+      createCapsuleDraftSchema.safeParse({
+        title: state.title,
+        description: state.description || null,
+        contentPackIds: state.contentPackIds,
+        metadata: state.metadata,
+        resources: state.resources.map(
+          (entry) => entry.resource,
+        ),
+      });
+
+    if (!parsed.success) {
+      setErrors(
+        parsed.error.issues.map(
+          (issue) =>
+            `${issue.path.join(".")}: ${issue.message}`,
+        ),
+      );
+
+      return;
+    }
+
+    setErrors([]);
+    setNotice("");
+
+    startTransition(async () => {
+      const result = currentIdentity
+        ? await saveCapsuleDraftAction({
+            ...parsed.data,
+            ...currentIdentity,
+          })
+        : await createCapsuleDraftAction(
+            parsed.data,
+          );
+
+      if (!result.success) {
+        setErrors([result.message]);
+        return;
+      }
+
+      setBaseline(structuredClone(state));
+      setResourceFormDirty(false);
+
+      setCurrentIdentity({
+        capsuleId: result.data.capsuleId,
+        capsuleVersionId:
+          result.data.capsuleVersionId,
+        revision: result.data.revision,
+      });
+
+      setNotice("Draft saved successfully.");
+
+      setCompletedMutation(true);
+
+      router.replace(
+        capsuleUrl(
+          result.data.capsuleId,
+          result.data.capsuleVersionId,
+        ),
+      );
+
+      router.refresh();
+    });
+  }
+
+  function publishVersion() {
     if (
-      workingStatus !== "PUBLISHED" ||
-      hasActiveDraft
+      !currentIdentity ||
+      readOnly ||
+      busy ||
+      dirty ||
+      resourceFormIsOpen()
     ) {
       return;
     }
 
-    setWorkingStatus("DRAFT");
-
-    setWorkingVersion(
-      versionNumber + 1,
-    );
-
-    setNewDraftPreview(true);
-
-    setNotice(
-      "Temporary new-version preview created. Existing published content remains unchanged.",
-    );
-  }
-
-  function returnToCatalog() {
     if (
-      dirty &&
       !window.confirm(
-        "Return to the catalog? Temporary changes will be lost.",
+        "Publish this version? Its published content will become read-only.",
       )
     ) {
       return;
     }
 
-    router.push("/teacher/content");
+    setErrors([]);
+
+    startTransition(async () => {
+      const result =
+        await publishCapsuleVersionAction(
+          currentIdentity,
+        );
+
+      if (!result.success) {
+        setErrors([result.message]);
+        return;
+      }
+
+      setCompletedMutation(true);
+
+      router.replace(
+        capsuleUrl(
+          result.data.capsuleId,
+          result.data.capsuleVersionId,
+        ),
+      );
+
+      router.refresh();
+    });
   }
 
+  function openNewVersion() {
+    if (
+      !currentIdentity ||
+      !currentPublishedVersionId ||
+      hasActiveDraft ||
+      capsuleStatus !== "PUBLISHED" ||
+      busy
+    ) {
+      return;
+    }
+
+    setErrors([]);
+
+    startTransition(async () => {
+      const result =
+        await openNewCapsuleVersionAction({
+          capsuleId: currentIdentity.capsuleId,
+          sourceVersionId:
+            currentPublishedVersionId,
+          revision: currentIdentity.revision,
+        });
+
+      if (!result.success) {
+        setErrors([result.message]);
+        return;
+      }
+
+      setCompletedMutation(true);
+
+      router.replace(
+        capsuleUrl(
+          result.data.capsuleId,
+          result.data.capsuleVersionId,
+        ),
+      );
+
+      router.refresh();
+    });
+  }
+
+  function archiveCapsule() {
+    if (
+      !currentIdentity ||
+      capsuleStatus === "ARCHIVED" ||
+      dirty ||
+      resourceFormIsOpen() ||
+      busy
+    ) {
+      return;
+    }
+
+    if (
+      !window.confirm(
+        "Archive this capsule? Published versions will be preserved, but new assignments will not be allowed.",
+      )
+    ) {
+      return;
+    }
+
+    setErrors([]);
+
+    startTransition(async () => {
+      const result =
+        await archiveLearningCapsuleAction({
+          capsuleId: currentIdentity.capsuleId,
+          revision: currentIdentity.revision,
+        });
+
+      if (!result.success) {
+        setErrors([result.message]);
+        return;
+      }
+
+      setCompletedMutation(true);
+
+      router.replace(
+        capsuleUrl(result.data.capsuleId),
+      );
+
+      router.refresh();
+    });
+  }
+
+  const activeDraft = versions.find(
+    (version) => version.status === "DRAFT",
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" aria-busy={busy}>
       <button
         type="button"
-        onClick={returnToCatalog}
+        disabled={busy}
+        onClick={() => {
+          if (confirmNavigation()) {
+            router.push("/teacher/content");
+          }
+        }}
         className="text-sm font-medium text-neutral-600 hover:underline dark:text-neutral-400"
       >
         ← Back to Learning Capsules
@@ -296,9 +525,12 @@ export function CapsuleEditor({
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Version {workingVersion}
+            Version {versionNumber}
             {" · "}
-            {CONTENT_STATUS_LABELS[workingStatus]}
+            {CONTENT_STATUS_LABELS[versionStatus]}
+            {capsuleStatus === "ARCHIVED"
+              ? " · Capsule archived"
+              : ""}
             {dirty ? " · Unsaved changes" : ""}
           </p>
         </div>
@@ -308,7 +540,7 @@ export function CapsuleEditor({
             <>
               <button
                 type="button"
-                disabled={!dirty}
+                disabled={busy}
                 onClick={resetDraft}
                 className={buttonClass}
               >
@@ -317,61 +549,104 @@ export function CapsuleEditor({
 
               <button
                 type="button"
-                onClick={validateDraft}
-                className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+                disabled={busy || (!dirty && !isNew)}
+                onClick={saveDraft}
+                className={primaryButtonClass}
               >
-                Validate draft
+                {busy ? "Working..." : "Save draft"}
               </button>
 
-              <button
-                type="button"
-                disabled
-                className={buttonClass}
-              >
-                Publish
-              </button>
+              {!isNew && (
+                <button
+                  type="button"
+                  disabled={
+                    busy ||
+                    dirty ||
+                    state.resources.length === 0
+                  }
+                  onClick={publishVersion}
+                  className={buttonClass}
+                >
+                  Publish
+                </button>
+              )}
             </>
           )}
 
-          {workingStatus === "PUBLISHED" &&
+          {readOnly &&
+            capsuleStatus === "PUBLISHED" &&
             !hasActiveDraft && (
               <button
                 type="button"
-                onClick={createDraftPreview}
-                className={buttonClass}
+                disabled={busy}
+                onClick={openNewVersion}
+                className={primaryButtonClass}
               >
-                Create draft preview
+                Create new draft
+              </button>
+            )}
+
+          {readOnly &&
+            capsuleStatus === "PUBLISHED" &&
+            activeDraft &&
+            currentIdentity && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  router.push(
+                    capsuleUrl(
+                      currentIdentity.capsuleId,
+                      activeDraft.id,
+                    ),
+                  )
+                }
+                className={primaryButtonClass}
+              >
+                Open active draft
+              </button>
+            )}
+
+          {!isNew &&
+            capsuleStatus !== "ARCHIVED" && (
+              <button
+                type="button"
+                disabled={busy || dirty}
+                onClick={archiveCapsule}
+                className={`${buttonClass} text-red-700 dark:text-red-300`}
+              >
+                Archive capsule
               </button>
             )}
         </div>
       </header>
 
-      <aside className="space-y-1 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-        <p className="font-medium">
-          Development editor
+      {readOnly && (
+        <p className="rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+          This version is read-only.
+          Published content is preserved in version history.
         </p>
+      )}
 
-        <p>
-          Changes are temporary. Saving and publication
-          will be enabled after persistence is implemented.
+      {notice && (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
+        >
+          {notice}
         </p>
+      )}
 
-        {existingResourceCount > 0 && (
-          <p>
-            This catalog fixture references
-            {" "}{existingResourceCount} resources,
-            but their actual payloads are not available.
-          </p>
-        )}
-
-        {workingStatus === "PUBLISHED" &&
-          hasActiveDraft && (
-            <p>
-              This fixture already has an active draft.
-              Opening that draft requires version persistence.
-            </p>
-          )}
-      </aside>
+      {errors.length > 0 && (
+        <ul
+          role="alert"
+          className="list-disc space-y-1 rounded-lg border border-red-200 bg-red-50 p-4 pl-8 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
+        >
+          {errors.map((error, index) => (
+            <li key={index}>{error}</li>
+          ))}
+        </ul>
+      )}
 
       <nav
         aria-label="Capsule editor sections"
@@ -381,6 +656,7 @@ export function CapsuleEditor({
           <button
             key={item.key}
             type="button"
+            disabled={busy}
             aria-pressed={section === item.key}
             onClick={() => setSection(item.key)}
             className={[
@@ -395,33 +671,10 @@ export function CapsuleEditor({
         ))}
       </nav>
 
-      {notice && (
-        <p
-          role="status"
-          className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"
-        >
-          {notice}
-        </p>
-      )}
-
-      {errors.length > 0 && (
-        <div
-          role="alert"
-          className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
-        >
-          <p className="font-medium">
-            Review the following fields:
-          </p>
-
-          <ul className="list-disc space-y-1 pl-5">
-            {errors.map((error, index) => (
-              <li key={index}>{error}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <fieldset
+        disabled={busy}
+        className="min-w-0 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+      >
         <div hidden={section !== "overview"}>
           <section className="space-y-4">
             <h3 className="text-lg font-semibold">
@@ -434,7 +687,7 @@ export function CapsuleEditor({
               </span>
 
               <input
-                disabled={readOnly}
+                disabled={readOnly || busy}
                 maxLength={200}
                 value={state.title}
                 onChange={(event) =>
@@ -450,7 +703,7 @@ export function CapsuleEditor({
               </span>
 
               <textarea
-                disabled={readOnly}
+                disabled={readOnly || busy}
                 rows={6}
                 maxLength={5000}
                 value={state.description}
@@ -466,8 +719,33 @@ export function CapsuleEditor({
           </section>
         </div>
 
-        <div hidden={section !== "resources"}>
+        <div
+          ref={resourceEditorRef}
+          hidden={section !== "resources"}
+          onInputCapture={(event) => {
+            if (
+              event.target instanceof Element &&
+              event.target.closest("form")
+            ) {
+              setResourceFormDirty(true);
+            }
+          }}
+          onClickCapture={(event) => {
+            if (!(event.target instanceof Element)) {
+              return;
+            }
+
+            const button = event.target.closest("button");
+
+            if (
+              button?.textContent?.trim() === "Cancel"
+            ) {
+              setResourceFormDirty(false);
+            }
+          }}
+        >
           <ResourceEditor
+            key={resourceEditorKey}
             resources={state.resources}
             readOnly={readOnly}
             onChange={(resources) =>
@@ -493,7 +771,8 @@ export function CapsuleEditor({
             </h3>
 
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              A Learning Capsule may belong to multiple collections.
+              Capsules can belong to multiple collections.
+              Membership applies to the capsule, not an individual version.
             </p>
 
             {contentPacks.length === 0 && (
@@ -502,38 +781,80 @@ export function CapsuleEditor({
               </p>
             )}
 
-            {contentPacks.map((pack) => (
-              <label
-                key={pack.id}
-                className="flex items-center gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800"
-              >
-                <input
-                  type="checkbox"
-                  disabled={readOnly}
-                  checked={
-                    state.contentPackIds.includes(pack.id)
-                  }
-                  onChange={() =>
-                    update(
-                      "contentPackIds",
-                      toggleEditorPack(
-                        state.contentPackIds,
-                        pack.id,
-                      ),
-                    )
-                  }
-                />
+            {contentPacks.map((pack) => {
+              const selected =
+                state.contentPackIds.includes(pack.id);
 
-                {pack.title}
-              </label>
-            ))}
+              const disabled =
+                readOnly ||
+                (
+                  pack.status === "ARCHIVED" &&
+                  !selected
+                );
+
+              return (
+                <label
+                  key={pack.id}
+                  className="flex items-center gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800"
+                >
+                  <input
+                    type="checkbox"
+                    disabled={disabled}
+                    checked={selected}
+                    onChange={() =>
+                      update(
+                        "contentPackIds",
+                        toggleEditorPack(
+                          state.contentPackIds,
+                          pack.id,
+                        ),
+                      )
+                    }
+                  />
+
+                  {pack.title}
+
+                  {pack.status === "ARCHIVED" && (
+                    <span className="text-xs text-neutral-500">
+                      Archived
+                    </span>
+                  )}
+                </label>
+              );
+            })}
           </section>
         </div>
 
         <div hidden={section !== "preview"}>
           <CapsulePreview capsule={state} />
         </div>
-      </div>
+
+        <div hidden={section !== "versions"}>
+          <CapsuleVersionHistory
+            versions={versions}
+            selectedVersionId={
+              currentIdentity?.capsuleVersionId ?? null
+            }
+            currentPublishedVersionId={
+              currentPublishedVersionId
+            }
+            disabled={busy}
+            onSelect={(versionId) => {
+              if (
+                currentIdentity &&
+                confirmNavigation()
+              ) {
+                router.push(
+                  capsuleUrl(
+                    currentIdentity.capsuleId,
+                    versionId,
+                  ),
+                );
+              }
+            }}
+          />
+        </div>
+      </fieldset>
     </div>
   );
 }

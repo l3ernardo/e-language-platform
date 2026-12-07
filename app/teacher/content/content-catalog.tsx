@@ -1,11 +1,7 @@
 
 "use client";
 
-import {
-  useMemo,
-  useState,
-} from "react";
-
+import { useMemo, useState } from "react";
 import Link from "next/link";
 
 import {
@@ -28,28 +24,17 @@ import type {
 import {
   CONTENT_STATUSES,
   RESOURCE_TYPES,
-} from "@/lib/content/content-types";
-
-import type {
-  ContentStatus,
-  ResourceType,
+  type ContentStatus,
+  type ResourceType,
 } from "@/lib/content/content-types";
 
 import {
   LEARNING_CYCLE_STAGES,
+  type LearningCycleStage,
 } from "@/lib/content/content-metadata";
 
-import type {
-  LearningCycleStage,
-} from "@/lib/content/content-metadata";
-
-import {
-  CapsuleCard,
-} from "./components/capsule-card";
-
-import {
-  ContentSummary,
-} from "./components/content-summary";
+import { CapsuleCard } from "./components/capsule-card";
+import { ContentSummary } from "./components/content-summary";
 
 type ContentPackOption = {
   id: string;
@@ -62,7 +47,10 @@ type FilterOption = {
 };
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
+
+const buttonClass =
+  "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
 
 function CatalogSelect({
   label,
@@ -90,9 +78,7 @@ function CatalogSelect({
         }
         className={fieldClass}
       >
-        <option value="">
-          {placeholder}
-        </option>
+        <option value="">{placeholder}</option>
 
         {options.map((option) => (
           <option
@@ -110,41 +96,61 @@ function CatalogSelect({
 export function ContentCatalog({
   capsules,
   contentPacks,
-  isDevelopmentPreview,
+  isDevelopmentPreview = false,
+  initialContentPackId = "",
+  showCreateButton = true,
 }: {
   capsules: readonly CapsuleCatalogItem[];
   contentPacks: readonly ContentPackOption[];
-  isDevelopmentPreview: boolean;
+  isDevelopmentPreview?: boolean;
+  initialContentPackId?: string;
+  showCreateButton?: boolean;
 }) {
   const [filters, setFilters] =
-    useState<CapsuleCatalogFilters>(
-      createEmptyCatalogFilters,
-    );
+    useState<CapsuleCatalogFilters>(() => ({
+      ...createEmptyCatalogFilters(),
+      contentPackId: initialContentPackId,
+    }));
+
+  const [page, setPage] = useState(1);
+
+  const pageSize = 12;
 
   const summary = useMemo(
     () => getCatalogSummary(capsules),
     [capsules],
   );
 
-  const skillOptions = useMemo(
+  const skills = useMemo(
     () => getCatalogSkillOptions(capsules),
     [capsules],
   );
 
-  const languageOptions = useMemo(
+  const languages = useMemo(
     () => getCatalogLanguageOptions(capsules),
     [capsules],
   );
 
-  const proficiencyOptions = useMemo(
+  const proficiency = useMemo(
     () => getCatalogProficiencyOptions(capsules),
     [capsules],
   );
 
   const visibleCapsules = useMemo(
-    () =>
-      filterCapsuleCatalog(capsules, filters),
+    () => filterCapsuleCatalog(capsules, filters),
     [capsules, filters],
+  );
+
+  const pageCount = Math.max(
+    1,
+    Math.ceil(visibleCapsules.length / pageSize),
+  );
+
+  const currentPage = Math.min(page, pageCount);
+
+  const paginatedCapsules = visibleCapsules.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
 
   function updateFilter<
@@ -157,15 +163,25 @@ export function ContentCatalog({
       ...current,
       [key]: value,
     }));
+
+    setPage(1);
   }
 
-  const hasFilters =
-    Object.values(filters).some(
-      (value) =>
-        value !== "" &&
-        value !== undefined &&
-        value !== null,
-    );
+  function clearFilters() {
+    setFilters(createEmptyCatalogFilters());
+    setPage(1);
+  }
+
+  const hasFilters = Object.values(filters).some(
+    (value) =>
+      value !== "" &&
+      value !== undefined &&
+      value !== null,
+  );
+
+  const newCapsuleHref = initialContentPackId
+    ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
+    : "/teacher/content/capsules/new";
 
   return (
     <div className="space-y-6">
@@ -175,14 +191,14 @@ export function ContentCatalog({
             Learning Capsules
           </h2>
 
-          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Create, organize and reuse your teaching content.
           </p>
         </div>
 
-        {isDevelopmentPreview && (
+        {showCreateButton && (
           <Link
-            href="/teacher/content/capsules/new"
+            href={newCapsuleHref}
             className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
           >
             + New capsule
@@ -191,42 +207,24 @@ export function ContentCatalog({
       </header>
 
       {isDevelopmentPreview && (
-        <aside
-          aria-label="Development preview"
-          className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          <p className="font-medium">
-            Development preview
-          </p>
-
-          <p className="mt-1 leading-6">
-            Sample content and temporary editor changes.
-            Persistence and publication are not yet enabled.
-          </p>
-        </aside>
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          Development preview.
+        </p>
       )}
 
       <ContentSummary summary={summary} />
 
-      <section
-        aria-labelledby="catalog-filters-heading"
-        className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
-      >
+      <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3
-            id="catalog-filters-heading"
-            className="text-base font-semibold"
-          >
+          <h3 className="font-semibold">
             Find learning content
           </h3>
 
           <button
             type="button"
             disabled={!hasFilters}
-            onClick={() =>
-              setFilters(createEmptyCatalogFilters())
-            }
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium disabled:opacity-40 dark:border-neutral-700"
+            onClick={clearFilters}
+            className={buttonClass}
           >
             Clear filters
           </button>
@@ -270,7 +268,7 @@ export function ContentCatalog({
             label="Skill"
             value={filters.skill}
             placeholder="All skills"
-            options={skillOptions.map((skill) => ({
+            options={skills.map((skill) => ({
               value: skill,
               label: skill,
             }))}
@@ -330,7 +328,7 @@ export function ContentCatalog({
             label="Language"
             value={filters.languageCode ?? ""}
             placeholder="All languages"
-            options={languageOptions.map((language) => ({
+            options={languages.map((language) => ({
               value: language,
               label: language,
             }))}
@@ -350,20 +348,17 @@ export function ContentCatalog({
                 : ""
             }
             placeholder="All levels"
-            options={proficiencyOptions.map(
-              (reference) => ({
-                value: JSON.stringify([
-                  reference.framework,
-                  reference.level,
-                ]),
-                label:
-                  `${reference.framework} ${reference.level}`,
-              }),
-            )}
+            options={proficiency.map((reference) => ({
+              value: JSON.stringify([
+                reference.framework,
+                reference.level,
+              ]),
+              label: `${reference.framework} ${reference.level}`,
+            }))}
             onChange={(value) =>
               updateFilter(
                 "proficiency",
-                proficiencyOptions.find(
+                proficiency.find(
                   (reference) =>
                     JSON.stringify([
                       reference.framework,
@@ -399,15 +394,9 @@ export function ContentCatalog({
         </div>
       </section>
 
-      <section
-        aria-labelledby="capsule-results-heading"
-        className="space-y-4"
-      >
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3
-            id="capsule-results-heading"
-            className="text-base font-semibold"
-          >
+          <h3 className="font-semibold">
             Capsule catalog
           </h3>
 
@@ -423,42 +412,69 @@ export function ContentCatalog({
           </p>
         </div>
 
-        {visibleCapsules.length > 0 ? (
+        {paginatedCapsules.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {visibleCapsules.map((capsule) => (
+            {paginatedCapsules.map((capsule) => (
               <CapsuleCard
                 key={capsule.id}
                 capsule={capsule}
-                enableNavigation={isDevelopmentPreview}
+                enableNavigation={true}
               />
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
             <h4 className="font-semibold">
               {capsules.length === 0
                 ? "Your library is empty"
                 : "No matching capsules"}
             </h4>
 
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
               {capsules.length === 0
-                ? "Learning capsules will appear here when content becomes available."
+                ? "Create your first Learning Capsule."
                 : "Try a different search or clear your filters."}
             </p>
 
             {hasFilters && (
               <button
                 type="button"
-                onClick={() =>
-                  setFilters(createEmptyCatalogFilters())
-                }
-                className="mt-4 rounded-md border border-neutral-300 px-4 py-2 text-sm dark:border-neutral-700"
+                onClick={clearFilters}
+                className={buttonClass}
               >
                 Reset filters
               </button>
             )}
           </div>
+        )}
+
+        {pageCount > 1 && (
+          <nav
+            aria-label="Catalog pagination"
+            className="flex items-center justify-center gap-4"
+          >
+            <button
+              type="button"
+              disabled={currentPage === 1}
+              onClick={() => setPage(currentPage - 1)}
+              className={buttonClass}
+            >
+              Previous
+            </button>
+
+            <span className="text-sm">
+              Page {currentPage} of {pageCount}
+            </span>
+
+            <button
+              type="button"
+              disabled={currentPage === pageCount}
+              onClick={() => setPage(currentPage + 1)}
+              className={buttonClass}
+            >
+              Next
+            </button>
+          </nav>
         )}
       </section>
     </div>

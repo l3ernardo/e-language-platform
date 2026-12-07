@@ -25,7 +25,7 @@ export function CapsulePreview({
 
   return (
     <section className="space-y-6">
-      <header className="space-y-2">
+      <header className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
           Learning experience preview
         </p>
@@ -73,19 +73,19 @@ export function CapsulePreview({
 
       {capsule.metadata.learningObjectives
         .some((objective) => objective.trim()) && (
-        <div className="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <section className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
           <h4 className="font-semibold">
             Learning objectives
           </h4>
 
           <ul className="list-disc space-y-2 pl-5 text-sm">
             {capsule.metadata.learningObjectives
-              .filter(Boolean)
+              .filter((objective) => objective.trim())
               .map((objective, index) => (
                 <li key={index}>{objective}</li>
               ))}
           </ul>
-        </div>
+        </section>
       )}
 
       <ol className="space-y-4">
@@ -108,7 +108,7 @@ export function CapsulePreview({
                 </h4>
 
                 {resource.description && (
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                  <p className="whitespace-pre-wrap break-words text-sm text-neutral-600 dark:text-neutral-400">
                     {resource.description}
                   </p>
                 )}
@@ -125,7 +125,7 @@ export function CapsulePreview({
                       href={externalUrl.data}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium dark:border-neutral-700"
+                      className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
                     >
                       Open external resource ↗
                     </a>
@@ -151,11 +151,11 @@ export function CapsulePreview({
 
       {capsule.resources.length === 0 && (
         <p className="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700">
-          No resource payloads available in this preview.
+          Add learning resources to complete this capsule.
         </p>
       )}
 
-      <div className="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+      <section className="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
         <h4 className="font-semibold">
           Structural publication checklist
         </h4>
@@ -175,10 +175,10 @@ export function CapsulePreview({
         )}
 
         <p className="text-xs text-neutral-500">
-          This is a preliminary check only.
-          Publication is not enabled.
+          Save your draft before publishing.
+          The server performs the final publication checks.
         </p>
-      </div>
+      </section>
     </section>
   );
 }
