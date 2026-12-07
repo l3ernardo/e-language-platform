@@ -44,7 +44,9 @@ import type { Prisma } from "@/app/generated/prisma/client";
 import {
   assignLessonStudents,
   cancelBookingAsTeacher,
+  cancelBookingAsStudent,
   confirmLessonBooking,
+  declineLessonBooking,
   createLesson,
   publishLesson,
   requestLessonBooking,
@@ -738,5 +740,436 @@ describe("multi-student assignment transactions", () => {
     expect(mocks.bookingCreate).toHaveBeenCalledTimes(1);
     expect(mocks.transaction).toHaveBeenCalledTimes(1);
     expect(mocks.lessonUpdateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("student booking cancellation", () => {
+  const input = { bookingId };
+
+  function expectNoBookingWrites() {
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  }
+
+  it.each(["REQUESTED", "CONFIRMED"] as const)(
+    "allows a student to cancel a future %s booking",
+    async (status) => {
+      bookingStatus = status;
+
+      expect(
+        await cancelBookingAsStudent(input),
+      ).toEqual({
+        success: true,
+        data: {
+          bookingId,
+          status: "CANCELLED",
+        },
+      });
+
+      expect(mocks.bookingUpdateMany).toHaveBeenCalledWith({
+        where: {
+          id: bookingId,
+          lessonId,
+          studentId,
+          status,
+        },
+        data: {
+          status: "CANCELLED",
+          cancelledAt: expect.any(Date),
+        },
+      });
+
+      expect(mocks.bookingCreate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("locks teacher, student, lesson and booking in order", async () => {
+    expect(
+      (await cancelBookingAsStudent(input)).success,
+    ).toBe(true);
+
+    expect(lockOrder).toEqual([
+      `user:${teacherId}`,
+      `user:${studentUserId}`,
+      `Student:${studentId}`,
+      `Lesson:${lessonId}`,
+      `LessonBooking:${bookingId}`,
+    ]);
+  });
+
+  it("rejects cancellation of another student's booking", async () => {
+    mocks.globalBookingFindUnique.mockResolvedValue({
+      ...bookingReference,
+      studentId: "another-student",
+    });
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "FORBIDDEN",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expectNoBookingWrites();
+  });
+
+  it("rejects cancellation after the lesson has started", async () => {
+    lessonForUpdate = {
+      ...lockedLesson,
+      startsAt: new Date(Date.now() - 60_000),
+      endsAt: new Date(Date.now() + 60_000),
+    };
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "INVALID_TRANSITION",
+    });
+
+    expectNoBookingWrites();
+  });
+
+  it("rejects cancellation at the exact lesson start time", async () => {
+    const now = new Date();
+
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+
+    try {
+      lessonForUpdate = {
+        ...lockedLesson,
+        startsAt: now,
+        endsAt: new Date(now.getTime() + 60_000),
+      };
+
+      expect(
+        await cancelBookingAsStudent(input),
+      ).toMatchObject({
+        success: false,
+        reason: "INVALID_TRANSITION",
+      });
+
+      expectNoBookingWrites();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each(["DRAFT", "COMPLETED", "CANCELLED"] as const)(
+    "rejects student cancellation for a %s lesson",
+    async (status) => {
+      lessonForUpdate = {
+        ...lockedLesson,
+        status,
+      };
+
+      expect(
+        await cancelBookingAsStudent(input),
+      ).toMatchObject({
+        success: false,
+        reason: "INVALID_TRANSITION",
+      });
+
+      expectNoBookingWrites();
+    },
+  );
+
+  it.each(["DECLINED", "CANCELLED"] as const)(
+    "rejects cancellation of a %s booking",
+    async (status) => {
+      bookingStatus = status;
+
+      expect(
+        await cancelBookingAsStudent(input),
+      ).toMatchObject({
+        success: false,
+        reason: "INVALID_TRANSITION",
+      });
+
+      expectNoBookingWrites();
+    },
+  );
+
+  it("rejects suspended student accounts", async () => {
+    studentBanned = true;
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "FORBIDDEN",
+    });
+
+    expectNoBookingWrites();
+  });
+
+  it.each(["INACTIVE", "ARCHIVED"])(
+    "rejects cancellation by a student with a %s profile",
+    async (status) => {
+      studentStatus = status;
+
+      expect(
+        await cancelBookingAsStudent(input),
+      ).toMatchObject({
+        success: false,
+        reason: "FORBIDDEN",
+      });
+
+      expectNoBookingWrites();
+    },
+  );
+
+  it("rejects cancellation when the student is no longer assigned to the teacher", async () => {
+    studentTeacherId = "another-teacher";
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "FORBIDDEN",
+    });
+
+    expectNoBookingWrites();
+  });
+
+  it("rejects invalid booking identifiers", async () => {
+    expect(
+      await cancelBookingAsStudent({
+        bookingId: "invalid-id",
+      }),
+    ).toMatchObject({
+      success: false,
+      reason: "VALIDATION",
+    });
+
+    expect(
+      mocks.globalBookingFindUnique,
+    ).not.toHaveBeenCalled();
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expectNoBookingWrites();
+  });
+
+  it("returns NOT_FOUND when the booking does not exist", async () => {
+    mocks.globalBookingFindUnique.mockResolvedValue(null);
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "NOT_FOUND",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expectNoBookingWrites();
+  });
+
+  it("reports a conflict when the booking status update fails", async () => {
+    mocks.bookingUpdateMany.mockResolvedValue({
+      count: 0,
+    });
+
+    expect(
+      await cancelBookingAsStudent(input),
+    ).toMatchObject({
+      success: false,
+      reason: "CONFLICT",
+    });
+
+    expect(
+      mocks.bookingUpdateMany,
+    ).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not access booking data when workspace authorization fails", async () => {
+    mocks.requireStudentWorkspaceAccess.mockRejectedValue(
+      new Error("Forbidden"),
+    );
+
+    await expect(
+      cancelBookingAsStudent(input),
+    ).rejects.toThrow("Forbidden");
+
+    expect(
+      mocks.globalBookingFindUnique,
+    ).not.toHaveBeenCalled();
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expectNoBookingWrites();
+  });
+
+  it("does not create a replacement booking during cancellation", async () => {
+    bookingStatus = "CONFIRMED";
+
+    expect(
+      (await cancelBookingAsStudent(input)).success,
+    ).toBe(true);
+
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+
+    expect(
+      mocks.bookingUpdateMany,
+    ).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("teacher booking decline", () => {
+  const input = { bookingId };
+
+  it("allows a teacher to decline a pending booking request", async () => {
+    bookingStatus = "REQUESTED";
+
+    expect(
+      await declineLessonBooking(input),
+    ).toEqual({
+      success: true,
+      data: {
+        bookingId,
+        status: "DECLINED",
+      },
+    });
+
+    expect(mocks.bookingUpdateMany).toHaveBeenCalledWith({
+      where: {
+        id: bookingId,
+        lessonId,
+        studentId,
+        status: "REQUESTED",
+      },
+      data: {
+        status: "DECLINED",
+        declinedAt: expect.any(Date),
+      },
+    });
+  });
+
+  it.each([
+    "CONFIRMED",
+    "DECLINED",
+    "CANCELLED",
+  ] as const)(
+    "rejects decline of a %s booking",
+    async (status) => {
+      bookingStatus = status;
+
+      expect(
+        await declineLessonBooking(input),
+      ).toMatchObject({
+        success: false,
+        reason: "INVALID_TRANSITION",
+      });
+
+      expect(
+        mocks.bookingUpdateMany,
+      ).not.toHaveBeenCalled();
+    },
+  );
+
+  it("rejects decline of another teacher's booking", async () => {
+    mocks.globalBookingFindUnique.mockResolvedValue({
+      ...bookingReference,
+      lesson: {
+        teacherId: "another-teacher",
+      },
+    });
+
+    expect(
+      await declineLessonBooking(input),
+    ).toMatchObject({
+      success: false,
+      reason: "FORBIDDEN",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+
+    expect(
+      mocks.bookingUpdateMany,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("rejects a suspended teacher inside the transaction", async () => {
+    teacherBanned = true;
+
+    expect(
+      await declineLessonBooking(input),
+    ).toMatchObject({
+      success: false,
+      reason: "FORBIDDEN",
+    });
+
+    expect(
+      mocks.bookingUpdateMany,
+    ).not.toHaveBeenCalled();
+  });
+
+  it("rejects invalid booking identifiers", async () => {
+    expect(
+      await declineLessonBooking({
+        bookingId: "invalid-id",
+      }),
+    ).toMatchObject({
+      success: false,
+      reason: "VALIDATION",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("returns NOT_FOUND for a nonexistent booking", async () => {
+    mocks.globalBookingFindUnique.mockResolvedValue(null);
+
+    expect(
+      await declineLessonBooking(input),
+    ).toMatchObject({
+      success: false,
+      reason: "NOT_FOUND",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("reports a conflict when the booking update fails", async () => {
+    mocks.bookingUpdateMany.mockResolvedValue({
+      count: 0,
+    });
+
+    expect(
+      await declineLessonBooking(input),
+    ).toMatchObject({
+      success: false,
+      reason: "CONFLICT",
+    });
+  });
+
+  it("does not consume booking capacity when declining a request", async () => {
+    expect(
+      (await declineLessonBooking(input)).success,
+    ).toBe(true);
+
+    expect(mocks.bookingCount).not.toHaveBeenCalled();
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
+    expect(mocks.lessonUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("does not access booking data when teacher authorization fails", async () => {
+    mocks.requireTeacher.mockRejectedValue(
+      new Error("Forbidden"),
+    );
+
+    await expect(
+      declineLessonBooking(input),
+    ).rejects.toThrow("Forbidden");
+
+    expect(
+      mocks.globalBookingFindUnique,
+    ).not.toHaveBeenCalled();
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+
+    expect(
+      mocks.bookingUpdateMany,
+    ).not.toHaveBeenCalled();
   });
 });

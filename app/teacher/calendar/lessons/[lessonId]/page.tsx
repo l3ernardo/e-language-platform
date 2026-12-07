@@ -10,6 +10,9 @@ import {
 
 import { LessonControls } from "./lesson-controls";
 import { StudentAssignment } from "./student-assignment";
+import { BookingRequestControls } from "./booking-request-controls";
+
+import { MeetingControls } from "./meeting-controls";
 
 type LessonPageProps = {
   params: Promise<{
@@ -58,6 +61,10 @@ async function LessonDetailsContent({
     (booking) => booking.status === "CONFIRMED",
   ).length;
 
+  const pendingCount = lesson.bookings.filter(
+    (booking) => booking.status === "REQUESTED",
+  ).length;
+
   const duration =
     (new Date(lesson.endsAt).getTime() -
       new Date(lesson.startsAt).getTime()) /
@@ -93,7 +100,7 @@ async function LessonDetailsContent({
         href="/teacher/calendar"
         className="text-sm text-neutral-500 hover:underline"
       >
-        ← Back to calendar
+        &larr; Back to calendar
       </Link>
 
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -118,6 +125,12 @@ async function LessonDetailsContent({
         <h3 className="text-lg font-semibold">
           Lesson information
         </h3>
+
+        <MeetingControls
+          lessonId={lesson.id}
+          status={lesson.status}
+          meeting={lesson.meeting}
+        />
 
         <dl className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-1">
@@ -199,7 +212,8 @@ async function LessonDetailsContent({
           </h3>
 
           <span className="text-sm text-neutral-500">
-            {confirmedCount} / {lesson.capacity}
+            {confirmedCount} / {lesson.capacity}{" "}
+            confirmed · {pendingCount} pending
           </span>
         </div>
 
@@ -226,15 +240,36 @@ async function LessonDetailsContent({
                   )}
                 </div>
 
-                <span
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                    booking.status === "CONFIRMED"
-                      ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
-                      : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-                  }`}
-                >
-                  {bookingStatusLabels[booking.status]}
-                </span>
+                <div className="space-y-2">
+                  <span
+                    className={`inline-block rounded-md px-2.5 py-1 text-xs font-medium ${
+                      booking.status === "CONFIRMED"
+                        ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
+                        : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
+                    }`}
+                  >
+                    {
+                      bookingStatusLabels[
+                        booking.status
+                      ]
+                    }
+                  </span>
+
+                  {booking.status === "REQUESTED" &&
+                    lesson.status === "PUBLISHED" && (
+                      <BookingRequestControls
+                        bookingId={booking.id}
+                        studentName={
+                          booking.student.name
+                        }
+                        canConfirm={
+                          canAssignStudents &&
+                          confirmedCount <
+                            lesson.capacity
+                        }
+                      />
+                    )}
+                </div>
               </li>
             ))}
           </ul>
@@ -243,7 +278,7 @@ async function LessonDetailsContent({
 
       {canAssignStudents && (
         <StudentAssignment
-          key={`${lesson.id}:${lesson.revision}:${confirmedCount}`}
+          key={`${lesson.id}:${lesson.revision}:${lesson.bookings.map((booking) => `${booking.id}:${booking.status}`).join(",")}`}
           lessonId={lesson.id}
           revision={lesson.revision}
           capacity={lesson.capacity}

@@ -98,10 +98,11 @@ describe("Student Workspace authorization", () => {
         where: { userId: user.id },
         select: {
           id: true,
-          name: true,
           email: true,
+          name: true,
           phone: true,
           status: true,
+          teacherId: true,
         },
       }),
     );

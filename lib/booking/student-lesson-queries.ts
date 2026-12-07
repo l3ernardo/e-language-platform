@@ -1,0 +1,331 @@
+
+import { z } from "zod";
+
+import { prisma } from "@/lib/prisma";
+
+import {
+  requireStudentWorkspaceAccess,
+} from "@/lib/students/student-workspace";
+
+const lessonIdSchema = z.string().uuid();
+
+const studentLessonSelect = {
+  id: true,
+  title: true,
+  kind: true,
+  status: true,
+  capacity: true,
+  startsAt: true,
+  endsAt: true,
+  timeZone: true,
+} as const;
+
+/**
+ * Returns published future lessons belonging
+ * to the student's assigned teacher.
+ *
+ * Existing bookings are excluded.
+ * Pending requests do not reserve capacity.
+ */
+export async function getAvailableStudentLessons() {
+  const { student } =
+    await requireStudentWorkspaceAccess();
+
+  if (!student.teacherId) {
+    return [];
+  }
+
+  const lessons = await prisma.lesson.findMany({
+    where: {
+      teacherId: student.teacherId,
+      status: "PUBLISHED",
+      startsAt: {
+        gt: new Date(),
+      },
+      bookings: {
+        none: {
+          studentId: student.id,
+        },
+      },
+    },
+
+    select: {
+      ...studentLessonSelect,
+
+      _count: {
+        select: {
+          bookings: {
+            where: {
+              status: "CONFIRMED",
+            },
+          },
+        },
+      },
+    },
+
+    orderBy: {
+      startsAt: "asc",
+    },
+
+    take: 100,
+  });
+
+  return lessons
+    .filter(
+      (lesson) =>
+        lesson._count.bookings < lesson.capacity,
+    )
+    .map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title,
+      kind: lesson.kind,
+      status: lesson.status,
+
+      startsAt: lesson.startsAt.toISOString(),
+      endsAt: lesson.endsAt.toISOString(),
+
+      timeZone: lesson.timeZone,
+
+      remainingCapacity: Math.max(
+        0,
+        lesson.capacity - lesson._count.bookings,
+      ),
+    }));
+}
+
+/**
+ * Returns bookings belonging exclusively
+ * to the authenticated student's profile.
+ */
+export async function getStudentLessonBookings() {
+  const { student } =
+    await requireStudentWorkspaceAccess();
+
+  const bookings =
+    await prisma.lessonBooking.findMany({
+      where: {
+        studentId: student.id,
+      },
+
+      select: {
+        id: true,
+        status: true,
+        requestedAt: true,
+        confirmedAt: true,
+        declinedAt: true,
+        cancelledAt: true,
+
+        lesson: {
+          select: studentLessonSelect,
+        },
+      },
+
+      orderBy: {
+        lesson: {
+          startsAt: "asc",
+        },
+      },
+    });
+
+  return bookings.map((booking) => ({
+    id: booking.id,
+    status: booking.status,
+
+    requestedAt:
+      booking.requestedAt?.toISOString() ?? null,
+
+    confirmedAt:
+      booking.confirmedAt?.toISOString() ?? null,
+
+    declinedAt:
+      booking.declinedAt?.toISOString() ?? null,
+
+    cancelledAt:
+      booking.cancelledAt?.toISOString() ?? null,
+
+    lesson: {
+      id: booking.lesson.id,
+      title: booking.lesson.title,
+      kind: booking.lesson.kind,
+      status: booking.lesson.status,
+
+      startsAt:
+        booking.lesson.startsAt.toISOString(),
+
+      endsAt:
+        booking.lesson.endsAt.toISOString(),
+
+      timeZone: booking.lesson.timeZone,
+    },
+  }));
+}
+
+/**
+ * Returns a lesson only when:
+ *
+ * - The student has an existing booking; or
+ * - The lesson is published, future and belongs
+ *   to the student's assigned teacher.
+ *
+ * Other participants' information is never exposed.
+ */
+export async function getStudentLessonDetails(
+  input: unknown,
+) {
+  const { student } =
+    await requireStudentWorkspaceAccess();
+
+  const parsed = lessonIdSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return null;
+  }
+
+  const now = new Date();
+
+  const lesson = await prisma.lesson.findFirst({
+    where: {
+      id: parsed.data,
+
+      OR: [
+        {
+          bookings: {
+            some: {
+              studentId: student.id,
+            },
+          },
+        },
+
+        ...(student.teacherId
+          ? [
+              {
+                teacherId: student.teacherId,
+                status: "PUBLISHED" as const,
+                startsAt: {
+                  gt: now,
+                },
+              },
+            ]
+          : []),
+      ],
+    },
+
+    select: {
+      ...studentLessonSelect,
+
+      bookings: {
+        where: {
+          studentId: student.id,
+        },
+
+        select: {
+          id: true,
+          status: true,
+          requestedAt: true,
+          confirmedAt: true,
+          declinedAt: true,
+          cancelledAt: true,
+        },
+
+        take: 1,
+      },
+
+      _count: {
+        select: {
+          bookings: {
+            where: {
+              status: "CONFIRMED",
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!lesson) {
+    return null;
+  }
+
+  const booking = lesson.bookings[0] ?? null;
+
+  const remainingCapacity = Math.max(
+    0,
+    lesson.capacity - lesson._count.bookings,
+  );
+
+  const isFutureLesson =
+    lesson.startsAt > now;
+
+  const isPublished =
+    lesson.status === "PUBLISHED";
+
+  return {
+    id: lesson.id,
+    title: lesson.title,
+    kind: lesson.kind,
+    status: lesson.status,
+
+    startsAt: lesson.startsAt.toISOString(),
+    endsAt: lesson.endsAt.toISOString(),
+    timeZone: lesson.timeZone,
+
+    remainingCapacity,
+
+    canRequestBooking:
+      !booking &&
+      isFutureLesson &&
+      isPublished &&
+      remainingCapacity > 0,
+
+    canCancelBooking:
+      Boolean(
+        booking &&
+          isFutureLesson &&
+          isPublished &&
+          (
+            booking.status === "REQUESTED" ||
+            booking.status === "CONFIRMED"
+          ),
+      ),
+
+    booking: booking
+      ? {
+          id: booking.id,
+          status: booking.status,
+
+          requestedAt:
+            booking.requestedAt?.toISOString() ??
+            null,
+
+          confirmedAt:
+            booking.confirmedAt?.toISOString() ??
+            null,
+
+          declinedAt:
+            booking.declinedAt?.toISOString() ??
+            null,
+
+          cancelledAt:
+            booking.cancelledAt?.toISOString() ??
+            null,
+        }
+      : null,
+  };
+}
+
+export type AvailableStudentLesson =
+  Awaited<
+    ReturnType<typeof getAvailableStudentLessons>
+  >[number];
+
+export type StudentLessonBooking =
+  Awaited<
+    ReturnType<typeof getStudentLessonBookings>
+  >[number];
+
+export type StudentLessonDetails =
+  NonNullable<
+    Awaited<
+      ReturnType<typeof getStudentLessonDetails>
+    >
+  >;

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,8 +7,23 @@ import { usePathname } from "next/navigation";
 
 const navigationItems = [
   { label: "Overview", href: "/student" },
+  { label: "My Lessons", href: "/student/lessons" },
   { label: "My Profile", href: "/student/profile" },
 ] as const;
+
+function isNavigationItemActive(
+  pathname: string,
+  href: string,
+): boolean {
+  if (href === "/student") {
+    return pathname === href;
+  }
+
+  return (
+    pathname === href ||
+    pathname.startsWith(`${href}/`)
+  );
+}
 
 export function StudentNavigation({
   desktopOverviewLinkRef,
@@ -43,14 +59,25 @@ export function StudentNavigation({
         <p className="px-3 text-sm font-semibold tracking-wide text-neutral-900 dark:text-neutral-100">
           Student Workspace
         </p>
-        <nav aria-label="Student workspace navigation" className="mt-8 space-y-2">
+
+        <nav
+          aria-label="Student workspace navigation"
+          className="mt-8 space-y-2"
+        >
           {navigationItems.map((item) => {
-            const active = pathname === item.href;
+            const active = isNavigationItemActive(
+              pathname,
+              item.href,
+            );
 
             return (
               <Link
                 key={item.href}
-                ref={item.href === "/student" ? desktopOverviewLinkRef : undefined}
+                ref={
+                  item.href === "/student"
+                    ? desktopOverviewLinkRef
+                    : undefined
+                }
                 aria-current={active ? "page" : undefined}
                 className={`block rounded-md px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100 ${
                   active
@@ -87,6 +114,7 @@ export function StudentNavigation({
             >
               Student Workspace navigation
             </h2>
+
             <button
               autoFocus
               aria-label="Close navigation menu"
@@ -94,15 +122,24 @@ export function StudentNavigation({
               onClick={onClose}
               type="button"
             >
-              <span aria-hidden="true" className="text-2xl leading-none">
+              <span
+                aria-hidden="true"
+                className="text-2xl leading-none"
+              >
                 ×
               </span>
             </button>
           </div>
 
-          <nav aria-label="Student workspace navigation" className="mt-8 space-y-2">
+          <nav
+            aria-label="Student workspace navigation"
+            className="mt-8 space-y-2"
+          >
             {navigationItems.map((item) => {
-              const active = pathname === item.href;
+              const active = isNavigationItemActive(
+                pathname,
+                item.href,
+              );
 
               return (
                 <Link

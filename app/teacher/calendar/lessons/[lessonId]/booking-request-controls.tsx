@@ -1,0 +1,141 @@
+
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+
+import {
+  confirmTeacherBooking,
+  declineTeacherBooking,
+} from "@/app/teacher/calendar/lesson-actions";
+
+type BookingRequestControlsProps = {
+  bookingId: string;
+  studentName: string;
+  canConfirm: boolean;
+};
+
+export function BookingRequestControls({
+  bookingId,
+  studentName,
+  canConfirm,
+}: BookingRequestControlsProps) {
+  const router = useRouter();
+
+  const inFlight = useRef(false);
+
+  const [pending, setPending] = useState<
+    "confirm" | "decline" | null
+  >(null);
+
+  const [finished, setFinished] = useState(false);
+
+  const [error, setError] = useState<
+    string | null
+  >(null);
+
+  async function decide(
+    action: "confirm" | "decline",
+  ) {
+    if (
+      inFlight.current ||
+      finished ||
+      (action === "confirm" && !canConfirm)
+    ) {
+      return;
+    }
+
+    inFlight.current = true;
+
+    setPending(action);
+    setError(null);
+
+    try {
+      const result = await (
+        action === "confirm"
+          ? confirmTeacherBooking({ bookingId })
+          : declineTeacherBooking({ bookingId })
+      );
+
+      if (!result.success) {
+        setError(result.message);
+        router.refresh();
+        return;
+      }
+
+      setFinished(true);
+      router.refresh();
+    } catch {
+      setError(
+        "Unable to update this booking. Refresh and try again.",
+      );
+    } finally {
+      inFlight.current = false;
+      setPending(null);
+    }
+  }
+
+  return (
+    <div
+      className="space-y-2"
+      aria-busy={pending !== null}
+    >
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          aria-label={`Confirm booking for ${studentName}`}
+          disabled={
+            pending !== null ||
+            finished ||
+            !canConfirm
+          }
+          onClick={() => void decide("confirm")}
+          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+        >
+          {pending === "confirm"
+            ? "Confirming..."
+            : "Confirm"}
+        </button>
+
+        <button
+          type="button"
+          aria-label={`Decline booking for ${studentName}`}
+          disabled={
+            pending !== null || finished
+          }
+          onClick={() => void decide("decline")}
+          className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-700 dark:text-red-300"
+        >
+          {pending === "decline"
+            ? "Declining..."
+            : "Decline"}
+        </button>
+      </div>
+
+      {!canConfirm && (
+        <p className="text-xs text-neutral-500">
+          Confirmation is unavailable: the lesson
+          is full or has started.
+        </p>
+      )}
+
+      {finished && (
+        <p
+          role="status"
+          className="text-xs"
+        >
+          Booking updated.
+        </p>
+      )}
+
+      {error && (
+        <p
+          role="alert"
+          className="text-sm text-red-700 dark:text-red-300"
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

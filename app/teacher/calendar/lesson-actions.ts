@@ -28,6 +28,11 @@ import type {
   VisibleCalendarRange,
 } from "@/components/calendar/workspace-calendar";
 
+import {
+  configureLessonMeeting,
+  removeLessonMeeting,
+} from "@/lib/meetings/meeting-service";
+
 export async function loadTeacherCalendarLessons(
   input: unknown,
 ) {
@@ -95,6 +100,7 @@ export async function publishTeacherLesson(
   const result = await publishLesson(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar");
 
     revalidatePath(
@@ -111,6 +117,7 @@ export async function confirmTeacherBooking(
   const result = await confirmLessonBooking(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar", "layout");
   }
 
@@ -123,22 +130,51 @@ export async function declineTeacherBooking(
   const result = await declineLessonBooking(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar", "layout");
   }
 
   return result;
 }
+
 export async function assignTeacherLessonStudents(
   input: unknown,
 ) {
   const result = await assignLessonStudents(input);
 
   if (result.success) {
+    revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar");
 
     revalidatePath(
       `/teacher/calendar/lessons/${result.data.lessonId}`,
     );
+  }
+
+  return result;
+}
+
+export async function configureTeacherLessonMeeting(
+  input: unknown,
+) {
+  const result = await configureLessonMeeting(input);
+
+  if (result.success) {
+    revalidatePath("/student/lessons", "layout");
+    revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}
+
+export async function removeTeacherLessonMeeting(
+  input: unknown,
+) {
+  const result = await removeLessonMeeting(input);
+
+  if (result.success) {
+    revalidatePath("/student/lessons", "layout");
+    revalidatePath("/teacher/calendar", "layout");
   }
 
   return result;
