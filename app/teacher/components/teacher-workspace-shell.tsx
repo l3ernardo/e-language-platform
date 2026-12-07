@@ -1,12 +1,78 @@
+
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
-import { LogoutButton } from "@/app/dashboard/logout-button";
-import { TeacherNavigation } from "@/app/teacher/components/teacher-navigation";
 import { usePathname } from "next/navigation";
 
-const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
+import {
+  LogoutButton,
+} from "@/app/dashboard/logout-button";
+
+import {
+  TeacherNavigation,
+} from "@/app/teacher/components/teacher-navigation";
+
+const DESKTOP_MEDIA_QUERY =
+  "(min-width: 64rem)";
+
+function matchesRoute(
+  pathname: string,
+  route: string,
+): boolean {
+  return (
+    pathname === route ||
+    pathname.startsWith(`${route}/`)
+  );
+}
+
+function getWorkspacePageTitle(
+  pathname: string,
+): string {
+  if (
+    matchesRoute(
+      pathname,
+      "/teacher/content",
+    )
+  ) {
+    return "Content Library";
+  }
+
+  if (
+    matchesRoute(
+      pathname,
+      "/teacher/calendar/availability",
+    )
+  ) {
+    return "Availability settings";
+  }
+
+  if (
+    matchesRoute(
+      pathname,
+      "/teacher/calendar",
+    )
+  ) {
+    return "Calendar";
+  }
+
+  if (
+    matchesRoute(
+      pathname,
+      "/teacher/students",
+    )
+  ) {
+    return "Students";
+  }
+
+  return "Overview";
+}
 
 export function TeacherWorkspaceShell({
   children,
@@ -14,43 +80,66 @@ export function TeacherWorkspaceShell({
   isTeacher,
 }: {
   children: ReactNode;
+
   displayName: string;
+
   isTeacher: boolean;
 }) {
   const pathname = usePathname();
-  const [isMobileNavigationOpen, setIsMobileNavigationOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const desktopOverviewLinkRef = useRef<HTMLAnchorElement>(null);
-  const pageTitle = pathname.startsWith("/teacher/calendar/availability")
-    ? "Availability settings"
-    : pathname.startsWith("/teacher/calendar")
-      ? "Calendar"
-      : pathname.startsWith("/teacher/students")
-        ? "Students"
-        : "Overview";
 
-  const closeMobileNavigation = useCallback(() => {
-    setIsMobileNavigationOpen(false);
-  }, []);
+  const [
+    isMobileNavigationOpen,
+    setIsMobileNavigationOpen,
+  ] = useState(false);
 
-  const restoreNavigationFocus = useCallback(() => {
-    if (window.matchMedia(DESKTOP_MEDIA_QUERY).matches) {
-      desktopOverviewLinkRef.current?.focus();
-      return;
-    }
+  const menuButtonRef =
+    useRef<HTMLButtonElement>(null);
 
-    menuButtonRef.current?.focus();
-  }, []);
+  const desktopOverviewLinkRef =
+    useRef<HTMLAnchorElement>(null);
+
+  const pageTitle =
+    getWorkspacePageTitle(pathname);
+
+  const closeMobileNavigation =
+    useCallback(() => {
+      setIsMobileNavigationOpen(false);
+    }, []);
+
+  const restoreNavigationFocus =
+    useCallback(() => {
+      if (
+        window.matchMedia(
+          DESKTOP_MEDIA_QUERY,
+        ).matches
+      ) {
+        desktopOverviewLinkRef.current
+          ?.focus();
+
+        return;
+      }
+
+      menuButtonRef.current?.focus();
+    }, []);
 
   useEffect(() => {
-    const desktopMediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-    const closeNavigationOnDesktop = (event: MediaQueryListEvent) => {
+    const desktopMediaQuery =
+      window.matchMedia(
+        DESKTOP_MEDIA_QUERY,
+      );
+
+    const closeNavigationOnDesktop = (
+      event: MediaQueryListEvent,
+    ) => {
       if (event.matches) {
         setIsMobileNavigationOpen(false);
       }
     };
 
-    desktopMediaQuery.addEventListener("change", closeNavigationOnDesktop);
+    desktopMediaQuery.addEventListener(
+      "change",
+      closeNavigationOnDesktop,
+    );
 
     return () => {
       desktopMediaQuery.removeEventListener(
@@ -63,11 +152,15 @@ export function TeacherWorkspaceShell({
   return (
     <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
       <TeacherNavigation
-        desktopOverviewLinkRef={desktopOverviewLinkRef}
+        desktopOverviewLinkRef={
+          desktopOverviewLinkRef
+        }
         isOpen={isMobileNavigationOpen}
         isTeacher={isTeacher}
         onClose={closeMobileNavigation}
-        onDialogClose={restoreNavigationFocus}
+        onDialogClose={
+          restoreNavigationFocus
+        }
       />
 
       <main className="min-h-screen lg:pl-60">
@@ -76,18 +169,30 @@ export function TeacherWorkspaceShell({
             <button
               ref={menuButtonRef}
               aria-controls="teacher-navigation-drawer"
-              aria-expanded={isMobileNavigationOpen}
+              aria-expanded={
+                isMobileNavigationOpen
+              }
               aria-label="Open navigation menu"
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100 lg:hidden"
-              onClick={() => setIsMobileNavigationOpen(true)}
+              onClick={() =>
+                setIsMobileNavigationOpen(
+                  true,
+                )
+              }
               type="button"
             >
-              <span aria-hidden="true" className="flex flex-col gap-1">
+              <span
+                aria-hidden="true"
+                className="flex flex-col gap-1"
+              >
                 <span className="h-0.5 w-5 rounded bg-current" />
+
                 <span className="h-0.5 w-5 rounded bg-current" />
+
                 <span className="h-0.5 w-5 rounded bg-current" />
               </span>
             </button>
+
             <h1 className="min-w-0 text-xl font-semibold tracking-tight">
               {pageTitle}
             </h1>
@@ -97,6 +202,7 @@ export function TeacherWorkspaceShell({
             <span className="max-w-56 break-words text-right text-sm text-neutral-700 dark:text-neutral-300">
               {displayName}
             </span>
+
             <LogoutButton />
           </div>
         </header>
