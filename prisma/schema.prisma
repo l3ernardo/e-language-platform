@@ -60,6 +60,15 @@ model User {
 
   lessons Lesson[] @relation("TeacherLessons")
 
+  ownedContentPacks    ContentPack[] @relation("ContentPackOwner")
+  authoredContentPacks ContentPack[] @relation("ContentPackAuthor")
+
+  ownedCapsules    LearningCapsule[] @relation("CapsuleOwner")
+  authoredCapsules LearningCapsule[] @relation("CapsuleAuthor")
+
+  ownedAssets    ManagedAsset[] @relation("ManagedAssetOwner")
+  authoredAssets ManagedAsset[] @relation("ManagedAssetAuthor")
+
   @@unique([email])
   @@map("user")
 }
@@ -282,4 +291,187 @@ enum MeetingProvider {
 
 enum MeetingSource {
   MANUAL
+}
+
+// Task 010 — Content Library
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContentOwnerType {
+  TEACHER
+  SCHOOL
+}
+
+enum ResourceType {
+  TEXT
+  DOCUMENT
+  IMAGE
+  AUDIO
+  EXTERNAL_VIDEO
+  EXTERNAL_ACTIVITY
+  PRESENTATION
+}
+
+enum ResourceSource {
+  NATIVE
+  FILE
+  EXTERNAL
+}
+
+enum AssetStatus {
+  PENDING
+  READY
+  FAILED
+  DELETING
+  DELETED
+}
+
+model ContentPack {
+  id          String  @id @default(uuid())
+  title       String  @db.VarChar(200)
+  description String?
+
+  ownerType ContentOwnerType @default(TEACHER)
+  ownerId   String
+  authorId  String
+
+  status   ContentStatus @default(DRAFT)
+  revision Int           @default(0)
+
+  owner  User @relation("ContentPackOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  author User @relation("ContentPackAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  memberships ContentPackMembership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, status])
+  @@index([authorId])
+}
+
+model LearningCapsule {
+  id String @id @default(uuid())
+
+  ownerType ContentOwnerType @default(TEACHER)
+  ownerId   String
+  authorId  String
+
+  status   ContentStatus @default(DRAFT)
+  revision Int           @default(0)
+
+  owner  User @relation("CapsuleOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  author User @relation("CapsuleAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  versions    CapsuleVersion[]
+  memberships ContentPackMembership[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId, status])
+  @@index([authorId])
+}
+
+model ContentPackMembership {
+  contentPackId String
+  capsuleId     String
+
+  contentPack ContentPack     @relation(fields: [contentPackId], references: [id], onDelete: Restrict)
+  capsule     LearningCapsule @relation(fields: [capsuleId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@id([contentPackId, capsuleId])
+  @@index([capsuleId])
+}
+
+model CapsuleVersion {
+  id            String @id @default(uuid())
+  capsuleId     String
+  versionNumber Int
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  status ContentStatus @default(DRAFT)
+
+  metadata Json @default("{}")
+
+  publishedAt DateTime? @db.Timestamptz(3)
+
+  capsule LearningCapsule @relation(fields: [capsuleId], references: [id], onDelete: Restrict)
+
+  resources LearningResource[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([capsuleId, versionNumber])
+  @@index([capsuleId, status])
+}
+
+model LearningResource {
+  id               String @id @default(uuid())
+  capsuleVersionId String
+
+  title       String  @db.VarChar(200)
+  description String?
+
+  type   ResourceType
+  source ResourceSource
+
+  position      Int
+  allowDownload Boolean @default(false)
+
+  text    String?
+  url     String?
+  assetId String?
+
+  capsuleVersion CapsuleVersion @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
+
+  asset ManagedAsset? @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([capsuleVersionId, position])
+  @@index([assetId])
+  @@index([type])
+}
+
+model ManagedAsset {
+  id String @id @default(uuid())
+
+  ownerType ContentOwnerType @default(TEACHER)
+  ownerId   String
+  authorId  String
+
+  storageProvider String
+  storageKey      String
+
+  originalFilename String       @db.VarChar(200)
+  resourceType     ResourceType
+  contentType      String       @db.VarChar(200)
+  sizeBytes        Int
+  checksumSha256   String       @db.VarChar(64)
+
+  status   AssetStatus @default(PENDING)
+  revision Int         @default(0)
+
+  owner  User @relation("ManagedAssetOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  author User @relation("ManagedAssetAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  resources LearningResource[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([storageProvider, storageKey])
+  @@index([ownerId, status])
+  @@index([authorId])
 }

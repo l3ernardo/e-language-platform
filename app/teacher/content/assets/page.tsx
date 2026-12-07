@@ -1,0 +1,314 @@
+
+import { Suspense } from "react";
+
+import { connection } from "next/server";
+
+import {
+  requireTeacher,
+} from "@/lib/students/require-teacher";
+
+import {
+  getManagedAssetCatalog,
+} from "@/lib/content/content-query-service";
+
+import {
+  RESOURCE_TYPE_LABELS,
+} from "@/lib/content/content-catalog";
+
+import {
+  isDevelopmentAssetAccessEnabled,
+} from "@/lib/content/asset-upload-policy";
+
+import {
+  AssetUploadForm,
+} from "../components/asset-upload-form";
+
+import {
+  AssetDeleteButton,
+} from "../components/asset-delete-button";
+
+function formatSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+  }
+
+  if (bytes >= 1024) {
+    return `${(bytes / 1024).toFixed(1)} KiB`;
+  }
+
+  return `${bytes} B`;
+}
+
+const statusLabels = {
+  PENDING: "Pending verification",
+  READY: "Ready — development",
+  FAILED: "Upload failed",
+  DELETING: "Deletion pending",
+  DELETED: "Deleted",
+} as const;
+
+const statusStyles = {
+  PENDING:
+    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+
+  READY:
+    "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+
+  FAILED:
+    "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200",
+
+  DELETING:
+    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+
+  DELETED:
+    "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+} as const;
+
+async function ManagedAssetsContent() {
+  await connection();
+
+  await requireTeacher();
+
+  const assets =
+    await getManagedAssetCatalog();
+
+  const enabled =
+    isDevelopmentAssetAccessEnabled();
+
+  const totalBytes = assets.reduce(
+    (total, asset) =>
+      total + asset.sizeBytes,
+    0,
+  );
+
+  const readyCount = assets.filter(
+    (asset) => asset.status === "READY",
+  ).length;
+
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          Managed Assets
+        </h2>
+
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          Manage private learning materials for your Content Library.
+        </p>
+      </header>
+
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <dt className="text-sm text-neutral-500">
+            Total assets
+          </dt>
+
+          <dd className="mt-2 text-2xl font-semibold">
+            {assets.length}
+          </dd>
+        </div>
+
+        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <dt className="text-sm text-neutral-500">
+            Ready assets
+          </dt>
+
+          <dd className="mt-2 text-2xl font-semibold">
+            {readyCount}
+          </dd>
+        </div>
+
+        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <dt className="text-sm text-neutral-500">
+            Reserved storage
+          </dt>
+
+          <dd className="mt-2 text-2xl font-semibold">
+            {formatSize(totalBytes)}
+          </dd>
+        </div>
+      </dl>
+
+      {enabled ? (
+        <>
+          <aside className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <p className="font-medium">
+              Development asset storage
+            </p>
+
+            <p className="mt-1 leading-6">
+              Files are stored privately on the local
+              filesystem. Production access and malware
+              clearance have not been enabled.
+            </p>
+          </aside>
+
+          <AssetUploadForm />
+        </>
+      ) : (
+        <aside className="rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+          File uploads, downloads and deletion are
+          currently disabled.
+        </aside>
+      )}
+
+      <section className="space-y-4">
+        <h3 className="text-lg font-semibold">
+          Asset library
+        </h3>
+
+        {assets.length === 0 ? (
+          <div className="space-y-2 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <h4 className="font-semibold">
+              No managed assets yet
+            </h4>
+
+            <p className="text-sm text-neutral-500">
+              Uploaded documents, images and audio
+              will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                <tr>
+                  <th scope="col" className="p-3">
+                    Filename
+                  </th>
+
+                  <th scope="col" className="p-3">
+                    Type
+                  </th>
+
+                  <th scope="col" className="p-3">
+                    Size
+                  </th>
+
+                  <th scope="col" className="p-3">
+                    Status
+                  </th>
+
+                  <th scope="col" className="p-3">
+                    References
+                  </th>
+
+                  <th scope="col" className="p-3">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {assets.map((asset) => {
+                  const canDelete =
+                    asset._count.resources === 0 &&
+                    (
+                      asset.status === "READY" ||
+                      asset.status === "FAILED" ||
+                      asset.status === "DELETING"
+                    );
+
+                  return (
+                    <tr
+                      key={asset.id}
+                      className="border-t border-neutral-200 dark:border-neutral-800"
+                    >
+                      <td className="max-w-xs break-all p-3 font-medium">
+                        {asset.originalFilename}
+                      </td>
+
+                      <td className="p-3">
+                        {RESOURCE_TYPE_LABELS[
+                          asset.resourceType
+                        ]}
+                      </td>
+
+                      <td className="whitespace-nowrap p-3">
+                        {formatSize(asset.sizeBytes)}
+                      </td>
+
+                      <td className="p-3">
+                        <span
+                          className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${statusStyles[asset.status]}`}
+                        >
+                          {statusLabels[asset.status]}
+                        </span>
+                      </td>
+
+                      <td className="p-3 tabular-nums">
+                        {asset._count.resources}
+                      </td>
+
+                      <td className="p-3">
+                        {enabled ? (
+                          <div className="flex flex-wrap items-start gap-2">
+                            {asset.status === "READY" && (
+                              <a
+                                href={`/api/teacher/content/assets/${encodeURIComponent(asset.id)}`}
+                                download={
+                                  asset.originalFilename
+                                }
+                                className="rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                              >
+                                Download
+                              </a>
+                            )}
+
+                            {canDelete && (
+                              <AssetDeleteButton
+                                key={`${asset.id}-${asset.revision}`}
+                                assetId={asset.id}
+                                filename={
+                                  asset.originalFilename
+                                }
+                                revision={asset.revision}
+                                retry={
+                                  asset.status === "DELETING"
+                                }
+                              />
+                            )}
+
+                            {asset._count.resources > 0 && (
+                              <span className="text-xs text-neutral-500">
+                                In use
+                              </span>
+                            )}
+
+                            {asset.status === "PENDING" && (
+                              <span className="text-xs text-neutral-500">
+                                Awaiting verification
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-500">
+                            Unavailable
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function ManagedAssetsPage() {
+  return (
+    <Suspense
+      fallback={
+        <p role="status" className="text-sm">
+          Loading Managed Assets...
+        </p>
+      }
+    >
+      <ManagedAssetsContent />
+    </Suspense>
+  );
+}
