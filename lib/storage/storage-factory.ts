@@ -4,6 +4,10 @@ import {
 } from "./local-storage-provider";
 
 import {
+  S3StorageProvider,
+} from "./s3-storage-provider";
+
+import {
   readStorageConfig,
   StorageConfigurationError,
 } from "./storage-config";
@@ -18,9 +22,8 @@ import type {
 } from "./storage-provider";
 
 /**
- * Dependency injection allows the production
- * adapter to be introduced without changing
- * application content services.
+ * Allows tests to inject an alternative
+ * S3 provider implementation.
  */
 export type StorageProviderDependencies = {
   createS3Provider?: (
@@ -28,31 +31,35 @@ export type StorageProviderDependencies = {
   ) => StorageProvider;
 };
 
-/**
- * Creates a provider from validated configuration.
- *
- * There is deliberately no fallback to local
- * storage if the S3 provider is unavailable.
- */
 export function createStorageProvider(
   config: StorageConfig,
   dependencies: StorageProviderDependencies = {},
 ): StorageProvider {
   switch (config.provider) {
     case "local": {
+      if (
+        process.env.NODE_ENV === "production"
+      ) {
+        throw new StorageConfigurationError(
+          "Local content storage is disabled in production.",
+        );
+      }
+
       return new LocalStorageProvider(
         config.rootDirectory,
       );
     }
 
     case "s3": {
-      if (!dependencies.createS3Provider) {
-        throw new StorageConfigurationError(
-          "The S3 storage adapter has not been configured.",
+      if (
+        dependencies.createS3Provider
+      ) {
+        return dependencies.createS3Provider(
+          config,
         );
       }
 
-      return dependencies.createS3Provider(
+      return new S3StorageProvider(
         config,
       );
     }
@@ -69,16 +76,6 @@ export function createStorageProvider(
   }
 }
 
-/**
- * Application composition boundary.
- *
- * The environment is validated before a provider
- * is constructed.
- *
- * Future content services should receive a
- * StorageProvider dependency rather than reading
- * environment variables directly.
- */
 export function createConfiguredStorageProvider(
   env: Readonly<
     Record<string, string | undefined>

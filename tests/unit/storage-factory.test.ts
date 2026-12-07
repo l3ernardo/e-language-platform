@@ -11,6 +11,10 @@ import {
 } from "@/lib/storage/local-storage-provider";
 
 import {
+  S3StorageProvider,
+} from "@/lib/storage/s3-storage-provider";
+
+import {
   StorageConfigurationError,
 } from "@/lib/storage/storage-config";
 
@@ -69,22 +73,42 @@ describe("storage provider factory", () => {
       LocalStorageProvider,
     );
 
-    expect(provider.name).toBe(
-      "local",
-    );
+    expect(provider.name).toBe("local");
   });
 
-  it("requires an S3 adapter when S3 is selected", () => {
-    expect(() =>
+  it("creates the native S3 adapter", () => {
+    const provider =
       createStorageProvider(
         s3Config,
-      ),
-    ).toThrow(
-      StorageConfigurationError,
+      );
+
+    expect(provider).toBeInstanceOf(
+      S3StorageProvider,
+    );
+
+    expect(provider.name).toBe("s3");
+  });
+
+  it("creates a native AWS provider", () => {
+    const provider =
+      createStorageProvider({
+        provider: "s3",
+
+        bucket: "tekombo-content",
+
+        region: "sa-east-1",
+
+        endpoint: undefined,
+
+        forcePathStyle: false,
+      });
+
+    expect(provider).toBeInstanceOf(
+      S3StorageProvider,
     );
   });
 
-  it("creates an S3 provider through its injected factory", () => {
+  it("supports an injected S3 provider", () => {
     const provider =
       createMockS3Provider();
 
@@ -124,9 +148,8 @@ describe("storage provider factory", () => {
       },
     );
 
-    expect(
-      createS3Provider,
-    ).not.toHaveBeenCalled();
+    expect(createS3Provider)
+      .not.toHaveBeenCalled();
   });
 
   it("does not fall back to local storage after S3 failure", () => {
@@ -149,10 +172,32 @@ describe("storage provider factory", () => {
       "Provider unavailable.",
     );
   });
+
+  it("rejects direct local factory construction in production", () => {
+    vi.stubEnv(
+      "NODE_ENV",
+      "production",
+    );
+
+    try {
+      expect(() =>
+        createStorageProvider({
+          provider: "local",
+
+          rootDirectory:
+            ".local-storage",
+        }),
+      ).toThrow(
+        StorageConfigurationError,
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("configured storage provider", () => {
-  it("creates a provider from valid local environment configuration", () => {
+  it("creates a local provider from environment configuration", () => {
     const result =
       createConfiguredStorageProvider({
         NODE_ENV: "development",
@@ -169,7 +214,7 @@ describe("configured storage provider", () => {
     );
   });
 
-  it("rejects local storage in a production environment", () => {
+  it("rejects local storage in production", () => {
     expect(() =>
       createConfiguredStorageProvider({
         NODE_ENV: "production",
@@ -185,7 +230,7 @@ describe("configured storage provider", () => {
     );
   });
 
-  it("rejects invalid configuration before calling the adapter", () => {
+  it("rejects invalid configuration before creating a provider", () => {
     const createS3Provider = vi.fn();
 
     expect(() =>
@@ -202,12 +247,11 @@ describe("configured storage provider", () => {
       StorageConfigurationError,
     );
 
-    expect(
-      createS3Provider,
-    ).not.toHaveBeenCalled();
+    expect(createS3Provider)
+      .not.toHaveBeenCalled();
   });
 
-  it("passes validated configuration into the production adapter", () => {
+  it("passes validated configuration to the injected adapter", () => {
     const provider =
       createMockS3Provider();
 
@@ -246,6 +290,26 @@ describe("configured storage provider", () => {
       createS3Provider,
     ).toHaveBeenCalledExactlyOnceWith(
       s3Config,
+    );
+  });
+
+  it("creates the real S3 adapter without injected dependencies", () => {
+    const result =
+      createConfiguredStorageProvider({
+        NODE_ENV: "production",
+
+        CONTENT_STORAGE_PROVIDER:
+          "s3",
+
+        CONTENT_STORAGE_S3_BUCKET:
+          "tekombo-content",
+
+        CONTENT_STORAGE_S3_REGION:
+          "sa-east-1",
+      });
+
+    expect(result).toBeInstanceOf(
+      S3StorageProvider,
     );
   });
 });
