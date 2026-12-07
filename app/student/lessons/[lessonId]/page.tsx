@@ -9,6 +9,7 @@ import {
 
 import {
   RequestBookingButton,
+  CancelBookingButton,
 } from "../booking-controls";
 
 type LessonDetailsPageProps = {
@@ -106,6 +107,7 @@ async function StudentLessonDetailsContent({
             <dt className="text-sm text-neutral-500">
               Starts
             </dt>
+
             <dd className="text-sm font-medium">
               {formatDateTime(
                 lesson.startsAt,
@@ -118,6 +120,7 @@ async function StudentLessonDetailsContent({
             <dt className="text-sm text-neutral-500">
               Ends
             </dt>
+
             <dd className="text-sm font-medium">
               {formatDateTime(
                 lesson.endsAt,
@@ -130,6 +133,7 @@ async function StudentLessonDetailsContent({
             <dt className="text-sm text-neutral-500">
               Duration
             </dt>
+
             <dd className="text-sm font-medium">
               {duration} minutes
             </dd>
@@ -139,6 +143,7 @@ async function StudentLessonDetailsContent({
             <dt className="text-sm text-neutral-500">
               Time zone
             </dt>
+
             <dd className="text-sm font-medium">
               {lesson.timeZone}
             </dd>
@@ -162,6 +167,7 @@ async function StudentLessonDetailsContent({
             <dt className="text-sm text-neutral-500">
               Status
             </dt>
+
             <dd className="text-sm font-semibold">
               {displayStatus}
             </dd>
@@ -172,6 +178,7 @@ async function StudentLessonDetailsContent({
               <dt className="text-sm text-neutral-500">
                 Requested on
               </dt>
+
               <dd className="text-sm">
                 {formatDateTime(
                   lesson.booking.requestedAt,
@@ -186,6 +193,7 @@ async function StudentLessonDetailsContent({
               <dt className="text-sm text-neutral-500">
                 Confirmed on
               </dt>
+
               <dd className="text-sm">
                 {formatDateTime(
                   lesson.booking.confirmedAt,
@@ -200,6 +208,7 @@ async function StudentLessonDetailsContent({
               <dt className="text-sm text-neutral-500">
                 Declined on
               </dt>
+
               <dd className="text-sm">
                 {formatDateTime(
                   lesson.booking.declinedAt,
@@ -214,6 +223,7 @@ async function StudentLessonDetailsContent({
               <dt className="text-sm text-neutral-500">
                 Cancelled on
               </dt>
+
               <dd className="text-sm">
                 {formatDateTime(
                   lesson.booking.cancelledAt,
@@ -229,6 +239,7 @@ async function StudentLessonDetailsContent({
                 <dt className="text-sm text-neutral-500">
                   Available places
                 </dt>
+
                 <dd className="text-sm font-medium">
                   {lesson.remainingCapacity}
                 </dd>
@@ -256,6 +267,33 @@ async function StudentLessonDetailsContent({
               request. Confirmation is pending.
             </p>
           )}
+
+        {lesson.canCancelBooking &&
+          lesson.booking && (
+            <div className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+              <h4 className="text-sm font-semibold">
+                Manage booking
+              </h4>
+
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                You may cancel your booking before
+                the lesson begins.
+              </p>
+
+              <div className="max-w-lg">
+                <CancelBookingButton
+                  bookingId={lesson.booking.id}
+                />
+              </div>
+            </div>
+          )}
+
+        {lesson.booking?.status === "CANCELLED" && (
+          <p className="rounded-md bg-neutral-100 p-3 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+            This booking has been cancelled.
+            The record remains in your lesson history.
+          </p>
+        )}
       </section>
     </div>
   );
