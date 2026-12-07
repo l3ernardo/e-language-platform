@@ -9,7 +9,12 @@ import {
 
 import {
   LEARNING_CYCLE_STAGE_LABELS,
+  RESOURCE_TYPE_LABELS,
 } from "@/lib/content/content-catalog";
+
+import {
+  getAssetDownloadUrl,
+} from "@/lib/content/asset-reference-policy";
 
 import {
   externalResourceUrlSchema,
@@ -22,6 +27,12 @@ export function CapsulePreview({
 }) {
   const readiness =
     getDraftPublicationReadiness(capsule);
+
+  const containsManagedFiles =
+    capsule.resources.some(
+      (entry) =>
+        entry.resource.source === "FILE",
+    );
 
   return (
     <section className="space-y-6">
@@ -71,8 +82,9 @@ export function CapsulePreview({
         </div>
       </header>
 
-      {capsule.metadata.learningObjectives
-        .some((objective) => objective.trim()) && (
+      {capsule.metadata.learningObjectives.some(
+        (objective) => objective.trim(),
+      ) && (
         <section className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
           <h4 className="font-semibold">
             Learning objectives
@@ -80,9 +92,13 @@ export function CapsulePreview({
 
           <ul className="list-disc space-y-2 pl-5 text-sm">
             {capsule.metadata.learningObjectives
-              .filter((objective) => objective.trim())
+              .filter(
+                (objective) => objective.trim(),
+              )
               .map((objective, index) => (
-                <li key={index}>{objective}</li>
+                <li key={index}>
+                  {objective}
+                </li>
               ))}
           </ul>
         </section>
@@ -103,7 +119,13 @@ export function CapsulePreview({
                 key={id}
                 className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
               >
-                <h4 className="font-semibold">
+                <p className="text-xs font-medium text-neutral-500">
+                  {RESOURCE_TYPE_LABELS[
+                    resource.type
+                  ]}
+                </p>
+
+                <h4 className="break-words font-semibold">
                   {index + 1}. {resource.title}
                 </h4>
 
@@ -139,9 +161,33 @@ export function CapsulePreview({
                   )}
 
                 {resource.source === "FILE" && (
-                  <p className="text-sm text-neutral-500">
-                    Managed file preview is not yet available.
-                  </p>
+                  <div className="space-y-3 rounded-md bg-neutral-50 p-4 dark:bg-neutral-950">
+                    <p className="text-sm font-medium">
+                      Private managed file
+                    </p>
+
+                    <p className="text-xs leading-5 text-neutral-500">
+                      Available through authenticated
+                      development file retrieval.
+                      Inline rendering is not enabled.
+                    </p>
+
+                    <a
+                      href={getAssetDownloadUrl(
+                        resource.assetId,
+                      )}
+                      download
+                      className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                    >
+                      Download teacher copy
+                    </a>
+
+                    <p className="text-xs text-neutral-500">
+                      {resource.allowDownload
+                        ? "Future student download permitted."
+                        : "Future student download restricted."}
+                    </p>
+                  </div>
                 )}
               </li>
             );
@@ -168,10 +214,21 @@ export function CapsulePreview({
           <ul className="list-disc space-y-1 pl-5 text-sm text-amber-800 dark:text-amber-200">
             {readiness.errors.map(
               (error, index) => (
-                <li key={index}>{error}</li>
+                <li key={index}>
+                  {error}
+                </li>
               ),
             )}
           </ul>
+        )}
+
+        {containsManagedFiles && (
+          <p className="text-sm text-amber-800 dark:text-amber-200">
+            Managed files can be published only
+            in enabled local development.
+            Production publication requires
+            additional asset security controls.
+          </p>
         )}
 
         <p className="text-xs text-neutral-500">

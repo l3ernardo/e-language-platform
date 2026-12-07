@@ -10,10 +10,6 @@ import {
   learningResourceSchema,
 } from "@/lib/validations/content.schema";
 
-import type {
-  LearningResourceInput,
-} from "@/lib/validations/content.schema";
-
 import {
   appendEditorResource,
   moveEditorResource,
@@ -25,20 +21,81 @@ import type {
   EditorResource,
 } from "@/lib/content/capsule-editor";
 
-type EditableResourceType =
-  | "TEXT"
-  | "EXTERNAL_VIDEO"
-  | "EXTERNAL_ACTIVITY"
-  | "PRESENTATION";
+import type {
+  AssetSelectionOption,
+} from "@/lib/content/asset-reference-policy";
 
-const resourceTypes: {
-  value: EditableResourceType;
+import type {
+  ResourceType,
+  ResourceSource,
+} from "@/lib/content/content-types";
+
+import {
+  RESOURCE_TYPE_LABELS,
+} from "@/lib/content/content-catalog";
+
+import {
+  getSelectableManagedAssetsAction,
+} from "../asset-actions";
+
+import { AssetPicker } from "./asset-picker";
+
+type ResourceOption = {
+  id: string;
   label: string;
-}[] = [
-  { value: "TEXT", label: "Native text" },
-  { value: "EXTERNAL_VIDEO", label: "External video" },
-  { value: "EXTERNAL_ACTIVITY", label: "External activity" },
-  { value: "PRESENTATION", label: "External presentation" },
+  type: ResourceType;
+  source: ResourceSource;
+};
+
+const resourceOptions: ResourceOption[] = [
+  {
+    id: "native-text",
+    label: "Native text",
+    type: "TEXT",
+    source: "NATIVE",
+  },
+  {
+    id: "external-video",
+    label: "External video",
+    type: "EXTERNAL_VIDEO",
+    source: "EXTERNAL",
+  },
+  {
+    id: "external-activity",
+    label: "External activity",
+    type: "EXTERNAL_ACTIVITY",
+    source: "EXTERNAL",
+  },
+  {
+    id: "external-presentation",
+    label: "External presentation",
+    type: "PRESENTATION",
+    source: "EXTERNAL",
+  },
+  {
+    id: "managed-document",
+    label: "Managed document",
+    type: "DOCUMENT",
+    source: "FILE",
+  },
+  {
+    id: "managed-image",
+    label: "Managed image",
+    type: "IMAGE",
+    source: "FILE",
+  },
+  {
+    id: "managed-audio",
+    label: "Managed audio",
+    type: "AUDIO",
+    source: "FILE",
+  },
+  {
+    id: "managed-presentation",
+    label: "Managed presentation",
+    type: "PRESENTATION",
+    source: "FILE",
+  },
 ];
 
 const fieldClass =
@@ -62,26 +119,74 @@ export function ResourceEditor({
   const [formOpen, setFormOpen] =
     useState(false);
 
-  const [type, setType] =
-    useState<EditableResourceType>("TEXT");
+  const [optionId, setOptionId] =
+    useState("native-text");
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
 
+  const [assetId, setAssetId] = useState("");
+
+  const [allowDownload, setAllowDownload] =
+    useState(false);
+
   const [errors, setErrors] =
     useState<string[]>([]);
+
+  const [assets, setAssets] =
+    useState<AssetSelectionOption[]>([]);
+
+  const [assetsEnabled, setAssetsEnabled] =
+    useState(false);
+
+  const [assetsLoading, setAssetsLoading] =
+    useState(false);
+
+  const [assetError, setAssetError] =
+    useState("");
+
+  const selectedOption =
+    resourceOptions.find(
+      (option) => option.id === optionId,
+    ) ?? resourceOptions[0];
+
+  async function loadAssets() {
+    if (assetsLoading) return;
+
+    setAssetsLoading(true);
+    setAssetError("");
+    setAssetsEnabled(false);
+    setAssets([]);
+
+    try {
+      const result =
+        await getSelectableManagedAssetsAction();
+
+      setAssets(result.assets);
+      setAssetsEnabled(result.enabled);
+    } catch {
+      setAssetError(
+        "Unable to load managed files.",
+      );
+    } finally {
+      setAssetsLoading(false);
+    }
+  }
 
   function resetForm() {
     setEditingId(null);
     setFormOpen(false);
-    setType("TEXT");
+    setOptionId("native-text");
     setTitle("");
     setDescription("");
     setText("");
     setUrl("");
+    setAssetId("");
+    setAllowDownload(false);
     setErrors([]);
+    setAssetError("");
   }
 
   function openNewResource() {
@@ -89,28 +194,88 @@ export function ResourceEditor({
     setFormOpen(true);
   }
 
-  function editResource(entry: EditorResource) {
+  function editResource(
+    entry: EditorResource,
+  ) {
     const resource = entry.resource;
 
-    if (resource.source === "FILE") {
-      return;
-    }
+    const option =
+      resourceOptions.find(
+        (item) =>
+          item.type === resource.type &&
+          item.source === resource.source,
+      );
+
+    if (!option) return;
 
     setEditingId(entry.id);
     setFormOpen(true);
-    setType(resource.type);
+    setOptionId(option.id);
+
     setTitle(resource.title);
     setDescription(resource.description ?? "");
+
     setText(
       resource.source === "NATIVE"
         ? resource.text
         : "",
     );
+
     setUrl(
       resource.source === "EXTERNAL"
         ? resource.url
         : "",
     );
+
+    setAssetId(
+      resource.source === "FILE"
+        ? resource.assetId
+        : "",
+    );
+
+    setAllowDownload(
+      resource.allowDownload,
+    );
+
+    setErrors([]);
+
+    if (resource.source === "FILE") {
+      void loadAssets();
+    }
+  }
+
+  function changeResourceType(
+    value: string,
+  ) {
+    const option = resourceOptions.find(
+      (item) => item.id === value,
+    );
+
+    if (!option) return;
+
+    setOptionId(option.id);
+    setAssetId("");
+    setAllowDownload(false);
+    setErrors([]);
+
+    if (option.source === "FILE") {
+      void loadAssets();
+    }
+  }
+
+  function selectAsset(
+    asset: AssetSelectionOption,
+  ) {
+    setAssetId(asset.id);
+
+    if (!title.trim()) {
+      setTitle(
+        asset.originalFilename
+          .replace(/\.[^.]+$/u, "")
+          .slice(0, 200),
+      );
+    }
+
     setErrors([]);
   }
 
@@ -125,23 +290,59 @@ export function ResourceEditor({
       title,
       description: description || null,
       position: resources.length,
-      allowDownload: false,
     };
 
+    if (selectedOption.source === "FILE") {
+      const asset = assets.find(
+        (item) =>
+          item.id === assetId &&
+          item.resourceType ===
+            selectedOption.type,
+      );
+
+      if (
+        !assetsEnabled ||
+        assetsLoading ||
+        !asset
+      ) {
+        setErrors([
+          "Select an available managed file.",
+        ]);
+
+        return;
+      }
+    }
+
     const input =
-      type === "TEXT"
+      selectedOption.source === "NATIVE"
         ? {
             ...base,
+
             type: "TEXT",
             source: "NATIVE",
+
             text,
+            allowDownload: false,
           }
-        : {
-            ...base,
-            type,
-            source: "EXTERNAL",
-            url,
-          };
+        : selectedOption.source === "FILE"
+          ? {
+              ...base,
+
+              type: selectedOption.type,
+              source: "FILE",
+
+              assetId,
+              allowDownload,
+            }
+          : {
+              ...base,
+
+              type: selectedOption.type,
+              source: "EXTERNAL",
+
+              url,
+              allowDownload: false,
+            };
 
     const result =
       learningResourceSchema.safeParse(input);
@@ -157,22 +358,19 @@ export function ResourceEditor({
       return;
     }
 
-    const resource: LearningResourceInput =
-      result.data;
-
     if (editingId) {
       onChange(
         replaceEditorResource(
           resources,
           editingId,
-          resource,
+          result.data,
         ),
       );
     } else {
       onChange(
         appendEditorResource(resources, {
           id: crypto.randomUUID(),
-          resource,
+          resource: result.data,
         }),
       );
     }
@@ -196,6 +394,7 @@ export function ResourceEditor({
         {!readOnly && !formOpen && (
           <button
             type="button"
+            disabled={resources.length >= 50}
             onClick={openNewResource}
             className={buttonClass}
           >
@@ -223,18 +422,31 @@ export function ResourceEditor({
                 </p>
 
                 <p className="mt-1 text-xs text-neutral-500">
-                  {entry.resource.type
-                    .replaceAll("_", " ")}
+                  {RESOURCE_TYPE_LABELS[
+                    entry.resource.type
+                  ]}
+
                   {" · "}
+
                   {entry.resource.source}
                 </p>
+
+                {entry.resource.source === "FILE" && (
+                  <p className="mt-1 text-xs text-neutral-500">
+                    {entry.resource.allowDownload
+                      ? "Future student download permitted"
+                      : "Future student download restricted"}
+                  </p>
+                )}
               </div>
 
               {!readOnly && (
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    disabled={index === 0}
+                    disabled={
+                      formOpen || index === 0
+                    }
                     aria-label={`Move ${entry.resource.title} up`}
                     onClick={() =>
                       onChange(
@@ -253,6 +465,7 @@ export function ResourceEditor({
                   <button
                     type="button"
                     disabled={
+                      formOpen ||
                       index === resources.length - 1
                     }
                     aria-label={`Move ${entry.resource.title} down`}
@@ -272,10 +485,10 @@ export function ResourceEditor({
 
                   <button
                     type="button"
-                    disabled={
-                      entry.resource.source === "FILE"
+                    disabled={formOpen}
+                    onClick={() =>
+                      editResource(entry)
                     }
-                    onClick={() => editResource(entry)}
                     className={buttonClass}
                   >
                     Edit
@@ -283,6 +496,7 @@ export function ResourceEditor({
 
                   <button
                     type="button"
+                    disabled={formOpen}
                     className={buttonClass}
                     onClick={() => {
                       if (
@@ -296,12 +510,6 @@ export function ResourceEditor({
                             entry.id,
                           ),
                         );
-
-                        if (
-                          editingId === entry.id
-                        ) {
-                          resetForm();
-                        }
                       }
                     }}
                   >
@@ -337,22 +545,24 @@ export function ResourceEditor({
             </span>
 
             <select
-              value={type}
+              value={optionId}
               onChange={(event) =>
-                setType(
-                  event.target.value as EditableResourceType,
+                changeResourceType(
+                  event.target.value,
                 )
               }
               className={fieldClass}
             >
-              {resourceTypes.map((option) => (
-                <option
-                  key={option.value}
-                  value={option.value}
-                >
-                  {option.label}
-                </option>
-              ))}
+              {resourceOptions.map(
+                (option) => (
+                  <option
+                    key={option.id}
+                    value={option.id}
+                  >
+                    {option.label}
+                  </option>
+                ),
+              )}
             </select>
           </label>
 
@@ -388,7 +598,7 @@ export function ResourceEditor({
             />
           </label>
 
-          {type === "TEXT" ? (
+          {selectedOption.source === "NATIVE" && (
             <label className="block space-y-2">
               <span className="text-sm font-medium">
                 Text content
@@ -405,7 +615,9 @@ export function ResourceEditor({
                 className={fieldClass}
               />
             </label>
-          ) : (
+          )}
+
+          {selectedOption.source === "EXTERNAL" && (
             <label className="block space-y-2">
               <span className="text-sm font-medium">
                 External HTTPS URL
@@ -425,21 +637,97 @@ export function ResourceEditor({
             </label>
           )}
 
+          {selectedOption.source === "FILE" && (
+            <div className="space-y-4">
+              {assetsLoading ? (
+                <p
+                  role="status"
+                  className="text-sm text-neutral-500"
+                >
+                  Loading available files...
+                </p>
+              ) : assetError ? (
+                <p
+                  role="alert"
+                  className="text-sm text-red-700 dark:text-red-300"
+                >
+                  {assetError}
+                </p>
+              ) : assetsEnabled ? (
+                <AssetPicker
+                  assets={assets}
+                  resourceType={selectedOption.type}
+                  selectedAssetId={assetId}
+                  onSelect={selectAsset}
+                />
+              ) : (
+                <p className="text-sm text-neutral-500">
+                  Managed file selection is not
+                  enabled in this environment.
+                </p>
+              )}
+
+              <button
+                type="button"
+                disabled={assetsLoading}
+                onClick={() => void loadAssets()}
+                className={buttonClass}
+              >
+                Refresh available files
+              </button>
+
+              {assetsEnabled && (
+                <label className="flex items-start gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800">
+                  <input
+                    type="checkbox"
+                    checked={allowDownload}
+                    onChange={(event) =>
+                      setAllowDownload(
+                        event.target.checked,
+                      )
+                    }
+                  />
+
+                  <span>
+                    Permit future student downloads
+
+                    <span className="mt-1 block text-xs text-neutral-500">
+                      Student file delivery is
+                      deferred to Task 011.
+                    </span>
+                  </span>
+                </label>
+              )}
+            </div>
+          )}
+
           {errors.length > 0 && (
             <ul
               role="alert"
               className="list-disc space-y-1 pl-5 text-sm text-red-700 dark:text-red-300"
             >
-              {errors.map((error, index) => (
-                <li key={index}>{error}</li>
-              ))}
+              {errors.map(
+                (error, index) => (
+                  <li key={index}>
+                    {error}
+                  </li>
+                ),
+              )}
             </ul>
           )}
 
           <div className="flex flex-wrap gap-3">
             <button
               type="submit"
-              className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+              disabled={
+                selectedOption.source === "FILE" &&
+                (
+                  assetsLoading ||
+                  !assetsEnabled ||
+                  !assetId
+                )
+              }
+              className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
             >
               Apply resource
             </button>
@@ -456,9 +744,10 @@ export function ResourceEditor({
       )}
 
       <p className="text-xs leading-5 text-neutral-500">
-        Managed file uploads will become available
-        after asset persistence and upload security
-        integration.
+        Managed files are available only in
+        explicitly enabled local development.
+        Removing a resource does not delete its
+        underlying asset.
       </p>
     </section>
   );
