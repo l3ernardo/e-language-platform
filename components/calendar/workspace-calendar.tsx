@@ -5,7 +5,11 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import listPlugin from "@fullcalendar/react/list";
 import timeGridPlugin from "@fullcalendar/react/timegrid";
+import breezyThemePlugin from "@fullcalendar/react/themes/breezy";
+
 import "@fullcalendar/react/skeleton.css";
+import "@fullcalendar/react/themes/breezy/theme.css";
+import "@fullcalendar/react/themes/breezy/palettes/indigo.css";
 
 import styles from "./workspace-calendar.module.css";
 
@@ -50,6 +54,12 @@ export function WorkspaceCalendar({
     >
       <FullCalendar
         allDaySlot
+        toolbarClass={styles.toolbar}
+        toolbarTitleClass={styles.toolbarTitle}
+        buttonClass={styles.button}
+        dayHeaderClass={styles.dayHeader}
+        dayCellClass={styles.dayCell}
+        dayLaneClass={styles.dayLane}
         datesSet={({ startStr, endStr }) => {
           onVisibleRangeChange({
             fromDate: startStr.slice(0, 10),
@@ -59,6 +69,51 @@ export function WorkspaceCalendar({
         editable={false}
         eventDisplay="block"
         events={events}
+        eventContent={({ event, timeText }) => {
+          const { eventType, statusLabel, bookingSummary } =
+            event.extendedProps;
+
+          if (eventType !== "lesson") {
+            return (
+              <div className={styles.defaultEventContent}>
+                {timeText && (
+                  <span className={styles.eventTime}>
+                    {timeText}
+                  </span>
+                )}
+                <span>{event.title}</span>
+              </div>
+            );
+          }
+
+          return (
+            <div className={styles.lessonEventContent}>
+              {timeText && (
+                <span className={styles.eventTime}>
+                  {timeText}
+                </span>
+              )}
+
+              <span className={styles.lessonTitle}>
+                {event.title}
+              </span>
+
+              <div className={styles.lessonMetadata}>
+                {typeof statusLabel === "string" && (
+                  <span className={styles.lessonStatus}>
+                    {statusLabel}
+                  </span>
+                )}
+
+                {typeof bookingSummary === "string" && (
+                  <span className={styles.lessonBookings}>
+                    {bookingSummary}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        }}
         eventClick={({ event }) => {
           const { eventType, lessonId } =
             event.extendedProps;
@@ -78,6 +133,7 @@ export function WorkspaceCalendar({
         height="auto"
         initialView="timeGridWeek"
         plugins={[
+          breezyThemePlugin,
           dayGridPlugin,
           timeGridPlugin,
           listPlugin,

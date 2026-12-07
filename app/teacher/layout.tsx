@@ -1,4 +1,6 @@
+
 import { Suspense, type ReactNode } from "react";
+import { connection } from "next/server";
 
 import { TeacherWorkspaceShell } from "@/app/teacher/components/teacher-workspace-shell";
 import { requireTeacherWorkspaceAccess } from "@/app/teacher/teacher-workspace-access";
@@ -8,7 +10,9 @@ export default function TeacherLayout({
 }: LayoutProps<"/teacher">) {
   return (
     <Suspense fallback={<WorkspaceLoadingFallback />}>
-      <AuthenticatedTeacherWorkspace>{children}</AuthenticatedTeacherWorkspace>
+      <AuthenticatedTeacherWorkspace>
+        {children}
+      </AuthenticatedTeacherWorkspace>
     </Suspense>
   );
 }
@@ -18,6 +22,8 @@ async function AuthenticatedTeacherWorkspace({
 }: {
   children: ReactNode;
 }) {
+  await connection();
+
   const user = await requireTeacherWorkspaceAccess();
 
   return (
