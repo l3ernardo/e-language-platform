@@ -12,6 +12,8 @@ import { LessonControls } from "./lesson-controls";
 import { StudentAssignment } from "./student-assignment";
 import { BookingRequestControls } from "./booking-request-controls";
 
+import { MeetingControls } from "./meeting-controls";
+
 type LessonPageProps = {
   params: Promise<{
     lessonId: string;
@@ -123,6 +125,12 @@ async function LessonDetailsContent({
         <h3 className="text-lg font-semibold">
           Lesson information
         </h3>
+
+        <MeetingControls
+          lessonId={lesson.id}
+          status={lesson.status}
+          meeting={lesson.meeting}
+        />
 
         <dl className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-1">

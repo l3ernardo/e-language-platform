@@ -12,6 +12,8 @@ import {
   CancelBookingButton,
 } from "../booking-controls";
 
+import { StudentMeetingAccess } from "./meeting-access";
+
 type LessonDetailsPageProps = {
   params: Promise<{
     lessonId: string;
@@ -161,6 +163,11 @@ async function StudentLessonDetailsContent({
         >
           Your booking
         </h3>
+
+        {lesson.status === "PUBLISHED" &&
+          lesson.booking?.status === "CONFIRMED" && (
+            <StudentMeetingAccess lessonId={lesson.id} />
+          )}
 
         <dl className="space-y-4">
           <div className="space-y-1">

@@ -192,6 +192,12 @@ export async function getTeacherLessonDetails(
           createdAt: "asc",
         },
       },
+    meeting: {
+      select: {
+        meetingUrl: true,
+        revision: true,
+      },
+    },
     },
   });
 
