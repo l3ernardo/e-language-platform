@@ -5,6 +5,10 @@ import { getCurrentUser } from "@/lib/auth-authorization";
 import { createStudentSchema } from "@/lib/validations/student.schema";
 import { prisma } from "@/lib/prisma";
 
+import {
+  createStudent,
+} from "@/lib/students/student-management";
+
 const studentSelect = {
   id: true,
   name: true,
@@ -79,9 +83,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = createStudentSchema.safeParse(body);
+  const parsed = createStudentSchema.safeParse(body);
 
-  if (!result.success) {
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed" },
       { status: 400 },
@@ -89,16 +93,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const student = await prisma.student.create({
-      data: {
-        name: result.data.name,
-        email: result.data.email || null,
-        phone: result.data.phone || null,
-        teacherId: user.id,
-        status: "ACTIVE",
-      },
-      select: studentSelect,
-    });
+    const result = await createStudent(parsed.data);
+
+    if (!result.success) {
+      return NextResponse.json(
+        { error: "Unable to register student" },
+        { status: 500 },
+      );
+    }
+
+    const student = {
+      id: result.student.id,
+      name: result.student.name,
+      email: result.student.email,
+      phone: result.student.phone,
+      status: result.student.status,
+      createdAt: result.student.createdAt,
+    };
 
     return NextResponse.json(
       { student },
