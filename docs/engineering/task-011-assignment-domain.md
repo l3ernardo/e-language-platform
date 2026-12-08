@@ -480,3 +480,44 @@ error states. Revocation and conflict feedback use text labels, and form
 controls expose keyboard focus indicators. Assignment creation remains
 available for active academic Students without an activated platform
 account and does not create accounts or invitations.
+
+## Package C — Student Materials and Learning Capsule Player
+
+The student-facing workflow is exposed inside the existing Student
+Workspace:
+
+- `/student/materials` lists the current Student's authorized active and
+  revoked assignments, derived progress, pinned capsule metadata,
+  Learning Cycle classifications, resource counts and informational due
+  dates. Loading, empty and query-error states are distinct.
+- The All, Explore, Connect, Reflect and Practise controls filter the
+  descriptive capsule classifications. Assignments with no classification
+  remain available through All.
+- `/student/materials/[assignmentId]` presents the exact pinned
+  `CapsuleVersion`, teacher instructions, assignment and due dates,
+  resource list, resource completion indicators and derived progress.
+  Revoked assignments expose no capsule content.
+- `/student/materials/[assignmentId]/resources/[resourceId]` presents an
+  authorized resource player with previous/next navigation, current
+  resource identification, overall progress and explicit completion.
+
+The UI reuses `listMyAssignments`, `getMyAssignment`,
+`getMyAssignedCapsule`, `getMyAuthorizedResource`,
+`startMyAssignment` and `completeMyResource`. It does not derive or persist
+new progress values. Page rendering and navigation do not start an
+assignment. Only `startLearningAction` changes `startedAt`, and repeated
+starts remain idempotent in the progress service.
+
+Native text is rendered as text. Supported HTTPS external video, activity
+and presentation resources open with `target="_blank"` and
+`rel="noopener noreferrer"`; external links do not complete resources.
+Managed files and unsupported payloads return unavailable states and do
+not expose asset keys or private endpoints. Completion is available only
+through an explicit learner button and remains idempotent through the
+existing service.
+
+The student navigation includes My Materials for Student accounts. The
+workspace shell and routes use the existing responsive and focus styles.
+No browser accessibility, real authenticated database isolation or
+student-session acceptance was performed as part of automated
+implementation validation.

@@ -4,6 +4,7 @@ import {
   assignmentLookupSchema,
   completeResourceSchema,
 } from "@/lib/validations/assignment.schema";
+import { pedagogicalMetadataSchema } from "@/lib/validations/content-metadata.schema";
 
 import {
   deriveAssignmentCompletedAt,
@@ -122,6 +123,7 @@ async function requireAuthorizedAssignment(
             versionNumber: true,
             title: true,
             description: true,
+            metadata: true,
             resources: {
               select: {
                 id: true,
@@ -272,6 +274,15 @@ export async function listMyAssignments(
       id: string;
       capsuleVersionId: string;
       capsuleTitle: string;
+      capsuleDescription: string | null;
+      learningCycleStages:
+        (
+          | "EXPLORE"
+          | "CONNECT"
+          | "REFLECT"
+          | "PRACTISE"
+        )[];
+      resourceCount: number;
       status: "ACTIVE" | "REVOKED";
       instructions: string | null;
       dueDate: Date | null;
@@ -316,6 +327,8 @@ export async function listMyAssignments(
               capsuleVersion: {
                 select: {
                   title: true,
+                  description: true,
+                  metadata: true,
                   resources: {
                     select: {
                       id: true,
@@ -386,6 +399,40 @@ export async function listMyAssignments(
                     .capsuleVersion
                     .title
                 : "Revoked assignment",
+            capsuleDescription:
+              assignment.status ===
+              "ACTIVE"
+                ? assignment
+                    .capsuleVersion
+                    .description
+                : null,
+            learningCycleStages:
+              assignment.status ===
+              "ACTIVE"
+                ? pedagogicalMetadataSchema
+                    .safeParse(
+                      assignment
+                        .capsuleVersion
+                        .metadata,
+                    )
+                    .success
+                  ? pedagogicalMetadataSchema
+                      .parse(
+                        assignment
+                          .capsuleVersion
+                          .metadata,
+                      )
+                      .learningCycleStages
+                  : []
+                : [],
+            resourceCount:
+              assignment.status ===
+              "ACTIVE"
+                ? assignment
+                    .capsuleVersion
+                    .resources
+                    .length
+                : 0,
             status:
               assignment.status,
             instructions:
