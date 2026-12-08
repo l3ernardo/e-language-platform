@@ -2,60 +2,115 @@ import { Suspense } from "react";
 
 import { requireTeacherWorkspaceAccess } from "@/app/teacher/teacher-workspace-access";
 
+import { DashboardGreeting } from "@/app/teacher/components/dashboard/dashboard-greeting";
+import { DashboardIndicators } from "@/app/teacher/components/dashboard/dashboard-indicators";
+import { PendingActions } from "@/app/teacher/components/dashboard/pending-actions";
+import { TodaysClasses } from "@/app/teacher/components/dashboard/todays-classes";
+import { WorkspaceShortcuts } from "@/app/teacher/components/dashboard/workspace-shortcuts";
+import { QuickAdd } from "@/app/teacher/components/dashboard/quick-add";
+import { DashboardSkeleton } from "@/app/teacher/components/dashboard/dashboard-skeleton";
+
+import { getSchedulingSettings } from "@/lib/scheduling/availability-service";
+import { getTeacherDashboardData } from "@/lib/dashboard/teacher-dashboard-query";
+import { getTodaysClasses } from "@/lib/dashboard/todays-classes-query";
+
 export default function TeacherPage() {
   return (
-    <Suspense fallback={<OverviewLoadingFallback />}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <AuthenticatedOverview />
     </Suspense>
   );
 }
 
 async function AuthenticatedOverview() {
-  const user = await requireTeacherWorkspaceAccess();
-  const firstName = user.name.trim().split(/\s+/)[0];
+  const user =
+    await requireTeacherWorkspaceAccess();
+
+  const isTeacher =
+    user.role === "TEACHER";
+
+  const [settings, dashboard] = isTeacher
+    ? await Promise.all([
+        getSchedulingSettings(),
+        getTeacherDashboardData(),
+      ])
+    : [null, null];
+
+  const timeZone =
+    settings?.timeZone ?? null;
+
+  const todaysClasses =
+    isTeacher && timeZone
+      ? await getTodaysClasses(timeZone)
+      : [];
 
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="welcome-heading" className="space-y-3">
-        <h2
-          id="welcome-heading"
-          className="text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          {firstName ? `Welcome, ${firstName}!` : "Welcome!"}
-        </h2>
-        <p className="max-w-3xl text-base leading-7 text-neutral-700 dark:text-neutral-300">
-          Your teaching workspace is a central place to organize your
-          teaching activities and support learning beyond the live lesson.
-        </p>
-      </section>
+    <div className="min-w-0 space-y-6 sm:space-y-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <DashboardGreeting
+            name={user.name}
+            timeZone={timeZone}
+            isTeacher={isTeacher}
+          />
+        </div>
 
-      <section
-        aria-labelledby="getting-started-heading"
-        className="space-y-3 border-t border-neutral-200 pt-8 dark:border-neutral-800"
-      >
-        <h2
-          id="getting-started-heading"
-          className="text-lg font-semibold"
+        {isTeacher && (
+          <QuickAdd
+            canScheduleClass={
+              Boolean(timeZone)
+            }
+          />
+        )}
+      </div>
+
+      {dashboard ? (
+        <>
+          <DashboardIndicators
+            activeStudents={
+              dashboard.activeStudents
+            }
+            pendingActionsCount={
+              dashboard.pendingActionsCount
+            }
+          />
+
+          <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
+            <TodaysClasses
+              classes={todaysClasses}
+              timeZone={timeZone}
+            />
+
+            <PendingActions
+              actions={
+                dashboard.pendingActions
+              }
+              timeZone={timeZone}
+            />
+          </div>
+
+          <WorkspaceShortcuts />
+        </>
+      ) : (
+        <section
+          aria-labelledby="getting-started-heading"
+          className="space-y-3 border-t border-neutral-200 pt-8 dark:border-neutral-800"
         >
-          Getting started
-        </h2>
-        <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
-          The Overview is currently the available area of your workspace.
-          Additional capabilities will be introduced as the platform develops.
-        </p>
-      </section>
+          <h2
+            id="getting-started-heading"
+            className="text-lg font-semibold"
+          >
+            Getting started
+          </h2>
+
+          <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
+            Your teaching workspace is a
+            central place to organize your
+            teaching activities and support
+            learning beyond the live lesson.
+          </p>
+        </section>
+      )}
     </div>
-  );
-}
-
-function OverviewLoadingFallback() {
-  return (
-    <p
-      aria-busy="true"
-      className="text-sm text-neutral-600 dark:text-neutral-400"
-      role="status"
-    >
-      Loading overview...
-    </p>
   );
 }

@@ -23,11 +23,19 @@ const statusLabels = {
 
 export function StudentsTable({
   students,
+  initialStatus = "ALL",
 }: {
   students: ManagedStudent[];
+  initialStatus?:
+    | "ALL"
+    | "ACTIVE"
+    | "INACTIVE"
+    | "ARCHIVED";
 }) {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("ALL");
+
+  const [status, setStatus] =
+    useState<string>(initialStatus);
 
   const query = search.trim().toLowerCase();
 
