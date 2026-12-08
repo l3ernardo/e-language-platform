@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -20,99 +21,178 @@ export default async function ResourcePlayerPage({
   params,
 }: PageProps) {
   const { assignmentId, resourceId } = await params;
-  const [assignmentResult, capsuleResult, resourceResult] =
-    await Promise.all([
-      getMyAssignment({ assignmentId }),
-      getMyAssignedCapsule({ assignmentId }),
-      getMyAuthorizedResource({ assignmentId, resourceId }),
-    ]);
 
-  if (!assignmentResult.success && assignmentResult.code === "NOT_FOUND") {
-    notFound();
-  }
+  const assignmentPath =
+    `/student/materials/${encodeURIComponent(assignmentId)}`;
 
-  if (
-    !assignmentResult.success ||
-    !capsuleResult.success ||
-    !resourceResult.success
-  ) {
-    const message =
-      assignmentResult.success
-        ? capsuleResult.success
-          ? resourceResult.success
-            ? ""
-            : resourceResult.message
-          : capsuleResult.message
-        : assignmentResult.message;
+  /*
+   * Task 011 — Package E
+   *
+   * Authorization must be evaluated before requesting
+   * protected resource content.
+   */
 
-    return (
-      <div className="space-y-4">
-        <Link
-          className="text-sm text-neutral-500 hover:underline"
-          href={`/student/materials/${encodeURIComponent(assignmentId)}`}
-        >
-          ← Back to assignment
-        </Link>
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-          {message}
-        </p>
-      </div>
+  const assignmentResult = await getMyAssignment({
+    assignmentId,
+  });
+
+  const renderUnavailable = (message: string) => (
+    <div className="space-y-4">
+      <Link
+        className="text-sm text-neutral-500 hover:underline"
+        href={assignmentPath}
+      >
+        ← Back to assignment
+      </Link>
+
+      <p
+        role="alert"
+        className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
+      >
+        {message}
+      </p>
+    </div>
+  );
+
+  /*
+   * Step 1 — Validate assignment access.
+   */
+
+  if (!assignmentResult.success) {
+    if (assignmentResult.code === "NOT_FOUND") {
+      notFound();
+    }
+
+    return renderUnavailable(
+      assignmentResult.message,
     );
   }
 
-  if (assignmentResult.data.status === "REVOKED") {
+  /*
+   * Step 2 — Reject revoked assignments.
+   */
+
+  if (assignmentResult.data.status !== "ACTIVE") {
     notFound();
   }
 
-  if (assignmentResult.data.progress.startedAt === null) {
-    return (
-      <div className="space-y-4">
-        <Link
-          className="text-sm text-neutral-500 hover:underline"
-          href={`/student/materials/${encodeURIComponent(assignmentId)}`}
-        >
-          ← Back to assignment
-        </Link>
-        <p
-          role="alert"
-          className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
-        >
-          Start the assignment before opening resources.
-        </p>
-      </div>
+  /*
+   * Step 3 — Require explicit learning start.
+   *
+   * Opening a URL must never start an assignment
+   * or bypass the learning-start requirement.
+   */
+
+  if (
+    assignmentResult.data.progress.startedAt === null
+  ) {
+    return renderUnavailable(
+      "Start the assignment before opening resources.",
+    );
+  }
+
+  /*
+   * Step 4 — Retrieve the exact pinned capsule.
+   */
+
+  const capsuleResult = await getMyAssignedCapsule({
+    assignmentId,
+  });
+
+  if (!capsuleResult.success) {
+    if (capsuleResult.code === "NOT_FOUND") {
+      notFound();
+    }
+
+    return renderUnavailable(
+      capsuleResult.message,
+    );
+  }
+
+  /*
+   * Step 5 — Authorize the requested resource.
+   *
+   * The service independently rechecks assignment
+   * lifecycle, explicit start, current identity,
+   * ownership and pinned-version membership.
+   */
+
+  const resourceResult =
+    await getMyAuthorizedResource({
+      assignmentId,
+      resourceId,
+    });
+
+  if (!resourceResult.success) {
+    if (resourceResult.code === "NOT_FOUND") {
+      notFound();
+    }
+
+    return renderUnavailable(
+      resourceResult.message,
     );
   }
 
   const capsule = capsuleResult.data;
   const resource = resourceResult.data;
   const progress = assignmentResult.data.progress;
-  const currentIndex = capsule.resources.findIndex((item) => item.id === resourceId);
-  const previous = currentIndex > 0 ? capsule.resources[currentIndex - 1] : null;
+
+  const currentIndex = capsule.resources.findIndex(
+    (item) => item.id === resourceId,
+  );
+
+  /*
+   * Do not render resources outside the authorized
+   * capsule resource list.
+   */
+
+  if (currentIndex === -1) {
+    notFound();
+  }
+
+  const previous =
+    currentIndex > 0
+      ? capsule.resources[currentIndex - 1]
+      : null;
+
   const next =
-    currentIndex >= 0 && currentIndex < capsule.resources.length - 1
+    currentIndex < capsule.resources.length - 1
       ? capsule.resources[currentIndex + 1]
       : null;
-  const completed = progress.completedResourceIds.includes(resourceId);
+
+  const completed =
+    progress.completedResourceIds.includes(
+      resourceId,
+    );
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           className="text-sm text-neutral-500 hover:underline"
-          href={`/student/materials/${encodeURIComponent(assignmentId)}`}
+          href={assignmentPath}
         >
           ← Back to assignment
         </Link>
-        <Link className="text-sm text-neutral-500 hover:underline" href="/student/materials">
+
+        <Link
+          className="text-sm text-neutral-500 hover:underline"
+          href="/student/materials"
+        >
           My Materials
         </Link>
       </div>
 
       <header className="space-y-2">
         <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-          Resource {currentIndex + 1} of {capsule.resources.length}
+          Resource {currentIndex + 1} of{" "}
+          {capsule.resources.length}
         </p>
-        <h2 className="text-2xl font-semibold tracking-tight">{resource.title}</h2>
+
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {resource.title}
+        </h2>
+
         {resource.description ? (
           <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
             {resource.description}
@@ -120,39 +200,65 @@ export default async function ResourcePlayerPage({
         ) : null}
       </header>
 
-      <section aria-label="Learning progress" className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+      <section
+        aria-label="Learning progress"
+        className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
+      >
         <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="font-medium">Overall progress</span>
+          <span className="font-medium">
+            Overall progress
+          </span>
+
           <span>
-            {progress.completedResourceCount} of {progress.requiredResourceCount} resources ·{" "}
+            {progress.completedResourceCount} of{" "}
+            {progress.requiredResourceCount} resources
+            {" · "}
             {progress.completionPercentage}%
           </span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+
+        <div
+          role="progressbar"
+          aria-label="Assignment completion"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={
+            progress.completionPercentage
+          }
+          className="mt-3 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
+        >
           <div
-            aria-label={`${progress.completionPercentage}% complete`}
             className="h-full bg-neutral-950 dark:bg-neutral-100"
-            style={{ width: `${progress.completionPercentage}%` }}
+            style={{
+              width:
+                `${progress.completionPercentage}%`,
+            }}
           />
         </div>
       </section>
 
       {completed ? (
-        <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300">
+        <p
+          role="status"
+          className="text-sm font-medium text-emerald-700 dark:text-emerald-300"
+        >
           Completed
         </p>
       ) : null}
 
       <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
         {resource.type === "TEXT" ? (
-          <div className="whitespace-pre-wrap text-base leading-7 text-neutral-800 dark:text-neutral-200">
+          <div className="whitespace-pre-wrap break-words text-base leading-7 text-neutral-800 dark:text-neutral-200">
             {resource.text}
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-              This resource opens outside the Student Workspace. Completion is recorded only when you choose to mark it as completed.
+              This resource opens outside the Student
+              Workspace. Completion is recorded only
+              when you choose to mark it as completed.
             </p>
+
             {resource.url ? (
               <a
                 className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
@@ -163,12 +269,24 @@ export default async function ResourcePlayerPage({
                 Open{" "}
                 {resource.type === "EXTERNAL_VIDEO"
                   ? "external video"
-                  : resource.type === "EXTERNAL_ACTIVITY"
+                  : resource.type ===
+                      "EXTERNAL_ACTIVITY"
                     ? "external activity"
                     : "presentation"}
-                <span className="sr-only"> (opens in a new tab)</span>
+
+                <span className="sr-only">
+                  {" "}(opens in a new tab)
+                </span>
               </a>
-            ) : null}
+            ) : (
+              <p
+                role="alert"
+                className="text-sm text-amber-700 dark:text-amber-300"
+              >
+                This external resource is currently
+                unavailable.
+              </p>
+            )}
           </div>
         )}
       </section>
@@ -177,7 +295,7 @@ export default async function ResourcePlayerPage({
         {previous ? (
           <Link
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
-            href={`/student/materials/${encodeURIComponent(assignmentId)}/resources/${encodeURIComponent(previous.id)}`}
+            href={`${assignmentPath}/resources/${encodeURIComponent(previous.id)}`}
           >
             ← Previous
           </Link>
@@ -194,14 +312,14 @@ export default async function ResourcePlayerPage({
         {next ? (
           <Link
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
-            href={`/student/materials/${encodeURIComponent(assignmentId)}/resources/${encodeURIComponent(next.id)}`}
+            href={`${assignmentPath}/resources/${encodeURIComponent(next.id)}`}
           >
             Next →
           </Link>
         ) : (
           <Link
             className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
-            href={`/student/materials/${encodeURIComponent(assignmentId)}`}
+            href={assignmentPath}
           >
             Return to assignment
           </Link>

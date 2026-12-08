@@ -423,3 +423,266 @@ describe("assignment service authorization", () => {
     });
   });
 });
+
+describe("explicit learning start authorization", () => {
+  const assignmentId =
+    "550e8400-e29b-41d4-a716-446655440030";
+
+  const versionId =
+    "550e8400-e29b-41d4-a716-446655440031";
+
+  const textResourceId =
+    "550e8400-e29b-41d4-a716-446655440033";
+
+  const videoResourceId =
+    "550e8400-e29b-41d4-a716-446655440034";
+
+  beforeEach(() => {
+    authState.current = {
+      status: "authenticated",
+      user: {
+        id: "student-user",
+        role: "STUDENT",
+      },
+    };
+
+    assignmentTransactionState.profile = {
+      id: "student-profile",
+      name: "Student",
+      status: "ACTIVE",
+      teacherId: "teacher",
+      userId: "student-user",
+    };
+
+    assignmentTransactionState.assignment = {
+      id: assignmentId,
+      studentId: "student-profile",
+      assignedByTeacherId: "teacher",
+      capsuleVersionId: versionId,
+      status: "ACTIVE",
+      instructions: null,
+      dueDate: null,
+      assignedAt: new Date(),
+      revokedAt: null,
+      startedAt: null,
+      revision: 0,
+
+      student: {
+        teacherId: "teacher",
+        status: "ACTIVE",
+        userId: "student-user",
+      },
+
+      capsuleVersion: {
+        id: versionId,
+        capsuleId:
+          "550e8400-e29b-41d4-a716-446655440032",
+        status: "PUBLISHED",
+        versionNumber: 1,
+        title: "Pinned Learning Capsule",
+        description: null,
+
+        resources: [
+          {
+            id: textResourceId,
+            title: "Reading",
+            description: null,
+            type: "TEXT",
+            source: "NATIVE",
+            position: 0,
+            text: "Protected learning content",
+            url: null,
+            assetId: null,
+            allowDownload: false,
+          },
+          {
+            id: videoResourceId,
+            title: "Video",
+            description: null,
+            type: "EXTERNAL_VIDEO",
+            source: "EXTERNAL",
+            position: 1,
+            text: null,
+            url: "https://example.com/video",
+            assetId: null,
+            allowDownload: false,
+          },
+        ],
+      },
+
+      completions: [],
+    };
+  });
+
+  it("denies native text delivery before explicit start", async () => {
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: textResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "INVALID_STATUS",
+    });
+
+    expect(
+      assignmentTransactionState.assignment?.startedAt,
+    ).toBeNull();
+  });
+
+  it("denies external URL delivery before explicit start", async () => {
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: videoResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "INVALID_STATUS",
+    });
+  });
+
+  it("returns resource metadata without payloads before start", async () => {
+    const result = await getMyAssignedCapsule({
+      assignmentId,
+    });
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        resources: [
+          {
+            id: textResourceId,
+            title: "Reading",
+            text: null,
+            url: null,
+          },
+          {
+            id: videoResourceId,
+            title: "Video",
+            text: null,
+            url: null,
+          },
+        ],
+      },
+    });
+
+    expect(
+      assignmentTransactionState.assignment?.startedAt,
+    ).toBeNull();
+  });
+
+  it("allows native text delivery after explicit start", async () => {
+    assignmentTransactionState.assignment!.startedAt =
+      new Date();
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: textResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        id: textResourceId,
+        type: "TEXT",
+        text: "Protected learning content",
+        url: null,
+      },
+    });
+  });
+
+  it("allows external URL delivery after explicit start", async () => {
+    assignmentTransactionState.assignment!.startedAt =
+      new Date();
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: videoResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        id: videoResourceId,
+        type: "EXTERNAL_VIDEO",
+        text: null,
+        url: "https://example.com/video",
+      },
+    });
+  });
+
+  it("denies resource delivery after assignment revocation", async () => {
+    const assignment =
+      assignmentTransactionState.assignment!;
+
+    assignment.startedAt = new Date();
+    assignment.status = "REVOKED";
+    assignment.revokedAt = new Date();
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: textResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "INVALID_STATUS",
+    });
+  });
+
+  it("denies resource delivery from a non-published pinned version", async () => {
+    const assignment =
+      assignmentTransactionState.assignment!;
+
+    assignment.startedAt = new Date();
+    assignment.capsuleVersion.status = "ARCHIVED";
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: textResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "RESOURCE_UNAVAILABLE",
+    });
+  });
+
+  it("denies resources outside the pinned capsule version", async () => {
+    assignmentTransactionState.assignment!.startedAt =
+      new Date();
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId:
+        "550e8400-e29b-41d4-a716-446655440099",
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "NOT_FOUND",
+    });
+  });
+
+  it("rejects unsafe external resource URLs", async () => {
+    const assignment =
+      assignmentTransactionState.assignment!;
+
+    assignment.startedAt = new Date();
+
+    assignment.capsuleVersion.resources[1].url =
+      "javascript:alert(1)";
+
+    const result = await getMyAuthorizedResource({
+      assignmentId,
+      resourceId: videoResourceId,
+    });
+
+    expect(result).toMatchObject({
+      success: false,
+      code: "RESOURCE_UNAVAILABLE",
+    });
+  });
+});
+

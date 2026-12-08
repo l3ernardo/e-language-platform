@@ -1,3 +1,4 @@
+
 import { getCurrentUserState } from "@/lib/auth-authorization";
 
 import {
@@ -31,8 +32,7 @@ import {
 } from "./assignment-transaction";
 
 async function getStudentActor() {
-  const state =
-    await getCurrentUserState();
+  const state = await getCurrentUserState();
 
   if (
     state.status === "unauthenticated" ||
@@ -55,24 +55,22 @@ async function requireLinkedStudent(
   await transaction.$queryRaw`
     SELECT "id"
     FROM "Student"
-    WHERE "userId" =
-      ${authenticatedUserId}
+    WHERE "userId" = ${authenticatedUserId}
     FOR UPDATE
   `;
 
-  const student =
-    await transaction.student.findFirst({
-      where: {
-        userId: authenticatedUserId,
-      },
-      select: {
-        id: true,
-        name: true,
-        status: true,
-        teacherId: true,
-        userId: true,
-      },
-    });
+  const student = await transaction.student.findFirst({
+    where: {
+      userId: authenticatedUserId,
+    },
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      teacherId: true,
+      userId: true,
+    },
+  });
 
   if (
     !student ||
@@ -96,8 +94,7 @@ async function requireAuthorizedAssignment(
   await transaction.$queryRaw`
     SELECT "id"
     FROM "StudentCapsuleAssignment"
-    WHERE "id" =
-      ${assignmentId}
+    WHERE "id" = ${assignmentId}
     FOR UPDATE
   `;
 
@@ -176,23 +173,20 @@ async function requireAuthorizedAssignment(
   await transaction.$queryRaw`
     SELECT "id"
     FROM "user"
-    WHERE "id" =
-      ${assignment.assignedByTeacherId}
+    WHERE "id" = ${assignment.assignedByTeacherId}
     FOR SHARE
   `;
 
-  const teacher =
-    await transaction.user.findUnique({
-      where: {
-        id:
-          assignment.assignedByTeacherId,
-      },
-      select: {
-        role: true,
-        banned: true,
-        banExpires: true,
-      },
-    });
+  const teacher = await transaction.user.findUnique({
+    where: {
+      id: assignment.assignedByTeacherId,
+    },
+    select: {
+      role: true,
+      banned: true,
+      banExpires: true,
+    },
+  });
 
   const suspended =
     Boolean(teacher?.banned) &&
@@ -225,27 +219,23 @@ function buildProgress(
     completedAt: Date;
   }[],
 ): AssignmentProgressDto {
-  const requiredIds =
-    resources.map(
-      (resource) => resource.id,
-    );
-  const completedIds =
-    completions.map(
-      (completion) =>
-        completion.resourceId,
-    );
+  const requiredIds = resources.map(
+    (resource) => resource.id,
+  );
 
-  const state =
-    deriveLearningProgress(
-      startedAt,
-      requiredIds,
-      completedIds,
-    );
+  const completedIds = completions.map(
+    (completion) => completion.resourceId,
+  );
+
+  const state = deriveLearningProgress(
+    startedAt,
+    requiredIds,
+    completedIds,
+  );
 
   return {
     state,
-    requiredResourceCount:
-      requiredIds.length,
+    requiredResourceCount: requiredIds.length,
     completedResourceCount:
       new Set(completedIds).size,
     completionPercentage:
@@ -254,34 +244,31 @@ function buildProgress(
         completedIds,
       ),
     startedAt,
-    completedAt:
-      deriveAssignmentCompletedAt(
-        state,
-        completions.map(
-          (completion) =>
-            completion.completedAt,
-        ),
+    completedAt: deriveAssignmentCompletedAt(
+      state,
+      completions.map(
+        (completion) => completion.completedAt,
       ),
-    completedResourceIds:
-      [...new Set(completedIds)],
+    ),
+    completedResourceIds: [
+      ...new Set(completedIds),
+    ],
   };
 }
 
-export async function listMyAssignments(
-): Promise<
+export async function listMyAssignments(): Promise<
   AssignmentResult<
     {
       id: string;
       capsuleVersionId: string;
       capsuleTitle: string;
       capsuleDescription: string | null;
-      learningCycleStages:
-        (
-          | "EXPLORE"
-          | "CONNECT"
-          | "REFLECT"
-          | "PRACTISE"
-        )[];
+      learningCycleStages: (
+        | "EXPLORE"
+        | "CONNECT"
+        | "REFLECT"
+        | "PRACTISE"
+      )[];
       resourceCount: number;
       status: "ACTIVE" | "REVOKED";
       instructions: string | null;
@@ -295,17 +282,15 @@ export async function listMyAssignments(
   >
 > {
   try {
-    const student =
-      await getStudentActor();
+    const student = await getStudentActor();
 
     return await runStudentAssignmentTransaction(
       student.id,
       async (transaction) => {
-        const profile =
-          await requireLinkedStudent(
-            transaction,
-            student.id,
-          );
+        const profile = await requireLinkedStudent(
+          transaction,
+          student.id,
+        );
 
         const assignments =
           await transaction.studentCapsuleAssignment.findMany({
@@ -314,8 +299,7 @@ export async function listMyAssignments(
             },
             select: {
               id: true,
-              assignedByTeacherId:
-                true,
+              assignedByTeacherId: true,
               status: true,
               instructions: true,
               dueDate: true,
@@ -351,13 +335,11 @@ export async function listMyAssignments(
 
         const visible = [];
 
-        for (const assignment of
-          assignments) {
+        for (const assignment of assignments) {
           const teacher =
             await transaction.user.findUnique({
               where: {
-                id:
-                  assignment.assignedByTeacherId,
+                id: assignment.assignedByTeacherId,
               },
               select: {
                 role: true,
@@ -367,20 +349,15 @@ export async function listMyAssignments(
             });
 
           const suspended =
-            Boolean(
-              teacher?.banned,
-            ) &&
+            Boolean(teacher?.banned) &&
             (
-              teacher?.banExpires ===
-                null ||
-              teacher!.banExpires >=
-                new Date()
+              teacher?.banExpires === null ||
+              teacher!.banExpires >= new Date()
             );
 
           if (
             !teacher ||
-            teacher.role !==
-              "TEACHER" ||
+            teacher.role !== "TEACHER" ||
             suspended ||
             profile.teacherId !==
               assignment.assignedByTeacherId
@@ -390,82 +367,63 @@ export async function listMyAssignments(
 
           visible.push({
             id: assignment.id,
+
             capsuleVersionId:
               assignment.capsuleVersionId,
+
             capsuleTitle:
-              assignment.status ===
-              "ACTIVE"
-                ? assignment
-                    .capsuleVersion
-                    .title
+              assignment.status === "ACTIVE"
+                ? assignment.capsuleVersion.title
                 : "Revoked assignment",
+
             capsuleDescription:
-              assignment.status ===
-              "ACTIVE"
-                ? assignment
-                    .capsuleVersion
-                    .description
+              assignment.status === "ACTIVE"
+                ? assignment.capsuleVersion.description
                 : null,
+
             learningCycleStages:
-              assignment.status ===
-              "ACTIVE"
-                ? pedagogicalMetadataSchema
-                    .safeParse(
-                      assignment
-                        .capsuleVersion
-                        .metadata,
-                    )
-                    .success
-                  ? pedagogicalMetadataSchema
-                      .parse(
-                        assignment
-                          .capsuleVersion
-                          .metadata,
-                      )
-                      .learningCycleStages
+              assignment.status === "ACTIVE"
+                ? pedagogicalMetadataSchema.safeParse(
+                    assignment.capsuleVersion.metadata,
+                  ).success
+                  ? pedagogicalMetadataSchema.parse(
+                      assignment.capsuleVersion.metadata,
+                    ).learningCycleStages
                   : []
                 : [],
+
             resourceCount:
-              assignment.status ===
-              "ACTIVE"
-                ? assignment
-                    .capsuleVersion
-                    .resources
-                    .length
+              assignment.status === "ACTIVE"
+                ? assignment.capsuleVersion.resources.length
                 : 0,
-            status:
-              assignment.status,
+
+            status: assignment.status,
+
             instructions:
-              assignment.status ===
-              "ACTIVE"
+              assignment.status === "ACTIVE"
                 ? assignment.instructions
                 : null,
-            dueDate:
-              assignment.dueDate,
-            assignedAt:
-              assignment.assignedAt,
+
+            dueDate: assignment.dueDate,
+            assignedAt: assignment.assignedAt,
+
             revokedAt:
-              assignment.status ===
-              "REVOKED"
+              assignment.status === "REVOKED"
                 ? assignment.revokedAt
                 : null,
-            startedAt:
-              assignment.startedAt,
-            revision:
-              assignment.revision,
+
+            startedAt: assignment.startedAt,
+            revision: assignment.revision,
+
             progress: buildProgress(
               assignment.startedAt,
-              assignment
-                .capsuleVersion
-                .resources,
+              assignment.capsuleVersion.resources,
               assignment.completions,
             ),
           });
         }
 
-        return assignmentSuccess(
-          visible,
-        );
+        return assignmentSuccess(visible);
       },
     );
   } catch (error) {
@@ -489,9 +447,7 @@ export async function getMyAssignment(
   }>
 > {
   const parsed =
-    assignmentLookupSchema.safeParse(
-      input,
-    );
+    assignmentLookupSchema.safeParse(input);
 
   if (!parsed.success) {
     return assignmentFailure(
@@ -501,17 +457,16 @@ export async function getMyAssignment(
   }
 
   try {
-    const student =
-      await getStudentActor();
+    const student = await getStudentActor();
 
     return await runStudentAssignmentTransaction(
       student.id,
       async (transaction) => {
-        const profile =
-          await requireLinkedStudent(
-            transaction,
-            student.id,
-          );
+        const profile = await requireLinkedStudent(
+          transaction,
+          student.id,
+        );
+
         const assignment =
           await requireAuthorizedAssignment(
             transaction,
@@ -519,22 +474,17 @@ export async function getMyAssignment(
             parsed.data.assignmentId,
           );
 
-        if (
-          assignment.status === "REVOKED"
-        ) {
+        if (assignment.status === "REVOKED") {
           return assignmentSuccess({
             id: assignment.id,
             status: assignment.status,
             instructions: null,
             dueDate: assignment.dueDate,
-            assignedAt:
-              assignment.assignedAt,
-            revokedAt:
-              assignment.revokedAt,
-            startedAt:
-              assignment.startedAt,
-            revision:
-              assignment.revision,
+            assignedAt: assignment.assignedAt,
+            revokedAt: assignment.revokedAt,
+            startedAt: assignment.startedAt,
+            revision: assignment.revision,
+
             progress: buildProgress(
               assignment.startedAt,
               assignment.capsuleVersion.resources,
@@ -546,21 +496,16 @@ export async function getMyAssignment(
         return assignmentSuccess({
           id: assignment.id,
           status: assignment.status,
-          instructions:
-            assignment.instructions,
+          instructions: assignment.instructions,
           dueDate: assignment.dueDate,
-          assignedAt:
-            assignment.assignedAt,
-          revokedAt:
-            assignment.revokedAt,
-          startedAt:
-            assignment.startedAt,
-          revision:
-            assignment.revision,
+          assignedAt: assignment.assignedAt,
+          revokedAt: assignment.revokedAt,
+          startedAt: assignment.startedAt,
+          revision: assignment.revision,
+
           progress: buildProgress(
             assignment.startedAt,
-            assignment.capsuleVersion
-              .resources,
+            assignment.capsuleVersion.resources,
             assignment.completions,
           ),
         });
@@ -584,9 +529,7 @@ export async function getMyAssignedCapsule(
   }>
 > {
   const parsed =
-    assignmentLookupSchema.safeParse(
-      input,
-    );
+    assignmentLookupSchema.safeParse(input);
 
   if (!parsed.success) {
     return assignmentFailure(
@@ -596,17 +539,16 @@ export async function getMyAssignedCapsule(
   }
 
   try {
-    const student =
-      await getStudentActor();
+    const student = await getStudentActor();
 
     return await runStudentAssignmentTransaction(
       student.id,
       async (transaction) => {
-        const profile =
-          await requireLinkedStudent(
-            transaction,
-            student.id,
-          );
+        const profile = await requireLinkedStudent(
+          transaction,
+          student.id,
+        );
+
         const assignment =
           await requireAuthorizedAssignment(
             transaction,
@@ -614,9 +556,7 @@ export async function getMyAssignedCapsule(
             parsed.data.assignmentId,
           );
 
-        if (
-          assignment.status !== "ACTIVE"
-        ) {
+        if (assignment.status !== "ACTIVE") {
           throw new AssignmentServiceError(
             "INVALID_STATUS",
             "Revoked assignments do not expose content.",
@@ -624,8 +564,7 @@ export async function getMyAssignedCapsule(
         }
 
         if (
-          assignment.capsuleVersion
-            .status !== "PUBLISHED"
+          assignment.capsuleVersion.status !== "PUBLISHED"
         ) {
           throw new AssignmentServiceError(
             "RESOURCE_UNAVAILABLE",
@@ -633,22 +572,26 @@ export async function getMyAssignedCapsule(
           );
         }
 
-        const resources:
-          AssignmentResourceDto[] =
-          [];
+        /*
+         * Task 011 — Package E:
+         * An unstarted assignment may expose its
+         * resource overview, but not resource payloads.
+         */
+        const hasStarted =
+          assignment.startedAt !== null;
 
-        for (const resource of
-          assignment.capsuleVersion
-            .resources) {
-          if (
-            resource.source === "FILE"
-          ) {
+        const resources: AssignmentResourceDto[] = [];
+
+        for (
+          const resource of
+          assignment.capsuleVersion.resources
+        ) {
+          if (resource.source === "FILE") {
             continue;
           }
 
           if (
-            resource.source ===
-              "NATIVE" &&
+            resource.source === "NATIVE" &&
             resource.type === "TEXT"
           ) {
             if (
@@ -658,53 +601,51 @@ export async function getMyAssignedCapsule(
               resources.push({
                 id: resource.id,
                 title: resource.title,
-                description:
-                  resource.description,
+                description: resource.description,
                 type: "TEXT",
-                position:
-                  resource.position,
-                text: resource.text,
+                position: resource.position,
+
+                text: hasStarted
+                  ? resource.text
+                  : null,
+
                 url: null,
               });
             }
+
             continue;
           }
 
           if (
-            resource.source ===
-              "EXTERNAL" &&
+            resource.source === "EXTERNAL" &&
             (
-              resource.type ===
-                "EXTERNAL_VIDEO" ||
-              resource.type ===
-                "EXTERNAL_ACTIVITY" ||
-              resource.type ===
-                "PRESENTATION"
+              resource.type === "EXTERNAL_VIDEO" ||
+              resource.type === "EXTERNAL_ACTIVITY" ||
+              resource.type === "PRESENTATION"
             ) &&
             resource.url
           ) {
             try {
-              const url =
-                new URL(resource.url);
+              const url = new URL(resource.url);
+
               if (
-                url.protocol ===
-                  "https:" &&
-                url.username ===
-                  "" &&
-                url.password ===
-                  "" &&
+                url.protocol === "https:" &&
+                url.username === "" &&
+                url.password === "" &&
                 url.port === ""
               ) {
                 resources.push({
                   id: resource.id,
                   title: resource.title,
-                  description:
-                    resource.description,
+                  description: resource.description,
                   type: resource.type,
-                  position:
-                    resource.position,
+                  position: resource.position,
+
                   text: null,
-                  url: resource.url,
+
+                  url: hasStarted
+                    ? resource.url
+                    : null,
                 });
               }
             } catch {
@@ -715,20 +656,20 @@ export async function getMyAssignedCapsule(
 
         return assignmentSuccess({
           capsuleId:
-            assignment.capsuleVersion
-              .capsuleId,
+            assignment.capsuleVersion.capsuleId,
+
           capsuleVersionId:
-            assignment.capsuleVersion
-              .id,
+            assignment.capsuleVersion.id,
+
           title:
-            assignment.capsuleVersion
-              .title,
+            assignment.capsuleVersion.title,
+
           description:
-            assignment.capsuleVersion
-              .description,
+            assignment.capsuleVersion.description,
+
           versionNumber:
-            assignment.capsuleVersion
-              .versionNumber,
+            assignment.capsuleVersion.versionNumber,
+
           resources,
         });
       },
@@ -741,14 +682,10 @@ export async function getMyAssignedCapsule(
 export async function getMyAuthorizedResource(
   input: unknown,
 ): Promise<
-  AssignmentResult<
-    AssignmentResourceDto
-  >
+  AssignmentResult<AssignmentResourceDto>
 > {
   const parsed =
-    completeResourceSchema.safeParse(
-      input,
-    );
+    completeResourceSchema.safeParse(input);
 
   if (!parsed.success) {
     return assignmentFailure(
@@ -758,17 +695,16 @@ export async function getMyAuthorizedResource(
   }
 
   try {
-    const student =
-      await getStudentActor();
+    const student = await getStudentActor();
 
     return await runStudentAssignmentTransaction(
       student.id,
       async (transaction) => {
-        const profile =
-          await requireLinkedStudent(
-            transaction,
-            student.id,
-          );
+        const profile = await requireLinkedStudent(
+          transaction,
+          student.id,
+        );
+
         const assignment =
           await requireAuthorizedAssignment(
             transaction,
@@ -776,23 +712,50 @@ export async function getMyAuthorizedResource(
             parsed.data.assignmentId,
           );
 
-        if (
-          assignment.status !==
-          "ACTIVE"
-        ) {
+        /*
+         * Verify that the assignment remains active.
+         */
+        if (assignment.status !== "ACTIVE") {
           throw new AssignmentServiceError(
             "INVALID_STATUS",
             "Revoked assignments do not expose content.",
           );
         }
 
+        /*
+         * Task 011 — Package E:
+         * Resource delivery requires an explicit start.
+         *
+         * Direct URLs must not bypass this boundary.
+         */
+        if (assignment.startedAt === null) {
+          throw new AssignmentServiceError(
+            "INVALID_STATUS",
+            "Start the assignment before opening resources.",
+          );
+        }
+
+        /*
+         * Only the pinned published version
+         * may provide resource content.
+         */
+        if (
+          assignment.capsuleVersion.status !== "PUBLISHED"
+        ) {
+          throw new AssignmentServiceError(
+            "RESOURCE_UNAVAILABLE",
+            "The assigned capsule is unavailable.",
+          );
+        }
+
+        /*
+         * Verify exact pinned-version membership.
+         */
         const resource =
-          assignment.capsuleVersion
-            .resources.find(
-              (item) =>
-                item.id ===
-                parsed.data.resourceId,
-            );
+          assignment.capsuleVersion.resources.find(
+            (item) =>
+              item.id === parsed.data.resourceId,
+          );
 
         if (!resource) {
           throw new AssignmentServiceError(
@@ -801,50 +764,50 @@ export async function getMyAuthorizedResource(
           );
         }
 
-        if (
-          resource.source === "FILE"
-        ) {
+        /*
+         * Managed binary delivery remains out of scope.
+         */
+        if (resource.source === "FILE") {
           throw new AssignmentServiceError(
             "RESOURCE_UNAVAILABLE",
             "Managed file resources are unavailable.",
           );
         }
 
+        /*
+         * Authorized native text delivery.
+         */
         if (
-          resource.source ===
-            "NATIVE" &&
+          resource.source === "NATIVE" &&
           resource.type === "TEXT" &&
           resource.text
         ) {
           return assignmentSuccess({
             id: resource.id,
             title: resource.title,
-            description:
-              resource.description,
+            description: resource.description,
             type: "TEXT",
-            position:
-              resource.position,
+            position: resource.position,
             text: resource.text,
             url: null,
           });
         }
 
+        /*
+         * Authorized external HTTPS resource delivery.
+         */
         if (
-          resource.source ===
-            "EXTERNAL" &&
+          resource.source === "EXTERNAL" &&
           resource.url &&
           (
-            resource.type ===
-              "EXTERNAL_VIDEO" ||
-            resource.type ===
-              "EXTERNAL_ACTIVITY" ||
-            resource.type ===
-              "PRESENTATION"
+            resource.type === "EXTERNAL_VIDEO" ||
+            resource.type === "EXTERNAL_ACTIVITY" ||
+            resource.type === "PRESENTATION"
           )
         ) {
           try {
-            const url =
-              new URL(resource.url);
+            const url = new URL(resource.url);
+
             if (
               url.protocol === "https:" &&
               url.username === "" &&
@@ -854,11 +817,9 @@ export async function getMyAuthorizedResource(
               return assignmentSuccess({
                 id: resource.id,
                 title: resource.title,
-                description:
-                  resource.description,
+                description: resource.description,
                 type: resource.type,
-                position:
-                  resource.position,
+                position: resource.position,
                 text: null,
                 url: resource.url,
               });
@@ -882,12 +843,9 @@ export async function getMyAuthorizedResource(
 export async function getMyAssignmentProgress(
   input: unknown,
 ): Promise<
-  AssignmentResult<
-    AssignmentProgressDto
-  >
+  AssignmentResult<AssignmentProgressDto>
 > {
-  const result =
-    await getMyAssignment(input);
+  const result = await getMyAssignment(input);
 
   if (!result.success) {
     return result;
@@ -898,8 +856,7 @@ export async function getMyAssignmentProgress(
   );
 }
 
-export async function listMyAssignmentHistory(
-): Promise<
+export async function listMyAssignmentHistory(): Promise<
   AssignmentResult<
     {
       id: string;
@@ -910,24 +867,19 @@ export async function listMyAssignmentHistory(
     }[]
   >
 > {
-  const result =
-    await listMyAssignments();
+  const result = await listMyAssignments();
 
   if (!result.success) {
     return result;
   }
 
   return assignmentSuccess(
-    result.data
-      .map((assignment) => ({
-        id: assignment.id,
-        status: assignment.status,
-        assignedAt:
-          assignment.assignedAt,
-        revokedAt:
-          assignment.revokedAt,
-        progress:
-          assignment.progress,
-      })),
+    result.data.map((assignment) => ({
+      id: assignment.id,
+      status: assignment.status,
+      assignedAt: assignment.assignedAt,
+      revokedAt: assignment.revokedAt,
+      progress: assignment.progress,
+    })),
   );
 }
