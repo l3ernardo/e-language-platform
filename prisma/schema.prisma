@@ -21,6 +21,7 @@ model Student {
   user    User? @relation("StudentAccount", fields: [userId], references: [id], onDelete: SetNull)
 
   lessonBookings LessonBooking[]
+  assignments    StudentCapsuleAssignment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -68,6 +69,8 @@ model User {
 
   ownedAssets    ManagedAsset[] @relation("ManagedAssetOwner")
   authoredAssets ManagedAsset[] @relation("ManagedAssetAuthor")
+
+  assignedCapsuleAssignments StudentCapsuleAssignment[] @relation("AssignedByTeacher")
 
   @@unique([email])
   @@map("user")
@@ -407,6 +410,7 @@ model CapsuleVersion {
   capsule LearningCapsule @relation(fields: [capsuleId], references: [id], onDelete: Restrict)
 
   resources LearningResource[]
+  assignments StudentCapsuleAssignment[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -435,11 +439,13 @@ model LearningResource {
   capsuleVersion CapsuleVersion @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
 
   asset ManagedAsset? @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  completions StudentResourceCompletion[] @relation("ResourceVersionCompletions")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([capsuleVersionId, position])
+  @@unique([id, capsuleVersionId])
   @@index([assetId])
   @@index([type])
 }
@@ -474,4 +480,52 @@ model ManagedAsset {
   @@unique([storageProvider, storageKey])
   @@index([ownerId, status])
   @@index([authorId])
+}
+
+// Task 011 — Student Assignment Foundation
+
+enum StudentCapsuleAssignmentStatus {
+  ACTIVE
+  REVOKED
+}
+
+model StudentCapsuleAssignment {
+  id                   String                         @id @default(uuid())
+  studentId            String
+  assignedByTeacherId  String
+  capsuleVersionId     String
+  status               StudentCapsuleAssignmentStatus @default(ACTIVE)
+  instructions         String?                        @db.VarChar(5000)
+  dueDate              DateTime?                      @db.Date
+  assignedAt           DateTime                       @default(now()) @db.Timestamptz(3)
+  revokedAt            DateTime?                      @db.Timestamptz(3)
+  startedAt            DateTime?                      @db.Timestamptz(3)
+  revision             Int                            @default(0)
+  createdAt            DateTime                       @default(now())
+  updatedAt            DateTime                       @updatedAt
+
+  student            Student        @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  assignedByTeacher  User           @relation("AssignedByTeacher", fields: [assignedByTeacherId], references: [id], onDelete: Restrict)
+  capsuleVersion     CapsuleVersion @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
+  completions        StudentResourceCompletion[] @relation("AssignmentVersionCompletions")
+
+  @@unique([id, capsuleVersionId])
+  @@index([assignedByTeacherId, status])
+  @@index([studentId, status])
+  @@index([capsuleVersionId])
+  @@index([studentId, dueDate])
+}
+
+model StudentResourceCompletion {
+  assignmentId     String
+  resourceId       String
+  capsuleVersionId String
+  completedAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  assignment StudentCapsuleAssignment @relation("AssignmentVersionCompletions", fields: [assignmentId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict)
+  resource LearningResource @relation("ResourceVersionCompletions", fields: [resourceId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict)
+
+  @@id([assignmentId, resourceId])
+  @@index([capsuleVersionId])
+  @@index([resourceId])
 }

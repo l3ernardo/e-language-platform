@@ -1,0 +1,57 @@
+import type {
+  LearningProgressState,
+} from "./assignment-types";
+
+export type AssignmentProgressDto = {
+  state: LearningProgressState;
+  requiredResourceCount: number;
+  completedResourceCount: number;
+  completionPercentage: number;
+  completedAt: Date | null;
+};
+
+export type AssignmentResourceDto = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: "TEXT" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION";
+  position: number;
+  text: string | null;
+  url: string | null;
+};
+
+export type TeacherAssignmentDto = {
+  id: string;
+  studentId: string;
+  studentName: string;
+  capsuleId: string;
+  capsuleVersionId: string;
+  capsuleVersionNumber: number;
+  capsuleTitle: string;
+  status: "ACTIVE" | "REVOKED";
+  instructions: string | null;
+  dueDate: Date | null;
+  assignedAt: Date;
+  revokedAt: Date | null;
+  startedAt: Date | null;
+  revision: number;
+  progress: AssignmentProgressDto;
+};
+
+export type AssignableCapsuleDto = {
+  capsuleId: string;
+  title: string;
+  capsuleVersionId: string | null;
+  versionNumber: number | null;
+  capsuleRevision: number;
+  metadata: unknown;
+  resourceCount: number;
+  eligible: boolean;
+  rejectionReason:
+    | "NONE"
+    | "NOT_PUBLISHED"
+    | "ARCHIVED"
+    | "EMPTY"
+    | "UNSUPPORTED_RESOURCE"
+    | null;
+};
