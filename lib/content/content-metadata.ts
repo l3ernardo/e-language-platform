@@ -1,13 +1,8 @@
-
-/**
- * Task 010 — Pedagogical Metadata Contracts
- *
- * Language-independent metadata for Learning Capsules.
- *
- * Pedagogical vocabularies are not hardcoded here.
- * Controlled taxonomy management will be introduced
- * after the pedagogical specification is approved.
- */
+import type {
+  ContentCategory,
+  PedagogicalSource,
+  PedagogicalResourceType,
+} from "./content-taxonomy";
 
 export const LEARNING_CYCLE_STAGES = [
   "EXPLORE",
@@ -44,13 +39,17 @@ export type PedagogicalMetadata = {
   learningCycleStages: LearningCycleStage[];
 
   keywords: string[];
+
+  category?: Exclude<
+    ContentCategory,
+    "CONTENT_PACK"
+  > | null;
+
+  pedagogicalSource?: PedagogicalSource | null;
+
+  pedagogicalResourceTypes?: PedagogicalResourceType[];
 };
 
-/**
- * Empty metadata supports incremental draft authoring.
- *
- * Publication requirements are established separately.
- */
 export function createEmptyPedagogicalMetadata():
   PedagogicalMetadata {
   return {
@@ -66,13 +65,6 @@ export function createEmptyPedagogicalMetadata():
   };
 }
 
-/**
- * Normalizes a language identifier using the
- * JavaScript internationalization API.
- *
- * Returns null for unsupported or malformed
- * language identifiers.
- */
 export function canonicalizeLanguageCode(
   value: string,
 ): string | null {
@@ -104,10 +96,6 @@ export function isValidEstimatedDuration(
   );
 }
 
-/**
- * Normalizes classification terms while preserving
- * their original display capitalization.
- */
 export function normalizeMetadataTerm(
   value: string,
 ): string {
@@ -124,11 +112,6 @@ export function getMetadataTermKey(
     .toLowerCase();
 }
 
-/**
- * Removes empty and duplicate classification terms.
- *
- * The first occurrence determines the display value.
- */
 export function normalizeMetadataTerms(
   values: readonly string[],
 ): string[] {
@@ -166,12 +149,6 @@ export function hasDuplicateMetadataTerms(
   return new Set(keys).size !== keys.length;
 }
 
-/**
- * Multiple proficiency frameworks may classify
- * the same Learning Capsule.
- *
- * A framework-level pair must be unique.
- */
 export function hasDuplicateProficiencyReferences(
   references: readonly ProficiencyReference[],
 ): boolean {
@@ -186,12 +163,6 @@ export function hasDuplicateProficiencyReferences(
   return new Set(keys).size !== keys.length;
 }
 
-/**
- * Learning Cycle suitability is descriptive.
- *
- * A capsule can support multiple stages and is
- * not restricted to a single Learning Cycle.
- */
 export function supportsLearningCycleStage(
   metadata: Pick<
     PedagogicalMetadata,

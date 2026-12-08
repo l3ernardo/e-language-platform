@@ -1,0 +1,137 @@
+export const CONTENT_CATEGORIES = [
+  "LEARNING_CAPSULE",
+  "CONTENT_PACK",
+  "TEACHER_MADE_MATERIAL",
+] as const;
+
+export type ContentCategory =
+  (typeof CONTENT_CATEGORIES)[number];
+
+export const CONTENT_CATEGORY_LABELS: Record<
+  ContentCategory,
+  string
+> = {
+  LEARNING_CAPSULE: "Learning Capsule",
+  CONTENT_PACK: "Content Pack",
+  TEACHER_MADE_MATERIAL: "Teacher-made Material",
+};
+
+export const PEDAGOGICAL_SOURCES = [
+  "NATIVE_RESOURCE",
+  "TEACHER_MADE_RESOURCE",
+  "AUTHENTIC_MATERIAL",
+] as const;
+
+export type PedagogicalSource =
+  (typeof PEDAGOGICAL_SOURCES)[number];
+
+export const PEDAGOGICAL_SOURCE_LABELS: Record<
+  PedagogicalSource,
+  string
+> = {
+  NATIVE_RESOURCE: "Native Resource",
+  TEACHER_MADE_RESOURCE: "Teacher-made Resource",
+  AUTHENTIC_MATERIAL: "Authentic Material",
+};
+
+export const CONTENT_SKILLS = [
+  "Reading",
+  "Writing",
+  "Speaking",
+  "Listening",
+  "Grammar",
+  "Vocabulary",
+] as const;
+
+export type ContentSkill =
+  (typeof CONTENT_SKILLS)[number];
+
+export const CONTENT_LEVELS = [
+  "Beginner",
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+] as const;
+
+export type ContentLevel =
+  (typeof CONTENT_LEVELS)[number];
+
+export const PEDAGOGICAL_RESOURCE_TYPES = [
+  "PRINTABLE_WORKSHEET",
+  "INTERACTIVE_TASK",
+  "VIDEO_LESSON",
+  "AUDIO_FILE",
+  "GRAMMAR_REVIEW",
+  "VOCABULARY_SHEET",
+  "READING_MATERIAL",
+  "PRESENTATION",
+  "REFERENCE_MATERIAL",
+  "GAME",
+] as const;
+
+export type PedagogicalResourceType =
+  (typeof PEDAGOGICAL_RESOURCE_TYPES)[number];
+
+export const PEDAGOGICAL_RESOURCE_TYPE_LABELS: Record<
+  PedagogicalResourceType,
+  string
+> = {
+  PRINTABLE_WORKSHEET: "Printable worksheet",
+  INTERACTIVE_TASK: "Interactive task",
+  VIDEO_LESSON: "Video lesson",
+  AUDIO_FILE: "Audio file",
+  GRAMMAR_REVIEW: "Grammar review",
+  VOCABULARY_SHEET: "Vocabulary sheet",
+  READING_MATERIAL: "Reading material",
+  PRESENTATION: "Presentation",
+  REFERENCE_MATERIAL: "Reference material",
+  GAME: "Game",
+};
+
+export const CONTENT_DURATION_OPTIONS = [
+  5,
+  10,
+  15,
+  20,
+  30,
+  60,
+] as const;
+
+export type ContentDuration =
+  (typeof CONTENT_DURATION_OPTIONS)[number];
+
+export function normalizeTaxonomyTerm(
+  value: string,
+): string {
+  return value.trim().toLowerCase();
+}
+
+export function getTaxonomySkillOptions(
+  existingSkills: readonly string[],
+): string[] {
+  const options = new Map<string, string>();
+
+  for (const skill of CONTENT_SKILLS) {
+    options.set(
+      normalizeTaxonomyTerm(skill),
+      skill,
+    );
+  }
+
+  for (const skill of existingSkills) {
+    const trimmed = skill.trim();
+
+    if (!trimmed) continue;
+
+    const key =
+      normalizeTaxonomyTerm(trimmed);
+
+    if (!options.has(key)) {
+      options.set(key, trimmed);
+    }
+  }
+
+  return [...options.values()];
+}
