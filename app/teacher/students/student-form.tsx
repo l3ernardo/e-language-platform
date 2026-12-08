@@ -1,10 +1,11 @@
-
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 
-import type { ManagedStudent } from "@/lib/students/student-management";
+import type {
+  ManagedStudent,
+} from "@/lib/students/student-management";
 
 import {
   createStudentAction,
@@ -18,7 +19,9 @@ const initialState: StudentFormState = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2.5 text-sm focus-visible:outline-2 dark:border-neutral-700";
+  "w-full rounded-md border border-neutral-300 " +
+  "bg-transparent px-3 py-2.5 text-sm " +
+  "focus-visible:outline-2 dark:border-neutral-700";
 
 export function StudentForm({
   student,
@@ -27,12 +30,34 @@ export function StudentForm({
 }) {
   const isEditing = Boolean(student);
 
-  const [state, formAction, pending] = useActionState(
-    isEditing
-      ? updateStudentAction
-      : createStudentAction,
-    initialState,
+  const emailRequired =
+    !isEditing || Boolean(student?.email);
+
+  const [name, setName] = useState(
+    student?.name ?? "",
   );
+
+  const [email, setEmail] = useState(
+    student?.email ?? "",
+  );
+
+  const [phone, setPhone] = useState(
+    student?.phone ?? "",
+  );
+
+  const [status, setStatus] = useState<
+    "ACTIVE" | "INACTIVE" | "ARCHIVED"
+  >(student?.status ?? "ACTIVE");
+
+  const [state, formAction, pending] =
+    useActionState(
+      isEditing
+        ? updateStudentAction
+        : createStudentAction,
+      initialState,
+    );
+
+  const emailError = state.fieldErrors?.email;
 
   return (
     <form
@@ -61,7 +86,10 @@ export function StudentForm({
           required
           minLength={2}
           maxLength={120}
-          defaultValue={student?.name ?? ""}
+          value={name}
+          onChange={(event) =>
+            setName(event.target.value)
+          }
           autoComplete="name"
           placeholder="Student's full name"
           className={inputClass}
@@ -73,23 +101,51 @@ export function StudentForm({
           htmlFor="email"
           className="block text-sm font-medium"
         >
-          Email address
+          Email address{emailRequired ? " *" : ""}
         </label>
 
         <input
           id="email"
           name="email"
           type="email"
+          required={emailRequired}
           maxLength={254}
-          defaultValue={student?.email ?? ""}
+          value={email}
+          onChange={(event) =>
+            setEmail(event.target.value)
+          }
           autoComplete="email"
           placeholder="student@example.com"
-          className={inputClass}
+          aria-invalid={Boolean(emailError)}
+          aria-describedby={
+            emailError
+              ? "email-help email-error"
+              : "email-help"
+          }
+          className={`${inputClass} ${
+            emailError
+              ? "border-red-500"
+              : ""
+          }`}
         />
 
-        <p className="text-xs text-neutral-500">
-          Optional. An email address does not
-          automatically create a platform account.
+        {emailError && (
+          <p
+            id="email-error"
+            role="alert"
+            className="text-sm text-red-600 dark:text-red-400"
+          >
+            {emailError}
+          </p>
+        )}
+
+        <p
+          id="email-help"
+          className="text-xs text-neutral-500"
+        >
+          {emailRequired
+            ? "An email address does not automatically create a platform account."
+            : "This student was registered without an email address. Add a valid email to complete the contact information."}
         </p>
       </div>
 
@@ -106,7 +162,10 @@ export function StudentForm({
           name="phone"
           type="tel"
           maxLength={40}
-          defaultValue={student?.phone ?? ""}
+          value={phone}
+          onChange={(event) =>
+            setPhone(event.target.value)
+          }
           autoComplete="tel"
           placeholder="+55..."
           className={inputClass}
@@ -125,7 +184,12 @@ export function StudentForm({
           <select
             id="status"
             name="status"
-            defaultValue={student.status}
+            value={status}
+            onChange={(event) =>
+              setStatus(
+                event.target.value as typeof status,
+              )
+            }
             className={inputClass}
           >
             <option value="ACTIVE">Active</option>
@@ -134,8 +198,8 @@ export function StudentForm({
           </select>
 
           <p className="text-xs text-neutral-500">
-            Academic status is independent of
-            platform account access.
+            Academic status may affect access and
+            eligibility for academic activities.
           </p>
         </div>
       )}
@@ -157,7 +221,7 @@ export function StudentForm({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="min-h-11 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
         >
           {pending
             ? "Saving..."
@@ -168,7 +232,7 @@ export function StudentForm({
 
         <Link
           href="/teacher/students"
-          className="rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium dark:border-neutral-700"
+          className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium dark:border-neutral-700"
         >
           Cancel
         </Link>

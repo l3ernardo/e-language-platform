@@ -58,7 +58,11 @@ beforeEach(() => {
   });
 
   findManyMock.mockResolvedValue([]);
-  findFirstMock.mockResolvedValue(null);
+  findFirstMock.mockResolvedValue({
+    id: "student-1",
+    ...validStudent,
+    status: "ACTIVE",
+  });
 
   createMock.mockResolvedValue({
     id: "student-1",
@@ -99,6 +103,8 @@ describe("Student management", () => {
   });
 
   it("returns null for an unavailable student", async () => {
+    findFirstMock.mockResolvedValueOnce(null);
+
     await expect(
       getStudent("other-student"),
     ).resolves.toBeNull();
@@ -158,24 +164,14 @@ describe("Student management", () => {
     expect(createMock).not.toHaveBeenCalled();
   });
 
-  it("allows registration without contact information", async () => {
+  it("rejects registration without email", async () => {
     const result = await createStudent({
       name: "Alex Morgan",
     });
 
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
 
-    expect(createMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: {
-          name: "Alex Morgan",
-          email: null,
-          phone: null,
-          teacherId: "teacher-1",
-          status: "ACTIVE",
-        },
-      }),
-    );
+    expect(createMock).not.toHaveBeenCalled();
   });
 
   it("restricts profile updates by teacher ownership", async () => {
@@ -259,4 +255,103 @@ describe("Student management", () => {
 
     expect(updateManyMock).not.toHaveBeenCalled();
   });
+
+  it("allows unrelated edits to legacy students without email", async () => {
+  findFirstMock.mockResolvedValueOnce({
+    id: "student-1",
+    email: null,
+  });
+
+  const result = await updateStudent("student-1", {
+    name: "Alex Morgan Updated",
+    email: "",
+    phone: "123456789",
+    status: "ACTIVE",
+  });
+
+  expect(result.success).toBe(true);
+
+  expect(updateManyMock).toHaveBeenCalledWith({
+    where: {
+      id: "student-1",
+      teacherId: "teacher-1",
+    },
+    data: {
+      name: "Alex Morgan Updated",
+      phone: "123456789",
+      status: "ACTIVE",
+    },
+  });
+});
+
+it("prevents removing a previously registered email", async () => {
+  findFirstMock.mockResolvedValueOnce({
+    id: "student-1",
+    email: "alex@example.com",
+  });
+
+  const result = await updateStudent("student-1", {
+    name: "Alex Morgan",
+    email: "",
+    status: "ACTIVE",
+  });
+
+  expect(result.success).toBe(false);
+
+  expect(updateManyMock).not.toHaveBeenCalled();
+});
+
+it("allows completing the email of a legacy student", async () => {
+  findFirstMock.mockResolvedValueOnce({
+    id: "student-1",
+    email: null,
+  });
+
+  const result = await updateStudent("student-1", {
+    name: "Alex Morgan",
+    email: "alex@example.com",
+    status: "ACTIVE",
+  });
+
+  expect(result.success).toBe(true);
+
+  expect(updateManyMock).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        email: "alex@example.com",
+      }),
+    }),
+  );
+});
+
+it("rejects updates when the student is not owned by the teacher", async () => {
+  findFirstMock.mockResolvedValueOnce(null);
+
+  const result = await updateStudent("other-student", {
+    ...validStudent,
+    status: "ACTIVE",
+  });
+
+  expect(result.success).toBe(false);
+
+  expect(updateManyMock).not.toHaveBeenCalled();
+});
+
+it("allows registration without a phone number", async () => {
+  const result = await createStudent({
+    name: "Alex Morgan",
+    email: "alex@example.com",
+  });
+
+  expect(result.success).toBe(true);
+
+  expect(createMock).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        email: "alex@example.com",
+        phone: null,
+      }),
+    }),
+  );
+});
 });

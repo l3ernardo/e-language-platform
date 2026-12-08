@@ -70,9 +70,18 @@ export async function createStudent(input: unknown) {
   const parsed = createStudentSchema.safeParse(input);
 
   if (!parsed.success) {
+    const emailError = parsed.error.issues.find(
+      (issue) => issue.path[0] === "email",
+    );
+
     return {
       success: false as const,
-      message: "Please provide valid student information.",
+      message:
+        emailError?.message ??
+        "Please provide valid student information.",
+      fieldErrors: emailError
+        ? { email: emailError.message }
+        : undefined,
     };
   }
 
@@ -82,27 +91,28 @@ export async function createStudent(input: unknown) {
     const student = await prisma.student.create({
       data: {
         name,
-        email: email || null,
+        email,
         phone: phone || null,
         teacherId: teacher.id,
         status: "ACTIVE",
       },
       select: studentSelect,
-      
     });
 
     return {
       success: true as const,
       student,
     };
-} catch (error) {
-  console.error("[Student Management] Registration failed:", error);
+  } catch {
+    console.error(
+      "[Student Management] Registration failed.",
+    );
 
-  return {
-    success: false as const,
-    message: "Unable to register student.",
-  };
-}
+    return {
+      success: false as const,
+      message: "Unable to register student.",
+    };
+  }
 }
 
 export async function updateStudent(
@@ -114,15 +124,57 @@ export async function updateStudent(
   const parsed = updateStudentSchema.safeParse(input);
 
   if (!parsed.success) {
+    const emailError = parsed.error.issues.find(
+      (issue) => issue.path[0] === "email",
+    );
+
     return {
       success: false as const,
-      message: "Invalid student information.",
+      message:
+        emailError?.message ??
+        "Invalid student information.",
+      fieldErrors: emailError
+        ? { email: emailError.message }
+        : undefined,
     };
   }
 
   const { name, email, phone, status } = parsed.data;
 
   try {
+    const existing = await prisma.student.findFirst({
+      where: {
+        id: studentId,
+        teacherId: teacher.id,
+      },
+      select: {
+        id: true,
+        email: true,
+      },
+    });
+
+    if (!existing) {
+      return {
+        success: false as const,
+        message: "Student not found.",
+      };
+    }
+
+    if (
+      email !== undefined &&
+      !email &&
+      existing.email
+    ) {
+      const message =
+        "An existing email address cannot be removed.";
+
+      return {
+        success: false as const,
+        message,
+        fieldErrors: { email: message },
+      };
+    }
+
     const updated = await prisma.student.updateMany({
       where: {
         id: studentId,
@@ -130,9 +182,9 @@ export async function updateStudent(
       },
       data: {
         name,
-        email: email || null,
         phone: phone || null,
         status,
+        ...(email ? { email } : {}),
       },
     });
 

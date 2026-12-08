@@ -14,6 +14,9 @@ import { provisionStudentAccount } from "@/lib/students/student-provisioning";
 export type StudentFormState = {
   success: boolean;
   message: string;
+  fieldErrors?: {
+    email?: string;
+  };
 };
 
 import { generateStudentInvitation } from "@/lib/invitations/student-invitation-service";
@@ -22,11 +25,11 @@ export async function createStudentAction(
   _previousState: StudentFormState,
   formData: FormData,
 ): Promise<StudentFormState> {
-  const result = await createStudent({
-    name: formData.get("name"),
-    email: formData.get("email"),
-    phone: formData.get("phone"),
-  });
+    const result = await createStudent({
+      name: formData.get("name"),
+      email: formData.get("email") ?? "",
+      phone: formData.get("phone") ?? "",
+    });
 
   if (!result.success) {
     return result;
@@ -52,8 +55,8 @@ export async function updateStudentAction(
 
   const result = await updateStudent(studentId, {
     name: formData.get("name"),
-    email: formData.get("email"),
-    phone: formData.get("phone"),
+    email: formData.get("email") ?? undefined,
+    phone: formData.get("phone") ?? "",
     status: formData.get("status"),
   });
 

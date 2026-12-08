@@ -1,19 +1,43 @@
-
 import { z } from "zod";
 
-export const createStudentSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+const requiredEmailSchema = z
+  .string({
+    error: "Email address is required.",
+  })
+  .trim()
+  .min(1, "Email address is required.")
+  .max(254, "Email address is too long.")
+  .email("Please enter a valid email address.")
+  .toLowerCase();
 
-  email: z.union([
-    z.string().trim().toLowerCase().email().max(254),
-    z.literal(""),
-  ]).optional(),
+const optionalEmailSchema = z.union([
+  z.string().trim().length(0),
+  requiredEmailSchema,
+]).optional();
 
-  phone: z.string().trim().max(40).optional(),
+const studentBaseSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Please enter the student's full name.")
+    .max(120),
+
+  phone: z
+    .string()
+    .trim()
+    .max(40)
+    .optional(),
 });
 
+export const createStudentSchema =
+  studentBaseSchema.extend({
+    email: requiredEmailSchema,
+  });
+
 export const updateStudentSchema =
-  createStudentSchema.extend({
+  studentBaseSchema.extend({
+    email: optionalEmailSchema,
+
     status: z.enum([
       "ACTIVE",
       "INACTIVE",
