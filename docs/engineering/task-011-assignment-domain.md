@@ -440,3 +440,43 @@ PostgreSQL transactions and assignment-row locking are used.
 
 No migration is required for A3. A1's immutable timestamp, status,
 foreign-key and completion uniqueness protections are reused.
+
+## Package B — Teacher Assignment Workspace
+
+The teacher workflow is integrated into the existing Student profile
+without changing Student Management or platform-account provisioning:
+
+- `/teacher/students/[studentId]` shows authorized assignment totals,
+  active/revoked lifecycle counts, derived progress counts and history.
+- `/teacher/students/[studentId]/assignments` presents the full
+  active and revoked history.
+- `/teacher/students/[studentId]/assignments/new` lists eligible and
+  ineligible teacher-owned capsules and confirms the latest published
+  version and capsule revision before assignment.
+- `/teacher/students/[studentId]/assignments/[assignmentId]` shows
+  pinned-version metadata, derived progress and per-resource completion,
+  edits instructions and due dates using optimistic revisions, and
+  requires explicit confirmation before revocation.
+
+The teacher assignment Server Actions accept only form values and pass
+mutations to the existing authorized assignment services. Those services
+derive teacher identity from the current session and recheck ownership,
+eligibility, active Student status, exact published-version confirmation
+and assignment revision in the transaction. Server Actions validate
+revision and route identifiers before use, preserve omitted metadata
+fields, and revalidate the profile, history, creation and current detail
+routes after success.
+
+Teacher projections expose resource titles, ordering and completion
+timestamps for progress review, but do not expose resource payloads,
+external URLs or managed asset data. Summary progress-state totals include
+revoked assignments so historical learner progress remains visible.
+Capsule-version conflicts require a full refresh and a fresh selection;
+metadata revision conflicts offer a refresh path rather than overwriting
+concurrent edits.
+
+The assignment routes provide loading, empty, pending and structured
+error states. Revocation and conflict feedback use text labels, and form
+controls expose keyboard focus indicators. Assignment creation remains
+available for active academic Students without an activated platform
+account and does not create accounts or invitations.

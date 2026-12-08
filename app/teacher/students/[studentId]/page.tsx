@@ -9,6 +9,9 @@ import { StudentForm } from "../student-form";
 import { ProvisionAccountButton } from "../provision-account-button";
 
 import { StudentInvitationButton } from "../student-invitation-button";
+import { listStudentAssignments } from "@/lib/assignments/assignment-query-service";
+import { StudentAssignmentSummary } from "../components/student-assignment-summary";
+import { StudentAssignmentList } from "../components/student-assignment-list";
 
 type PageProps = {
   params: Promise<{
@@ -26,6 +29,11 @@ async function StudentProfileContent({
   if (!student) {
     notFound();
   }
+
+  const assignmentResult =
+    await listStudentAssignments({
+      studentId,
+    });
 
   return (
     <div className="space-y-6">
@@ -149,6 +157,59 @@ async function StudentProfileContent({
       </div>
 
       <section className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold">
+              Learning Assignments
+            </h2>
+            <p className="text-sm text-neutral-500">
+              Assignments use exact published capsule versions and preserve historical progress.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/teacher/students/${encodeURIComponent(student.id)}/assignments`}
+              className="inline-flex min-h-10 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            >
+              View all assignments
+            </Link>
+            {student.status === "ACTIVE" ? (
+              <Link
+                href={`/teacher/students/${encodeURIComponent(student.id)}/assignments/new`}
+                className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+              >
+                Assign Capsule
+              </Link>
+            ) : (
+              <span className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-500 dark:border-neutral-700">
+                Restore active status to assign
+              </span>
+            )}
+          </div>
+        </div>
+
+        {assignmentResult.success ? (
+          <>
+            <StudentAssignmentSummary
+              assignments={assignmentResult.data}
+            />
+            <StudentAssignmentList
+              studentId={student.id}
+              assignments={assignmentResult.data}
+            />
+          </>
+        ) : (
+          <p
+            role="alert"
+            className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          >
+            Unable to load assignment history:{" "}
+            {assignmentResult.message}
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-4">
         <h2 className="text-lg font-semibold">
           Personal information
         </h2>
@@ -166,7 +227,13 @@ export default function StudentProfilePage({
   params,
 }: PageProps) {
   return (
-    <Suspense fallback={<p>Loading student profile...</p>}>
+    <Suspense
+      fallback={
+        <p role="status" aria-busy="true">
+          Loading student profile...
+        </p>
+      }
+    >
       <StudentProfileContent params={params} />
     </Suspense>
   );

@@ -2,6 +2,10 @@ import { getCurrentUserState } from "@/lib/auth-authorization";
 import { prisma } from "@/lib/prisma";
 
 import {
+  pedagogicalMetadataSchema,
+} from "@/lib/validations/content-metadata.schema";
+
+import {
   assignmentLookupSchema,
   studentAssignmentListingSchema,
 } from "@/lib/validations/assignment.schema";
@@ -109,8 +113,11 @@ async function projectTeacherAssignment(
       capsuleId: string;
       versionNumber: number;
       title: string;
+      metadata: unknown;
       resources: {
         id: string;
+        title: string;
+        position: number;
       }[];
     };
     completions: {
@@ -124,6 +131,15 @@ async function projectTeacherAssignment(
       .map(
         (resource) => resource.id,
       );
+  const completedAtByResource =
+    new Map(
+      assignment.completions.map(
+        (completion) => [
+          completion.resourceId,
+          completion.completedAt,
+        ],
+      ),
+    );
 
   return {
     id: assignment.id,
@@ -153,11 +169,37 @@ async function projectTeacherAssignment(
       assignment.startedAt,
     revision:
       assignment.revision,
+    learningCycleStages:
+      pedagogicalMetadataSchema
+        .safeParse(
+          assignment
+            .capsuleVersion
+            .metadata,
+        )
+        .success
+        ? pedagogicalMetadataSchema.parse(
+            assignment
+              .capsuleVersion
+              .metadata,
+          ).learningCycleStages
+        : [],
     progress: buildProgress(
       assignment.startedAt,
       requiredIds,
       assignment.completions,
     ),
+    resourceProgress:
+      assignment.capsuleVersion.resources.map(
+        (resource) => ({
+          id: resource.id,
+          title: resource.title,
+          position: resource.position,
+          completedAt:
+            completedAtByResource.get(
+              resource.id,
+            ) ?? null,
+        }),
+      ),
   };
 }
 
@@ -183,9 +225,12 @@ const assignmentSelection = {
       capsuleId: true,
       versionNumber: true,
       title: true,
+      metadata: true,
       resources: {
         select: {
           id: true,
+          title: true,
+          position: true,
         },
         orderBy: {
           position: "asc",

@@ -22,6 +22,13 @@ export type AssignmentResourceDto = {
   url: string | null;
 };
 
+export type AssignmentResourceProgressDto = {
+  id: string;
+  title: string;
+  position: number;
+  completedAt: Date | null;
+};
+
 export type TeacherAssignmentDto = {
   id: string;
   studentId: string;
@@ -37,7 +44,14 @@ export type TeacherAssignmentDto = {
   revokedAt: Date | null;
   startedAt: Date | null;
   revision: number;
+  learningCycleStages: (
+    | "EXPLORE"
+    | "CONNECT"
+    | "REFLECT"
+    | "PRACTISE"
+  )[];
   progress: AssignmentProgressDto;
+  resourceProgress: AssignmentResourceProgressDto[];
 };
 
 export type AssignableCapsuleDto = {
