@@ -134,13 +134,16 @@ export function AvailabilityCalendar({
           </p>
         )}
 
-      <div className="flex flex-wrap gap-4 text-xs text-neutral-600 dark:text-neutral-400">
+      <div
+        aria-label="Calendar legend"
+        className="flex flex-wrap gap-4 text-xs text-neutral-600 dark:text-neutral-400"
+      >
         <span className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-3 w-3 rounded-sm bg-slate-500"
+            className="h-3 w-3 rounded-sm border border-gray-300 bg-gray-200"
           />
-          Draft
+          Availability
         </span>
 
         <span className="flex items-center gap-2">
@@ -148,23 +151,15 @@ export function AvailabilityCalendar({
             aria-hidden="true"
             className="h-3 w-3 rounded-sm bg-blue-600"
           />
-          Published
+          Lessons
         </span>
 
         <span className="flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-3 w-3 rounded-sm bg-red-800"
+            className="h-3 w-3 rounded-sm border border-red-300 bg-red-100"
           />
-          Cancelled
-        </span>
-
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 rounded-sm bg-emerald-700"
-          />
-          Completed
+          Unavailable
         </span>
       </div>
 

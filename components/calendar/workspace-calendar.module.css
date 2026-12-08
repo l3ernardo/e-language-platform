@@ -109,20 +109,15 @@
 
 /* Availability events */
 
-.calendar :global(.configured-availability) {
-  border: 1px dashed #0f766e;
-  border-radius: 0.45rem;
-  background: color-mix(in srgb, #0f766e 13%, transparent);
-  color: var(--foreground);
+/* Availability and unavailable background events */
+
+.calendar :global(.fc-bg-event.configured-availability) {
+  opacity: 1;
 }
 
-.calendar :global(.all-day-unavailable) {
-  border: 1px solid var(--calendar-border-strong);
-  border-radius: 0.45rem;
-  background: var(--calendar-surface-muted);
-  color: var(--calendar-muted);
+.calendar :global(.fc-bg-event.all-day-unavailable) {
+  opacity: 1;
 }
-
 /* Custom lesson event content */
 
 .lessonEventContent,

@@ -289,10 +289,7 @@ export function AvailableLessons({
 
               <div className="space-y-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
                 <span className="inline-block rounded-md bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-950 dark:text-green-300">
-                  {lesson.remainingCapacity}{" "}
-                  {lesson.remainingCapacity === 1
-                    ? "available place"
-                    : "available places"}
+                  Requests open
                 </span>
 
                 {lesson.remainingCapacity > 0 && (
