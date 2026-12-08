@@ -93,7 +93,7 @@ describe("lesson calendar event mapping", () => {
     },
   );
 
-  it("uses distinct colours for all lesson statuses", () => {
+  it("uses the same blue colour for all lesson statuses", () => {
     const statuses = [
       "DRAFT",
       "PUBLISHED",
@@ -113,7 +113,13 @@ describe("lesson calendar event mapping", () => {
       (event) => event.backgroundColor,
     );
 
-    expect(new Set(colours).size).toBe(4);
+    expect(new Set(colours).size).toBe(1);
+    expect(colours).toEqual([
+      "#2563EB",
+      "#2563EB",
+      "#2563EB",
+      "#2563EB",
+    ]);
   });
 
   it("displays individual lesson capacity correctly", () => {
