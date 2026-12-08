@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -27,6 +26,7 @@ async function ContentLibraryContent() {
       capsules={capsules}
       contentPacks={packs}
       isDevelopmentPreview={false}
+      includeContentPacks={true}
     />
   );
 }
@@ -35,7 +35,10 @@ export default function ContentLibraryPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm text-neutral-500">
+        <p
+          role="status"
+          className="text-sm text-neutral-500"
+        >
           Loading Content Library...
         </p>
       }

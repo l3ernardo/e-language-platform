@@ -1,45 +1,53 @@
-
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useMemo,
+  useState,
+} from "react";
+
 import Link from "next/link";
 
 import {
   CONTENT_STATUS_LABELS,
-  LEARNING_CYCLE_STAGE_LABELS,
-  RESOURCE_TYPE_LABELS,
   createEmptyCatalogFilters,
-  filterCapsuleCatalog,
-  getCatalogSkillOptions,
+  getCatalogTaxonomySkillOptions,
   getCatalogLanguageOptions,
-  getCatalogProficiencyOptions,
+  getCatalogLevelOptions,
+  getCatalogLearningOutcomeOptions,
   getCatalogSummary,
-} from "@/lib/content/content-catalog";
-
-import type {
-  CapsuleCatalogFilters,
-  CapsuleCatalogItem,
+  getCapsuleCategory,
+  buildLibraryCatalog,
+  type CatalogSort,
+  type CapsuleCatalogFilters,
+  type CapsuleCatalogItem,
+  type LibraryPackItem,
 } from "@/lib/content/content-catalog";
 
 import {
   CONTENT_STATUSES,
-  RESOURCE_TYPES,
   type ContentStatus,
-  type ResourceType,
 } from "@/lib/content/content-types";
 
 import {
-  LEARNING_CYCLE_STAGES,
-  type LearningCycleStage,
-} from "@/lib/content/content-metadata";
+  CONTENT_CATEGORIES,
+  CONTENT_CATEGORY_LABELS,
+  CONTENT_DURATION_OPTIONS,
+  PEDAGOGICAL_SOURCES,
+  PEDAGOGICAL_SOURCE_LABELS,
+  PEDAGOGICAL_RESOURCE_TYPES,
+  PEDAGOGICAL_RESOURCE_TYPE_LABELS,
+  type ContentCategory,
+  type PedagogicalSource,
+  type PedagogicalResourceType,
+} from "@/lib/content/content-taxonomy";
 
-import { CapsuleCard } from "./components/capsule-card";
-import { ContentSummary } from "./components/content-summary";
+import {
+  CapsuleCard,
+} from "./components/capsule-card";
 
-type ContentPackOption = {
-  id: string;
-  title: string;
-};
+import {
+  ContentSummary,
+} from "./components/content-summary";
 
 type FilterOption = {
   value: string;
@@ -52,6 +60,12 @@ const fieldClass =
 const buttonClass =
   "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
 
+const primaryButtonClass =
+  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900";
+
+const tagClass =
+  "inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+
 function CatalogSelect({
   label,
   value,
@@ -61,12 +75,12 @@ function CatalogSelect({
 }: {
   label: string;
   value: string;
-  options: FilterOption[];
+  options: readonly FilterOption[];
   placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="block space-y-2">
+    <label className="block min-w-0 space-y-2">
       <span className="text-sm font-medium">
         {label}
       </span>
@@ -78,7 +92,9 @@ function CatalogSelect({
         }
         className={fieldClass}
       >
-        <option value="">{placeholder}</option>
+        <option value="">
+          {placeholder}
+        </option>
 
         {options.map((option) => (
           <option
@@ -93,24 +109,137 @@ function CatalogSelect({
   );
 }
 
+function CatalogCapsuleCard({
+  capsule,
+}: {
+  capsule: CapsuleCatalogItem;
+}) {
+  const category =
+    getCapsuleCategory(capsule);
+
+  return (
+    <div className="min-w-0 space-y-2">
+      <div className="flex flex-wrap gap-2">
+        <span className={tagClass}>
+          {CONTENT_CATEGORY_LABELS[category]}
+        </span>
+
+        {capsule.metadata.pedagogicalSource && (
+          <span className={tagClass}>
+            {
+              PEDAGOGICAL_SOURCE_LABELS[
+                capsule.metadata.pedagogicalSource
+              ]
+            }
+          </span>
+        )}
+      </div>
+
+      <CapsuleCard
+        capsule={capsule}
+        enableNavigation={true}
+      />
+
+      {(capsule.metadata.pedagogicalResourceTypes
+        ?.length ?? 0) > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {capsule.metadata.pedagogicalResourceTypes
+            ?.map((type) => (
+              <span
+                key={type}
+                className={tagClass}
+              >
+                {
+                  PEDAGOGICAL_RESOURCE_TYPE_LABELS[
+                    type
+                  ]
+                }
+              </span>
+            ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CatalogPackCard({
+  pack,
+  capsules,
+}: {
+  pack: LibraryPackItem;
+  capsules: readonly CapsuleCatalogItem[];
+}) {
+  const members = capsules.filter(
+    (capsule) =>
+      capsule.contentPackIds.includes(pack.id),
+  );
+
+  return (
+    <article className="min-w-0 space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex flex-wrap gap-2">
+        <span className={tagClass}>
+          Content Pack
+        </span>
+
+        {pack.status && (
+          <span className={tagClass}>
+            {CONTENT_STATUS_LABELS[pack.status]}
+          </span>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <h4 className="break-words text-lg font-semibold">
+          {pack.title}
+        </h4>
+
+        {pack.description && (
+          <p className="line-clamp-3 break-words text-sm text-neutral-600 dark:text-neutral-400">
+            {pack.description}
+          </p>
+        )}
+      </div>
+
+      <p className="text-sm text-neutral-500">
+        {members.length}{" "}
+        {members.length === 1
+          ? "learning material"
+          : "learning materials"}
+      </p>
+
+      <Link
+        href={`/teacher/content/packs/${encodeURIComponent(pack.id)}`}
+        className={buttonClass}
+      >
+        Open Content Pack
+      </Link>
+    </article>
+  );
+}
+
 export function ContentCatalog({
   capsules,
   contentPacks,
   isDevelopmentPreview = false,
   initialContentPackId = "",
   showCreateButton = true,
+  includeContentPacks = false,
 }: {
   capsules: readonly CapsuleCatalogItem[];
-  contentPacks: readonly ContentPackOption[];
+  contentPacks: readonly LibraryPackItem[];
   isDevelopmentPreview?: boolean;
   initialContentPackId?: string;
   showCreateButton?: boolean;
+  includeContentPacks?: boolean;
 }) {
   const [filters, setFilters] =
     useState<CapsuleCatalogFilters>(() => ({
       ...createEmptyCatalogFilters(),
       contentPackId: initialContentPackId,
     }));
+
+  const [sort, setSort] =
+    useState<CatalogSort>("DEFAULT");
 
   const [page, setPage] = useState(1);
 
@@ -122,7 +251,8 @@ export function ContentCatalog({
   );
 
   const skills = useMemo(
-    () => getCatalogSkillOptions(capsules),
+    () =>
+      getCatalogTaxonomySkillOptions(capsules),
     [capsules],
   );
 
@@ -131,27 +261,53 @@ export function ContentCatalog({
     [capsules],
   );
 
-  const proficiency = useMemo(
-    () => getCatalogProficiencyOptions(capsules),
+  const levels = useMemo(
+    () => getCatalogLevelOptions(capsules),
     [capsules],
   );
 
-  const visibleCapsules = useMemo(
-    () => filterCapsuleCatalog(capsules, filters),
-    [capsules, filters],
+  const learningOutcomes = useMemo(
+    () =>
+      getCatalogLearningOutcomeOptions(
+        capsules,
+      ),
+    [capsules],
+  );
+
+  const visibleItems = useMemo(
+    () =>
+      buildLibraryCatalog(
+        capsules,
+        includeContentPacks
+          ? contentPacks
+          : [],
+        filters,
+        sort,
+      ),
+    [
+      capsules,
+      contentPacks,
+      includeContentPacks,
+      filters,
+      sort,
+    ],
   );
 
   const pageCount = Math.max(
     1,
-    Math.ceil(visibleCapsules.length / pageSize),
+    Math.ceil(
+      visibleItems.length / pageSize,
+    ),
   );
 
-  const currentPage = Math.min(page, pageCount);
+  const currentPage =
+    Math.min(page, pageCount);
 
-  const paginatedCapsules = visibleCapsules.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+  const paginatedItems =
+    visibleItems.slice(
+      (currentPage - 1) * pageSize,
+      currentPage * pageSize,
+    );
 
   function updateFilter<
     Key extends keyof CapsuleCatalogFilters,
@@ -168,41 +324,87 @@ export function ContentCatalog({
   }
 
   function clearFilters() {
-    setFilters(createEmptyCatalogFilters());
+    setFilters({
+      ...createEmptyCatalogFilters(),
+      contentPackId: initialContentPackId,
+    });
+
+    setSort("DEFAULT");
     setPage(1);
   }
 
-  const hasFilters = Object.values(filters).some(
-    (value) =>
-      value !== "" &&
-      value !== undefined &&
-      value !== null,
-  );
+  const hasFilters =
+    Object.entries(filters).some(
+      ([key, value]) =>
+        value !== "" &&
+        value !== undefined &&
+        value !== null &&
+        !(
+          key === "contentPackId" &&
+          value === initialContentPackId
+        ),
+    ) ||
+    sort !== "DEFAULT";
 
-  const newCapsuleHref = initialContentPackId
-    ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
-    : "/teacher/content/capsules/new";
+  const categoryOptions =
+    CONTENT_CATEGORIES
+      .filter(
+        (category) =>
+          includeContentPacks ||
+          category !== "CONTENT_PACK",
+      )
+      .map((category) => ({
+        value: category,
+        label:
+          CONTENT_CATEGORY_LABELS[category],
+      }));
+
+  const newCapsuleHref =
+    initialContentPackId
+      ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
+      : "/teacher/content/capsules/new";
+
+  const libraryIsEmpty =
+    capsules.length === 0 &&
+    (
+      !includeContentPacks ||
+      contentPacks.length === 0
+    );
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold tracking-tight">
-            Learning Capsules
+            {includeContentPacks
+              ? "Content Library"
+              : "Learning Materials"}
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Create, organize and reuse your teaching content.
+            Discover, organize and reuse
+            your teaching content.
           </p>
         </div>
 
         {showCreateButton && (
-          <Link
-            href={newCapsuleHref}
-            className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
-          >
-            + New capsule
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {includeContentPacks && (
+              <Link
+                href="/teacher/content/packs/new"
+                className={buttonClass}
+              >
+                + New Content Pack
+              </Link>
+            )}
+
+            <Link
+              href={newCapsuleHref}
+              className={primaryButtonClass}
+            >
+              + New material
+            </Link>
+          </div>
         )}
       </header>
 
@@ -212,7 +414,23 @@ export function ContentCatalog({
         </p>
       )}
 
-      <ContentSummary summary={summary} />
+      <section className="space-y-3">
+        <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+          Learning material summary
+        </h3>
+
+        <ContentSummary summary={summary} />
+
+        {includeContentPacks && (
+          <p className="text-sm text-neutral-500">
+            {contentPacks.length} Content{" "}
+            {contentPacks.length === 1
+              ? "Pack"
+              : "Packs"}{" "}
+            also available.
+          </p>
+        )}
+      </section>
 
       <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -239,9 +457,12 @@ export function ContentCatalog({
             type="search"
             value={filters.search}
             maxLength={200}
-            placeholder="Search titles, topics or keywords..."
+            placeholder="Search titles, topics, keywords or learning outcomes..."
             onChange={(event) =>
-              updateFilter("search", event.target.value)
+              updateFilter(
+                "search",
+                event.target.value,
+              )
             }
             className={fieldClass}
           />
@@ -252,14 +473,53 @@ export function ContentCatalog({
             label="Status"
             value={filters.status}
             placeholder="All statuses"
-            options={CONTENT_STATUSES.map((status) => ({
-              value: status,
-              label: CONTENT_STATUS_LABELS[status],
-            }))}
+            options={CONTENT_STATUSES.map(
+              (status) => ({
+                value: status,
+                label:
+                  CONTENT_STATUS_LABELS[status],
+              }),
+            )}
             onChange={(value) =>
               updateFilter(
                 "status",
                 value as ContentStatus | "",
+              )
+            }
+          />
+
+          <CatalogSelect
+            label="Category"
+            value={filters.category ?? ""}
+            placeholder="All categories"
+            options={categoryOptions}
+            onChange={(value) =>
+              updateFilter(
+                "category",
+                value as ContentCategory | "",
+              )
+            }
+          />
+
+          <CatalogSelect
+            label="Source"
+            value={
+              filters.pedagogicalSource ?? ""
+            }
+            placeholder="All sources"
+            options={PEDAGOGICAL_SOURCES.map(
+              (source) => ({
+                value: source,
+                label:
+                  PEDAGOGICAL_SOURCE_LABELS[
+                    source
+                  ],
+              }),
+            )}
+            onChange={(value) =>
+              updateFilter(
+                "pedagogicalSource",
+                value as PedagogicalSource | "",
               )
             }
           />
@@ -278,108 +538,57 @@ export function ContentCatalog({
           />
 
           <CatalogSelect
-            label="Learning Cycle"
-            value={filters.learningCycleStage}
-            placeholder="All stages"
-            options={LEARNING_CYCLE_STAGES.map(
-              (stage) => ({
-                value: stage,
-                label: LEARNING_CYCLE_STAGE_LABELS[stage],
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "learningCycleStage",
-                value as LearningCycleStage | "",
-              )
-            }
-          />
-
-          <CatalogSelect
-            label="Content Pack"
-            value={filters.contentPackId}
-            placeholder="All packs"
-            options={contentPacks.map((pack) => ({
-              value: pack.id,
-              label: pack.title,
-            }))}
-            onChange={(value) =>
-              updateFilter("contentPackId", value)
-            }
-          />
-
-          <CatalogSelect
             label="Resource type"
-            value={filters.resourceType ?? ""}
+            value={
+              filters.pedagogicalResourceType ??
+              ""
+            }
             placeholder="All resource types"
-            options={RESOURCE_TYPES.map((type) => ({
-              value: type,
-              label: RESOURCE_TYPE_LABELS[type],
-            }))}
+            options={
+              PEDAGOGICAL_RESOURCE_TYPES.map(
+                (type) => ({
+                  value: type,
+                  label:
+                    PEDAGOGICAL_RESOURCE_TYPE_LABELS[
+                      type
+                    ],
+                }),
+              )
+            }
             onChange={(value) =>
               updateFilter(
-                "resourceType",
-                value as ResourceType | "",
+                "pedagogicalResourceType",
+                value as
+                  | PedagogicalResourceType
+                  | "",
               )
             }
           />
 
           <CatalogSelect
-            label="Language"
-            value={filters.languageCode ?? ""}
-            placeholder="All languages"
-            options={languages.map((language) => ({
-              value: language,
-              label: language,
-            }))}
-            onChange={(value) =>
-              updateFilter("languageCode", value)
-            }
-          />
-
-          <CatalogSelect
-            label="Proficiency"
-            value={
-              filters.proficiency
-                ? JSON.stringify([
-                    filters.proficiency.framework,
-                    filters.proficiency.level,
-                  ])
-                : ""
-            }
+            label="Level"
+            value={filters.level ?? ""}
             placeholder="All levels"
-            options={proficiency.map((reference) => ({
-              value: JSON.stringify([
-                reference.framework,
-                reference.level,
-              ]),
-              label: `${reference.framework} ${reference.level}`,
+            options={levels.map((level) => ({
+              value: level,
+              label: level,
             }))}
             onChange={(value) =>
-              updateFilter(
-                "proficiency",
-                proficiency.find(
-                  (reference) =>
-                    JSON.stringify([
-                      reference.framework,
-                      reference.level,
-                    ]) === value,
-                ),
-              )
+              updateFilter("level", value)
             }
           />
 
           <CatalogSelect
-            label="Maximum duration"
+            label="Duration"
             value={
-              filters.maxDurationMinutes?.toString()
-              ?? ""
+              filters.maxDurationMinutes
+                ?.toString() ?? ""
             }
             placeholder="Any duration"
-            options={[5, 10, 15, 20, 30, 60].map(
+            options={CONTENT_DURATION_OPTIONS.map(
               (minutes) => ({
                 value: String(minutes),
-                label: `${minutes} minutes`,
+                label: `Up to ${minutes} minutes`,
               }),
             )}
             onChange={(value) =>
@@ -391,48 +600,154 @@ export function ContentCatalog({
               )
             }
           />
+
+          <CatalogSelect
+            label="Learning outcome"
+            value={
+              filters.learningOutcome ?? ""
+            }
+            placeholder="All learning outcomes"
+            options={learningOutcomes.map(
+              (outcome) => ({
+                value: outcome,
+                label: outcome,
+              }),
+            )}
+            onChange={(value) =>
+              updateFilter(
+                "learningOutcome",
+                value,
+              )
+            }
+          />
+
+          <CatalogSelect
+            label="Language"
+            value={filters.languageCode ?? ""}
+            placeholder="All languages"
+            options={languages.map(
+              (language) => ({
+                value: language,
+                label: language,
+              }),
+            )}
+            onChange={(value) =>
+              updateFilter(
+                "languageCode",
+                value,
+              )
+            }
+          />
+
+          {!initialContentPackId && (
+            <CatalogSelect
+              label="Content Pack"
+              value={filters.contentPackId}
+              placeholder="All packs"
+              options={contentPacks.map(
+                (pack) => ({
+                  value: pack.id,
+                  label: pack.title,
+                }),
+              )}
+              onChange={(value) =>
+                updateFilter(
+                  "contentPackId",
+                  value,
+                )
+              }
+            />
+          )}
         </div>
+
+        {includeContentPacks && (
+          <p className="text-xs leading-5 text-neutral-500">
+            Content Packs match pedagogical
+            filters when at least one member
+            material matches all selected
+            criteria.
+          </p>
+        )}
       </section>
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">
-            Capsule catalog
-          </h3>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="font-semibold">
+              Library results
+            </h3>
 
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-sm text-neutral-600 dark:text-neutral-400"
-          >
-            {visibleCapsules.length}{" "}
-            {visibleCapsules.length === 1
-              ? "capsule"
-              : "capsules"}
-          </p>
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-sm text-neutral-600 dark:text-neutral-400"
+            >
+              {visibleItems.length}{" "}
+              {visibleItems.length === 1
+                ? "result"
+                : "results"}
+            </p>
+          </div>
+
+          <label className="block space-y-1">
+            <span className="text-xs font-medium">
+              Sort by
+            </span>
+
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(
+                  event.target.value as CatalogSort,
+                );
+
+                setPage(1);
+              }}
+              className={fieldClass}
+            >
+              <option value="DEFAULT">
+                Default order
+              </option>
+
+              <option value="TITLE_ASC">
+                Title A–Z
+              </option>
+
+              <option value="TITLE_DESC">
+                Title Z–A
+              </option>
+            </select>
+          </label>
         </div>
 
-        {paginatedCapsules.length > 0 ? (
+        {paginatedItems.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {paginatedCapsules.map((capsule) => (
-              <CapsuleCard
-                key={capsule.id}
-                capsule={capsule}
-                enableNavigation={true}
-              />
-            ))}
+            {paginatedItems.map((entry) =>
+              entry.kind === "capsule" ? (
+                <CatalogCapsuleCard
+                  key={`capsule:${entry.item.id}`}
+                  capsule={entry.item}
+                />
+              ) : (
+                <CatalogPackCard
+                  key={`pack:${entry.item.id}`}
+                  pack={entry.item}
+                  capsules={capsules}
+                />
+              ),
+            )}
           </div>
         ) : (
           <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
             <h4 className="font-semibold">
-              {capsules.length === 0
+              {libraryIsEmpty
                 ? "Your library is empty"
-                : "No matching capsules"}
+                : "No matching content"}
             </h4>
 
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {capsules.length === 0
-                ? "Create your first Learning Capsule."
+              {libraryIsEmpty
+                ? "Create your first learning material."
                 : "Try a different search or clear your filters."}
             </p>
 
@@ -456,7 +771,9 @@ export function ContentCatalog({
             <button
               type="button"
               disabled={currentPage === 1}
-              onClick={() => setPage(currentPage - 1)}
+              onClick={() =>
+                setPage(currentPage - 1)
+              }
               className={buttonClass}
             >
               Previous
@@ -468,8 +785,12 @@ export function ContentCatalog({
 
             <button
               type="button"
-              disabled={currentPage === pageCount}
-              onClick={() => setPage(currentPage + 1)}
+              disabled={
+                currentPage === pageCount
+              }
+              onClick={() =>
+                setPage(currentPage + 1)
+              }
               className={buttonClass}
             >
               Next
