@@ -7,7 +7,9 @@ export type AssignmentProgressDto = {
   requiredResourceCount: number;
   completedResourceCount: number;
   completionPercentage: number;
+  startedAt: Date | null;
   completedAt: Date | null;
+  completedResourceIds: string[];
 };
 
 export type AssignmentResourceDto = {

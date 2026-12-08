@@ -75,6 +75,7 @@ function buildProgress(
         requiredResourceIds,
         completedIds,
       ),
+    startedAt,
     completedAt:
       deriveAssignmentCompletedAt(
         state,
@@ -83,6 +84,8 @@ function buildProgress(
             completion.completedAt,
         ),
       ),
+    completedResourceIds:
+      [...new Set(completedIds)],
   };
 }
 

@@ -341,11 +341,13 @@ does not add routes or UI.
 
 ### Final test counts
 
-- Default suite: 1,588 passed, 67 skipped.
-- Assignment unit tests: 44 passed.
-- Explicit assignment and Task 010 PostgreSQL suite:
-  67 passed across five integration files.
-- Dedicated assignment concurrency suite: 7 passed.
+- Package A2 baseline: 1,588 passed, 67 skipped before A3.
+- Final default suite: 1,596 passed, 79 skipped.
+- Assignment progress unit tests: 8 passed.
+- Combined Package A3 progress persistence and concurrency suites:
+  12 passed.
+- Combined Package A3, A2, A1 and Task 010 PostgreSQL suite:
+  79 passed across seven integration files.
 - Prisma validate and generate: passed.
 - TypeScript: passed.
 - ESLint: passed.
@@ -374,3 +376,67 @@ relationships, serialize on the assignment row, make completion
 idempotent, preserve completion history and reject progress mutations
 after revocation. Package A3 must not relax existing account, ownership,
 suspension or cross-version constraints.
+
+## Package A3 learning progress services
+
+### Exported service contracts
+
+- `startMyAssignment(input)` sets `startedAt` exactly once and returns
+  derived progress.
+- `completeMyResource(input)` creates or preserves one immutable
+  assignment/resource completion and returns derived progress.
+
+Both operations return `AssignmentResult<T>` and never expose raw Prisma,
+PostgreSQL or storage details.
+
+### Progress DTO
+
+Progress responses include:
+
+- `state`: `NOT_STARTED`, `IN_PROGRESS` or `COMPLETED`;
+- `requiredResourceCount`;
+- `completedResourceCount`;
+- `completionPercentage`;
+- `startedAt`;
+- `completedAt`;
+- `completedResourceIds`.
+
+All resources in the pinned published version are required. The state is
+derived from `startedAt` and completion records. No progress status,
+percentage or completion timestamp is persisted.
+
+### Authorization and mutation rules
+
+Progress mutations require the current non-suspended `STUDENT` account,
+the currently linked active academic Student, the owned active
+assignment, and a non-suspended owning teacher. Assignment and resource
+queries recheck these boundaries inside the transaction.
+
+Start and completion do not run for `REVOKED` assignments. Resource
+completion requires explicit start, exact pinned-version membership and
+an eligible native-text or validated HTTPS external resource. Managed
+`FILE` resources remain unsupported.
+
+Repeated start and completion preserve the original timestamps.
+Concurrent resource completions serialize on the assignment row and the
+unique `(assignmentId, resourceId)` key remains authoritative.
+
+### A3 PostgreSQL and unit evidence
+
+`tests/unit/assignment-progress-service.test.ts` covers Student-only
+authorization, invalid input, explicit start, repeated start,
+partial completion, repeated completion and completion timestamp
+preservation.
+
+`tests/integration/assignment-progress.test.ts` covers persistence of
+start/completion records, before-start rejection, partial/final state,
+cross-version rejection, managed-file denial, revocation and inactive
+Student behavior.
+
+`tests/integration/assignment-progress-concurrency.test.ts` covers
+concurrent starts, duplicate and different-resource completions,
+completion-versus-revoke races and status changes. Independent
+PostgreSQL transactions and assignment-row locking are used.
+
+No migration is required for A3. A1's immutable timestamp, status,
+foreign-key and completion uniqueness protections are reused.
