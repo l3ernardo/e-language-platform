@@ -1,0 +1,159 @@
+
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches:
+      - main
+
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Application and PostgreSQL Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: e_language_platform_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d e_language_platform_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+      DATABASE_URL: postgresql://ci_user:ci_test_password@localhost:5432/e_language_platform_test
+
+      CONTENT_TEST_DATABASE_URL: postgresql://ci_user:ci_test_password@localhost:5432/e_language_platform_test
+
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-only-disposable-auth-secret-not-for-production
+
+      CONTENT_STORAGE_PROVIDER: local
+      CONTENT_STORAGE_LOCAL_ROOT: .local-storage
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Runtime versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Verify isolated PostgreSQL database
+        run: |
+          node --input-type=module -e '
+            const url = new URL(
+              process.env.CONTENT_TEST_DATABASE_URL
+            );
+
+            if (
+              !["postgres:", "postgresql:"].includes(
+                url.protocol
+              ) ||
+              url.hostname !== "localhost" ||
+              url.pathname !== "/e_language_platform_test" ||
+              url.search ||
+              url.hash ||
+              process.env.DATABASE_URL !==
+                process.env.CONTENT_TEST_DATABASE_URL
+            ) {
+              console.error(
+                "Unsafe CI database configuration."
+              );
+
+              process.exit(1);
+            }
+
+            console.log(
+              "CI database isolation verified."
+            );
+          '
+
+      - name: Validate Prisma schema
+        run: npm run db:validate
+
+      - name: Generate Prisma Client
+        run: npm run db:generate
+
+      - name: Apply committed test migrations
+        run: npx prisma migrate deploy
+
+      - name: Verify migration status
+        run: npx prisma migrate status
+
+      - name: TypeScript validation
+        run: npm run typecheck
+
+      - name: ESLint validation
+        run: npm run lint
+
+      - name: Default regression suite
+        env:
+          RUN_CONTENT_DB_TESTS: "false"
+        run: npm test
+
+      - name: PostgreSQL integration regression
+        run: npm run test:integration
+
+      - name: Production build
+        run: npm run build
+
+      - name: Post-build TypeScript validation
+        run: npm run typecheck
+
+      - name: Check working tree
+        run: |
+          git diff --check
+          git diff --cached --check
+
+      - name: Validation summary
+        run: |
+          echo "## Continuous Integration" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Prisma schema: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Database migrations: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TypeScript: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- ESLint: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Default regression: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- PostgreSQL regression command: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Production build: PASS" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Manual acceptance remains separate." >> "$GITHUB_STEP_SUMMARY"
