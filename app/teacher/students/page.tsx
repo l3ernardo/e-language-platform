@@ -1,11 +1,44 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 
 import { getStudents } from "@/lib/students/student-management";
 import { StudentsTable } from "./students-table";
 
-async function StudentsContent() {
+type StudentsPageProps = {
+  searchParams: Promise<{
+    status?: string | string[];
+  }>;
+};
+
+type StudentStatusFilter =
+  | "ALL"
+  | "ACTIVE"
+  | "INACTIVE"
+  | "ARCHIVED";
+
+function parseStatusFilter(
+  value: string | string[] | undefined,
+): StudentStatusFilter {
+  if (
+    value === "ACTIVE" ||
+    value === "INACTIVE" ||
+    value === "ARCHIVED"
+  ) {
+    return value;
+  }
+
+  return "ALL";
+}
+
+async function StudentsContent({
+  searchParams,
+}: StudentsPageProps) {
+  const params = await searchParams;
+
+  const initialStatus = parseStatusFilter(
+    params.status,
+  );
+
   const students = await getStudents();
 
   return (
@@ -29,15 +62,23 @@ async function StudentsContent() {
         </Link>
       </header>
 
-      <StudentsTable students={students} />
+      <StudentsTable
+        key={initialStatus}
+        students={students}
+        initialStatus={initialStatus}
+      />
     </div>
   );
 }
 
-export default function StudentsPage() {
+export default function StudentsPage({
+  searchParams,
+}: StudentsPageProps) {
   return (
     <Suspense fallback={<p>Loading students...</p>}>
-      <StudentsContent />
+      <StudentsContent
+        searchParams={searchParams}
+      />
     </Suspense>
   );
 }
