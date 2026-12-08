@@ -14,6 +14,22 @@ model Student {
   phone  String?
   status StudentStatus @default(ACTIVE)
 
+  preferredName String?
+  dateOfBirth   DateTime? @db.Date
+  timeZone      String?
+
+  guardianName  String?
+  guardianEmail String?
+  guardianPhone String?
+
+  learningLanguage String?
+  proficiencyLevel String?
+  learningGoals    String? @db.VarChar(5000)
+
+  statusReason       StudentStatusReason?
+  statusChangedAt    DateTime?            @db.Timestamptz(3)
+  expectedReturnDate DateTime?            @db.Date
+
   teacherId String?
   userId    String? @unique
 
@@ -22,6 +38,9 @@ model Student {
 
   lessonBookings LessonBooking[]
   assignments    StudentCapsuleAssignment[]
+
+  statusHistory StudentStatusHistory[]
+  teacherNotes  StudentTeacherNote[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -34,6 +53,64 @@ enum StudentStatus {
   ACTIVE
   INACTIVE
   ARCHIVED
+}
+
+enum StudentStatusReason {
+  REGISTRATION_INCOMPLETE
+  PAYMENT_AWAITING_CONFIRMATION
+  OVERDUE_PAYMENT
+  HOLIDAYS
+  SICK_LEAVE
+  TEMPORARY_PAUSE
+  COURSE_COMPLETED
+  WITHDRAWN
+  OTHER
+  REGISTRATION_COMPLETED
+  PAYMENT_CONFIRMED
+  REACTIVATED
+}
+
+model StudentStatusHistory {
+  id String @id @default(uuid())
+
+  studentId   String
+  changedById String
+
+  previousStatus StudentStatus?
+  newStatus      StudentStatus
+
+  reason      StudentStatusReason?
+  observation String?              @db.VarChar(2000)
+
+  expectedReturnDate DateTime? @db.Date
+
+  changedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  changedBy User    @relation("StudentStatusChangedBy", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([studentId, changedAt])
+  @@index([changedById])
+}
+
+model StudentTeacherNote {
+  id String @id @default(uuid())
+
+  studentId String
+  authorId  String
+
+  content String @db.VarChar(5000)
+
+  revision Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  author  User    @relation("StudentTeacherNoteAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([studentId, createdAt])
+  @@index([authorId])
 }
 
 model User {
@@ -71,6 +148,9 @@ model User {
   authoredAssets ManagedAsset[] @relation("ManagedAssetAuthor")
 
   assignedCapsuleAssignments StudentCapsuleAssignment[] @relation("AssignedByTeacher")
+
+  studentStatusChanges StudentStatusHistory[] @relation("StudentStatusChangedBy")
+  authoredStudentNotes StudentTeacherNote[]   @relation("StudentTeacherNoteAuthor")
 
   @@unique([email])
   @@map("user")
@@ -409,7 +489,7 @@ model CapsuleVersion {
 
   capsule LearningCapsule @relation(fields: [capsuleId], references: [id], onDelete: Restrict)
 
-  resources LearningResource[]
+  resources   LearningResource[]
   assignments StudentCapsuleAssignment[]
 
   createdAt DateTime @default(now())
@@ -438,7 +518,7 @@ model LearningResource {
 
   capsuleVersion CapsuleVersion @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
 
-  asset ManagedAsset? @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  asset       ManagedAsset?               @relation(fields: [assetId], references: [id], onDelete: Restrict)
   completions StudentResourceCompletion[] @relation("ResourceVersionCompletions")
 
   createdAt DateTime @default(now())
@@ -490,24 +570,24 @@ enum StudentCapsuleAssignmentStatus {
 }
 
 model StudentCapsuleAssignment {
-  id                   String                         @id @default(uuid())
-  studentId            String
-  assignedByTeacherId  String
-  capsuleVersionId     String
-  status               StudentCapsuleAssignmentStatus @default(ACTIVE)
-  instructions         String?                        @db.VarChar(5000)
-  dueDate              DateTime?                      @db.Date
-  assignedAt           DateTime                       @default(now()) @db.Timestamptz(3)
-  revokedAt            DateTime?                      @db.Timestamptz(3)
-  startedAt            DateTime?                      @db.Timestamptz(3)
-  revision             Int                            @default(0)
-  createdAt            DateTime                       @default(now())
-  updatedAt            DateTime                       @updatedAt
+  id                  String                         @id @default(uuid())
+  studentId           String
+  assignedByTeacherId String
+  capsuleVersionId    String
+  status              StudentCapsuleAssignmentStatus @default(ACTIVE)
+  instructions        String?                        @db.VarChar(5000)
+  dueDate             DateTime?                      @db.Date
+  assignedAt          DateTime                       @default(now()) @db.Timestamptz(3)
+  revokedAt           DateTime?                      @db.Timestamptz(3)
+  startedAt           DateTime?                      @db.Timestamptz(3)
+  revision            Int                            @default(0)
+  createdAt           DateTime                       @default(now())
+  updatedAt           DateTime                       @updatedAt
 
-  student            Student        @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  assignedByTeacher  User           @relation("AssignedByTeacher", fields: [assignedByTeacherId], references: [id], onDelete: Restrict)
-  capsuleVersion     CapsuleVersion @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
-  completions        StudentResourceCompletion[] @relation("AssignmentVersionCompletions")
+  student           Student                     @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  assignedByTeacher User                        @relation("AssignedByTeacher", fields: [assignedByTeacherId], references: [id], onDelete: Restrict)
+  capsuleVersion    CapsuleVersion              @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
+  completions       StudentResourceCompletion[] @relation("AssignmentVersionCompletions")
 
   @@unique([id, capsuleVersionId])
   @@index([assignedByTeacherId, status])
@@ -522,8 +602,9 @@ model StudentResourceCompletion {
   capsuleVersionId String
   completedAt      DateTime @default(now()) @db.Timestamptz(3)
 
-  assignment StudentCapsuleAssignment @relation("AssignmentVersionCompletions", fields: [assignmentId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict)
-  resource LearningResource @relation("ResourceVersionCompletions", fields: [resourceId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict)
+  assignment StudentCapsuleAssignment @relation("AssignmentVersionCompletions", fields: [assignmentId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict, map: "StudentResourceCompletion_assignment_version_fkey")
+
+  resource LearningResource @relation("ResourceVersionCompletions", fields: [resourceId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict, map: "StudentResourceCompletion_resource_version_fkey")
 
   @@id([assignmentId, resourceId])
   @@index([capsuleVersionId])
