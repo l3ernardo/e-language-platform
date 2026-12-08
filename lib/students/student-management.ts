@@ -8,13 +8,33 @@ import {
 
 import { requireTeacher } from "./require-teacher";
 
+import {
+  INITIAL_STUDENT_STATUS,
+} from "./student-status-domain";
 
 const studentSelect = {
   id: true,
   name: true,
   email: true,
   phone: true,
+
+  preferredName: true,
+  dateOfBirth: true,
+  timeZone: true,
+
+  learningLanguage: true,
+  proficiencyLevel: true,
+  learningGoals: true,
+
+  guardianName: true,
+  guardianEmail: true,
+  guardianPhone: true,
+
   status: true,
+  statusReason: true,
+  statusChangedAt: true,
+  expectedReturnDate: true,
+
   userId: true,
   createdAt: true,
   updatedAt: true,
@@ -24,10 +44,12 @@ const studentSelect = {
       role: true,
       banned: true,
       banExpires: true,
+
       accounts: {
         where: {
           providerId: "credential",
         },
+
         select: {
           id: true,
         },
@@ -36,7 +58,6 @@ const studentSelect = {
   },
 } as const;
 
-
 export async function getStudents() {
   const teacher = await requireTeacher();
 
@@ -44,7 +65,9 @@ export async function getStudents() {
     where: {
       teacherId: teacher.id,
     },
+
     select: studentSelect,
+
     orderBy: [
       { name: "asc" },
       { id: "asc" },
@@ -52,7 +75,9 @@ export async function getStudents() {
   });
 }
 
-export async function getStudent(studentId: string) {
+export async function getStudent(
+  studentId: string,
+) {
   const teacher = await requireTeacher();
 
   return prisma.student.findFirst({
@@ -60,25 +85,32 @@ export async function getStudent(studentId: string) {
       id: studentId,
       teacherId: teacher.id,
     },
+
     select: studentSelect,
   });
 }
 
-export async function createStudent(input: unknown) {
+export async function createStudent(
+  input: unknown,
+) {
   const teacher = await requireTeacher();
 
-  const parsed = createStudentSchema.safeParse(input);
+  const parsed =
+    createStudentSchema.safeParse(input);
 
   if (!parsed.success) {
-    const emailError = parsed.error.issues.find(
-      (issue) => issue.path[0] === "email",
-    );
+    const emailError =
+      parsed.error.issues.find(
+        (issue) => issue.path[0] === "email",
+      );
 
     return {
       success: false as const,
+
       message:
         emailError?.message ??
         "Please provide valid student information.",
+
       fieldErrors: emailError
         ? { email: emailError.message }
         : undefined,
@@ -88,16 +120,56 @@ export async function createStudent(input: unknown) {
   const { name, email, phone } = parsed.data;
 
   try {
-    const student = await prisma.student.create({
-      data: {
-        name,
-        email,
-        phone: phone || null,
-        teacherId: teacher.id,
-        status: "ACTIVE",
+    const student = await prisma.$transaction(
+      async (transaction) => {
+        const changedAt = new Date();
+
+        const registeredStudent =
+          await transaction.student.create({
+            data: {
+              name,
+              email,
+              phone: phone || null,
+
+              teacherId: teacher.id,
+
+              status:
+                INITIAL_STUDENT_STATUS.status,
+
+              statusReason:
+                INITIAL_STUDENT_STATUS.reason,
+
+              statusChangedAt: changedAt,
+            },
+
+            select: studentSelect,
+          });
+
+        await transaction.studentStatusHistory.create({
+          data: {
+            studentId: registeredStudent.id,
+
+            changedById: teacher.id,
+
+            previousStatus: null,
+
+            newStatus:
+              INITIAL_STUDENT_STATUS.status,
+
+            reason:
+              INITIAL_STUDENT_STATUS.reason,
+
+            observation: null,
+
+            expectedReturnDate: null,
+
+            changedAt,
+          },
+        });
+
+        return registeredStudent;
       },
-      select: studentSelect,
-    });
+    );
 
     return {
       success: true as const,
@@ -121,37 +193,67 @@ export async function updateStudent(
 ) {
   const teacher = await requireTeacher();
 
-  const parsed = updateStudentSchema.safeParse(input);
+  const parsed =
+    updateStudentSchema.safeParse(input);
 
   if (!parsed.success) {
-    const emailError = parsed.error.issues.find(
-      (issue) => issue.path[0] === "email",
-    );
+    const fieldErrors: Record<string, string> =
+      {};
+
+    for (const issue of parsed.error.issues) {
+      const field = issue.path[0];
+
+      if (
+        typeof field === "string" &&
+        !fieldErrors[field]
+      ) {
+        fieldErrors[field] = issue.message;
+      }
+    }
 
     return {
       success: false as const,
+
       message:
-        emailError?.message ??
+        fieldErrors.email ??
+        parsed.error.issues[0]?.message ??
         "Invalid student information.",
-      fieldErrors: emailError
-        ? { email: emailError.message }
-        : undefined,
+
+      fieldErrors,
     };
   }
 
-  const { name, email, phone, status } = parsed.data;
+  const {
+    name,
+    email,
+    phone,
+
+    preferredName,
+    dateOfBirth,
+    timeZone,
+
+    learningLanguage,
+    proficiencyLevel,
+    learningGoals,
+
+    guardianName,
+    guardianEmail,
+    guardianPhone,
+  } = parsed.data;
 
   try {
-    const existing = await prisma.student.findFirst({
-      where: {
-        id: studentId,
-        teacherId: teacher.id,
-      },
-      select: {
-        id: true,
-        email: true,
-      },
-    });
+    const existing =
+      await prisma.student.findFirst({
+        where: {
+          id: studentId,
+          teacherId: teacher.id,
+        },
+
+        select: {
+          id: true,
+          email: true,
+        },
+      });
 
     if (!existing) {
       return {
@@ -175,18 +277,86 @@ export async function updateStudent(
       };
     }
 
-    const updated = await prisma.student.updateMany({
-      where: {
-        id: studentId,
-        teacherId: teacher.id,
-      },
-      data: {
-        name,
-        phone: phone || null,
-        status,
-        ...(email ? { email } : {}),
-      },
-    });
+    const updated =
+      await prisma.student.updateMany({
+        where: {
+          id: studentId,
+          teacherId: teacher.id,
+        },
+
+        data: {
+          name,
+
+          phone: phone || null,
+
+          ...(email ? { email } : {}),
+
+          ...(preferredName !== undefined
+            ? {
+                preferredName:
+                  preferredName || null,
+              }
+            : {}),
+
+          ...(dateOfBirth !== undefined
+            ? {
+                dateOfBirth: dateOfBirth
+                  ? new Date(
+                      `${dateOfBirth}T00:00:00.000Z`,
+                    )
+                  : null,
+              }
+            : {}),
+
+          ...(timeZone !== undefined
+            ? {
+                timeZone: timeZone || null,
+              }
+            : {}),
+
+          ...(learningLanguage !== undefined
+            ? {
+                learningLanguage:
+                  learningLanguage || null,
+              }
+            : {}),
+
+          ...(proficiencyLevel !== undefined
+            ? {
+                proficiencyLevel:
+                  proficiencyLevel || null,
+              }
+            : {}),
+
+          ...(learningGoals !== undefined
+            ? {
+                learningGoals:
+                  learningGoals || null,
+              }
+            : {}),
+
+          ...(guardianName !== undefined
+            ? {
+                guardianName:
+                  guardianName || null,
+              }
+            : {}),
+
+          ...(guardianEmail !== undefined
+            ? {
+                guardianEmail:
+                  guardianEmail || null,
+              }
+            : {}),
+
+          ...(guardianPhone !== undefined
+            ? {
+                guardianPhone:
+                  guardianPhone || null,
+              }
+            : {}),
+        },
+      });
 
     if (updated.count !== 1) {
       return {

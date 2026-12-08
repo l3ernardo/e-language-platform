@@ -1,3 +1,4 @@
+
 import {
   describe,
   expect,
@@ -18,15 +19,14 @@ const validStudent = {
 describe("Student registration validation", () => {
   it("accepts valid registration information", () => {
     expect(
-      createStudentSchema.safeParse(validStudent)
-        .success,
+      createStudentSchema.safeParse(validStudent).success,
     ).toBe(true);
   });
 
   it("rejects missing email", () => {
     expect(
       createStudentSchema.safeParse({
-        name: "Mariana Alves",
+        name: validStudent.name,
       }).success,
     ).toBe(false);
   });
@@ -81,8 +81,7 @@ describe("Student registration validation", () => {
     expect(
       createStudentSchema.safeParse({
         ...validStudent,
-        email:
-          "a".repeat(250) + "@example.com",
+        email: "a".repeat(250) + "@example.com",
       }).success,
     ).toBe(false);
   });
@@ -91,10 +90,7 @@ describe("Student registration validation", () => {
 describe("Student update validation", () => {
   it("accepts existing students with email", () => {
     expect(
-      updateStudentSchema.safeParse({
-        ...validStudent,
-        status: "ACTIVE",
-      }).success,
+      updateStudentSchema.safeParse(validStudent).success,
     ).toBe(true);
   });
 
@@ -102,7 +98,6 @@ describe("Student update validation", () => {
     expect(
       updateStudentSchema.safeParse({
         name: validStudent.name,
-        status: "ACTIVE",
       }).success,
     ).toBe(true);
   });
@@ -112,7 +107,6 @@ describe("Student update validation", () => {
       updateStudentSchema.safeParse({
         ...validStudent,
         email: "",
-        status: "ACTIVE",
       }).success,
     ).toBe(true);
   });
@@ -122,17 +116,49 @@ describe("Student update validation", () => {
       updateStudentSchema.safeParse({
         ...validStudent,
         email: "invalid-email",
-        status: "ACTIVE",
       }).success,
     ).toBe(false);
   });
 
-  it("rejects invalid academic status", () => {
-    expect(
-      updateStudentSchema.safeParse({
-        ...validStudent,
-        status: "UNKNOWN",
-      }).success,
-    ).toBe(false);
+  it("strips invalid academic status from profile updates", () => {
+    const result = updateStudentSchema.parse({
+      ...validStudent,
+      status: "UNKNOWN",
+    });
+
+    expect(result).toEqual(validStudent);
+    expect(result).not.toHaveProperty("status");
+  });
+
+  it("strips academic status fields from profile updates", () => {
+    const result = updateStudentSchema.parse({
+      ...validStudent,
+      status: "ARCHIVED",
+      statusReason: "WITHDRAWN",
+      statusChangedAt: new Date(),
+      expectedReturnDate: "2027-02-01",
+    });
+
+    expect(result).toEqual(validStudent);
+
+    expect(result).not.toHaveProperty("status");
+    expect(result).not.toHaveProperty("statusReason");
+    expect(result).not.toHaveProperty("statusChangedAt");
+    expect(result).not.toHaveProperty("expectedReturnDate");
+  });
+
+  it("strips ownership and account injection", () => {
+    const result = updateStudentSchema.parse({
+      ...validStudent,
+      teacherId: "another-teacher",
+      userId: "another-user",
+      changedById: "another-teacher",
+    });
+
+    expect(result).toEqual(validStudent);
+
+    expect(result).not.toHaveProperty("teacherId");
+    expect(result).not.toHaveProperty("userId");
+    expect(result).not.toHaveProperty("changedById");
   });
 });

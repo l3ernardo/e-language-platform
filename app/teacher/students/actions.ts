@@ -9,32 +9,41 @@ import {
   updateStudent,
 } from "@/lib/students/student-management";
 
-import { provisionStudentAccount } from "@/lib/students/student-provisioning";
+import {
+  provisionStudentAccount,
+} from "@/lib/students/student-provisioning";
+
+import {
+  changeStudentAcademicStatus,
+} from "@/lib/students/student-status-service";
+
+import {
+  generateStudentInvitation,
+} from "@/lib/invitations/student-invitation-service";
 
 export type StudentFormState = {
   success: boolean;
   message: string;
-  fieldErrors?: {
-    email?: string;
-  };
+  fieldErrors?: Record<string, string | undefined>;
 };
-
-import { generateStudentInvitation } from "@/lib/invitations/student-invitation-service";
 
 export async function createStudentAction(
   _previousState: StudentFormState,
   formData: FormData,
 ): Promise<StudentFormState> {
-    const result = await createStudent({
-      name: formData.get("name"),
-      email: formData.get("email") ?? "",
-      phone: formData.get("phone") ?? "",
-    });
+  const result = await createStudent({
+    name: formData.get("name"),
+
+    email: formData.get("email") ?? "",
+
+    phone: formData.get("phone") ?? "",
+  });
 
   if (!result.success) {
     return result;
   }
 
+  revalidatePath("/teacher");
   revalidatePath("/teacher/students");
 
   redirect(`/teacher/students/${result.student.id}`);
@@ -46,33 +55,82 @@ export async function updateStudentAction(
 ): Promise<StudentFormState> {
   const studentId = formData.get("studentId");
 
-  if (typeof studentId !== "string" || !studentId) {
+  if (
+    typeof studentId !== "string" ||
+    !studentId
+  ) {
     return {
       success: false,
       message: "Invalid student identifier.",
     };
   }
 
-  const result = await updateStudent(studentId, {
-    name: formData.get("name"),
-    email: formData.get("email") ?? undefined,
-    phone: formData.get("phone") ?? "",
-    status: formData.get("status"),
-  });
+  const result = await updateStudent(
+    studentId,
+    {
+      name: formData.get("name"),
+
+      email:
+        formData.get("email") ?? undefined,
+
+      phone:
+        formData.get("phone") ?? "",
+
+      preferredName:
+        formData.get("preferredName") ??
+        undefined,
+
+      dateOfBirth:
+        formData.get("dateOfBirth") ??
+        undefined,
+
+      timeZone:
+        formData.get("timeZone") ??
+        undefined,
+
+      learningLanguage:
+        formData.get("learningLanguage") ??
+        undefined,
+
+      proficiencyLevel:
+        formData.get("proficiencyLevel") ??
+        undefined,
+
+      learningGoals:
+        formData.get("learningGoals") ??
+        undefined,
+
+      guardianName:
+        formData.get("guardianName") ??
+        undefined,
+
+      guardianEmail:
+        formData.get("guardianEmail") ??
+        undefined,
+
+      guardianPhone:
+        formData.get("guardianPhone") ??
+        undefined,
+    },
+  );
 
   if (!result.success) {
     return result;
   }
 
+  revalidatePath("/teacher");
   revalidatePath("/teacher/students");
-  revalidatePath(`/teacher/students/${studentId}`);
+
+  revalidatePath(
+    `/teacher/students/${studentId}`,
+  );
 
   return {
     success: true,
-    message: "Student profile updated successfully.",
+    message:
+      "Student profile updated successfully.",
   };
 }
-
 
 export async function provisionStudentAccountAction(
   _previousState: StudentFormState,
@@ -80,24 +138,31 @@ export async function provisionStudentAccountAction(
 ): Promise<StudentFormState> {
   const studentId = formData.get("studentId");
 
-  if (typeof studentId !== "string" || !studentId) {
+  if (
+    typeof studentId !== "string" ||
+    !studentId
+  ) {
     return {
       success: false,
       message: "Invalid student identifier.",
     };
   }
 
-  const result = await provisionStudentAccount(studentId);
+  const result =
+    await provisionStudentAccount(studentId);
 
   if (result.success) {
     revalidatePath("/teacher/students");
-    revalidatePath(`/teacher/students/${studentId}`);
+
+    revalidatePath(
+      `/teacher/students/${studentId}`,
+    );
+
     revalidatePath("/admin/users");
   }
 
   return result;
 }
-
 
 export type StudentInvitationState = {
   success: boolean;
@@ -112,20 +177,101 @@ export async function generateStudentInvitationAction(
 ): Promise<StudentInvitationState> {
   const studentId = formData.get("studentId");
 
-  if (typeof studentId !== "string" || !studentId) {
+  if (
+    typeof studentId !== "string" ||
+    !studentId
+  ) {
     return {
       success: false,
       message: "Invalid student identifier.",
     };
   }
 
-  const result = await generateStudentInvitation(
-    studentId,
-  );
+  const result =
+    await generateStudentInvitation(
+      studentId,
+    );
 
   if (result.success) {
-    revalidatePath(`/teacher/students/${studentId}`);
+    revalidatePath(
+      `/teacher/students/${studentId}`,
+    );
   }
 
   return result;
+}
+
+export type StudentStatusFormState = {
+  success: boolean;
+  message: string;
+  code?: string;
+};
+
+export async function changeStudentStatusAction(
+  _previousState: StudentStatusFormState,
+  formData: FormData,
+): Promise<StudentStatusFormState> {
+  const studentId = formData.get("studentId");
+
+  if (
+    typeof studentId !== "string" ||
+    !studentId.trim()
+  ) {
+    return {
+      success: false,
+
+      message:
+        "Invalid student identifier.",
+
+      code: "INVALID_INPUT",
+    };
+  }
+
+  const result =
+    await changeStudentAcademicStatus(
+      studentId,
+      {
+        status: formData.get("status"),
+
+        reason: formData.get("reason"),
+
+        observation:
+          formData.get("observation") ??
+          undefined,
+
+        expectedReturnDate:
+          formData.get("expectedReturnDate") ||
+          null,
+
+        expectedStatus:
+          formData.get("expectedStatus"),
+
+        expectedUpdatedAt:
+          formData.get("expectedUpdatedAt"),
+
+        activationConfirmed:
+          formData.get("activationConfirmed") ===
+          "on",
+      },
+    );
+
+  if (!result.success) {
+    return {
+      success: false,
+      message: result.message,
+      code: result.code,
+    };
+  }
+
+  revalidatePath("/teacher");
+  revalidatePath("/teacher/students");
+
+  revalidatePath(
+    `/teacher/students/${studentId}`,
+  );
+
+  return {
+    success: true,
+    message: result.message,
+  };
 }
