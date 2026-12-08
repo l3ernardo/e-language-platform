@@ -122,9 +122,8 @@ done
 # Migration status is read-only.
 # Never apply or reset migrations here.
 
-run env \
-  DATABASE_URL="$CONTENT_TEST_DATABASE_URL" \
-  npx prisma migrate status
+DATABASE_URL="$CONTENT_TEST_DATABASE_URL" \
+  run npx prisma migrate status
 
 run npx prisma validate
 run npx prisma generate
