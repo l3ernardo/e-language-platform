@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 
@@ -9,8 +8,13 @@ import {
 } from "@/lib/students/require-teacher";
 
 import {
-  getContentPacksCatalog,
+  getContentLibraryCatalog,
+  getContentPackOptions,
 } from "@/lib/content/content-query-service";
+
+import {
+  buildContentPackCatalog,
+} from "@/lib/content/content-pack-catalog";
 
 import {
   ContentPackCatalog,
@@ -18,11 +22,40 @@ import {
 
 async function ContentPacksContent() {
   await connection();
-
   await requireTeacher();
 
-  const packs =
-    await getContentPacksCatalog();
+  const [packOptions, capsules] =
+    await Promise.all([
+      getContentPackOptions(true),
+      getContentLibraryCatalog(),
+    ]);
+
+  const definitions = new Map(
+    packOptions.map((pack) => [
+      pack.id,
+      pack,
+    ] as const),
+  );
+
+  const packs = buildContentPackCatalog(
+    packOptions,
+    capsules,
+  ).map((pack) => {
+    const definition =
+      definitions.get(pack.id);
+
+    if (!definition) {
+      throw new Error(
+        "Inconsistent Content Pack state.",
+      );
+    }
+
+    return {
+      ...pack,
+      status: definition.status,
+      revision: definition.revision,
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -33,8 +66,8 @@ async function ContentPacksContent() {
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Organize reusable Learning Capsules
-            into curated collections.
+            Discover and organize collections
+            of reusable Learning Capsules.
           </p>
         </div>
 
@@ -46,7 +79,10 @@ async function ContentPacksContent() {
         </Link>
       </header>
 
-      <ContentPackCatalog packs={packs} />
+      <ContentPackCatalog
+        packs={packs}
+        capsules={capsules}
+      />
     </div>
   );
 }

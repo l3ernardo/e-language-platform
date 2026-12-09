@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -13,7 +12,6 @@ import {
 import {
   createEmptyCatalogFilters,
   type CapsuleCatalogFilters,
-  type CatalogSort,
 } from "@/lib/content/content-catalog";
 
 import {
@@ -21,29 +19,59 @@ import {
   type ContentPackCatalogFilters,
 } from "@/lib/content/content-pack-catalog";
 
+import {
+  DEFAULT_CATALOG_VIEW,
+  type CatalogViewMode,
+} from "@/lib/content/catalog-presentation";
+
+import type {
+  EnhancedCatalogSort,
+  EnhancedPackSort,
+} from "@/lib/content/catalog-sorting";
+
+import {
+  createEmptyPackPedagogicalFilters,
+  type PackPedagogicalFilters,
+} from "@/lib/content/content-pack-pedagogy";
+
 export type CapsuleViewState = {
   filters: CapsuleCatalogFilters;
-  sort: CatalogSort;
+  sort: EnhancedCatalogSort;
   page: number;
   showMoreFilters: boolean;
+  view: CatalogViewMode;
 };
+
+export type PackPresentationFilters =
+  Omit<ContentPackCatalogFilters, "sort"> &
+  PackPedagogicalFilters & {
+    sort: EnhancedPackSort;
+  };
 
 export type PackViewState = {
-  filters: ContentPackCatalogFilters;
+  filters: PackPresentationFilters;
   page: number;
+  view: CatalogViewMode;
 };
 
-type CatalogViewKey = "discover" | "capsules";
+type CatalogViewKey =
+  "discover" | "capsules";
 
 type CatalogStateContextValue = {
   discover: CapsuleViewState;
-  setDiscover: Dispatch<SetStateAction<CapsuleViewState>>;
+  setDiscover: Dispatch<
+    SetStateAction<CapsuleViewState>
+  >;
 
   capsules: CapsuleViewState;
-  setCapsules: Dispatch<SetStateAction<CapsuleViewState>>;
+  setCapsules: Dispatch<
+    SetStateAction<CapsuleViewState>
+  >;
 
   packs: PackViewState;
-  setPacks: Dispatch<SetStateAction<PackViewState>>;
+  setPacks: Dispatch<
+    SetStateAction<PackViewState>
+  >;
 };
 
 export function createCapsuleViewState(
@@ -54,21 +82,31 @@ export function createCapsuleViewState(
       ...createEmptyCatalogFilters(),
       contentPackId: initialContentPackId,
     },
+
     sort: "DEFAULT",
     page: 1,
     showMoreFilters: false,
+    view: DEFAULT_CATALOG_VIEW,
   };
 }
 
-export function createPackViewState(): PackViewState {
+export function createPackViewState():
+  PackViewState {
   return {
-    filters: createEmptyContentPackFilters(),
+    filters: {
+      ...createEmptyContentPackFilters(),
+      ...createEmptyPackPedagogicalFilters(),
+    },
+
     page: 1,
+    view: DEFAULT_CATALOG_VIEW,
   };
 }
 
 const CatalogStateContext =
-  createContext<CatalogStateContextValue | null>(null);
+  createContext<CatalogStateContextValue | null>(
+    null,
+  );
 
 export function CatalogStateProvider({
   children,
@@ -107,7 +145,9 @@ export function CatalogStateProvider({
 }
 
 function useCatalogStateContext() {
-  const context = useContext(CatalogStateContext);
+  const context = useContext(
+    CatalogStateContext,
+  );
 
   if (!context) {
     throw new Error(
@@ -122,15 +162,17 @@ export function useCapsuleViewState(
   view: CatalogViewKey,
   initialContentPackId = "",
 ) {
-  const context = useCatalogStateContext();
+  const context =
+    useCatalogStateContext();
 
   const [scopedState, setScopedState] =
     useState<CapsuleViewState>(
-      () => createCapsuleViewState(initialContentPackId),
+      () =>
+        createCapsuleViewState(
+          initialContentPackId,
+        ),
     );
 
-  // Pack detail pages use isolated state.
-  // They must not modify the main capsule catalog.
   if (initialContentPackId) {
     return {
       state: scopedState,
@@ -152,7 +194,8 @@ export function useCapsuleViewState(
 }
 
 export function usePackViewState() {
-  const context = useCatalogStateContext();
+  const context =
+    useCatalogStateContext();
 
   return {
     state: context.packs,
