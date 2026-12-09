@@ -1,3 +1,4 @@
+
 import {
   describe,
   expect,
@@ -14,9 +15,16 @@ import {
   PEDAGOGICAL_SOURCE_LABELS,
   PEDAGOGICAL_RESOURCE_TYPES,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
+  CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+  LEGACY_PEDAGOGICAL_RESOURCE_TYPES,
+  getPedagogicalResourceTypeOptions,
   normalizeTaxonomyTerm,
   getTaxonomySkillOptions,
 } from "@/lib/content/content-taxonomy";
+
+import {
+  pedagogicalMetadataSchema,
+} from "@/lib/validations/content-metadata.schema";
 
 describe("content taxonomy", () => {
   it("provides a label for every content category", () => {
@@ -53,6 +61,7 @@ describe("content taxonomy", () => {
       "Listening",
       "Grammar",
       "Vocabulary",
+      "Pronunciation",
     ]);
   });
 
@@ -125,5 +134,146 @@ describe("content taxonomy", () => {
           "pronunciation",
       ),
     ).toEqual(["Pronunciation"]);
+  });
+
+  it("exposes the nine approved resource types", () => {
+    expect(
+      CURRENT_PEDAGOGICAL_RESOURCE_TYPES.map(
+        (type) =>
+          PEDAGOGICAL_RESOURCE_TYPE_LABELS[type],
+      ),
+    ).toEqual([
+      "Printable worksheet",
+      "Interactive task",
+      "Video lesson",
+      "Audio",
+      "Reading text",
+      "Grammar review",
+      "Vocabulary sheet",
+      "Speaking activity",
+      "Quiz / Assessment",
+    ]);
+  });
+
+  it("accepts the new resource classifications", () => {
+    const result =
+      pedagogicalMetadataSchema.parse({
+        pedagogicalResourceTypes: [
+          "SPEAKING_ACTIVITY",
+          "QUIZ_ASSESSMENT",
+        ],
+      });
+
+    expect(
+      result.pedagogicalResourceTypes,
+    ).toEqual([
+      "SPEAKING_ACTIVITY",
+      "QUIZ_ASSESSMENT",
+    ]);
+  });
+
+  it("preserves historical resource classifications", () => {
+    const result =
+      pedagogicalMetadataSchema.parse({
+        pedagogicalResourceTypes: [
+          ...LEGACY_PEDAGOGICAL_RESOURCE_TYPES,
+        ],
+      });
+
+    expect(
+      result.pedagogicalResourceTypes,
+    ).toEqual([
+      "PRESENTATION",
+      "REFERENCE_MATERIAL",
+      "GAME",
+    ]);
+  });
+
+  it("preserves existing audio and reading identifiers", () => {
+    const result =
+      pedagogicalMetadataSchema.parse({
+        pedagogicalResourceTypes: [
+          "AUDIO_FILE",
+          "READING_MATERIAL",
+        ],
+      });
+
+    expect(
+      result.pedagogicalResourceTypes,
+    ).toEqual([
+      "AUDIO_FILE",
+      "READING_MATERIAL",
+    ]);
+
+    expect(
+      PEDAGOGICAL_RESOURCE_TYPE_LABELS.AUDIO_FILE,
+    ).toBe("Audio");
+
+    expect(
+      PEDAGOGICAL_RESOURCE_TYPE_LABELS.READING_MATERIAL,
+    ).toBe("Reading text");
+  });
+
+  it("offers only current resource types for new materials", () => {
+    expect(
+      getPedagogicalResourceTypeOptions(),
+    ).toEqual([
+      ...CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+    ]);
+  });
+
+  it("preserves selected historical resource options", () => {
+    const options =
+      getPedagogicalResourceTypeOptions([
+        "GAME",
+        "AUDIO_FILE",
+      ]);
+
+    expect(options).toContain("GAME");
+
+    expect(options).toContain("AUDIO_FILE");
+
+    expect(options).not.toContain(
+      "PRESENTATION",
+    );
+
+    expect(options).not.toContain(
+      "REFERENCE_MATERIAL",
+    );
+  });
+
+  it("does not duplicate current resource options", () => {
+    const options =
+      getPedagogicalResourceTypeOptions([
+        "AUDIO_FILE",
+        "READING_MATERIAL",
+      ]);
+
+    expect(options).toEqual([
+      ...CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+    ]);
+  });
+
+  it("supports multiple current resource classifications", () => {
+    const result =
+      pedagogicalMetadataSchema.parse({
+        pedagogicalResourceTypes: [
+          ...CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+        ],
+      });
+
+    expect(
+      result.pedagogicalResourceTypes,
+    ).toHaveLength(9);
+  });
+
+  it("rejects unknown resource classifications", () => {
+    expect(
+      pedagogicalMetadataSchema.safeParse({
+        pedagogicalResourceTypes: [
+          "UNKNOWN_RESOURCE",
+        ],
+      }).success,
+    ).toBe(false);
   });
 });

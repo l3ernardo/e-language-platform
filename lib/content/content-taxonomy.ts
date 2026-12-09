@@ -23,12 +23,6 @@ export const CONTENT_CATEGORY_LABELS: Record<
   TEACHER_MADE_MATERIAL: "Teacher-made Material",
 };
 
-/**
- * Supported source values, including historical metadata.
- *
- * Existing identifiers are preserved to avoid rewriting
- * published capsule versions.
- */
 export const PEDAGOGICAL_SOURCES = [
   "NATIVE_RESOURCE",
   "TEACHER_MADE_RESOURCE",
@@ -42,9 +36,6 @@ export type PedagogicalSource =
 export const LEGACY_PEDAGOGICAL_SOURCE =
   "AUTHENTIC_MATERIAL" as const;
 
-/**
- * Current source options for authoring and discovery.
- */
 export const CURRENT_PEDAGOGICAL_SOURCES = [
   "NATIVE_RESOURCE",
   "TEACHER_MADE_RESOURCE",
@@ -64,10 +55,6 @@ export const PEDAGOGICAL_SOURCE_LABELS: Record<
   AUTHENTIC_MATERIAL: "Authentic Material (legacy)",
 };
 
-/**
- * Preserve the legacy source when editing a historical
- * record, without offering it for new classifications.
- */
 export function getPedagogicalSourceOptions(
   currentSource?: PedagogicalSource | null,
 ): PedagogicalSource[] {
@@ -88,6 +75,7 @@ export const CONTENT_SKILLS = [
   "Listening",
   "Grammar",
   "Vocabulary",
+  "Pronunciation",
 ] as const;
 
 export type ContentSkill =
@@ -105,17 +93,41 @@ export const CONTENT_LEVELS = [
 export type ContentLevel =
   (typeof CONTENT_LEVELS)[number];
 
-export const PEDAGOGICAL_RESOURCE_TYPES = [
+/**
+ * Current classifications offered for discovery
+ * and new material authoring.
+ *
+ * Existing identifiers are preserved when only
+ * the display label has changed.
+ */
+export const CURRENT_PEDAGOGICAL_RESOURCE_TYPES = [
   "PRINTABLE_WORKSHEET",
   "INTERACTIVE_TASK",
   "VIDEO_LESSON",
   "AUDIO_FILE",
+  "READING_MATERIAL",
   "GRAMMAR_REVIEW",
   "VOCABULARY_SHEET",
-  "READING_MATERIAL",
+  "SPEAKING_ACTIVITY",
+  "QUIZ_ASSESSMENT",
+] as const;
+
+export type CurrentPedagogicalResourceType =
+  (typeof CURRENT_PEDAGOGICAL_RESOURCE_TYPES)[number];
+
+/**
+ * Historical classifications remain valid
+ * for existing capsule versions.
+ */
+export const LEGACY_PEDAGOGICAL_RESOURCE_TYPES = [
   "PRESENTATION",
   "REFERENCE_MATERIAL",
   "GAME",
+] as const;
+
+export const PEDAGOGICAL_RESOURCE_TYPES = [
+  ...CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+  ...LEGACY_PEDAGOGICAL_RESOURCE_TYPES,
 ] as const;
 
 export type PedagogicalResourceType =
@@ -128,14 +140,40 @@ export const PEDAGOGICAL_RESOURCE_TYPE_LABELS: Record<
   PRINTABLE_WORKSHEET: "Printable worksheet",
   INTERACTIVE_TASK: "Interactive task",
   VIDEO_LESSON: "Video lesson",
-  AUDIO_FILE: "Audio file",
+  AUDIO_FILE: "Audio",
+  READING_MATERIAL: "Reading text",
   GRAMMAR_REVIEW: "Grammar review",
   VOCABULARY_SHEET: "Vocabulary sheet",
-  READING_MATERIAL: "Reading material",
-  PRESENTATION: "Presentation",
-  REFERENCE_MATERIAL: "Reference material",
-  GAME: "Game",
+  SPEAKING_ACTIVITY: "Speaking activity",
+  QUIZ_ASSESSMENT: "Quiz / Assessment",
+
+  PRESENTATION: "Presentation (legacy)",
+  REFERENCE_MATERIAL: "Reference material (legacy)",
+  GAME: "Game (legacy)",
 };
+
+/**
+ * Offers current resource classifications and
+ * preserves selected historical classifications
+ * when editing an existing material.
+ */
+export function getPedagogicalResourceTypeOptions(
+  selectedTypes: readonly PedagogicalResourceType[] = [],
+): PedagogicalResourceType[] {
+  const currentTypes: PedagogicalResourceType[] = [
+    ...CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+  ];
+
+  const selectedLegacyTypes =
+    LEGACY_PEDAGOGICAL_RESOURCE_TYPES.filter(
+      (type) => selectedTypes.includes(type),
+    );
+
+  return [
+    ...currentTypes,
+    ...selectedLegacyTypes,
+  ];
+}
 
 export const CONTENT_DURATION_OPTIONS = [
   5,

@@ -12,7 +12,7 @@ import {
   CONTENT_LEVELS,
   CONTENT_DURATION_OPTIONS,
   PEDAGOGICAL_SOURCE_LABELS,
-  PEDAGOGICAL_RESOURCE_TYPES,
+  getPedagogicalResourceTypeOptions,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
   getPedagogicalSourceOptions,
   getTaxonomySkillOptions,
@@ -470,7 +470,7 @@ export function MetadataEditor({
         </p>
 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {PEDAGOGICAL_RESOURCE_TYPES.map(
+          {getPedagogicalResourceTypeOptions(selectedResourceTypes).map(
             (type) => (
               <ClassificationOption
                 key={type}

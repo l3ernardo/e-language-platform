@@ -30,7 +30,7 @@ import {
   CONTENT_DURATION_OPTIONS,
   PEDAGOGICAL_SOURCES,
   PEDAGOGICAL_SOURCE_LABELS,
-  PEDAGOGICAL_RESOURCE_TYPES,
+  CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
   type ContentCategory,
   type PedagogicalSource,
@@ -519,7 +519,7 @@ export function ContentCatalog({
             }
             placeholder="All resource types"
             options={
-              PEDAGOGICAL_RESOURCE_TYPES.map(
+              CURRENT_PEDAGOGICAL_RESOURCE_TYPES.map(
                 (type) => ({
                   value: type,
                   label:
