@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -10,23 +11,25 @@ import {
   getContentPackOptions,
 } from "@/lib/content/content-query-service";
 
-import { ContentCatalog } from "./content-catalog";
+import {
+  ContentDiscover,
+} from "./components/content-discover";
 
-async function ContentLibraryContent() {
+async function DiscoverContent() {
   await connection();
+
   await requireTeacher();
 
-  const [capsules, packs] = await Promise.all([
-    getContentLibraryCatalog(),
-    getContentPackOptions(true),
-  ]);
+  const [capsules, contentPacks] =
+    await Promise.all([
+      getContentLibraryCatalog(),
+      getContentPackOptions(true),
+    ]);
 
   return (
-    <ContentCatalog
+    <ContentDiscover
       capsules={capsules}
-      contentPacks={packs}
-      isDevelopmentPreview={false}
-      includeContentPacks={true}
+      contentPacks={contentPacks}
     />
   );
 }
@@ -43,7 +46,7 @@ export default function ContentLibraryPage() {
         </p>
       }
     >
-      <ContentLibraryContent />
+      <DiscoverContent />
     </Suspense>
   );
 }

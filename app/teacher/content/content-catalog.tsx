@@ -1,10 +1,7 @@
+
 "use client";
 
-import {
-  useMemo,
-  useState,
-} from "react";
-
+import { useMemo, useState } from "react";
 import Link from "next/link";
 
 import {
@@ -40,17 +37,22 @@ import {
   type PedagogicalResourceType,
 } from "@/lib/content/content-taxonomy";
 
-import {
-  CapsuleCard,
-} from "./components/capsule-card";
-
-import {
-  ContentSummary,
-} from "./components/content-summary";
+import { CapsuleCard } from "./components/capsule-card";
+import { ContentSummary } from "./components/content-summary";
 
 type FilterOption = {
   value: string;
   label: string;
+};
+
+type ContentCatalogProps = {
+  capsules: readonly CapsuleCatalogItem[];
+  contentPacks: readonly LibraryPackItem[];
+  isDevelopmentPreview?: boolean;
+  initialContentPackId?: string;
+  showCreateButton?: boolean;
+  includeContentPacks?: boolean;
+  presentation?: "discover" | "catalog";
 };
 
 const fieldClass =
@@ -183,14 +185,11 @@ export function ContentCatalog({
   initialContentPackId = "",
   showCreateButton = true,
   includeContentPacks = false,
-}: {
-  capsules: readonly CapsuleCatalogItem[];
-  contentPacks: readonly LibraryPackItem[];
-  isDevelopmentPreview?: boolean;
-  initialContentPackId?: string;
-  showCreateButton?: boolean;
-  includeContentPacks?: boolean;
-}) {
+  presentation = "catalog",
+}: ContentCatalogProps) {
+  const isDiscover =
+    presentation === "discover";
+
   const [filters, setFilters] =
     useState<CapsuleCatalogFilters>(() => ({
       ...createEmptyCatalogFilters(),
@@ -299,11 +298,21 @@ export function ContentCatalog({
         value !== undefined &&
         value !== null &&
         !(
+          key === "search" &&
+          typeof value === "string" &&
+          value.trim() === ""
+        ) &&
+        !(
           key === "contentPackId" &&
           value === initialContentPackId
         ),
-    ) ||
-    sort !== "DEFAULT";
+    );
+
+  const canClearFilters =
+    hasFilters || sort !== "DEFAULT";
+
+  const shouldShowResults =
+    !isDiscover || hasFilters;
 
   const categoryOptions =
     CONTENT_CATEGORIES
@@ -332,40 +341,42 @@ export function ContentCatalog({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            {includeContentPacks
-              ? "Content Library"
-              : "Learning Materials"}
-          </h2>
+      {!isDiscover && (
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {includeContentPacks
+                ? "Content Library"
+                : "Learning Capsules"}
+            </h2>
 
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Discover, organize and reuse
-            your teaching content.
-          </p>
-        </div>
-
-        {showCreateButton && (
-          <div className="flex flex-wrap gap-2">
-            {includeContentPacks && (
-              <Link
-                href="/teacher/content/packs/new"
-                className={buttonClass}
-              >
-                + New Content Pack
-              </Link>
-            )}
-
-            <Link
-              href={newCapsuleHref}
-              className={primaryButtonClass}
-            >
-              + New material
-            </Link>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Discover, organize and reuse
+              your teaching content.
+            </p>
           </div>
-        )}
-      </header>
+
+          {showCreateButton && (
+            <div className="flex flex-wrap gap-2">
+              {includeContentPacks && (
+                <Link
+                  href="/teacher/content/packs/new"
+                  className={buttonClass}
+                >
+                  + New Content Pack
+                </Link>
+              )}
+
+              <Link
+                href={newCapsuleHref}
+                className={primaryButtonClass}
+              >
+                + New material
+              </Link>
+            </div>
+          )}
+        </header>
+      )}
 
       {isDevelopmentPreview && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
@@ -373,23 +384,25 @@ export function ContentCatalog({
         </p>
       )}
 
-      <section className="space-y-3">
-        <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
-          Learning material summary
-        </h3>
+      {!isDiscover && (
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            Learning material summary
+          </h3>
 
-        <ContentSummary summary={summary} />
+          <ContentSummary summary={summary} />
 
-        {includeContentPacks && (
-          <p className="text-sm text-neutral-500">
-            {contentPacks.length} Content{" "}
-            {contentPacks.length === 1
-              ? "Pack"
-              : "Packs"}{" "}
-            also available.
-          </p>
-        )}
-      </section>
+          {includeContentPacks && (
+            <p className="text-sm text-neutral-500">
+              {contentPacks.length} Content{" "}
+              {contentPacks.length === 1
+                ? "Pack"
+                : "Packs"}{" "}
+              also available.
+            </p>
+          )}
+        </section>
+      )}
 
       <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -399,7 +412,7 @@ export function ContentCatalog({
 
           <button
             type="button"
-            disabled={!hasFilters}
+            disabled={!canClearFilters}
             onClick={clearFilters}
             className={buttonClass}
           >
@@ -447,18 +460,20 @@ export function ContentCatalog({
             }
           />
 
-          <CatalogSelect
-            label="Category"
-            value={filters.category ?? ""}
-            placeholder="All categories"
-            options={categoryOptions}
-            onChange={(value) =>
-              updateFilter(
-                "category",
-                value as ContentCategory | "",
-              )
-            }
-          />
+          {includeContentPacks && (
+            <CatalogSelect
+              label="Category"
+              value={filters.category ?? ""}
+              placeholder="All categories"
+              options={categoryOptions}
+              onChange={(value) =>
+                updateFilter(
+                  "category",
+                  value as ContentCategory | "",
+                )
+              }
+            />
+          )}
 
           <CatalogSelect
             label="Source"
@@ -598,7 +613,7 @@ export function ContentCatalog({
             }
           />
 
-          {!initialContentPackId && (
+          {!initialContentPackId && !isDiscover && (
             <CatalogSelect
               label="Content Pack"
               value={filters.contentPackId}
@@ -629,134 +644,152 @@ export function ContentCatalog({
         )}
       </section>
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1">
-            <h3 className="font-semibold">
-              Library results
-            </h3>
+      {shouldShowResults && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="font-semibold">
+                {isDiscover
+                  ? "Search results"
+                  : "Capsule catalog"}
+              </h3>
 
-            <p
-              role="status"
-              aria-live="polite"
-              className="text-sm text-neutral-600 dark:text-neutral-400"
-            >
-              {visibleItems.length}{" "}
-              {visibleItems.length === 1
-                ? "result"
-                : "results"}
-            </p>
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-neutral-600 dark:text-neutral-400"
+              >
+                {visibleItems.length}{" "}
+                {visibleItems.length === 1
+                  ? "result"
+                  : "results"}
+              </p>
+            </div>
+
+            <label className="block space-y-1">
+              <span className="text-xs font-medium">
+                Sort by
+              </span>
+
+              <select
+                value={sort}
+                onChange={(event) => {
+                  setSort(
+                    event.target.value as CatalogSort,
+                  );
+
+                  setPage(1);
+                }}
+                className={fieldClass}
+              >
+                <option value="DEFAULT">
+                  Default order
+                </option>
+
+                <option value="TITLE_ASC">
+                  Title A–Z
+                </option>
+
+                <option value="TITLE_DESC">
+                  Title Z–A
+                </option>
+              </select>
+            </label>
           </div>
 
-          <label className="block space-y-1">
-            <span className="text-xs font-medium">
-              Sort by
-            </span>
+          {paginatedItems.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {paginatedItems.map((entry) =>
+                entry.kind === "capsule" ? (
+                  <CatalogCapsuleCard
+                    key={`capsule:${entry.item.id}`}
+                    capsule={entry.item}
+                  />
+                ) : (
+                  <CatalogPackCard
+                    key={`pack:${entry.item.id}`}
+                    pack={entry.item}
+                    capsules={capsules}
+                  />
+                ),
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <h4 className="font-semibold">
+                {libraryIsEmpty
+                  ? "Your library is empty"
+                  : "No matching content"}
+              </h4>
 
-            <select
-              value={sort}
-              onChange={(event) => {
-                setSort(
-                  event.target.value as CatalogSort,
-                );
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                {libraryIsEmpty
+                  ? "Create your first learning material."
+                  : "Try a different search or clear your filters."}
+              </p>
 
-                setPage(1);
-              }}
-              className={fieldClass}
+              {canClearFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={buttonClass}
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {pageCount > 1 && (
+            <nav
+              aria-label="Catalog pagination"
+              className="flex items-center justify-center gap-4"
             >
-              <option value="DEFAULT">
-                Default order
-              </option>
-
-              <option value="TITLE_ASC">
-                Title A–Z
-              </option>
-
-              <option value="TITLE_DESC">
-                Title Z–A
-              </option>
-            </select>
-          </label>
-        </div>
-
-        {paginatedItems.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {paginatedItems.map((entry) =>
-              entry.kind === "capsule" ? (
-                <CatalogCapsuleCard
-                  key={`capsule:${entry.item.id}`}
-                  capsule={entry.item}
-                />
-              ) : (
-                <CatalogPackCard
-                  key={`pack:${entry.item.id}`}
-                  pack={entry.item}
-                  capsules={capsules}
-                />
-              ),
-            )}
-          </div>
-        ) : (
-          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <h4 className="font-semibold">
-              {libraryIsEmpty
-                ? "Your library is empty"
-                : "No matching content"}
-            </h4>
-
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {libraryIsEmpty
-                ? "Create your first learning material."
-                : "Try a different search or clear your filters."}
-            </p>
-
-            {hasFilters && (
               <button
                 type="button"
-                onClick={clearFilters}
+                disabled={currentPage === 1}
+                onClick={() =>
+                  setPage(currentPage - 1)
+                }
                 className={buttonClass}
               >
-                Reset filters
+                Previous
               </button>
-            )}
-          </div>
-        )}
 
-        {pageCount > 1 && (
-          <nav
-            aria-label="Catalog pagination"
-            className="flex items-center justify-center gap-4"
-          >
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() =>
-                setPage(currentPage - 1)
-              }
-              className={buttonClass}
-            >
-              Previous
-            </button>
+              <span className="text-sm">
+                Page {currentPage} of {pageCount}
+              </span>
 
-            <span className="text-sm">
-              Page {currentPage} of {pageCount}
-            </span>
+              <button
+                type="button"
+                disabled={
+                  currentPage === pageCount
+                }
+                onClick={() =>
+                  setPage(currentPage + 1)
+                }
+                className={buttonClass}
+              >
+                Next
+              </button>
+            </nav>
+          )}
+        </section>
+      )}
 
-            <button
-              type="button"
-              disabled={
-                currentPage === pageCount
-              }
-              onClick={() =>
-                setPage(currentPage + 1)
-              }
-              className={buttonClass}
-            >
-              Next
-            </button>
-          </nav>
-        )}
-      </section>
+      {isDiscover && !shouldShowResults && (
+        <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <p className="text-sm font-medium">
+            Find the right learning content
+          </p>
+
+          <p className="mt-2 text-sm text-neutral-500">
+            Enter a search term or select a filter
+            to discover matching learning capsules
+            and content packs.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
