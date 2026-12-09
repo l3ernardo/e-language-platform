@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 import {
@@ -200,6 +201,11 @@ export const pedagogicalMetadataSchema = z
     pedagogicalResourceTypes:
       pedagogicalResourceTypeListSchema
         .optional(),
+
+    isAuthenticMaterial: z
+      .boolean()
+      .nullable()
+      .optional(),
   })
   .strict();
 

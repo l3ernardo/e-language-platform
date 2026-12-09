@@ -1,3 +1,4 @@
+
 import type {
   ContentCategory,
   PedagogicalSource,
@@ -48,6 +49,8 @@ export type PedagogicalMetadata = {
   pedagogicalSource?: PedagogicalSource | null;
 
   pedagogicalResourceTypes?: PedagogicalResourceType[];
+
+  isAuthenticMaterial?: boolean | null;
 };
 
 export function createEmptyPedagogicalMetadata():
@@ -63,6 +66,34 @@ export function createEmptyPedagogicalMetadata():
     learningCycleStages: [],
     keywords: [],
   };
+}
+
+/**
+ * Resolves authenticity without changing stored
+ * metadata or inferring content provenance.
+ *
+ * Explicit classifications take precedence over
+ * historical source values.
+ */
+export function resolveAuthenticMaterial(
+  metadata: Pick<
+    PedagogicalMetadata,
+    "isAuthenticMaterial" | "pedagogicalSource"
+  >,
+): boolean | null {
+  if (
+    typeof metadata.isAuthenticMaterial === "boolean"
+  ) {
+    return metadata.isAuthenticMaterial;
+  }
+
+  if (
+    metadata.pedagogicalSource === "AUTHENTIC_MATERIAL"
+  ) {
+    return true;
+  }
+
+  return null;
 }
 
 export function canonicalizeLanguageCode(

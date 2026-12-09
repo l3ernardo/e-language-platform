@@ -1,19 +1,20 @@
+
 "use client";
 
 import {
   getMetadataTermKey,
   normalizeMetadataTerms,
+  resolveAuthenticMaterial,
   type PedagogicalMetadata,
 } from "@/lib/content/content-metadata";
 
 import {
-  CONTENT_CATEGORY_LABELS,
   CONTENT_LEVELS,
   CONTENT_DURATION_OPTIONS,
-  getPedagogicalSourceOptions,
   PEDAGOGICAL_SOURCE_LABELS,
   PEDAGOGICAL_RESOURCE_TYPES,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
+  getPedagogicalSourceOptions,
   getTaxonomySkillOptions,
   type PedagogicalSource,
   type PedagogicalResourceType,
@@ -200,18 +201,38 @@ export function MetadataEditor({
     });
   }
 
-  const categoryOptions = [
-    {
-      value: "LEARNING_CAPSULE",
-      label:
-        CONTENT_CATEGORY_LABELS.LEARNING_CAPSULE,
-    },
-    {
-      value: "TEACHER_MADE_MATERIAL",
-      label:
-        CONTENT_CATEGORY_LABELS.TEACHER_MADE_MATERIAL,
-    },
-  ];
+  const authenticity =
+    resolveAuthenticMaterial(metadata);
+
+  function updateSource(
+    value: string,
+  ) {
+    if (readOnly) return;
+
+    const source =
+      value === ""
+        ? null
+        : (value as PedagogicalSource);
+
+    const nextMetadata: PedagogicalMetadata = {
+      ...metadata,
+      pedagogicalSource: source,
+    };
+
+    // Preserve historical authenticity when the
+    // teacher explicitly reclassifies the source.
+    if (
+      metadata.pedagogicalSource ===
+        "AUTHENTIC_MATERIAL" &&
+      source !== "AUTHENTIC_MATERIAL" &&
+      typeof metadata.isAuthenticMaterial !==
+        "boolean"
+    ) {
+      nextMetadata.isAuthenticMaterial = true;
+    }
+
+    onChange(nextMetadata);
+  }
 
   const skills =
     getTaxonomySkillOptions(metadata.skills);
@@ -295,47 +316,79 @@ export function MetadataEditor({
       </header>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <MetadataSelect
-          label="Category"
-          value={metadata.category ?? ""}
-          options={categoryOptions}
-          placeholder="Select category"
-          readOnly={readOnly}
-          onChange={(value) =>
-            update(
-              "category",
-              value === ""
-                ? null
-                : (value as NonNullable<
-                    PedagogicalMetadata["category"]
-                  >),
-            )
-          }
-        />
+        <div className="space-y-2">
+          <p className="text-sm font-medium">
+            Category
+          </p>
+
+          <p className={`${fieldClass} bg-neutral-50 dark:bg-neutral-900`}>
+            Learning Capsule
+          </p>
+        </div>
 
         <MetadataSelect
           label="Source"
           value={
             metadata.pedagogicalSource ?? ""
           }
-          options={getPedagogicalSourceOptions(metadata.pedagogicalSource).map(
-            (source) => ({
-              value: source,
-              label:
-                PEDAGOGICAL_SOURCE_LABELS[source],
-            }),
-          )}
+          options={getPedagogicalSourceOptions(
+            metadata.pedagogicalSource,
+          ).map((source) => ({
+            value: source,
+            label:
+              PEDAGOGICAL_SOURCE_LABELS[source],
+          }))}
           placeholder="Select source"
           readOnly={readOnly}
-          onChange={(value) =>
-            update(
-              "pedagogicalSource",
-              value === ""
-                ? null
-                : (value as PedagogicalSource),
-            )
-          }
+          onChange={updateSource}
         />
+
+        <div className="space-y-2">
+          <MetadataSelect
+            label="Authentic material"
+            value={
+              authenticity === null
+                ? ""
+                : String(authenticity)
+            }
+            options={[
+              {
+                value: "true",
+                label: "Yes",
+              },
+              {
+                value: "false",
+                label: "No",
+              },
+            ]}
+            placeholder="Not classified"
+            readOnly={readOnly}
+            onChange={(value) =>
+              update(
+                "isAuthenticMaterial",
+                value === ""
+                  ? null
+                  : value === "true",
+              )
+            }
+          />
+
+          <p className="text-xs leading-5 text-neutral-500">
+            Material originally produced for
+            real-world communication rather than
+            language instruction. Independent of
+            content source.
+          </p>
+
+          {metadata.pedagogicalSource ===
+            "AUTHENTIC_MATERIAL" && (
+            <p className="text-xs leading-5 text-amber-700 dark:text-amber-300">
+              Historical source classification.
+              Select a current source to
+              classify provenance separately.
+            </p>
+          )}
+        </div>
 
         <label className="block space-y-2">
           <span className="text-sm font-medium">
@@ -483,7 +536,6 @@ export function MetadataEditor({
                   }
                 />
               </label>
-
               <MetadataSelect
                 label="Level"
                 value={reference.level}
@@ -510,7 +562,6 @@ export function MetadataEditor({
                   )
                 }
               />
-
               {!readOnly && (
                 <button
                   type="button"
