@@ -166,6 +166,16 @@ export function matchesFileSignature(
         bytes,
         [0x50, 0x4b, 0x03, 0x04],
       );
+
+    case "TEXT": {
+      if (bytes.includes(0)) return false;
+      try {
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: true });
+        return true;
+      } catch {
+        return false;
+      }
+    }
   }
 }
 
