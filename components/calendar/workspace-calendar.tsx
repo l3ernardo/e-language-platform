@@ -138,8 +138,9 @@ export function WorkspaceCalendar({
           timeGridPlugin,
           listPlugin,
         ]}
-        slotMaxTime="24:00:00"
-        slotMinTime="00:00:00"
+        scrollTime="08:00:00"
+        slotMinTime="07:00:00"
+        slotMaxTime="22:00:00"
         timeZone={timeZone}
       />
     </div>
