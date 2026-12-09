@@ -18,6 +18,10 @@ import {
   CatalogStateProvider,
 } from "./components/catalog-state-provider";
 
+import {
+  CatalogReturnNavigation,
+} from "./components/catalog-return-navigation";
+
 async function AuthorizedContentLayout({
   children,
 }: {
@@ -31,6 +35,8 @@ async function AuthorizedContentLayout({
     <CatalogStateProvider>
       <div className="space-y-6">
         <ContentNavigation />
+
+        <CatalogReturnNavigation />
 
         {children}
       </div>

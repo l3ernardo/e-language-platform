@@ -1,6 +1,5 @@
 
 import { Suspense } from "react";
-import Link from "next/link";
 
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -35,7 +34,8 @@ async function ContentPackDetails({
 
   const { packId } = await params;
 
-  const pack = await getContentPackDetails(packId);
+  const pack =
+    await getContentPackDetails(packId);
 
   if (!pack) {
     notFound();
@@ -43,13 +43,6 @@ async function ContentPackDetails({
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/teacher/content/packs"
-        className="text-sm text-neutral-600 hover:underline dark:text-neutral-400"
-      >
-        ← All Content Packs
-      </Link>
-
       <header className="space-y-2">
         <h2 className="break-words text-2xl font-semibold">
           {pack.title}
@@ -68,6 +61,7 @@ async function ContentPackDetails({
       />
 
       <ContentCatalog
+        key={pack.id}
         capsules={pack.capsules}
         contentPacks={[
           {
@@ -76,7 +70,9 @@ async function ContentPackDetails({
           },
         ]}
         initialContentPackId={pack.id}
-        showCreateButton={pack.status !== "ARCHIVED"}
+        showCreateButton={
+          pack.status !== "ARCHIVED"
+        }
       />
     </div>
   );
@@ -92,7 +88,10 @@ export default function ContentPackDetailsPage({
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p
+          role="status"
+          className="text-sm"
+        >
           Loading Content Pack...
         </p>
       }
