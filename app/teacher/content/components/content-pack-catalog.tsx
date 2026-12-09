@@ -1,10 +1,7 @@
 
 "use client";
 
-import {
-  useMemo,
-  useState,
-} from "react";
+import { useMemo, useState } from "react";
 
 import {
   createEmptyContentPackFilters,
@@ -15,6 +12,12 @@ import {
 } from "@/lib/content/content-pack-catalog";
 
 import {
+  getPackFilterChips,
+  removePackFilter,
+  type PackFilterKey,
+} from "@/lib/content/content-filter-chips";
+
+import {
   CONTENT_STATUS_LABELS,
 } from "@/lib/content/content-catalog";
 
@@ -23,9 +26,8 @@ import {
   type ContentStatus,
 } from "@/lib/content/content-types";
 
-import {
-  ContentPackCard,
-} from "./content-pack-card";
+import { ActiveFilterChips } from "./active-filter-chips";
+import { ContentPackCard } from "./content-pack-card";
 
 const fieldClass =
   "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
@@ -74,29 +76,26 @@ export function ContentPackCatalog({
   const pageSize = 12;
 
   const visiblePacks = useMemo(
-    () =>
-      searchContentPackCatalog(
-        packs,
-        filters,
-      ),
+    () => searchContentPackCatalog(packs, filters),
     [packs, filters],
+  );
+
+  const activeFilterChips = useMemo(
+    () => getPackFilterChips(filters),
+    [filters],
   );
 
   const pageCount = Math.max(
     1,
-    Math.ceil(
-      visiblePacks.length / pageSize,
-    ),
+    Math.ceil(visiblePacks.length / pageSize),
   );
 
-  const currentPage =
-    Math.min(page, pageCount);
+  const currentPage = Math.min(page, pageCount);
 
-  const paginatedPacks =
-    visiblePacks.slice(
-      (currentPage - 1) * pageSize,
-      currentPage * pageSize,
-    );
+  const paginatedPacks = visiblePacks.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
 
   function updateFilter<
     Key extends keyof ContentPackCatalogFilters,
@@ -112,17 +111,20 @@ export function ContentPackCatalog({
     setPage(1);
   }
 
-  function clearFilters() {
-    setFilters(
-      createEmptyContentPackFilters(),
+  function handleRemoveFilter(key: PackFilterKey) {
+    setFilters((current) =>
+      removePackFilter(current, key),
     );
 
     setPage(1);
   }
 
-  const hasFilters =
-    filters.search.trim() !== "" ||
-    filters.status !== "";
+  function clearFilters() {
+    setFilters(createEmptyContentPackFilters());
+    setPage(1);
+  }
+
+  const hasFilters = activeFilterChips.length > 0;
 
   const canClear =
     hasFilters ||
@@ -172,10 +174,7 @@ export function ContentPackCatalog({
               value={filters.search}
               placeholder="Search pack titles and descriptions..."
               onChange={(event) =>
-                updateFilter(
-                  "search",
-                  event.target.value,
-                )
+                updateFilter("search", event.target.value)
               }
               className={`${fieldClass} pl-10`}
             />
@@ -193,9 +192,7 @@ export function ContentPackCatalog({
               onChange={(event) =>
                 updateFilter(
                   "status",
-                  event.target.value as
-                    | ContentStatus
-                    | "",
+                  event.target.value as ContentStatus | "",
                 )
               }
               className={fieldClass}
@@ -204,16 +201,14 @@ export function ContentPackCatalog({
                 All statuses
               </option>
 
-              {CONTENT_STATUSES.map(
-                (status) => (
-                  <option
-                    key={status}
-                    value={status}
-                  >
-                    {CONTENT_STATUS_LABELS[status]}
-                  </option>
-                ),
-              )}
+              {CONTENT_STATUSES.map((status) => (
+                <option
+                  key={status}
+                  value={status}
+                >
+                  {CONTENT_STATUS_LABELS[status]}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -227,8 +222,7 @@ export function ContentPackCatalog({
               onChange={(event) =>
                 updateFilter(
                   "sort",
-                  event.target.value as
-                    ContentPackCatalogSort,
+                  event.target.value as ContentPackCatalogSort,
                 )
               }
               className={fieldClass}
@@ -244,6 +238,12 @@ export function ContentPackCatalog({
             </select>
           </label>
         </div>
+
+        <ActiveFilterChips
+          chips={activeFilterChips}
+          onRemove={handleRemoveFilter}
+          onClear={clearFilters}
+        />
       </section>
 
       <section className="space-y-4">
@@ -313,9 +313,7 @@ export function ContentPackCatalog({
             <button
               type="button"
               disabled={currentPage === 1}
-              onClick={() =>
-                setPage(currentPage - 1)
-              }
+              onClick={() => setPage(currentPage - 1)}
               className={buttonClass}
             >
               Previous
@@ -327,12 +325,8 @@ export function ContentPackCatalog({
 
             <button
               type="button"
-              disabled={
-                currentPage === pageCount
-              }
-              onClick={() =>
-                setPage(currentPage + 1)
-              }
+              disabled={currentPage === pageCount}
+              onClick={() => setPage(currentPage + 1)}
               className={buttonClass}
             >
               Next

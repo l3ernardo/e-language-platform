@@ -20,6 +20,11 @@ import {
 } from "@/lib/content/content-catalog";
 
 import {
+  getCapsuleFilterChips,
+  removeCapsuleFilter,
+} from "@/lib/content/content-filter-chips";
+
+import {
   CONTENT_STATUSES,
   type ContentStatus,
 } from "@/lib/content/content-types";
@@ -37,6 +42,7 @@ import {
   type PedagogicalResourceType,
 } from "@/lib/content/content-taxonomy";
 
+import { ActiveFilterChips } from "./components/active-filter-chips";
 import { CapsuleCard } from "./components/capsule-card";
 import { ContentSummary } from "./components/content-summary";
 
@@ -93,9 +99,7 @@ function CatalogSelect({
         }
         className={fieldClass}
       >
-        <option value="">
-          {placeholder}
-        </option>
+        <option value="">{placeholder}</option>
 
         {options.map((option) => (
           <option
@@ -187,8 +191,7 @@ export function ContentCatalog({
   includeContentPacks = false,
   presentation = "catalog",
 }: ContentCatalogProps) {
-  const isDiscover =
-    presentation === "discover";
+  const isDiscover = presentation === "discover";
 
   const [filters, setFilters] =
     useState<CapsuleCatalogFilters>(() => ({
@@ -212,8 +215,7 @@ export function ContentCatalog({
   );
 
   const skills = useMemo(
-    () =>
-      getCatalogTaxonomySkillOptions(capsules),
+    () => getCatalogTaxonomySkillOptions(capsules),
     [capsules],
   );
 
@@ -228,10 +230,7 @@ export function ContentCatalog({
   );
 
   const learningOutcomes = useMemo(
-    () =>
-      getCatalogLearningOutcomeOptions(
-        capsules,
-      ),
+    () => getCatalogLearningOutcomeOptions(capsules),
     [capsules],
   );
 
@@ -239,9 +238,7 @@ export function ContentCatalog({
     () =>
       buildLibraryCatalog(
         capsules,
-        includeContentPacks
-          ? contentPacks
-          : [],
+        includeContentPacks ? contentPacks : [],
         filters,
         sort,
       ),
@@ -254,21 +251,27 @@ export function ContentCatalog({
     ],
   );
 
-  const pageCount = Math.max(
-    1,
-    Math.ceil(
-      visibleItems.length / pageSize,
-    ),
+  const activeFilterChips = useMemo(
+    () =>
+      getCapsuleFilterChips(
+        filters,
+        contentPacks,
+        initialContentPackId,
+      ),
+    [filters, contentPacks, initialContentPackId],
   );
 
-  const currentPage =
-    Math.min(page, pageCount);
+  const pageCount = Math.max(
+    1,
+    Math.ceil(visibleItems.length / pageSize),
+  );
 
-  const paginatedItems =
-    visibleItems.slice(
-      (currentPage - 1) * pageSize,
-      currentPage * pageSize,
-    );
+  const currentPage = Math.min(page, pageCount);
+
+  const paginatedItems = visibleItems.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
 
   function updateFilter<
     Key extends keyof CapsuleCatalogFilters,
@@ -284,6 +287,20 @@ export function ContentCatalog({
     setPage(1);
   }
 
+  function handleRemoveFilter(
+    key: keyof CapsuleCatalogFilters,
+  ) {
+    setFilters((current) =>
+      removeCapsuleFilter(
+        current,
+        key,
+        initialContentPackId,
+      ),
+    );
+
+    setPage(1);
+  }
+
   function clearFilters() {
     setFilters({
       ...createEmptyCatalogFilters(),
@@ -294,73 +311,46 @@ export function ContentCatalog({
     setPage(1);
   }
 
-  const hasFilters =
-    Object.entries(filters).some(
-      ([key, value]) =>
-        value !== "" &&
-        value !== undefined &&
-        value !== null &&
-        !(
-          key === "search" &&
-          typeof value === "string" &&
-          value.trim() === ""
-        ) &&
-        !(
-          key === "contentPackId" &&
-          value === initialContentPackId
-        ),
-    );
+  const hasFilters = activeFilterChips.length > 0;
 
   const canClearFilters =
-    hasFilters || sort !== "DEFAULT";
+    hasFilters ||
+    filters.search !== "" ||
+    sort !== "DEFAULT";
 
-  const shouldShowResults =
-    !isDiscover || hasFilters;
+  const shouldShowResults = !isDiscover || hasFilters;
 
   const activeMoreFilterCount = [
     Boolean(filters.status),
-
     filters.maxDurationMinutes !== undefined,
-
     Boolean(filters.learningOutcome),
-
     Boolean(filters.pedagogicalSource),
-
     filters.isAuthenticMaterial !== undefined,
-
     Boolean(filters.languageCode),
-
     Boolean(
       filters.contentPackId &&
-        filters.contentPackId !==
-          initialContentPackId,
+        filters.contentPackId !== initialContentPackId,
     ),
   ].filter(Boolean).length;
 
-  const categoryOptions =
-    CONTENT_CATEGORIES
-      .filter(
-        (category) =>
-          includeContentPacks ||
-          category !== "CONTENT_PACK",
-      )
-      .map((category) => ({
-        value: category,
-        label:
-          CONTENT_CATEGORY_LABELS[category],
-      }));
+  const categoryOptions = CONTENT_CATEGORIES
+    .filter(
+      (category) =>
+        includeContentPacks ||
+        category !== "CONTENT_PACK",
+    )
+    .map((category) => ({
+      value: category,
+      label: CONTENT_CATEGORY_LABELS[category],
+    }));
 
-  const newCapsuleHref =
-    initialContentPackId
-      ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
-      : "/teacher/content/capsules/new";
+  const newCapsuleHref = initialContentPackId
+    ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
+    : "/teacher/content/capsules/new";
 
   const libraryIsEmpty =
     capsules.length === 0 &&
-    (
-      !includeContentPacks ||
-      contentPacks.length === 0
-    );
+    (!includeContentPacks || contentPacks.length === 0);
 
   return (
     <div className="space-y-6">
@@ -468,10 +458,7 @@ export function ContentCatalog({
               maxLength={200}
               placeholder="Search titles, topics, keywords or learning outcomes..."
               onChange={(event) =>
-                updateFilter(
-                  "search",
-                  event.target.value,
-                )
+                updateFilter("search", event.target.value)
               }
               className={`${fieldClass} pl-10`}
             />
@@ -524,28 +511,18 @@ export function ContentCatalog({
 
           <CatalogSelect
             label="Resource type"
-            value={
-              filters.pedagogicalResourceType ??
-              ""
-            }
+            value={filters.pedagogicalResourceType ?? ""}
             placeholder="All resource types"
-            options={
-              CURRENT_PEDAGOGICAL_RESOURCE_TYPES.map(
-                (type) => ({
-                  value: type,
-                  label:
-                    PEDAGOGICAL_RESOURCE_TYPE_LABELS[
-                      type
-                    ],
-                }),
-              )
-            }
+            options={CURRENT_PEDAGOGICAL_RESOURCE_TYPES.map(
+              (type) => ({
+                value: type,
+                label: PEDAGOGICAL_RESOURCE_TYPE_LABELS[type],
+              }),
+            )}
             onChange={(value) =>
               updateFilter(
                 "pedagogicalResourceType",
-                value as
-                  | PedagogicalResourceType
-                  | "",
+                value as PedagogicalResourceType | "",
               )
             }
           />
@@ -558,9 +535,7 @@ export function ContentCatalog({
             type="button"
             aria-expanded={showMoreFilters}
             onClick={() =>
-              setShowMoreFilters(
-                (current) => !current,
-              )
+              setShowMoreFilters((current) => !current)
             }
             className="flex w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
           >
@@ -596,9 +571,7 @@ export function ContentCatalog({
               strokeLinecap="round"
               strokeLinejoin="round"
               className={`size-4 shrink-0 transition-transform ${
-                showMoreFilters
-                  ? "rotate-180"
-                  : ""
+                showMoreFilters ? "rotate-180" : ""
               }`}
             >
               <path d="m6 9 6 6 6-6" />
@@ -611,15 +584,10 @@ export function ContentCatalog({
                 label="Status"
                 value={filters.status}
                 placeholder="All statuses"
-                options={CONTENT_STATUSES.map(
-                  (status) => ({
-                    value: status,
-                    label:
-                      CONTENT_STATUS_LABELS[
-                        status
-                      ],
-                  }),
-                )}
+                options={CONTENT_STATUSES.map((status) => ({
+                  value: status,
+                  label: CONTENT_STATUS_LABELS[status],
+                }))}
                 onChange={(value) =>
                   updateFilter(
                     "status",
@@ -631,73 +599,50 @@ export function ContentCatalog({
               <CatalogSelect
                 label="Duration"
                 value={
-                  filters.maxDurationMinutes
-                    ?.toString() ?? ""
+                  filters.maxDurationMinutes?.toString() ?? ""
                 }
                 placeholder="Any duration"
-                options={
-                  CONTENT_DURATION_OPTIONS.map(
-                    (minutes) => ({
-                      value: String(minutes),
-                      label:
-                        `Up to ${minutes} minutes`,
-                    }),
-                  )
-                }
+                options={CONTENT_DURATION_OPTIONS.map(
+                  (minutes) => ({
+                    value: String(minutes),
+                    label: `Up to ${minutes} minutes`,
+                  }),
+                )}
                 onChange={(value) =>
                   updateFilter(
                     "maxDurationMinutes",
-                    value === ""
-                      ? undefined
-                      : Number(value),
+                    value === "" ? undefined : Number(value),
                   )
                 }
               />
 
               <CatalogSelect
                 label="Learning outcome"
-                value={
-                  filters.learningOutcome ?? ""
-                }
+                value={filters.learningOutcome ?? ""}
                 placeholder="All learning outcomes"
-                options={learningOutcomes.map(
-                  (outcome) => ({
-                    value: outcome,
-                    label: outcome,
-                  }),
-                )}
+                options={learningOutcomes.map((outcome) => ({
+                  value: outcome,
+                  label: outcome,
+                }))}
                 onChange={(value) =>
-                  updateFilter(
-                    "learningOutcome",
-                    value,
-                  )
+                  updateFilter("learningOutcome", value)
                 }
               />
 
               <CatalogSelect
                 label="Source"
-                value={
-                  filters.pedagogicalSource ??
-                  ""
-                }
+                value={filters.pedagogicalSource ?? ""}
                 placeholder="All sources"
-                options={
-                  CURRENT_PEDAGOGICAL_SOURCES.map(
-                    (source) => ({
-                      value: source,
-                      label:
-                        PEDAGOGICAL_SOURCE_LABELS[
-                          source
-                        ],
-                    }),
-                  )
-                }
+                options={CURRENT_PEDAGOGICAL_SOURCES.map(
+                  (source) => ({
+                    value: source,
+                    label: PEDAGOGICAL_SOURCE_LABELS[source],
+                  }),
+                )}
                 onChange={(value) =>
                   updateFilter(
                     "pedagogicalSource",
-                    value as
-                      | PedagogicalSource
-                      | "",
+                    value as PedagogicalSource | "",
                   )
                 }
               />
@@ -705,12 +650,9 @@ export function ContentCatalog({
               <CatalogSelect
                 label="Authentic material"
                 value={
-                  filters.isAuthenticMaterial ===
-                  undefined
+                  filters.isAuthenticMaterial === undefined
                     ? ""
-                    : String(
-                        filters.isAuthenticMaterial,
-                      )
+                    : String(filters.isAuthenticMaterial)
                 }
                 placeholder="All materials"
                 options={[
@@ -726,9 +668,7 @@ export function ContentCatalog({
                 onChange={(value) =>
                   updateFilter(
                     "isAuthenticMaterial",
-                    value === ""
-                      ? undefined
-                      : value === "true",
+                    value === "" ? undefined : value === "true",
                   )
                 }
               />
@@ -737,17 +677,12 @@ export function ContentCatalog({
                 label="Language"
                 value={filters.languageCode ?? ""}
                 placeholder="All languages"
-                options={languages.map(
-                  (language) => ({
-                    value: language,
-                    label: language,
-                  }),
-                )}
+                options={languages.map((language) => ({
+                  value: language,
+                  label: language,
+                }))}
                 onChange={(value) =>
-                  updateFilter(
-                    "languageCode",
-                    value,
-                  )
+                  updateFilter("languageCode", value)
                 }
               />
 
@@ -758,23 +693,24 @@ export function ContentCatalog({
                     label="Content Pack"
                     value={filters.contentPackId}
                     placeholder="All packs"
-                    options={contentPacks.map(
-                      (pack) => ({
-                        value: pack.id,
-                        label: pack.title,
-                      }),
-                    )}
+                    options={contentPacks.map((pack) => ({
+                      value: pack.id,
+                      label: pack.title,
+                    }))}
                     onChange={(value) =>
-                      updateFilter(
-                        "contentPackId",
-                        value,
-                      )
+                      updateFilter("contentPackId", value)
                     }
                   />
                 )}
             </div>
           )}
         </div>
+
+        <ActiveFilterChips
+          chips={activeFilterChips}
+          onRemove={handleRemoveFilter}
+          onClear={clearFilters}
+        />
 
         {includeContentPacks && (
           <p className="text-xs leading-5 text-neutral-500">
@@ -816,10 +752,7 @@ export function ContentCatalog({
               <select
                 value={sort}
                 onChange={(event) => {
-                  setSort(
-                    event.target.value as CatalogSort,
-                  );
-
+                  setSort(event.target.value as CatalogSort);
                   setPage(1);
                 }}
                 className={fieldClass}
@@ -890,9 +823,7 @@ export function ContentCatalog({
               <button
                 type="button"
                 disabled={currentPage === 1}
-                onClick={() =>
-                  setPage(currentPage - 1)
-                }
+                onClick={() => setPage(currentPage - 1)}
                 className={buttonClass}
               >
                 Previous
@@ -904,12 +835,8 @@ export function ContentCatalog({
 
               <button
                 type="button"
-                disabled={
-                  currentPage === pageCount
-                }
-                onClick={() =>
-                  setPage(currentPage + 1)
-                }
+                disabled={currentPage === pageCount}
+                onClick={() => setPage(currentPage + 1)}
                 className={buttonClass}
               >
                 Next
