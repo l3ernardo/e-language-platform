@@ -1,11 +1,30 @@
+
+/**
+ * Current discovery categories.
+ *
+ * Teacher-made describes content provenance,
+ * not a separate catalog category.
+ */
 export const CONTENT_CATEGORIES = [
   "LEARNING_CAPSULE",
   "CONTENT_PACK",
-  "TEACHER_MADE_MATERIAL",
 ] as const;
 
-export type ContentCategory =
+export type DiscoveryContentCategory =
   (typeof CONTENT_CATEGORIES)[number];
+
+/**
+ * Historical metadata remains readable.
+ *
+ * Do not remove this value from persisted metadata
+ * validation or rewrite published capsule versions.
+ */
+export const LEGACY_CONTENT_CATEGORY =
+  "TEACHER_MADE_MATERIAL" as const;
+
+export type ContentCategory =
+  | DiscoveryContentCategory
+  | typeof LEGACY_CONTENT_CATEGORY;
 
 export const CONTENT_CATEGORY_LABELS: Record<
   ContentCategory,
@@ -13,6 +32,9 @@ export const CONTENT_CATEGORY_LABELS: Record<
 > = {
   LEARNING_CAPSULE: "Learning Capsule",
   CONTENT_PACK: "Content Pack",
+
+  // Retained for historical metadata and existing
+  // authoring compatibility.
   TEACHER_MADE_MATERIAL: "Teacher-made Material",
 };
 
@@ -102,6 +124,22 @@ export const CONTENT_DURATION_OPTIONS = [
 export type ContentDuration =
   (typeof CONTENT_DURATION_OPTIONS)[number];
 
+/**
+ * Resolves a historical capsule category for
+ * current catalog presentation.
+ *
+ * This function does not modify stored metadata.
+ */
+export function resolveDiscoveryCategory(
+  category?: ContentCategory | null,
+): DiscoveryContentCategory {
+  if (category === "CONTENT_PACK") {
+    return "CONTENT_PACK";
+  }
+
+  return "LEARNING_CAPSULE";
+}
+
 export function normalizeTaxonomyTerm(
   value: string,
 ): string {
@@ -123,7 +161,9 @@ export function getTaxonomySkillOptions(
   for (const skill of existingSkills) {
     const trimmed = skill.trim();
 
-    if (!trimmed) continue;
+    if (!trimmed) {
+      continue;
+    }
 
     const key =
       normalizeTaxonomyTerm(trimmed);

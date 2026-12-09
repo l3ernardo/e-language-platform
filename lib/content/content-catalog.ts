@@ -1,3 +1,4 @@
+
 import {
   getMetadataTermKey,
   normalizeMetadataTerms,
@@ -16,6 +17,7 @@ import type {
 
 import {
   CONTENT_LEVELS,
+  LEGACY_CONTENT_CATEGORY,
   getTaxonomySkillOptions,
   type ContentCategory,
   type PedagogicalSource,
@@ -43,6 +45,7 @@ export type CapsuleCatalogFilters = {
   skill: string;
   learningCycleStage: LearningCycleStage | "";
   contentPackId: string;
+
   resourceType?: ResourceType | "";
   languageCode?: string;
   proficiency?: ProficiencyReference;
@@ -84,31 +87,37 @@ export type CatalogSort =
   | "TITLE_ASC"
   | "TITLE_DESC";
 
-export const CONTENT_STATUS_LABELS:
-  Record<ContentStatus, string> = {
-    DRAFT: "Draft",
-    PUBLISHED: "Published",
-    ARCHIVED: "Archived",
-  };
+export const CONTENT_STATUS_LABELS: Record<
+  ContentStatus,
+  string
+> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+};
 
-export const LEARNING_CYCLE_STAGE_LABELS:
-  Record<LearningCycleStage, string> = {
-    EXPLORE: "Explore",
-    CONNECT: "Connect",
-    REFLECT: "Reflect",
-    PRACTISE: "Practise",
-  };
+export const LEARNING_CYCLE_STAGE_LABELS: Record<
+  LearningCycleStage,
+  string
+> = {
+  EXPLORE: "Explore",
+  CONNECT: "Connect",
+  REFLECT: "Reflect",
+  PRACTISE: "Practise",
+};
 
-export const RESOURCE_TYPE_LABELS:
-  Record<ResourceType, string> = {
-    TEXT: "Native text",
-    DOCUMENT: "Document",
-    IMAGE: "Image",
-    AUDIO: "Audio",
-    EXTERNAL_VIDEO: "External video",
-    EXTERNAL_ACTIVITY: "External activity",
-    PRESENTATION: "Presentation",
-  };
+export const RESOURCE_TYPE_LABELS: Record<
+  ResourceType,
+  string
+> = {
+  TEXT: "Native text",
+  DOCUMENT: "Document",
+  IMAGE: "Image",
+  AUDIO: "Audio",
+  EXTERNAL_VIDEO: "External video",
+  EXTERNAL_ACTIVITY: "External activity",
+  PRESENTATION: "Presentation",
+};
 
 export function createEmptyCatalogFilters():
   CapsuleCatalogFilters {
@@ -220,19 +229,53 @@ export function getCatalogLearningOutcomeOptions(
 ): string[] {
   return normalizeMetadataTerms(
     items.flatMap(
-      (item) =>
-        item.metadata.learningObjectives,
+      (item) => item.metadata.learningObjectives,
     ),
   ).sort((a, b) => a.localeCompare(b));
 }
 
+/**
+ * Every capsule entity belongs to the current
+ * Learning Capsule discovery category.
+ *
+ * Historical category metadata is preserved.
+ */
 export function getCapsuleCategory(
   item: CapsuleCatalogItem,
-): Exclude<ContentCategory, "CONTENT_PACK"> {
-  return (
-    item.metadata.category ??
-    "LEARNING_CAPSULE"
-  );
+): "LEARNING_CAPSULE" {
+  const category = item.metadata.category;
+
+  if (
+    category === LEGACY_CONTENT_CATEGORY ||
+    category === undefined ||
+    category === null
+  ) {
+    return "LEARNING_CAPSULE";
+  }
+
+  return category;
+}
+
+/**
+ * Supports current discovery categories while
+ * preserving historical explicit filter callers.
+ */
+function matchesCapsuleCategory(
+  item: CapsuleCatalogItem,
+  category?: ContentCategory | "",
+): boolean {
+  if (!category) {
+    return true;
+  }
+
+  if (category === LEGACY_CONTENT_CATEGORY) {
+    return (
+      item.metadata.category ===
+      LEGACY_CONTENT_CATEGORY
+    );
+  }
+
+  return getCapsuleCategory(item) === category;
 }
 
 export function filterCapsuleCatalog(
@@ -262,9 +305,10 @@ export function filterCapsuleCatalog(
     }
 
     if (
-      filters.category &&
-      getCapsuleCategory(item) !==
-        filters.category
+      !matchesCapsuleCategory(
+        item,
+        filters.category,
+      )
     ) {
       return false;
     }
@@ -280,8 +324,7 @@ export function filterCapsuleCatalog(
     if (
       filters.pedagogicalResourceType &&
       !(
-        item.metadata.pedagogicalResourceTypes ??
-        []
+        item.metadata.pedagogicalResourceTypes ?? []
       ).includes(
         filters.pedagogicalResourceType,
       )
@@ -303,9 +346,8 @@ export function filterCapsuleCatalog(
       level !== "" &&
       !item.metadata.proficiency.some(
         (reference) =>
-          getMetadataTermKey(
-            reference.level,
-          ) === level,
+          getMetadataTermKey(reference.level) ===
+          level,
       )
     ) {
       return false;
@@ -322,11 +364,12 @@ export function filterCapsuleCatalog(
       return false;
     }
 
-    // Retained for legacy callers.
+    // Retained for historical callers.
     if (
       filters.learningCycleStage !== "" &&
-      !item.metadata.learningCycleStages
-        .includes(filters.learningCycleStage)
+      !item.metadata.learningCycleStages.includes(
+        filters.learningCycleStage,
+      )
     ) {
       return false;
     }
@@ -354,15 +397,13 @@ export function filterCapsuleCatalog(
       filters.languageCode &&
       getMetadataTermKey(
         item.metadata.languageCode ?? "",
-      ) !== getMetadataTermKey(
-        filters.languageCode,
-      )
+      ) !==
+        getMetadataTermKey(filters.languageCode)
     ) {
       return false;
     }
 
-    const proficiency =
-      filters.proficiency;
+    const proficiency = filters.proficiency;
 
     if (
       proficiency &&
@@ -370,14 +411,12 @@ export function filterCapsuleCatalog(
         (reference) =>
           getMetadataTermKey(
             reference.framework,
-          ) === getMetadataTermKey(
-            proficiency.framework,
-          ) &&
-          getMetadataTermKey(
-            reference.level,
-          ) === getMetadataTermKey(
-            proficiency.level,
-          ),
+          ) ===
+            getMetadataTermKey(
+              proficiency.framework,
+            ) &&
+          getMetadataTermKey(reference.level) ===
+            getMetadataTermKey(proficiency.level),
       )
     ) {
       return false;
@@ -386,7 +425,8 @@ export function filterCapsuleCatalog(
     if (
       filters.maxDurationMinutes !== undefined &&
       (
-        item.metadata.estimatedDurationMinutes === null ||
+        item.metadata.estimatedDurationMinutes ===
+          null ||
         item.metadata.estimatedDurationMinutes >
           filters.maxDurationMinutes
       )
@@ -396,25 +436,29 @@ export function filterCapsuleCatalog(
 
     if (search !== "") {
       const searchableText =
-        getMetadataTermKey([
-          item.title,
-          item.description ?? "",
-          ...item.metadata.keywords,
-          ...item.metadata.topics,
-          ...item.metadata.skills,
-          ...item.metadata.audiences,
-          ...item.metadata.learningObjectives,
+        getMetadataTermKey(
+          [
+            item.title,
+            item.description ?? "",
 
-          ...item.metadata.proficiency.flatMap(
-            (reference) => [
-              reference.framework,
-              reference.level,
-            ],
-          ),
+            ...item.metadata.keywords,
+            ...item.metadata.topics,
+            ...item.metadata.skills,
+            ...item.metadata.audiences,
+            ...item.metadata.learningObjectives,
 
-          item.metadata.languageCode ?? "",
-          ...item.contentPackTitles,
-        ].join(" "));
+            ...item.metadata.proficiency.flatMap(
+              (reference) => [
+                reference.framework,
+                reference.level,
+              ],
+            ),
+
+            item.metadata.languageCode ?? "",
+
+            ...item.contentPackTitles,
+          ].join(" "),
+        );
 
       if (!searchableText.includes(search)) {
         return false;
@@ -456,22 +500,24 @@ function matchesPack(
 
   const packMatchesSearch =
     search === "" ||
-    getMetadataTermKey([
-      pack.title,
-      pack.description ?? "",
-    ].join(" ")).includes(search);
+    getMetadataTermKey(
+      [
+        pack.title,
+        pack.description ?? "",
+      ].join(" "),
+    ).includes(search);
 
   const hasMetadataFilters = Boolean(
     filters.skill ||
-    filters.level ||
-    filters.learningOutcome ||
-    filters.pedagogicalSource ||
-    filters.pedagogicalResourceType ||
-    filters.languageCode ||
-    filters.proficiency ||
-    filters.resourceType ||
-    filters.learningCycleStage ||
-    filters.maxDurationMinutes !== undefined,
+      filters.level ||
+      filters.learningOutcome ||
+      filters.pedagogicalSource ||
+      filters.pedagogicalResourceType ||
+      filters.languageCode ||
+      filters.proficiency ||
+      filters.resourceType ||
+      filters.learningCycleStage ||
+      filters.maxDurationMinutes !== undefined,
   );
 
   if (
@@ -486,24 +532,26 @@ function matchesPack(
       capsule.contentPackIds.includes(pack.id),
   );
 
-  return filterCapsuleCatalog(
-    members,
-    {
-      ...filters,
+  return (
+    filterCapsuleCatalog(
+      members,
+      {
+        ...filters,
 
-      // Status belongs to the pack itself.
-      status: "",
+        // Status belongs to the pack itself.
+        status: "",
 
-      // Members remain capsules or teacher-made materials.
-      category: "",
+        // Pack members remain capsule entities.
+        category: "",
 
-      contentPackId: "",
+        contentPackId: "",
 
-      search: packMatchesSearch
-        ? ""
-        : filters.search,
-    },
-  ).length > 0;
+        search: packMatchesSearch
+          ? ""
+          : filters.search,
+      },
+    ).length > 0
+  );
 }
 
 export function buildLibraryCatalog(
