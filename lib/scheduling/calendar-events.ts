@@ -25,7 +25,7 @@ export function mapAvailabilityToCalendarEvents(
 ): CalendarEvent[] {
   const availabilityEvents = windows.map((window) => ({
     id: `${window.date}:${window.source}:${window.start}:${window.end}`,
-    title: "Configured availability",
+    title: "",
     start: window.start,
     end: window.end,
     display: "background" as const,
