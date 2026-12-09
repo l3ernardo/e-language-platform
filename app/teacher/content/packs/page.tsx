@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 
@@ -9,18 +8,54 @@ import {
 } from "@/lib/students/require-teacher";
 
 import {
-  getContentPacksCatalog,
+  getContentLibraryCatalog,
+  getContentPackOptions,
 } from "@/lib/content/content-query-service";
 
 import {
-  ContentPackCard,
-} from "../components/content-pack-card";
+  buildContentPackCatalog,
+} from "@/lib/content/content-pack-catalog";
+
+import {
+  ContentPackCatalog,
+} from "../components/content-pack-catalog";
 
 async function ContentPacksContent() {
   await connection();
   await requireTeacher();
 
-  const packs = await getContentPacksCatalog();
+  const [packOptions, capsules] =
+    await Promise.all([
+      getContentPackOptions(true),
+      getContentLibraryCatalog(),
+    ]);
+
+  const definitions = new Map(
+    packOptions.map((pack) => [
+      pack.id,
+      pack,
+    ] as const),
+  );
+
+  const packs = buildContentPackCatalog(
+    packOptions,
+    capsules,
+  ).map((pack) => {
+    const definition =
+      definitions.get(pack.id);
+
+    if (!definition) {
+      throw new Error(
+        "Inconsistent Content Pack state.",
+      );
+    }
+
+    return {
+      ...pack,
+      status: definition.status,
+      revision: definition.revision,
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -31,43 +66,23 @@ async function ContentPacksContent() {
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Organize reusable Learning Capsules into curated collections.
+            Discover and organize collections
+            of reusable Learning Capsules.
           </p>
         </div>
 
         <Link
           href="/teacher/content/packs/new"
-          className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
         >
           + New pack
         </Link>
       </header>
 
-      <p className="text-sm text-neutral-500">
-        {packs.length}{" "}
-        {packs.length === 1 ? "collection" : "collections"}
-      </p>
-
-      {packs.length > 0 ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {packs.map((pack) => (
-            <ContentPackCard
-              key={pack.id}
-              pack={pack}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-2 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-          <h3 className="font-semibold">
-            No Content Packs yet
-          </h3>
-
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Create your first collection to organize teaching content.
-          </p>
-        </div>
-      )}
+      <ContentPackCatalog
+        packs={packs}
+        capsules={capsules}
+      />
     </div>
   );
 }

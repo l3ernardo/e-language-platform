@@ -10,6 +10,11 @@ import {
   normalizeMetadataTerm,
 } from "@/lib/content/content-metadata";
 
+import {
+  PEDAGOGICAL_SOURCES,
+  PEDAGOGICAL_RESOURCE_TYPES,
+} from "@/lib/content/content-taxonomy";
+
 import type {
   PedagogicalMetadata,
 } from "@/lib/content/content-metadata";
@@ -25,12 +30,6 @@ const revisionSchema = z
   .nonnegative()
   .max(MAX_INTEGER);
 
-/**
- * Classification terms remain extensible.
- *
- * Controlled vocabulary validation can be added
- * without changing the overall metadata contract.
- */
 export const metadataTermSchema = z
   .string()
   .max(500)
@@ -86,6 +85,29 @@ export const estimatedDurationSchema = z
   .min(1)
   .max(MAX_ESTIMATED_DURATION_MINUTES);
 
+export const capsuleCategorySchema = z.enum([
+  "LEARNING_CAPSULE",
+  "TEACHER_MADE_MATERIAL",
+]);
+
+export const pedagogicalSourceSchema =
+  z.enum(PEDAGOGICAL_SOURCES);
+
+export const pedagogicalResourceTypeSchema =
+  z.enum(PEDAGOGICAL_RESOURCE_TYPES);
+
+const pedagogicalResourceTypeListSchema = z
+  .array(pedagogicalResourceTypeSchema)
+  .max(PEDAGOGICAL_RESOURCE_TYPES.length)
+  .refine(
+    (types) =>
+      new Set(types).size === types.length,
+    {
+      message:
+        "Resource classifications must be unique.",
+    },
+  );
+
 const classificationListSchema = z
   .array(metadataTermSchema)
   .max(50)
@@ -136,12 +158,6 @@ const learningCycleStageListSchema = z
     },
   );
 
-/**
- * Draft metadata may be incomplete.
- *
- * Defaults ensure consumers receive a predictable
- * metadata structure rather than undefined fields.
- */
 export const pedagogicalMetadataSchema = z
   .object({
     languageCode: languageCodeSchema
@@ -173,16 +189,26 @@ export const pedagogicalMetadataSchema = z
 
     keywords: classificationListSchema
       .default([]),
+
+    category: capsuleCategorySchema
+      .nullable()
+      .optional(),
+
+    pedagogicalSource: pedagogicalSourceSchema
+      .nullable()
+      .optional(),
+
+    pedagogicalResourceTypes:
+      pedagogicalResourceTypeListSchema
+        .optional(),
+
+    isAuthenticMaterial: z
+      .boolean()
+      .nullable()
+      .optional(),
   })
   .strict();
 
-/**
- * Metadata updates apply to a specific draft
- * capsule version.
- *
- * This is a complete metadata replacement
- * operation, not a partial update.
- */
 export const updateCapsuleMetadataSchema = z
   .object({
     capsuleId: identifierSchema,
@@ -193,15 +219,6 @@ export const updateCapsuleMetadataSchema = z
   })
   .strict();
 
-/**
- * Content discovery criteria.
- *
- * Proficiency framework and level are grouped
- * to prevent ambiguous level-only filters.
- *
- * Match semantics and authorization belong
- * to the future content query service.
- */
 export const pedagogicalMetadataFilterSchema = z
   .object({
     languageCode:
@@ -223,6 +240,18 @@ export const pedagogicalMetadataFilterSchema = z
 
     maxEstimatedDurationMinutes:
       estimatedDurationSchema.optional(),
+
+    category:
+      capsuleCategorySchema.optional(),
+
+    pedagogicalSource:
+      pedagogicalSourceSchema.optional(),
+
+    pedagogicalResourceType:
+      pedagogicalResourceTypeSchema.optional(),
+
+    learningOutcome:
+      learningObjectiveSchema.optional(),
   })
   .strict();
 
@@ -235,10 +264,6 @@ export type UpdateCapsuleMetadataInput =
 export type PedagogicalMetadataFilterInput =
   z.infer<typeof pedagogicalMetadataFilterSchema>;
 
-/**
- * Explicit return type keeps the validation
- * contract aligned with the content domain.
- */
 export function parsePedagogicalMetadata(
   input: unknown,
 ): PedagogicalMetadata {

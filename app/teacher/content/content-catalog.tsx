@@ -1,49 +1,97 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 
 import {
   CONTENT_STATUS_LABELS,
-  LEARNING_CYCLE_STAGE_LABELS,
-  RESOURCE_TYPE_LABELS,
   createEmptyCatalogFilters,
-  filterCapsuleCatalog,
-  getCatalogSkillOptions,
+  getCatalogTaxonomySkillOptions,
   getCatalogLanguageOptions,
-  getCatalogProficiencyOptions,
+  getCatalogLevelOptions,
+  getCatalogLearningOutcomeOptions,
   getCatalogSummary,
+  buildLibraryCatalog,
+  type CapsuleCatalogFilters,
+  type CapsuleCatalogItem,
+  type LibraryPackItem,
 } from "@/lib/content/content-catalog";
 
-import type {
-  CapsuleCatalogFilters,
-  CapsuleCatalogItem,
-} from "@/lib/content/content-catalog";
+import {
+  buildContentPackCatalog,
+} from "@/lib/content/content-pack-catalog";
+
+import {
+  getCapsuleFilterChips,
+  removeCapsuleFilter,
+} from "@/lib/content/content-filter-chips";
 
 import {
   CONTENT_STATUSES,
-  RESOURCE_TYPES,
   type ContentStatus,
-  type ResourceType,
 } from "@/lib/content/content-types";
 
 import {
-  LEARNING_CYCLE_STAGES,
-  type LearningCycleStage,
-} from "@/lib/content/content-metadata";
+  CONTENT_CATEGORIES,
+  CONTENT_CATEGORY_LABELS,
+  CONTENT_DURATION_OPTIONS,
+  CURRENT_PEDAGOGICAL_SOURCES,
+  PEDAGOGICAL_SOURCE_LABELS,
+  CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
+  PEDAGOGICAL_RESOURCE_TYPE_LABELS,
+  type ContentCategory,
+  type PedagogicalSource,
+  type PedagogicalResourceType,
+} from "@/lib/content/content-taxonomy";
 
-import { CapsuleCard } from "./components/capsule-card";
-import { ContentSummary } from "./components/content-summary";
+import {
+  getCatalogContainerClass,
+  type CatalogViewMode,
+} from "@/lib/content/catalog-presentation";
 
-type ContentPackOption = {
-  id: string;
-  title: string;
-};
+import {
+  sortLibraryPresentation,
+  type EnhancedCatalogSort,
+} from "@/lib/content/catalog-sorting";
+
+import {
+  useCapsuleViewState,
+} from "./components/catalog-state-provider";
+
+import {
+  CatalogViewControls,
+} from "./components/catalog-view-controls";
+
+import {
+  ActiveFilterChips,
+} from "./components/active-filter-chips";
+
+import {
+  CapsuleCard,
+} from "./components/capsule-card";
+
+import {
+  ContentPackCard,
+} from "./components/content-pack-card";
+
+import {
+  ContentSummary,
+} from "./components/content-summary";
 
 type FilterOption = {
   value: string;
   label: string;
+};
+
+type ContentCatalogProps = {
+  capsules: readonly CapsuleCatalogItem[];
+  contentPacks: readonly LibraryPackItem[];
+  isDevelopmentPreview?: boolean;
+  initialContentPackId?: string;
+  showCreateButton?: boolean;
+  includeContentPacks?: boolean;
+  presentation?: "discover" | "catalog";
 };
 
 const fieldClass =
@@ -51,6 +99,42 @@ const fieldClass =
 
 const buttonClass =
   "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+
+const primaryButtonClass =
+  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900";
+
+const tagClass =
+  "inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+
+const baseSortOptions: {
+  value: EnhancedCatalogSort;
+  label: string;
+}[] = [
+  {
+    value: "DEFAULT",
+    label: "Default order",
+  },
+  {
+    value: "TITLE_ASC",
+    label: "Title A–Z",
+  },
+  {
+    value: "TITLE_DESC",
+    label: "Title Z–A",
+  },
+  {
+    value: "DURATION_ASC",
+    label: "Shortest duration",
+  },
+  {
+    value: "DURATION_DESC",
+    label: "Longest duration",
+  },
+  {
+    value: "RELEVANCE",
+    label: "Relevance",
+  },
+];
 
 function CatalogSelect({
   label,
@@ -61,12 +145,12 @@ function CatalogSelect({
 }: {
   label: string;
   value: string;
-  options: FilterOption[];
+  options: readonly FilterOption[];
   placeholder: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="block space-y-2">
+    <label className="block min-w-0 space-y-2">
       <span className="text-sm font-medium">
         {label}
       </span>
@@ -78,7 +162,9 @@ function CatalogSelect({
         }
         className={fieldClass}
       >
-        <option value="">{placeholder}</option>
+        <option value="">
+          {placeholder}
+        </option>
 
         {options.map((option) => (
           <option
@@ -99,20 +185,27 @@ export function ContentCatalog({
   isDevelopmentPreview = false,
   initialContentPackId = "",
   showCreateButton = true,
-}: {
-  capsules: readonly CapsuleCatalogItem[];
-  contentPacks: readonly ContentPackOption[];
-  isDevelopmentPreview?: boolean;
-  initialContentPackId?: string;
-  showCreateButton?: boolean;
-}) {
-  const [filters, setFilters] =
-    useState<CapsuleCatalogFilters>(() => ({
-      ...createEmptyCatalogFilters(),
-      contentPackId: initialContentPackId,
-    }));
+  includeContentPacks = false,
+  presentation = "catalog",
+}: ContentCatalogProps) {
+  const isDiscover =
+    presentation === "discover";
 
-  const [page, setPage] = useState(1);
+  const { state, setState } =
+    useCapsuleViewState(
+      isDiscover
+        ? "discover"
+        : "capsules",
+      initialContentPackId,
+    );
+
+  const {
+    filters,
+    sort,
+    page,
+    showMoreFilters,
+    view,
+  } = state;
 
   const pageSize = 12;
 
@@ -122,36 +215,128 @@ export function ContentCatalog({
   );
 
   const skills = useMemo(
-    () => getCatalogSkillOptions(capsules),
+    () =>
+      getCatalogTaxonomySkillOptions(
+        capsules,
+      ),
     [capsules],
   );
 
   const languages = useMemo(
-    () => getCatalogLanguageOptions(capsules),
+    () =>
+      getCatalogLanguageOptions(
+        capsules,
+      ),
     [capsules],
   );
 
-  const proficiency = useMemo(
-    () => getCatalogProficiencyOptions(capsules),
+  const levels = useMemo(
+    () =>
+      getCatalogLevelOptions(
+        capsules,
+      ),
     [capsules],
   );
 
-  const visibleCapsules = useMemo(
-    () => filterCapsuleCatalog(capsules, filters),
-    [capsules, filters],
+  const learningOutcomes = useMemo(
+    () =>
+      getCatalogLearningOutcomeOptions(
+        capsules,
+      ),
+    [capsules],
   );
+
+  const packCards = useMemo(() => {
+    if (!includeContentPacks) {
+      return new Map<
+        string,
+        ReturnType<
+          typeof buildContentPackCatalog
+        >[number]
+      >();
+    }
+
+    const catalog =
+      buildContentPackCatalog(
+        contentPacks,
+        capsules,
+      );
+
+    return new Map(
+      catalog.map(
+        (pack) =>
+          [pack.id, pack] as const,
+      ),
+    );
+  }, [
+    capsules,
+    contentPacks,
+    includeContentPacks,
+  ]);
+
+  const visibleItems = useMemo(() => {
+    const items = buildLibraryCatalog(
+      capsules,
+      includeContentPacks
+        ? contentPacks
+        : [],
+      filters,
+      "DEFAULT",
+    );
+
+    return sortLibraryPresentation(
+      items,
+      sort,
+      filters.search,
+    );
+  }, [
+    capsules,
+    contentPacks,
+    includeContentPacks,
+    filters,
+    sort,
+  ]);
+
+  const activeFilterChips = useMemo(
+    () =>
+      getCapsuleFilterChips(
+        filters,
+        contentPacks,
+        initialContentPackId,
+      ),
+    [
+      filters,
+      contentPacks,
+      initialContentPackId,
+    ],
+  );
+
+  const sortOptions =
+    baseSortOptions.map((option) =>
+      option.value === "DEFAULT" &&
+      !includeContentPacks
+        ? {
+            ...option,
+            label: "Recently updated",
+          }
+        : option,
+    );
 
   const pageCount = Math.max(
     1,
-    Math.ceil(visibleCapsules.length / pageSize),
+    Math.ceil(
+      visibleItems.length / pageSize,
+    ),
   );
 
-  const currentPage = Math.min(page, pageCount);
+  const currentPage =
+    Math.min(page, pageCount);
 
-  const paginatedCapsules = visibleCapsules.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
+  const paginatedItems =
+    visibleItems.slice(
+      (currentPage - 1) * pageSize,
+      currentPage * pageSize,
+    );
 
   function updateFilter<
     Key extends keyof CapsuleCatalogFilters,
@@ -159,52 +344,182 @@ export function ContentCatalog({
     key: Key,
     value: CapsuleCatalogFilters[Key],
   ) {
-    setFilters((current) => ({
+    setState((current) => ({
       ...current,
-      [key]: value,
+      filters: {
+        ...current.filters,
+        [key]: value,
+      },
+      page: 1,
     }));
+  }
 
-    setPage(1);
+  function handleRemoveFilter(
+    key: keyof CapsuleCatalogFilters,
+  ) {
+    setState((current) => ({
+      ...current,
+      filters: removeCapsuleFilter(
+        current.filters,
+        key,
+        initialContentPackId,
+      ),
+      page: 1,
+    }));
   }
 
   function clearFilters() {
-    setFilters(createEmptyCatalogFilters());
-    setPage(1);
+    setState((current) => ({
+      ...current,
+
+      filters: {
+        ...createEmptyCatalogFilters(),
+        contentPackId:
+          initialContentPackId,
+      },
+
+      sort: "DEFAULT",
+      page: 1,
+    }));
   }
 
-  const hasFilters = Object.values(filters).some(
-    (value) =>
-      value !== "" &&
-      value !== undefined &&
-      value !== null,
-  );
+  function updateSort(
+    value: EnhancedCatalogSort,
+  ) {
+    setState((current) => ({
+      ...current,
+      sort: value,
+      page: 1,
+    }));
+  }
 
-  const newCapsuleHref = initialContentPackId
-    ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
-    : "/teacher/content/capsules/new";
+  function updateView(
+    value: CatalogViewMode,
+  ) {
+    setState((current) => ({
+      ...current,
+      view: value,
+    }));
+  }
+
+  function setPage(value: number) {
+    setState((current) => ({
+      ...current,
+      page: Math.max(
+        1,
+        Math.min(value, pageCount),
+      ),
+    }));
+  }
+
+  function toggleMoreFilters() {
+    setState((current) => ({
+      ...current,
+      showMoreFilters:
+        !current.showMoreFilters,
+    }));
+  }
+
+  const hasFilters =
+    activeFilterChips.length > 0;
+
+  const canClearFilters =
+    hasFilters ||
+    filters.search !== "" ||
+    sort !== "DEFAULT";
+
+  const shouldShowResults =
+    !isDiscover || hasFilters;
+
+  const activeMoreFilterCount = [
+    Boolean(filters.status),
+
+    filters.maxDurationMinutes !==
+      undefined,
+
+    Boolean(filters.learningOutcome),
+
+    Boolean(filters.pedagogicalSource),
+
+    filters.isAuthenticMaterial !==
+      undefined,
+
+    Boolean(filters.languageCode),
+
+    Boolean(
+      filters.contentPackId &&
+      filters.contentPackId !==
+        initialContentPackId,
+    ),
+  ].filter(Boolean).length;
+
+  const categoryOptions =
+    CONTENT_CATEGORIES
+      .filter(
+        (category) =>
+          includeContentPacks ||
+          category !== "CONTENT_PACK",
+      )
+      .map((category) => ({
+        value: category,
+        label:
+          CONTENT_CATEGORY_LABELS[
+            category
+          ],
+      }));
+
+  const newCapsuleHref =
+    initialContentPackId
+      ? `/teacher/content/capsules/new?packId=${encodeURIComponent(initialContentPackId)}`
+      : "/teacher/content/capsules/new";
+
+  const libraryIsEmpty =
+    capsules.length === 0 &&
+    (
+      !includeContentPacks ||
+      contentPacks.length === 0
+    );
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Learning Capsules
-          </h2>
+      {!isDiscover && (
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {includeContentPacks
+                ? "Content Library"
+                : "Learning Capsules"}
+            </h2>
 
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Create, organize and reuse your teaching content.
-          </p>
-        </div>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              Discover, organize and reuse
+              your teaching content.
+            </p>
+          </div>
 
-        {showCreateButton && (
-          <Link
-            href={newCapsuleHref}
-            className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
-          >
-            + New capsule
-          </Link>
-        )}
-      </header>
+          {showCreateButton && (
+            <div className="flex flex-wrap gap-2">
+              {includeContentPacks && (
+                <Link
+                  href="/teacher/content/packs/new"
+                  className={buttonClass}
+                >
+                  + New Content Pack
+                </Link>
+              )}
+
+              <Link
+                href={newCapsuleHref}
+                className={
+                  primaryButtonClass
+                }
+              >
+                + New material
+              </Link>
+            </div>
+          )}
+        </header>
+      )}
 
       {isDevelopmentPreview && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
@@ -212,9 +527,29 @@ export function ContentCatalog({
         </p>
       )}
 
-      <ContentSummary summary={summary} />
+      {!isDiscover && (
+        <section className="space-y-3">
+          <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+            Learning material summary
+          </h3>
 
-      <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+          <ContentSummary
+            summary={summary}
+          />
+
+          {includeContentPacks && (
+            <p className="text-sm text-neutral-500">
+              {contentPacks.length} Content{" "}
+              {contentPacks.length === 1
+                ? "Pack"
+                : "Packs"}{" "}
+              also available.
+            </p>
+          )}
+        </section>
+      )}
+
+      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">
             Find learning content
@@ -222,7 +557,7 @@ export function ContentCatalog({
 
           <button
             type="button"
-            disabled={!hasFilters}
+            disabled={!canClearFilters}
             onClick={clearFilters}
             className={buttonClass}
           >
@@ -235,248 +570,548 @@ export function ContentCatalog({
             Search
           </span>
 
-          <input
-            type="search"
-            value={filters.search}
-            maxLength={200}
-            placeholder="Search titles, topics or keywords..."
-            onChange={(event) =>
-              updateFilter("search", event.target.value)
-            }
-            className={fieldClass}
-          />
+          <div className="relative">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+            >
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+              />
+
+              <path d="m16 16 4 4" />
+            </svg>
+
+            <input
+              type="search"
+              value={filters.search}
+              maxLength={200}
+              placeholder="Search titles, topics, keywords or learning outcomes..."
+              onChange={(event) =>
+                updateFilter(
+                  "search",
+                  event.target.value,
+                )
+              }
+              className={`${fieldClass} pl-10`}
+            />
+          </div>
         </label>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <CatalogSelect
-            label="Status"
-            value={filters.status}
-            placeholder="All statuses"
-            options={CONTENT_STATUSES.map((status) => ({
-              value: status,
-              label: CONTENT_STATUS_LABELS[status],
-            }))}
-            onChange={(value) =>
-              updateFilter(
-                "status",
-                value as ContentStatus | "",
-              )
-            }
-          />
+          {includeContentPacks && (
+            <CatalogSelect
+              label="Category"
+              value={
+                filters.category ?? ""
+              }
+              placeholder="All categories"
+              options={categoryOptions}
+              onChange={(value) =>
+                updateFilter(
+                  "category",
+                  value as
+                    | ContentCategory
+                    | "",
+                )
+              }
+            />
+          )}
 
           <CatalogSelect
             label="Skill"
             value={filters.skill}
             placeholder="All skills"
-            options={skills.map((skill) => ({
-              value: skill,
-              label: skill,
-            }))}
-            onChange={(value) =>
-              updateFilter("skill", value)
-            }
-          />
-
-          <CatalogSelect
-            label="Learning Cycle"
-            value={filters.learningCycleStage}
-            placeholder="All stages"
-            options={LEARNING_CYCLE_STAGES.map(
-              (stage) => ({
-                value: stage,
-                label: LEARNING_CYCLE_STAGE_LABELS[stage],
+            options={skills.map(
+              (skill) => ({
+                value: skill,
+                label: skill,
               }),
             )}
             onChange={(value) =>
               updateFilter(
-                "learningCycleStage",
-                value as LearningCycleStage | "",
+                "skill",
+                value,
               )
             }
           />
 
           <CatalogSelect
-            label="Content Pack"
-            value={filters.contentPackId}
-            placeholder="All packs"
-            options={contentPacks.map((pack) => ({
-              value: pack.id,
-              label: pack.title,
-            }))}
+            label="Level"
+            value={filters.level ?? ""}
+            placeholder="All levels"
+            options={levels.map(
+              (level) => ({
+                value: level,
+                label: level,
+              }),
+            )}
             onChange={(value) =>
-              updateFilter("contentPackId", value)
+              updateFilter(
+                "level",
+                value,
+              )
             }
           />
 
           <CatalogSelect
             label="Resource type"
-            value={filters.resourceType ?? ""}
+            value={
+              filters.pedagogicalResourceType ??
+              ""
+            }
             placeholder="All resource types"
-            options={RESOURCE_TYPES.map((type) => ({
-              value: type,
-              label: RESOURCE_TYPE_LABELS[type],
-            }))}
-            onChange={(value) =>
-              updateFilter(
-                "resourceType",
-                value as ResourceType | "",
+            options={
+              CURRENT_PEDAGOGICAL_RESOURCE_TYPES.map(
+                (type) => ({
+                  value: type,
+                  label:
+                    PEDAGOGICAL_RESOURCE_TYPE_LABELS[
+                      type
+                    ],
+                }),
               )
             }
-          />
-
-          <CatalogSelect
-            label="Language"
-            value={filters.languageCode ?? ""}
-            placeholder="All languages"
-            options={languages.map((language) => ({
-              value: language,
-              label: language,
-            }))}
-            onChange={(value) =>
-              updateFilter("languageCode", value)
-            }
-          />
-
-          <CatalogSelect
-            label="Proficiency"
-            value={
-              filters.proficiency
-                ? JSON.stringify([
-                    filters.proficiency.framework,
-                    filters.proficiency.level,
-                  ])
-                : ""
-            }
-            placeholder="All levels"
-            options={proficiency.map((reference) => ({
-              value: JSON.stringify([
-                reference.framework,
-                reference.level,
-              ]),
-              label: `${reference.framework} ${reference.level}`,
-            }))}
             onChange={(value) =>
               updateFilter(
-                "proficiency",
-                proficiency.find(
-                  (reference) =>
-                    JSON.stringify([
-                      reference.framework,
-                      reference.level,
-                    ]) === value,
-                ),
-              )
-            }
-          />
-
-          <CatalogSelect
-            label="Maximum duration"
-            value={
-              filters.maxDurationMinutes?.toString()
-              ?? ""
-            }
-            placeholder="Any duration"
-            options={[5, 10, 15, 20, 30, 60].map(
-              (minutes) => ({
-                value: String(minutes),
-                label: `${minutes} minutes`,
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "maxDurationMinutes",
-                value === ""
-                  ? undefined
-                  : Number(value),
+                "pedagogicalResourceType",
+                value as
+                  | PedagogicalResourceType
+                  | "",
               )
             }
           />
         </div>
-      </section>
 
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">
-            Capsule catalog
-          </h3>
-
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-sm text-neutral-600 dark:text-neutral-400"
+        <div className="space-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <button
+            type="button"
+            aria-expanded={
+              showMoreFilters
+            }
+            onClick={toggleMoreFilters}
+            className="flex w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            {visibleCapsules.length}{" "}
-            {visibleCapsules.length === 1
-              ? "capsule"
-              : "capsules"}
-          </p>
-        </div>
-
-        {paginatedCapsules.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {paginatedCapsules.map((capsule) => (
-              <CapsuleCard
-                key={capsule.id}
-                capsule={capsule}
-                enableNavigation={true}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <h4 className="font-semibold">
-              {capsules.length === 0
-                ? "Your library is empty"
-                : "No matching capsules"}
-            </h4>
-
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {capsules.length === 0
-                ? "Create your first Learning Capsule."
-                : "Try a different search or clear your filters."}
-            </p>
-
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className={buttonClass}
+            <span className="flex flex-wrap items-center gap-2">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                className="size-4"
               >
-                Reset filters
-              </button>
-            )}
-          </div>
-        )}
+                <path d="M4 7h16M4 12h16M4 17h16" />
 
-        {pageCount > 1 && (
-          <nav
-            aria-label="Catalog pagination"
-            className="flex items-center justify-center gap-4"
-          >
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() => setPage(currentPage - 1)}
-              className={buttonClass}
-            >
-              Previous
-            </button>
+                <path d="M8 5v4M16 10v4M10 15v4" />
+              </svg>
 
-            <span className="text-sm">
-              Page {currentPage} of {pageCount}
+              More filters
+
+              {activeMoreFilterCount >
+                0 && (
+                <span className={tagClass}>
+                  {activeMoreFilterCount} active
+                </span>
+              )}
             </span>
 
-            <button
-              type="button"
-              disabled={currentPage === pageCount}
-              onClick={() => setPage(currentPage + 1)}
-              className={buttonClass}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`size-4 shrink-0 transition-transform ${
+                showMoreFilters
+                  ? "rotate-180"
+                  : ""
+              }`}
             >
-              Next
-            </button>
-          </nav>
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          {showMoreFilters && (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <CatalogSelect
+                label="Status"
+                value={filters.status}
+                placeholder="All statuses"
+                options={
+                  CONTENT_STATUSES.map(
+                    (status) => ({
+                      value: status,
+                      label:
+                        CONTENT_STATUS_LABELS[
+                          status
+                        ],
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "status",
+                    value as
+                      | ContentStatus
+                      | "",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Duration"
+                value={
+                  filters.maxDurationMinutes
+                    ?.toString() ?? ""
+                }
+                placeholder="Any duration"
+                options={
+                  CONTENT_DURATION_OPTIONS.map(
+                    (minutes) => ({
+                      value: String(minutes),
+                      label:
+                        `Up to ${minutes} minutes`,
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "maxDurationMinutes",
+                    value === ""
+                      ? undefined
+                      : Number(value),
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Learning outcome"
+                value={
+                  filters.learningOutcome ??
+                  ""
+                }
+                placeholder="All learning outcomes"
+                options={
+                  learningOutcomes.map(
+                    (outcome) => ({
+                      value: outcome,
+                      label: outcome,
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "learningOutcome",
+                    value,
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Source"
+                value={
+                  filters.pedagogicalSource ??
+                  ""
+                }
+                placeholder="All sources"
+                options={
+                  CURRENT_PEDAGOGICAL_SOURCES.map(
+                    (source) => ({
+                      value: source,
+                      label:
+                        PEDAGOGICAL_SOURCE_LABELS[
+                          source
+                        ],
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "pedagogicalSource",
+                    value as
+                      | PedagogicalSource
+                      | "",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Authentic material"
+                value={
+                  filters.isAuthenticMaterial ===
+                  undefined
+                    ? ""
+                    : String(
+                        filters.isAuthenticMaterial,
+                      )
+                }
+                placeholder="All materials"
+                options={[
+                  {
+                    value: "true",
+                    label: "Authentic",
+                  },
+                  {
+                    value: "false",
+                    label: "Not authentic",
+                  },
+                ]}
+                onChange={(value) =>
+                  updateFilter(
+                    "isAuthenticMaterial",
+                    value === ""
+                      ? undefined
+                      : value === "true",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Language"
+                value={
+                  filters.languageCode ??
+                  ""
+                }
+                placeholder="All languages"
+                options={
+                  languages.map(
+                    (language) => ({
+                      value: language,
+                      label: language,
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "languageCode",
+                    value,
+                  )
+                }
+              />
+
+              {!initialContentPackId &&
+                !includeContentPacks &&
+                !isDiscover && (
+                  <CatalogSelect
+                    label="Content Pack"
+                    value={
+                      filters.contentPackId
+                    }
+                    placeholder="All packs"
+                    options={
+                      contentPacks.map(
+                        (pack) => ({
+                          value: pack.id,
+                          label: pack.title,
+                        }),
+                      )
+                    }
+                    onChange={(value) =>
+                      updateFilter(
+                        "contentPackId",
+                        value,
+                      )
+                    }
+                  />
+                )}
+            </div>
+          )}
+        </div>
+
+        <ActiveFilterChips
+          chips={activeFilterChips}
+          onRemove={handleRemoveFilter}
+          onClear={clearFilters}
+        />
+
+        {includeContentPacks && (
+          <p className="text-xs leading-5 text-neutral-500">
+            Content Packs match pedagogical
+            filters when at least one member
+            material matches all selected
+            criteria.
+          </p>
         )}
       </section>
+
+      {shouldShowResults && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="font-semibold">
+                {isDiscover
+                  ? "Search results"
+                  : "Capsule catalog"}
+              </h3>
+
+              <p
+                role="status"
+                aria-live="polite"
+                className="text-sm text-neutral-600 dark:text-neutral-400"
+              >
+                {visibleItems.length}{" "}
+                {visibleItems.length === 1
+                  ? "result"
+                  : "results"}
+              </p>
+            </div>
+
+            <CatalogViewControls
+              view={view}
+              sort={sort}
+              sortOptions={sortOptions}
+              onViewChange={updateView}
+              onSortChange={updateSort}
+            />
+          </div>
+
+          {paginatedItems.length > 0 ? (
+            <div
+              className={
+                getCatalogContainerClass(
+                  view,
+                )
+              }
+            >
+              {paginatedItems.map(
+                (entry) => {
+                  if (
+                    entry.kind ===
+                    "capsule"
+                  ) {
+                    return (
+                      <CapsuleCard
+                        key={`capsule:${entry.item.id}`}
+                        capsule={
+                          entry.item
+                        }
+                        view={view}
+                        enableNavigation={
+                          true
+                        }
+                      />
+                    );
+                  }
+
+                  const pack =
+                    packCards.get(
+                      entry.item.id,
+                    );
+
+                  if (!pack) {
+                    return null;
+                  }
+
+                  return (
+                    <ContentPackCard
+                      key={`pack:${entry.item.id}`}
+                      view={view}
+                      pack={{
+                        ...pack,
+                        status:
+                          entry.item.status,
+                      }}
+                    />
+                  );
+                },
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <h4 className="font-semibold">
+                {libraryIsEmpty
+                  ? "Your library is empty"
+                  : "No matching content"}
+              </h4>
+
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                {libraryIsEmpty
+                  ? "Create your first learning material."
+                  : "Try a different search or clear your filters."}
+              </p>
+
+              {canClearFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className={buttonClass}
+                >
+                  Reset filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {pageCount > 1 && (
+            <nav
+              aria-label="Catalog pagination"
+              className="flex flex-wrap items-center justify-center gap-4"
+            >
+              <button
+                type="button"
+                disabled={
+                  currentPage === 1
+                }
+                onClick={() =>
+                  setPage(
+                    currentPage - 1,
+                  )
+                }
+                className={buttonClass}
+              >
+                Previous
+              </button>
+
+              <span className="text-sm">
+                Page {currentPage} of{" "}
+                {pageCount}
+              </span>
+
+              <button
+                type="button"
+                disabled={
+                  currentPage ===
+                  pageCount
+                }
+                onClick={() =>
+                  setPage(
+                    currentPage + 1,
+                  )
+                }
+                className={buttonClass}
+              >
+                Next
+              </button>
+            </nav>
+          )}
+        </section>
+      )}
+
+      {isDiscover &&
+        !shouldShowResults && (
+          <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <p className="text-sm font-medium">
+              Find the right learning content
+            </p>
+
+            <p className="mt-2 text-sm text-neutral-500">
+              Enter a search term or select
+              a filter to discover matching
+              learning capsules and content packs.
+            </p>
+          </div>
+        )}
     </div>
   );
 }

@@ -3,137 +3,302 @@ import Link from "next/link";
 
 import {
   CONTENT_STATUS_LABELS,
-  LEARNING_CYCLE_STAGE_LABELS,
+  getCapsuleCategory,
+  type CapsuleCatalogItem,
 } from "@/lib/content/content-catalog";
 
-import type {
-  CapsuleCatalogItem,
-} from "@/lib/content/content-catalog";
+import {
+  CONTENT_CATEGORY_LABELS,
+  PEDAGOGICAL_SOURCE_LABELS,
+  PEDAGOGICAL_RESOURCE_TYPE_LABELS,
+} from "@/lib/content/content-taxonomy";
+
+import {
+  normalizeMetadataTerms,
+  resolveAuthenticMaterial,
+} from "@/lib/content/content-metadata";
+
+import {
+  getCatalogCardClass,
+  type CatalogViewMode,
+} from "@/lib/content/catalog-presentation";
 
 import type {
   ContentStatus,
 } from "@/lib/content/content-types";
 
-const statusStyles:
-  Record<ContentStatus, string> = {
-    DRAFT:
-      "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+const statusStyles: Record<
+  ContentStatus,
+  string
+> = {
+  DRAFT:
+    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
 
-    PUBLISHED:
-      "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  PUBLISHED:
+    "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
 
-    ARCHIVED:
-      "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-  };
+  ARCHIVED:
+    "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
+};
+
+const tagClass =
+  "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+
+const labelClass =
+  "text-xs font-medium text-neutral-500 dark:text-neutral-400";
 
 export function CapsuleCard({
   capsule,
   enableNavigation = false,
+  view = "grid",
 }: {
   capsule: CapsuleCatalogItem;
   enableNavigation?: boolean;
+  view?: CatalogViewMode;
 }) {
   const metadata = capsule.metadata;
 
-  const tags = [
-    ...metadata.proficiency.map(
-      ({ framework, level }) =>
-        `${framework} ${level}`,
-    ),
+  const isList = view === "list";
 
-    ...metadata.skills,
+  const category =
+    getCapsuleCategory(capsule);
 
-    ...metadata.learningCycleStages.map(
-      (stage) =>
-        LEARNING_CYCLE_STAGE_LABELS[stage],
+  const categoryLabel =
+    CONTENT_CATEGORY_LABELS[category];
+
+  const authenticity =
+    resolveAuthenticMaterial(metadata);
+
+  const sourceLabel =
+    metadata.pedagogicalSource &&
+    metadata.pedagogicalSource !==
+      "AUTHENTIC_MATERIAL"
+      ? PEDAGOGICAL_SOURCE_LABELS[
+          metadata.pedagogicalSource
+        ]
+      : null;
+
+  const levels = normalizeMetadataTerms(
+    metadata.proficiency.map(
+      (reference) => reference.level,
     ),
-  ];
+  );
+
+  const skills =
+    normalizeMetadataTerms(
+      metadata.skills,
+    );
+
+  const resourceTypes =
+    normalizeMetadataTerms(
+      (
+        metadata.pedagogicalResourceTypes ?? []
+      ).map(
+        (type) =>
+          PEDAGOGICAL_RESOURCE_TYPE_LABELS[
+            type
+          ],
+      ),
+    );
+
+  const outcomes =
+    normalizeMetadataTerms(
+      metadata.learningObjectives,
+    );
+
+  const duration =
+    metadata.estimatedDurationMinutes;
 
   return (
-    <article className="flex min-w-0 flex-col gap-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-          Learning Capsule
-        </span>
+    <article
+      className={getCatalogCardClass(view)}
+    >
+      <div
+        className={
+          isList
+            ? "min-w-0 flex-1 space-y-3"
+            : "min-w-0 space-y-3"
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className={labelClass}>
+            {categoryLabel}
+          </span>
 
-        <span
-          className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyles[capsule.status]}`}
-        >
-          {CONTENT_STATUS_LABELS[capsule.status]}
-        </span>
-      </div>
+          <span
+            className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyles[capsule.status]}`}
+          >
+            {CONTENT_STATUS_LABELS[
+              capsule.status
+            ]}
+          </span>
+        </div>
 
-      <div className="space-y-2">
-        <h3 className="break-words text-base font-semibold">
+        <h3 className="break-words text-base font-semibold leading-6">
           {capsule.title}
         </h3>
 
         {capsule.description && (
-          <p className="break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="line-clamp-2 break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
             {capsule.description}
           </p>
         )}
+
+        {(levels.length > 0 ||
+          skills.length > 0 ||
+          duration !== null) && (
+          <ul
+            aria-label="Levels, skills and duration"
+            className="flex flex-wrap gap-1.5"
+          >
+            {levels.map((level) => (
+              <li
+                key={`level:${level}`}
+                className={tagClass}
+              >
+                {level}
+              </li>
+            ))}
+
+            {skills.map((skill) => (
+              <li
+                key={`skill:${skill}`}
+                className={tagClass}
+              >
+                {skill}
+              </li>
+            ))}
+
+            {duration !== null && (
+              <li className={tagClass}>
+                {duration} min
+              </li>
+            )}
+          </ul>
+        )}
+
+        {outcomes.length > 0 && (
+          <div className="space-y-1">
+            <p className={labelClass}>
+              Learning outcome
+            </p>
+
+            <p className="line-clamp-2 break-words text-sm leading-5">
+              {outcomes[0]}
+            </p>
+
+            {outcomes.length > 1 && (
+              <p className="text-xs text-neutral-500">
+                +{outcomes.length - 1} more{" "}
+                {outcomes.length === 2
+                  ? "outcome"
+                  : "outcomes"}
+              </p>
+            )}
+          </div>
+        )}
       </div>
 
-      {tags.length > 0 && (
-        <ul
-          aria-label="Pedagogical classifications"
-          className="flex flex-wrap gap-1.5"
-        >
-          {tags.map((tag, index) => (
-            <li
-              key={`${tag}-${index}`}
-              className="max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-            >
-              {tag}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div
+        className={
+          isList
+            ? "min-w-0 space-y-3 lg:w-64 lg:shrink-0 lg:border-l lg:border-neutral-200 lg:pl-4 dark:lg:border-neutral-800"
+            : "min-w-0 space-y-3"
+        }
+      >
+        {resourceTypes.length > 0 && (
+          <div className="space-y-2">
+            <p className={labelClass}>
+              Resource types
+            </p>
 
-      {capsule.contentPackTitles.length > 0 && (
-        <p className="break-words text-xs text-neutral-500 dark:text-neutral-400">
-          {capsule.contentPackTitles.join(" · ")}
-        </p>
-      )}
+            <ul className="flex flex-wrap gap-1.5">
+              {resourceTypes.map(
+                (type) => (
+                  <li
+                    key={type}
+                    className={tagClass}
+                  >
+                    {type}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        )}
 
-      {capsule.status === "PUBLISHED" &&
-        capsule.hasActiveDraft && (
-          <p className="text-xs font-medium text-amber-800 dark:text-amber-200">
-            New draft in progress
+        {(sourceLabel ||
+          authenticity !== null) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {sourceLabel && (
+              <span className={tagClass}>
+                {sourceLabel}
+              </span>
+            )}
+
+            {authenticity !== null && (
+              <span className={tagClass}>
+                {authenticity
+                  ? "Authentic material"
+                  : "Not authentic"}
+              </span>
+            )}
+          </div>
+        )}
+
+        {capsule.contentPackTitles.length >
+          0 && (
+          <p className="break-words text-xs text-neutral-500 dark:text-neutral-400">
+            {capsule.contentPackTitles.join(
+              " · ",
+            )}
           </p>
         )}
 
-      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-neutral-200 pt-4 text-xs text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
-        <span>
-          Version {capsule.versionNumber}
-        </span>
+        {capsule.status === "PUBLISHED" &&
+          capsule.hasActiveDraft && (
+            <p className="text-xs font-medium text-amber-800 dark:text-amber-200">
+              New draft in progress
+            </p>
+          )}
 
-        <span>
-          {capsule.resourceCount}{" "}
-          {capsule.resourceCount === 1
-            ? "resource"
-            : "resources"}
-        </span>
-
-        {metadata.estimatedDurationMinutes !== null && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
-            {metadata.estimatedDurationMinutes} min
+            Version {capsule.versionNumber}
           </span>
-        )}
+
+          <span>
+            {capsule.resourceCount}{" "}
+            {capsule.resourceCount === 1
+              ? "resource"
+              : "resources"}
+          </span>
+        </div>
       </div>
 
       {enableNavigation && (
-        <Link
-          href={`/teacher/content/capsules/${encodeURIComponent(capsule.id)}`}
-          aria-label={`Open Learning Capsule ${capsule.title}`}
-          className="inline-flex min-h-10 items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        <div
+          className={
+            isList
+              ? "shrink-0"
+              : "mt-auto border-t border-neutral-200 pt-4 dark:border-neutral-800"
+          }
         >
-          Open capsule
-          <span aria-hidden="true" className="ml-2">
-            →
-          </span>
-        </Link>
+          <Link
+            href={`/teacher/content/capsules/${encodeURIComponent(capsule.id)}`}
+            aria-label={`View Learning Capsule ${capsule.title}`}
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          >
+            View capsule
+
+            <span
+              aria-hidden="true"
+              className="ml-2"
+            >
+              →
+            </span>
+          </Link>
+        </div>
       )}
     </article>
   );

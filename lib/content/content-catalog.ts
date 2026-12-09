@@ -2,6 +2,7 @@
 import {
   getMetadataTermKey,
   normalizeMetadataTerms,
+  resolveAuthenticMaterial,
 } from "./content-metadata";
 
 import type {
@@ -14,6 +15,15 @@ import type {
   ContentStatus,
   ResourceType,
 } from "./content-types";
+
+import {
+  CONTENT_LEVELS,
+  LEGACY_CONTENT_CATEGORY,
+  getTaxonomySkillOptions,
+  type ContentCategory,
+  type PedagogicalSource,
+  type PedagogicalResourceType,
+} from "./content-taxonomy";
 
 export type CapsuleCatalogItem = {
   id: string;
@@ -36,10 +46,18 @@ export type CapsuleCatalogFilters = {
   skill: string;
   learningCycleStage: LearningCycleStage | "";
   contentPackId: string;
+
   resourceType?: ResourceType | "";
   languageCode?: string;
   proficiency?: ProficiencyReference;
   maxDurationMinutes?: number;
+
+  category?: ContentCategory | "";
+  pedagogicalSource?: PedagogicalSource | "";
+  pedagogicalResourceType?: PedagogicalResourceType | "";
+  level?: string;
+  learningOutcome?: string;
+  isAuthenticMaterial?: boolean;
 };
 
 export type CapsuleCatalogSummary = {
@@ -49,31 +67,59 @@ export type CapsuleCatalogSummary = {
   archived: number;
 };
 
-export const CONTENT_STATUS_LABELS:
-  Record<ContentStatus, string> = {
-    DRAFT: "Draft",
-    PUBLISHED: "Published",
-    ARCHIVED: "Archived",
-  };
+export type LibraryPackItem = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status?: ContentStatus;
+};
 
-export const LEARNING_CYCLE_STAGE_LABELS:
-  Record<LearningCycleStage, string> = {
-    EXPLORE: "Explore",
-    CONNECT: "Connect",
-    REFLECT: "Reflect",
-    PRACTISE: "Practise",
-  };
+export type LibraryCatalogItem =
+  | {
+      kind: "capsule";
+      item: CapsuleCatalogItem;
+    }
+  | {
+      kind: "pack";
+      item: LibraryPackItem;
+    };
 
-export const RESOURCE_TYPE_LABELS:
-  Record<ResourceType, string> = {
-    TEXT: "Native text",
-    DOCUMENT: "Document",
-    IMAGE: "Image",
-    AUDIO: "Audio",
-    EXTERNAL_VIDEO: "External video",
-    EXTERNAL_ACTIVITY: "External activity",
-    PRESENTATION: "Presentation",
-  };
+export type CatalogSort =
+  | "DEFAULT"
+  | "TITLE_ASC"
+  | "TITLE_DESC";
+
+export const CONTENT_STATUS_LABELS: Record<
+  ContentStatus,
+  string
+> = {
+  DRAFT: "Draft",
+  PUBLISHED: "Published",
+  ARCHIVED: "Archived",
+};
+
+export const LEARNING_CYCLE_STAGE_LABELS: Record<
+  LearningCycleStage,
+  string
+> = {
+  EXPLORE: "Explore",
+  CONNECT: "Connect",
+  REFLECT: "Reflect",
+  PRACTISE: "Practise",
+};
+
+export const RESOURCE_TYPE_LABELS: Record<
+  ResourceType,
+  string
+> = {
+  TEXT: "Native text",
+  DOCUMENT: "Document",
+  IMAGE: "Image",
+  AUDIO: "Audio",
+  EXTERNAL_VIDEO: "External video",
+  EXTERNAL_ACTIVITY: "External activity",
+  PRESENTATION: "Presentation",
+};
 
 export function createEmptyCatalogFilters():
   CapsuleCatalogFilters {
@@ -114,6 +160,14 @@ export function getCatalogSkillOptions(
       (item) => item.metadata.skills,
     ),
   ).sort((a, b) => a.localeCompare(b));
+}
+
+export function getCatalogTaxonomySkillOptions(
+  items: readonly CapsuleCatalogItem[],
+): string[] {
+  return getTaxonomySkillOptions(
+    getCatalogSkillOptions(items),
+  );
 }
 
 export function getCatalogLanguageOptions(
@@ -158,6 +212,74 @@ export function getCatalogProficiencyOptions(
   );
 }
 
+export function getCatalogLevelOptions(
+  items: readonly CapsuleCatalogItem[],
+): string[] {
+  return normalizeMetadataTerms([
+    ...CONTENT_LEVELS,
+
+    ...items.flatMap((item) =>
+      item.metadata.proficiency.map(
+        (reference) => reference.level,
+      ),
+    ),
+  ]);
+}
+
+export function getCatalogLearningOutcomeOptions(
+  items: readonly CapsuleCatalogItem[],
+): string[] {
+  return normalizeMetadataTerms(
+    items.flatMap(
+      (item) => item.metadata.learningObjectives,
+    ),
+  ).sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Every capsule entity belongs to the current
+ * Learning Capsule discovery category.
+ *
+ * Historical category metadata is preserved.
+ */
+export function getCapsuleCategory(
+  item: CapsuleCatalogItem,
+): "LEARNING_CAPSULE" {
+  const category = item.metadata.category;
+
+  if (
+    category === LEGACY_CONTENT_CATEGORY ||
+    category === undefined ||
+    category === null
+  ) {
+    return "LEARNING_CAPSULE";
+  }
+
+  return category;
+}
+
+/**
+ * Supports current discovery categories while
+ * preserving historical explicit filter callers.
+ */
+function matchesCapsuleCategory(
+  item: CapsuleCatalogItem,
+  category?: ContentCategory | "",
+): boolean {
+  if (!category) {
+    return true;
+  }
+
+  if (category === LEGACY_CONTENT_CATEGORY) {
+    return (
+      item.metadata.category ===
+      LEGACY_CONTENT_CATEGORY
+    );
+  }
+
+  return getCapsuleCategory(item) === category;
+}
+
 export function filterCapsuleCatalog(
   items: readonly CapsuleCatalogItem[],
   filters: CapsuleCatalogFilters,
@@ -168,10 +290,53 @@ export function filterCapsuleCatalog(
   const skill =
     getMetadataTermKey(filters.skill);
 
+  const level =
+    getMetadataTermKey(filters.level ?? "");
+
+  const learningOutcome =
+    getMetadataTermKey(
+      filters.learningOutcome ?? "",
+    );
+
   return items.filter((item) => {
+    if (
+      filters.isAuthenticMaterial !== undefined &&
+      resolveAuthenticMaterial(item.metadata) !== filters.isAuthenticMaterial
+    ) {
+      return false;
+    }
+
     if (
       filters.status !== "" &&
       item.status !== filters.status
+    ) {
+      return false;
+    }
+
+    if (
+      !matchesCapsuleCategory(
+        item,
+        filters.category,
+      )
+    ) {
+      return false;
+    }
+
+    if (
+      filters.pedagogicalSource &&
+      item.metadata.pedagogicalSource !==
+        filters.pedagogicalSource
+    ) {
+      return false;
+    }
+
+    if (
+      filters.pedagogicalResourceType &&
+      !(
+        item.metadata.pedagogicalResourceTypes ?? []
+      ).includes(
+        filters.pedagogicalResourceType,
+      )
     ) {
       return false;
     }
@@ -187,9 +352,33 @@ export function filterCapsuleCatalog(
     }
 
     if (
+      level !== "" &&
+      !item.metadata.proficiency.some(
+        (reference) =>
+          getMetadataTermKey(reference.level) ===
+          level,
+      )
+    ) {
+      return false;
+    }
+
+    if (
+      learningOutcome !== "" &&
+      !item.metadata.learningObjectives.some(
+        (objective) =>
+          getMetadataTermKey(objective) ===
+          learningOutcome,
+      )
+    ) {
+      return false;
+    }
+
+    // Retained for historical callers.
+    if (
       filters.learningCycleStage !== "" &&
-      !item.metadata.learningCycleStages
-        .includes(filters.learningCycleStage)
+      !item.metadata.learningCycleStages.includes(
+        filters.learningCycleStage,
+      )
     ) {
       return false;
     }
@@ -203,6 +392,7 @@ export function filterCapsuleCatalog(
       return false;
     }
 
+    // Technical resource types remain supported.
     if (
       filters.resourceType &&
       !item.resourceTypes.includes(
@@ -216,15 +406,13 @@ export function filterCapsuleCatalog(
       filters.languageCode &&
       getMetadataTermKey(
         item.metadata.languageCode ?? "",
-      ) !== getMetadataTermKey(
-        filters.languageCode,
-      )
+      ) !==
+        getMetadataTermKey(filters.languageCode)
     ) {
       return false;
     }
 
-    const proficiency =
-      filters.proficiency;
+    const proficiency = filters.proficiency;
 
     if (
       proficiency &&
@@ -232,14 +420,12 @@ export function filterCapsuleCatalog(
         (reference) =>
           getMetadataTermKey(
             reference.framework,
-          ) === getMetadataTermKey(
-            proficiency.framework,
-          ) &&
-          getMetadataTermKey(
-            reference.level,
-          ) === getMetadataTermKey(
-            proficiency.level,
-          ),
+          ) ===
+            getMetadataTermKey(
+              proficiency.framework,
+            ) &&
+          getMetadataTermKey(reference.level) ===
+            getMetadataTermKey(proficiency.level),
       )
     ) {
       return false;
@@ -248,7 +434,8 @@ export function filterCapsuleCatalog(
     if (
       filters.maxDurationMinutes !== undefined &&
       (
-        item.metadata.estimatedDurationMinutes === null ||
+        item.metadata.estimatedDurationMinutes ===
+          null ||
         item.metadata.estimatedDurationMinutes >
           filters.maxDurationMinutes
       )
@@ -258,14 +445,29 @@ export function filterCapsuleCatalog(
 
     if (search !== "") {
       const searchableText =
-        getMetadataTermKey([
-          item.title,
-          item.description ?? "",
-          ...item.metadata.keywords,
-          ...item.metadata.topics,
-          ...item.metadata.skills,
-          ...item.contentPackTitles,
-        ].join(" "));
+        getMetadataTermKey(
+          [
+            item.title,
+            item.description ?? "",
+
+            ...item.metadata.keywords,
+            ...item.metadata.topics,
+            ...item.metadata.skills,
+            ...item.metadata.audiences,
+            ...item.metadata.learningObjectives,
+
+            ...item.metadata.proficiency.flatMap(
+              (reference) => [
+                reference.framework,
+                reference.level,
+              ],
+            ),
+
+            item.metadata.languageCode ?? "",
+
+            ...item.contentPackTitles,
+          ].join(" "),
+        );
 
       if (!searchableText.includes(search)) {
         return false;
@@ -274,4 +476,141 @@ export function filterCapsuleCatalog(
 
     return true;
   });
+}
+
+function matchesPack(
+  pack: LibraryPackItem,
+  capsules: readonly CapsuleCatalogItem[],
+  filters: CapsuleCatalogFilters,
+): boolean {
+  if (
+    filters.category &&
+    filters.category !== "CONTENT_PACK"
+  ) {
+    return false;
+  }
+
+  if (
+    filters.status &&
+    pack.status !== filters.status
+  ) {
+    return false;
+  }
+
+  if (
+    filters.contentPackId &&
+    pack.id !== filters.contentPackId
+  ) {
+    return false;
+  }
+
+  const search =
+    getMetadataTermKey(filters.search);
+
+  const packMatchesSearch =
+    search === "" ||
+    getMetadataTermKey(
+      [
+        pack.title,
+        pack.description ?? "",
+      ].join(" "),
+    ).includes(search);
+
+  const hasMetadataFilters = Boolean(
+    filters.isAuthenticMaterial !== undefined ||
+    filters.skill ||
+      filters.level ||
+      filters.learningOutcome ||
+      filters.pedagogicalSource ||
+      filters.pedagogicalResourceType ||
+      filters.languageCode ||
+      filters.proficiency ||
+      filters.resourceType ||
+      filters.learningCycleStage ||
+      filters.maxDurationMinutes !== undefined,
+  );
+
+  if (
+    packMatchesSearch &&
+    !hasMetadataFilters
+  ) {
+    return true;
+  }
+
+  const members = capsules.filter(
+    (capsule) =>
+      capsule.contentPackIds.includes(pack.id),
+  );
+
+  return (
+    filterCapsuleCatalog(
+      members,
+      {
+        ...filters,
+
+        // Status belongs to the pack itself.
+        status: "",
+
+        // Pack members remain capsule entities.
+        category: "",
+
+        contentPackId: "",
+
+        search: packMatchesSearch
+          ? ""
+          : filters.search,
+      },
+    ).length > 0
+  );
+}
+
+export function buildLibraryCatalog(
+  capsules: readonly CapsuleCatalogItem[],
+  packs: readonly LibraryPackItem[],
+  filters: CapsuleCatalogFilters,
+  sort: CatalogSort = "DEFAULT",
+): LibraryCatalogItem[] {
+  const capsuleItems: LibraryCatalogItem[] =
+    filterCapsuleCatalog(
+      capsules,
+      filters,
+    ).map((item) => ({
+      kind: "capsule",
+      item,
+    }));
+
+  const packItems: LibraryCatalogItem[] =
+    packs
+      .filter((pack) =>
+        matchesPack(
+          pack,
+          capsules,
+          filters,
+        ),
+      )
+      .map((item) => ({
+        kind: "pack",
+        item,
+      }));
+
+  const results = [
+    ...capsuleItems,
+    ...packItems,
+  ];
+
+  if (sort === "DEFAULT") {
+    return results;
+  }
+
+  const direction =
+    sort === "TITLE_ASC" ? 1 : -1;
+
+  return results.sort(
+    (a, b) =>
+      direction *
+        a.item.title.localeCompare(
+          b.item.title,
+        ) ||
+      a.item.id.localeCompare(b.item.id),
+  );
 }

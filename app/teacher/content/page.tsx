@@ -11,22 +11,25 @@ import {
   getContentPackOptions,
 } from "@/lib/content/content-query-service";
 
-import { ContentCatalog } from "./content-catalog";
+import {
+  ContentDiscover,
+} from "./components/content-discover";
 
-async function ContentLibraryContent() {
+async function DiscoverContent() {
   await connection();
+
   await requireTeacher();
 
-  const [capsules, packs] = await Promise.all([
-    getContentLibraryCatalog(),
-    getContentPackOptions(true),
-  ]);
+  const [capsules, contentPacks] =
+    await Promise.all([
+      getContentLibraryCatalog(),
+      getContentPackOptions(true),
+    ]);
 
   return (
-    <ContentCatalog
+    <ContentDiscover
       capsules={capsules}
-      contentPacks={packs}
-      isDevelopmentPreview={false}
+      contentPacks={contentPacks}
     />
   );
 }
@@ -35,12 +38,15 @@ export default function ContentLibraryPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm text-neutral-500">
+        <p
+          role="status"
+          className="text-sm text-neutral-500"
+        >
           Loading Content Library...
         </p>
       }
     >
-      <ContentLibraryContent />
+      <DiscoverContent />
     </Suspense>
   );
 }

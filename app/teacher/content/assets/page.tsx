@@ -1,6 +1,5 @@
 
 import { Suspense } from "react";
-
 import { connection } from "next/server";
 
 import {
@@ -64,7 +63,7 @@ const statusStyles = {
     "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
 } as const;
 
-async function ManagedAssetsContent() {
+async function MyStuffContent() {
   await connection();
 
   await requireTeacher();
@@ -76,8 +75,7 @@ async function ManagedAssetsContent() {
     isDevelopmentAssetAccessEnabled();
 
   const totalBytes = assets.reduce(
-    (total, asset) =>
-      total + asset.sizeBytes,
+    (total, asset) => total + asset.sizeBytes,
     0,
   );
 
@@ -89,41 +87,46 @@ async function ManagedAssetsContent() {
     <div className="space-y-6">
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">
-          Managed Assets
+          My Stuff
         </h2>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Manage private learning materials for your Content Library.
+        <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          Keep your teaching files organized
+          and ready to reuse in your
+          learning materials.
         </p>
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <dl
+        aria-label="My Stuff summary"
+        className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+      >
         <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <dt className="text-sm text-neutral-500">
-            Total assets
+            Total files
           </dt>
 
-          <dd className="mt-2 text-2xl font-semibold">
+          <dd className="mt-2 text-2xl font-semibold tabular-nums">
             {assets.length}
           </dd>
         </div>
 
         <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <dt className="text-sm text-neutral-500">
-            Ready assets
+            Ready files
           </dt>
 
-          <dd className="mt-2 text-2xl font-semibold">
+          <dd className="mt-2 text-2xl font-semibold tabular-nums">
             {readyCount}
           </dd>
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="col-span-2 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-1">
           <dt className="text-sm text-neutral-500">
             Reserved storage
           </dt>
 
-          <dd className="mt-2 text-2xl font-semibold">
+          <dd className="mt-2 break-words text-2xl font-semibold tabular-nums">
             {formatSize(totalBytes)}
           </dd>
         </div>
@@ -133,7 +136,7 @@ async function ManagedAssetsContent() {
         <>
           <aside className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
             <p className="font-medium">
-              Development asset storage
+              Development file storage
             </p>
 
             <p className="mt-1 leading-6">
@@ -152,24 +155,58 @@ async function ManagedAssetsContent() {
         </aside>
       )}
 
-      <section className="space-y-4">
-        <h3 className="text-lg font-semibold">
-          Asset library
-        </h3>
+      <section
+        aria-labelledby="my-files-heading"
+        className="space-y-4"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3
+            id="my-files-heading"
+            className="text-lg font-semibold"
+          >
+            My files
+          </h3>
+
+          <p className="text-sm text-neutral-500">
+            {assets.length}{" "}
+            {assets.length === 1
+              ? "file"
+              : "files"}
+          </p>
+        </div>
 
         {assets.length === 0 ? (
-          <div className="space-y-2 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mx-auto size-10 text-neutral-400"
+            >
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+            </svg>
+
             <h4 className="font-semibold">
-              No managed assets yet
+              No files yet
             </h4>
 
-            <p className="text-sm text-neutral-500">
-              Uploaded documents, images and audio
-              will appear here.
+            <p className="mx-auto max-w-sm text-sm leading-6 text-neutral-500">
+              {enabled
+                ? "Upload your documents, images or audio files to start building your personal collection."
+                : "Your stored documents, images and audio files will appear here."}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
+          <div
+            role="region"
+            aria-label="My files table"
+            tabIndex={0}
+            className="overflow-x-auto rounded-lg border border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900"
+          >
             <table className="w-full text-left text-sm">
               <thead className="bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
                 <tr>
@@ -219,9 +256,11 @@ async function ManagedAssetsContent() {
                       </td>
 
                       <td className="p-3">
-                        {RESOURCE_TYPE_LABELS[
-                          asset.resourceType
-                        ]}
+                        {
+                          RESOURCE_TYPE_LABELS[
+                            asset.resourceType
+                          ]
+                        }
                       </td>
 
                       <td className="whitespace-nowrap p-3">
@@ -249,6 +288,7 @@ async function ManagedAssetsContent() {
                                 download={
                                   asset.originalFilename
                                 }
+                                aria-label={`Download ${asset.originalFilename}`}
                                 className="rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
                               >
                                 Download
@@ -264,7 +304,8 @@ async function ManagedAssetsContent() {
                                 }
                                 revision={asset.revision}
                                 retry={
-                                  asset.status === "DELETING"
+                                  asset.status ===
+                                  "DELETING"
                                 }
                               />
                             )}
@@ -299,16 +340,19 @@ async function ManagedAssetsContent() {
   );
 }
 
-export default function ManagedAssetsPage() {
+export default function MyStuffPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
-          Loading Managed Assets...
+        <p
+          role="status"
+          className="text-sm text-neutral-500"
+        >
+          Loading My Stuff...
         </p>
       }
     >
-      <ManagedAssetsContent />
+      <MyStuffContent />
     </Suspense>
   );
 }
