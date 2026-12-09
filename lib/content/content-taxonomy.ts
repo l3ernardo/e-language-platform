@@ -1,10 +1,4 @@
 
-/**
- * Current discovery categories.
- *
- * Teacher-made describes content provenance,
- * not a separate catalog category.
- */
 export const CONTENT_CATEGORIES = [
   "LEARNING_CAPSULE",
   "CONTENT_PACK",
@@ -13,12 +7,6 @@ export const CONTENT_CATEGORIES = [
 export type DiscoveryContentCategory =
   (typeof CONTENT_CATEGORIES)[number];
 
-/**
- * Historical metadata remains readable.
- *
- * Do not remove this value from persisted metadata
- * validation or rewrite published capsule versions.
- */
 export const LEGACY_CONTENT_CATEGORY =
   "TEACHER_MADE_MATERIAL" as const;
 
@@ -32,29 +20,66 @@ export const CONTENT_CATEGORY_LABELS: Record<
 > = {
   LEARNING_CAPSULE: "Learning Capsule",
   CONTENT_PACK: "Content Pack",
-
-  // Retained for historical metadata and existing
-  // authoring compatibility.
   TEACHER_MADE_MATERIAL: "Teacher-made Material",
 };
 
+/**
+ * Supported source values, including historical metadata.
+ *
+ * Existing identifiers are preserved to avoid rewriting
+ * published capsule versions.
+ */
 export const PEDAGOGICAL_SOURCES = [
   "NATIVE_RESOURCE",
   "TEACHER_MADE_RESOURCE",
+  "EXTERNAL_CONTENT",
   "AUTHENTIC_MATERIAL",
 ] as const;
 
 export type PedagogicalSource =
   (typeof PEDAGOGICAL_SOURCES)[number];
 
+export const LEGACY_PEDAGOGICAL_SOURCE =
+  "AUTHENTIC_MATERIAL" as const;
+
+/**
+ * Current source options for authoring and discovery.
+ */
+export const CURRENT_PEDAGOGICAL_SOURCES = [
+  "NATIVE_RESOURCE",
+  "TEACHER_MADE_RESOURCE",
+  "EXTERNAL_CONTENT",
+] as const;
+
+export type CurrentPedagogicalSource =
+  (typeof CURRENT_PEDAGOGICAL_SOURCES)[number];
+
 export const PEDAGOGICAL_SOURCE_LABELS: Record<
   PedagogicalSource,
   string
 > = {
-  NATIVE_RESOURCE: "Native Resource",
-  TEACHER_MADE_RESOURCE: "Teacher-made Resource",
-  AUTHENTIC_MATERIAL: "Authentic Material",
+  NATIVE_RESOURCE: "Platform Content",
+  TEACHER_MADE_RESOURCE: "Teacher-made",
+  EXTERNAL_CONTENT: "External Content",
+  AUTHENTIC_MATERIAL: "Authentic Material (legacy)",
 };
+
+/**
+ * Preserve the legacy source when editing a historical
+ * record, without offering it for new classifications.
+ */
+export function getPedagogicalSourceOptions(
+  currentSource?: PedagogicalSource | null,
+): PedagogicalSource[] {
+  if (currentSource === LEGACY_PEDAGOGICAL_SOURCE) {
+    return [
+      ...CURRENT_PEDAGOGICAL_SOURCES,
+      LEGACY_PEDAGOGICAL_SOURCE,
+    ];
+  }
+
+  return [...CURRENT_PEDAGOGICAL_SOURCES];
+}
 
 export const CONTENT_SKILLS = [
   "Reading",
@@ -124,12 +149,6 @@ export const CONTENT_DURATION_OPTIONS = [
 export type ContentDuration =
   (typeof CONTENT_DURATION_OPTIONS)[number];
 
-/**
- * Resolves a historical capsule category for
- * current catalog presentation.
- *
- * This function does not modify stored metadata.
- */
 export function resolveDiscoveryCategory(
   category?: ContentCategory | null,
 ): DiscoveryContentCategory {

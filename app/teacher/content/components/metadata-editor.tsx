@@ -10,7 +10,7 @@ import {
   CONTENT_CATEGORY_LABELS,
   CONTENT_LEVELS,
   CONTENT_DURATION_OPTIONS,
-  PEDAGOGICAL_SOURCES,
+  getPedagogicalSourceOptions,
   PEDAGOGICAL_SOURCE_LABELS,
   PEDAGOGICAL_RESOURCE_TYPES,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
@@ -318,7 +318,7 @@ export function MetadataEditor({
           value={
             metadata.pedagogicalSource ?? ""
           }
-          options={PEDAGOGICAL_SOURCES.map(
+          options={getPedagogicalSourceOptions(metadata.pedagogicalSource).map(
             (source) => ({
               value: source,
               label:
