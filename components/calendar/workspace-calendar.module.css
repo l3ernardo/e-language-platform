@@ -110,6 +110,11 @@
 /* Availability events */
 
 /* Availability and unavailable background events */
+/* Calendar unavailable background color */
+
+.calendar {
+  --fc-breezy-background-event: #E5E7EB;
+}
 
 .calendar :global(.fc-bg-event.configured-availability) {
   opacity: 1;
