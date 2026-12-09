@@ -229,7 +229,9 @@ export function ContentCatalog({
 
   const learningOutcomes = useMemo(
     () =>
-      getCatalogLearningOutcomeOptions(capsules),
+      getCatalogLearningOutcomeOptions(
+        capsules,
+      ),
     [capsules],
   );
 
@@ -323,6 +325,8 @@ export function ContentCatalog({
     Boolean(filters.learningOutcome),
 
     Boolean(filters.pedagogicalSource),
+
+    filters.isAuthenticMaterial !== undefined,
 
     Boolean(filters.languageCode),
 
@@ -694,6 +698,37 @@ export function ContentCatalog({
                     value as
                       | PedagogicalSource
                       | "",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Authentic material"
+                value={
+                  filters.isAuthenticMaterial ===
+                  undefined
+                    ? ""
+                    : String(
+                        filters.isAuthenticMaterial,
+                      )
+                }
+                placeholder="All materials"
+                options={[
+                  {
+                    value: "true",
+                    label: "Authentic",
+                  },
+                  {
+                    value: "false",
+                    label: "Not authentic",
+                  },
+                ]}
+                onChange={(value) =>
+                  updateFilter(
+                    "isAuthenticMaterial",
+                    value === ""
+                      ? undefined
+                      : value === "true",
                   )
                 }
               />

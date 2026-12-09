@@ -2,6 +2,7 @@
 import {
   getMetadataTermKey,
   normalizeMetadataTerms,
+  resolveAuthenticMaterial,
 } from "./content-metadata";
 
 import type {
@@ -56,6 +57,7 @@ export type CapsuleCatalogFilters = {
   pedagogicalResourceType?: PedagogicalResourceType | "";
   level?: string;
   learningOutcome?: string;
+  isAuthenticMaterial?: boolean;
 };
 
 export type CapsuleCatalogSummary = {
@@ -298,6 +300,13 @@ export function filterCapsuleCatalog(
 
   return items.filter((item) => {
     if (
+      filters.isAuthenticMaterial !== undefined &&
+      resolveAuthenticMaterial(item.metadata) !== filters.isAuthenticMaterial
+    ) {
+      return false;
+    }
+
+    if (
       filters.status !== "" &&
       item.status !== filters.status
     ) {
@@ -508,6 +517,7 @@ function matchesPack(
     ).includes(search);
 
   const hasMetadataFilters = Boolean(
+    filters.isAuthenticMaterial !== undefined ||
     filters.skill ||
       filters.level ||
       filters.learningOutcome ||
