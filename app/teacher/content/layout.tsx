@@ -14,6 +14,10 @@ import {
   ContentNavigation,
 } from "./components/content-navigation";
 
+import {
+  CatalogStateProvider,
+} from "./components/catalog-state-provider";
+
 async function AuthorizedContentLayout({
   children,
 }: {
@@ -24,11 +28,13 @@ async function AuthorizedContentLayout({
   await requireTeacher();
 
   return (
-    <div className="space-y-6">
-      <ContentNavigation />
+    <CatalogStateProvider>
+      <div className="space-y-6">
+        <ContentNavigation />
 
-      {children}
-    </div>
+        {children}
+      </div>
+    </CatalogStateProvider>
   );
 }
 
