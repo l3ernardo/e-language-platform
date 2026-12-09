@@ -15,7 +15,6 @@ import {
   getCatalogLevelOptions,
   getCatalogLearningOutcomeOptions,
   getCatalogSummary,
-  getCapsuleCategory,
   buildLibraryCatalog,
   type CatalogSort,
   type CapsuleCatalogFilters,
@@ -114,51 +113,11 @@ function CatalogCapsuleCard({
 }: {
   capsule: CapsuleCatalogItem;
 }) {
-  const category =
-    getCapsuleCategory(capsule);
-
   return (
-    <div className="min-w-0 space-y-2">
-      <div className="flex flex-wrap gap-2">
-        <span className={tagClass}>
-          {CONTENT_CATEGORY_LABELS[category]}
-        </span>
-
-        {capsule.metadata.pedagogicalSource && (
-          <span className={tagClass}>
-            {
-              PEDAGOGICAL_SOURCE_LABELS[
-                capsule.metadata.pedagogicalSource
-              ]
-            }
-          </span>
-        )}
-      </div>
-
-      <CapsuleCard
-        capsule={capsule}
-        enableNavigation={true}
-      />
-
-      {(capsule.metadata.pedagogicalResourceTypes
-        ?.length ?? 0) > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {capsule.metadata.pedagogicalResourceTypes
-            ?.map((type) => (
-              <span
-                key={type}
-                className={tagClass}
-              >
-                {
-                  PEDAGOGICAL_RESOURCE_TYPE_LABELS[
-                    type
-                  ]
-                }
-              </span>
-            ))}
-        </div>
-      )}
-    </div>
+    <CapsuleCard
+      capsule={capsule}
+      enableNavigation={true}
+    />
   );
 }
 

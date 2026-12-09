@@ -31,12 +31,16 @@ export function AssignCapsuleForm({
 }) {
   const [search, setSearch] =
     useState("");
+
   const [selectedId, setSelectedId] =
     useState("");
+
   const [instructions, setInstructions] =
     useState("");
+
   const [dueDate, setDueDate] =
     useState("");
+
   const [state, formAction, pending] =
     useActionState<
       TeacherAssignmentActionState,
@@ -101,8 +105,9 @@ export function AssignCapsuleForm({
           htmlFor="capsule-search"
           className="block text-sm font-medium"
         >
-          Search published Learning Capsules
+          Search published learning materials
         </label>
+
         <input
           id="capsule-search"
           type="search"
@@ -119,19 +124,19 @@ export function AssignCapsuleForm({
 
       {eligible.length === 0 ? (
         <p className="rounded-md border border-dashed border-neutral-300 p-5 text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
-          No eligible published Learning Capsules are available.
+          No eligible published learning materials are available.
         </p>
       ) : visible.length === 0 ? (
         <p
           role="status"
           className="rounded-md border border-dashed border-neutral-300 p-5 text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"
         >
-          No eligible capsules match this search.
+          No eligible materials match this search.
         </p>
       ) : (
         <fieldset className="space-y-3">
           <legend className="text-sm font-medium">
-            Eligible capsule and exact published version
+            Eligible material and exact published version
           </legend>
 
           {visible.map(
@@ -162,10 +167,12 @@ export function AssignCapsuleForm({
                       "ACTIVE"
                   }
                 />
+
                 <span>
                   <span className="block font-medium">
                     {capsule.title}
                   </span>
+
                   <span className="block text-xs text-neutral-500">
                     Version{" "}
                     {capsule.versionNumber}
@@ -189,8 +196,9 @@ export function AssignCapsuleForm({
       ) && (
         <section className="space-y-2">
           <h2 className="text-sm font-medium">
-            Ineligible Learning Capsules
+            Ineligible learning materials
           </h2>
+
           <ul className="space-y-2">
             {capsules
               .filter(
@@ -207,8 +215,9 @@ export function AssignCapsuleForm({
                   >
                     <span className="font-medium">
                       {capsule.title ||
-                        "Untitled capsule"}
+                        "Untitled material"}
                     </span>
+
                     <span className="ml-2 text-xs text-neutral-500">
                       {capsule.rejectionReason ===
                       "UNSUPPORTED_RESOURCE"
@@ -233,6 +242,7 @@ export function AssignCapsuleForm({
           <h2 className="font-medium">
             Confirmation summary
           </h2>
+
           <p className="text-sm">
             Assign{" "}
             <strong>
@@ -248,6 +258,7 @@ export function AssignCapsuleForm({
             </strong>
             .
           </p>
+
           <p className="text-sm">
             <span className="font-medium">
               Instructions:
@@ -255,12 +266,14 @@ export function AssignCapsuleForm({
             {instructions.trim() ||
               "No instructions"}
           </p>
+
           <p className="text-sm">
             <span className="font-medium">
               Due date:
             </span>{" "}
             {dueDate || "No due date"}
           </p>
+
           <input
             type="hidden"
             name="confirmedVersionId"
@@ -269,6 +282,7 @@ export function AssignCapsuleForm({
               ""
             }
           />
+
           <input
             type="hidden"
             name="expectedCapsuleRevision"
@@ -286,6 +300,7 @@ export function AssignCapsuleForm({
         >
           Instructions
         </label>
+
         <textarea
           id="instructions"
           name="instructions"
@@ -309,6 +324,7 @@ export function AssignCapsuleForm({
         >
           Due date
         </label>
+
         <input
           id="dueDate"
           name="dueDate"
@@ -322,6 +338,7 @@ export function AssignCapsuleForm({
           }
           className={inputClass}
         />
+
         <p className="text-xs text-neutral-500">
           Optional informational calendar date.
         </p>
@@ -341,10 +358,12 @@ export function AssignCapsuleForm({
           }`}
         >
           {state.message}
+
           {state.code === "STALE_VERSION" && (
             <>
               {" "}
-              Refresh the capsule list and choose the latest version again.
+              Refresh the material list and choose the latest version again.
+
               <button
                 type="button"
                 onClick={() =>
@@ -356,6 +375,7 @@ export function AssignCapsuleForm({
               </button>
             </>
           )}
+
           {state.success && (
             <Link
               href={`/teacher/students/${encodeURIComponent(studentId)}/assignments`}
@@ -381,7 +401,7 @@ export function AssignCapsuleForm({
         >
           {pending
             ? "Assigning..."
-            : "Assign Learning Capsule"}
+            : "Assign learning material"}
         </button>
       </div>
     </form>
