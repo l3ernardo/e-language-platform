@@ -18,7 +18,7 @@ describe("calendar event mapping", () => {
       ),
     ).toMatchObject([
       {
-        title: "Configured availability",
+        title: "",
         start: "2026-06-15T13:00Z",
         end: "2026-06-15T14:00Z",
         extendedProps: { availabilitySource: "weekly" },

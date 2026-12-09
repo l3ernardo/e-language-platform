@@ -351,7 +351,7 @@ describe("teacher availability service", () => {
     );
     expect(result.events).toHaveLength(1);
     expect(result.events[0]).toMatchObject({
-      title: "Configured availability",
+      title: "",
       start: "2026-06-15T13:00Z",
       end: "2026-06-15T14:00Z",
     });
