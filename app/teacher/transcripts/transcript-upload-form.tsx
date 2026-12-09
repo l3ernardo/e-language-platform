@@ -105,6 +105,9 @@ export function TranscriptUploadForm() {
       >
         {pending ? "Uploading..." : "Upload transcript"}
       </button>
+      <p className="text-xs leading-5 text-neutral-500">
+        This upload currently uses the existing local-development storage setup. Production storage is not enabled by this first increment.
+      </p>
     </form>
   );
 }
