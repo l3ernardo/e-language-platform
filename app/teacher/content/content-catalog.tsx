@@ -28,7 +28,7 @@ import {
   CONTENT_CATEGORIES,
   CONTENT_CATEGORY_LABELS,
   CONTENT_DURATION_OPTIONS,
-  PEDAGOGICAL_SOURCES,
+  CURRENT_PEDAGOGICAL_SOURCES,
   PEDAGOGICAL_SOURCE_LABELS,
   CURRENT_PEDAGOGICAL_RESOURCE_TYPES,
   PEDAGOGICAL_RESOURCE_TYPE_LABELS,
@@ -201,6 +201,9 @@ export function ContentCatalog({
 
   const [page, setPage] = useState(1);
 
+  const [showMoreFilters, setShowMoreFilters] =
+    useState(false);
+
   const pageSize = 12;
 
   const summary = useMemo(
@@ -226,9 +229,7 @@ export function ContentCatalog({
 
   const learningOutcomes = useMemo(
     () =>
-      getCatalogLearningOutcomeOptions(
-        capsules,
-      ),
+      getCatalogLearningOutcomeOptions(capsules),
     [capsules],
   );
 
@@ -313,6 +314,24 @@ export function ContentCatalog({
 
   const shouldShowResults =
     !isDiscover || hasFilters;
+
+  const activeMoreFilterCount = [
+    Boolean(filters.status),
+
+    filters.maxDurationMinutes !== undefined,
+
+    Boolean(filters.learningOutcome),
+
+    Boolean(filters.pedagogicalSource),
+
+    Boolean(filters.languageCode),
+
+    Boolean(
+      filters.contentPackId &&
+        filters.contentPackId !==
+          initialContentPackId,
+    ),
+  ].filter(Boolean).length;
 
   const categoryOptions =
     CONTENT_CATEGORIES
@@ -404,7 +423,7 @@ export function ContentCatalog({
         </section>
       )}
 
-      <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">
             Find learning content
@@ -425,41 +444,39 @@ export function ContentCatalog({
             Search
           </span>
 
-          <input
-            type="search"
-            value={filters.search}
-            maxLength={200}
-            placeholder="Search titles, topics, keywords or learning outcomes..."
-            onChange={(event) =>
-              updateFilter(
-                "search",
-                event.target.value,
-              )
-            }
-            className={fieldClass}
-          />
+          <div className="relative">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m16 16 4 4" />
+            </svg>
+
+            <input
+              type="search"
+              value={filters.search}
+              maxLength={200}
+              placeholder="Search titles, topics, keywords or learning outcomes..."
+              onChange={(event) =>
+                updateFilter(
+                  "search",
+                  event.target.value,
+                )
+              }
+              className={`${fieldClass} pl-10`}
+            />
+          </div>
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <CatalogSelect
-            label="Status"
-            value={filters.status}
-            placeholder="All statuses"
-            options={CONTENT_STATUSES.map(
-              (status) => ({
-                value: status,
-                label:
-                  CONTENT_STATUS_LABELS[status],
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "status",
-                value as ContentStatus | "",
-              )
-            }
-          />
+        {/* Main filters */}
 
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {includeContentPacks && (
             <CatalogSelect
               label="Category"
@@ -476,29 +493,6 @@ export function ContentCatalog({
           )}
 
           <CatalogSelect
-            label="Source"
-            value={
-              filters.pedagogicalSource ?? ""
-            }
-            placeholder="All sources"
-            options={PEDAGOGICAL_SOURCES.map(
-              (source) => ({
-                value: source,
-                label:
-                  PEDAGOGICAL_SOURCE_LABELS[
-                    source
-                  ],
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "pedagogicalSource",
-                value as PedagogicalSource | "",
-              )
-            }
-          />
-
-          <CatalogSelect
             label="Skill"
             value={filters.skill}
             placeholder="All skills"
@@ -508,6 +502,19 @@ export function ContentCatalog({
             }))}
             onChange={(value) =>
               updateFilter("skill", value)
+            }
+          />
+
+          <CatalogSelect
+            label="Level"
+            value={filters.level ?? ""}
+            placeholder="All levels"
+            options={levels.map((level) => ({
+              value: level,
+              label: level,
+            }))}
+            onChange={(value) =>
+              updateFilter("level", value)
             }
           />
 
@@ -538,99 +545,199 @@ export function ContentCatalog({
               )
             }
           />
+        </div>
 
-          <CatalogSelect
-            label="Level"
-            value={filters.level ?? ""}
-            placeholder="All levels"
-            options={levels.map((level) => ({
-              value: level,
-              label: level,
-            }))}
-            onChange={(value) =>
-              updateFilter("level", value)
-            }
-          />
+        {/* More filters */}
 
-          <CatalogSelect
-            label="Duration"
-            value={
-              filters.maxDurationMinutes
-                ?.toString() ?? ""
-            }
-            placeholder="Any duration"
-            options={CONTENT_DURATION_OPTIONS.map(
-              (minutes) => ({
-                value: String(minutes),
-                label: `Up to ${minutes} minutes`,
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "maxDurationMinutes",
-                value === ""
-                  ? undefined
-                  : Number(value),
+        <div className="space-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <button
+            type="button"
+            aria-expanded={showMoreFilters}
+            onClick={() =>
+              setShowMoreFilters(
+                (current) => !current,
               )
             }
-          />
+            className="flex w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            <span className="flex flex-wrap items-center gap-2">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                className="size-4"
+              >
+                <path d="M4 7h16M4 12h16M4 17h16" />
+                <path d="M8 5v4M16 10v4M10 15v4" />
+              </svg>
 
-          <CatalogSelect
-            label="Learning outcome"
-            value={
-              filters.learningOutcome ?? ""
-            }
-            placeholder="All learning outcomes"
-            options={learningOutcomes.map(
-              (outcome) => ({
-                value: outcome,
-                label: outcome,
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "learningOutcome",
-                value,
-              )
-            }
-          />
+              More filters
 
-          <CatalogSelect
-            label="Language"
-            value={filters.languageCode ?? ""}
-            placeholder="All languages"
-            options={languages.map(
-              (language) => ({
-                value: language,
-                label: language,
-              }),
-            )}
-            onChange={(value) =>
-              updateFilter(
-                "languageCode",
-                value,
-              )
-            }
-          />
-
-          {!initialContentPackId && !isDiscover && (
-            <CatalogSelect
-              label="Content Pack"
-              value={filters.contentPackId}
-              placeholder="All packs"
-              options={contentPacks.map(
-                (pack) => ({
-                  value: pack.id,
-                  label: pack.title,
-                }),
+              {activeMoreFilterCount > 0 && (
+                <span className={tagClass}>
+                  {activeMoreFilterCount} active
+                </span>
               )}
-              onChange={(value) =>
-                updateFilter(
-                  "contentPackId",
-                  value,
-                )
-              }
-            />
+            </span>
+
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={`size-4 shrink-0 transition-transform ${
+                showMoreFilters
+                  ? "rotate-180"
+                  : ""
+              }`}
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+
+          {showMoreFilters && (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <CatalogSelect
+                label="Status"
+                value={filters.status}
+                placeholder="All statuses"
+                options={CONTENT_STATUSES.map(
+                  (status) => ({
+                    value: status,
+                    label:
+                      CONTENT_STATUS_LABELS[
+                        status
+                      ],
+                  }),
+                )}
+                onChange={(value) =>
+                  updateFilter(
+                    "status",
+                    value as ContentStatus | "",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Duration"
+                value={
+                  filters.maxDurationMinutes
+                    ?.toString() ?? ""
+                }
+                placeholder="Any duration"
+                options={
+                  CONTENT_DURATION_OPTIONS.map(
+                    (minutes) => ({
+                      value: String(minutes),
+                      label:
+                        `Up to ${minutes} minutes`,
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "maxDurationMinutes",
+                    value === ""
+                      ? undefined
+                      : Number(value),
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Learning outcome"
+                value={
+                  filters.learningOutcome ?? ""
+                }
+                placeholder="All learning outcomes"
+                options={learningOutcomes.map(
+                  (outcome) => ({
+                    value: outcome,
+                    label: outcome,
+                  }),
+                )}
+                onChange={(value) =>
+                  updateFilter(
+                    "learningOutcome",
+                    value,
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Source"
+                value={
+                  filters.pedagogicalSource ??
+                  ""
+                }
+                placeholder="All sources"
+                options={
+                  CURRENT_PEDAGOGICAL_SOURCES.map(
+                    (source) => ({
+                      value: source,
+                      label:
+                        PEDAGOGICAL_SOURCE_LABELS[
+                          source
+                        ],
+                    }),
+                  )
+                }
+                onChange={(value) =>
+                  updateFilter(
+                    "pedagogicalSource",
+                    value as
+                      | PedagogicalSource
+                      | "",
+                  )
+                }
+              />
+
+              <CatalogSelect
+                label="Language"
+                value={filters.languageCode ?? ""}
+                placeholder="All languages"
+                options={languages.map(
+                  (language) => ({
+                    value: language,
+                    label: language,
+                  }),
+                )}
+                onChange={(value) =>
+                  updateFilter(
+                    "languageCode",
+                    value,
+                  )
+                }
+              />
+
+              {!initialContentPackId &&
+                !includeContentPacks &&
+                !isDiscover && (
+                  <CatalogSelect
+                    label="Content Pack"
+                    value={filters.contentPackId}
+                    placeholder="All packs"
+                    options={contentPacks.map(
+                      (pack) => ({
+                        value: pack.id,
+                        label: pack.title,
+                      }),
+                    )}
+                    onChange={(value) =>
+                      updateFilter(
+                        "contentPackId",
+                        value,
+                      )
+                    }
+                  />
+                )}
+            </div>
           )}
         </div>
 
