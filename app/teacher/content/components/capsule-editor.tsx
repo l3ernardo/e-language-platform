@@ -508,7 +508,7 @@ export function CapsuleEditor({
         disabled={busy}
         onClick={() => {
           if (confirmNavigation()) {
-            router.push("/teacher/content");
+            router.push("/teacher/content/capsules");
           }
         }}
         className="text-sm font-medium text-neutral-600 hover:underline dark:text-neutral-400"
