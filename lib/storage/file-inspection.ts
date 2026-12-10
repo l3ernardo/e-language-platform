@@ -170,7 +170,7 @@ export function matchesFileSignature(
     case "TEXT": {
       if (bytes.includes(0)) return false;
       try {
-        new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: true });
+        new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         return true;
       } catch {
         return false;

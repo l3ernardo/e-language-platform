@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
@@ -8,6 +9,7 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export function TranscriptUploadForm() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+
   const [file, setFile] = useState<File | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -15,6 +17,7 @@ export function TranscriptUploadForm() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     if (!file || pending) return;
 
     setError("");
@@ -27,8 +30,11 @@ export function TranscriptUploadForm() {
 
     const extension = file.name.split(".").pop()?.toLowerCase();
     const contentType =
-      extension === "txt" ? "text/plain" :
-      extension === "md" ? "text/markdown" : null;
+      extension === "txt"
+        ? "text/plain"
+        : extension === "md"
+          ? "text/markdown"
+          : null;
 
     if (!contentType) {
       setError("Only .txt and .md transcript files are supported.");
@@ -36,6 +42,7 @@ export function TranscriptUploadForm() {
     }
 
     setPending(true);
+
     try {
       const response = await fetch("/api/teacher/content/assets", {
         method: "POST",
@@ -48,28 +55,42 @@ export function TranscriptUploadForm() {
       });
 
       const result = await response.json();
+
       if (!response.ok || !result.success) {
-        setError(typeof result.message === "string" ? result.message : "Upload failed.");
+        setError(
+          typeof result.message === "string"
+            ? result.message
+            : "Upload failed.",
+        );
         return;
       }
 
       setNotice("Transcript uploaded.");
       setFile(null);
+
       if (inputRef.current) inputRef.current.value = "";
+
       router.refresh();
     } catch {
-      setError("Unable to upload the transcript. Refresh the page before retrying.");
+      setError(
+        "Unable to upload the transcript. Refresh the page before retrying.",
+      );
     } finally {
       setPending(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-busy={pending} className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+    <form
+      onSubmit={handleSubmit}
+      aria-busy={pending}
+      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+    >
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Upload transcript</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Upload an exported lesson transcript in TXT or Markdown format. Maximum size: 10 MiB.
+          Upload an exported lesson transcript in TXT or Markdown format.
+          Maximum size: 10 MiB.
         </p>
       </div>
 
@@ -95,8 +116,17 @@ export function TranscriptUploadForm() {
         </p>
       )}
 
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
-      {notice && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">{notice}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+          {error}
+        </p>
+      )}
+
+      {notice && (
+        <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">
+          {notice}
+        </p>
+      )}
 
       <button
         type="submit"
@@ -105,8 +135,10 @@ export function TranscriptUploadForm() {
       >
         {pending ? "Uploading..." : "Upload transcript"}
       </button>
+
       <p className="text-xs leading-5 text-neutral-500">
-        This upload currently uses the existing local-development storage setup. Production storage is not enabled by this first increment.
+        This upload currently uses the existing local-development storage
+        setup. Production storage is not enabled by this first increment.
       </p>
     </form>
   );
