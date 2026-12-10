@@ -262,8 +262,9 @@ model LessonBooking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Restrict)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  lesson      Lesson             @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  student     Student            @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  transcripts LessonTranscript[]
 
   @@unique([lessonId, studentId])
   @@index([studentId, status])
@@ -552,7 +553,8 @@ model ManagedAsset {
   owner  User @relation("ManagedAssetOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   author User @relation("ManagedAssetAuthor", fields: [authorId], references: [id], onDelete: Restrict)
 
-  resources LearningResource[]
+  resources        LearningResource[]
+  lessonTranscript LessonTranscript?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -609,4 +611,17 @@ model StudentResourceCompletion {
   @@id([assignmentId, resourceId])
   @@index([capsuleVersionId])
   @@index([resourceId])
+}
+
+model LessonTranscript {
+  id              String @id @default(uuid())
+  lessonBookingId String
+  assetId         String @unique
+
+  lessonBooking LessonBooking @relation(fields: [lessonBookingId], references: [id], onDelete: Restrict)
+  asset         ManagedAsset  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([lessonBookingId, createdAt])
 }

@@ -44,6 +44,12 @@ const workspaceNavigationItems:
       teacherOnly: true,
       exact: false,
     },
+    {
+      href: "/teacher/transcripts",
+      label: "Transcripts",
+      teacherOnly: true,
+      exact: false,
+    },
   ];
 
 function isNavigationItemActive(

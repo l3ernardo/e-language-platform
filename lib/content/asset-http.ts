@@ -39,16 +39,30 @@ export async function authorizeAssetRequest() {
   assertDevelopmentAssetAccess();
 }
 
-export function assertSameOrigin(
-  request: Request,
-) {
-  const origin =
-    request.headers.get("origin");
+export function assertSameOrigin(request: Request): void {
+  const origin = request.headers.get("origin");
 
-  if (
-    !origin ||
-    origin !== new URL(request.url).origin
-  ) {
+  if (!origin) {
+    throw new ContentServiceError(
+      "FORBIDDEN",
+      "Cross-origin asset mutations are not permitted.",
+    );
+  }
+
+  let originUrl: URL;
+  let requestUrl: URL;
+
+  try {
+    originUrl = new URL(origin);
+    requestUrl = new URL(request.url);
+  } catch {
+    throw new ContentServiceError(
+      "FORBIDDEN",
+      "Cross-origin asset mutations are not permitted.",
+    );
+  }
+
+  if (originUrl.origin !== requestUrl.origin) {
     throw new ContentServiceError(
       "FORBIDDEN",
       "Cross-origin asset mutations are not permitted.",

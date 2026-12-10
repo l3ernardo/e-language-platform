@@ -124,6 +124,37 @@ describe("development file validation", () => {
       .toBe("DOCUMENT");
   });
 
+  it("accepts plain text transcript files", () => {
+    const result = validateDevelopmentUpload(
+      "lesson.txt",
+      "text/plain",
+      Buffer.from("Teacher: Hello\\nStudent: Hi\\n", "utf8"),
+    );
+
+    expect(result.filename).toBe("lesson.txt");
+    expect(result.format.resourceType).toBe("DOCUMENT");
+  });
+
+  it("accepts Markdown transcript files", () => {
+    const result = validateDevelopmentUpload(
+      "lesson.md",
+      "text/markdown",
+      Buffer.from("# Lesson transcript\\n\\nTeacher: Hello", "utf8"),
+    );
+
+    expect(result.filename).toBe("lesson.md");
+  });
+
+  it("rejects binary content disguised as a text transcript", () => {
+    expect(() =>
+      validateDevelopmentUpload(
+        "lesson.txt",
+        "text/plain",
+        Buffer.from([0x00, 0x01, 0x02, 0x03]),
+      ),
+    ).toThrow();
+  });
+
   it("accepts a matching PNG signature", () => {
     const result = validateDevelopmentUpload(
       "example.png",
