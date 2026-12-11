@@ -1,3 +1,4 @@
+import { textLinkClass } from "@/app/components/ui/primitives";
 import Link from "next/link";
 
 import type {
@@ -20,9 +21,7 @@ import {
   StudentStatusHistory,
 } from "./student-status-history";
 
-const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
+const cardClass = "min-w-0 space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -80,7 +79,7 @@ export function StudentAcademicRecords({
 
           <Link
             href={`${basePath}?tab=details#academic-fields-heading`}
-            className="text-sm font-medium underline"
+            className={`text-sm font-medium hover:underline ${textLinkClass}`}
           >
             Edit academic information
           </Link>
@@ -173,7 +172,7 @@ export function StudentAcademicRecords({
                       >
                         <Link
                           href={`${basePath}/assignments/${encodeURIComponent(assignment.id)}`}
-                          className="break-words text-sm font-medium hover:underline"
+                          className={`break-words text-sm font-medium hover:underline ${textLinkClass}`}
                         >
                           {assignment.capsuleTitle}
                         </Link>
@@ -197,7 +196,7 @@ export function StudentAcademicRecords({
 
               <Link
                 href={`${basePath}?tab=learning`}
-                className="text-sm font-medium underline"
+                className={`text-sm font-medium hover:underline ${textLinkClass}`}
               >
                 View learning history
               </Link>
@@ -230,7 +229,7 @@ export function StudentAcademicRecords({
 
               <Link
                 href={`${basePath}?tab=classes`}
-                className="text-sm font-medium underline"
+                className={`text-sm font-medium hover:underline ${textLinkClass}`}
               >
                 View class history
               </Link>
