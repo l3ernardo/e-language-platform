@@ -1,6 +1,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireTeacher } from "@/lib/students/require-teacher";
+import { ContentServiceError } from "@/lib/content/content-service-errors";
 
 export interface TeacherClassAssessmentInput {
   lessonBookingId: string;
@@ -113,7 +114,8 @@ export async function saveTeacherClassAssessment(
     });
 
     if (!booking) {
-      throw new Error(
+      throw new ContentServiceError(
+        "NOT_FOUND",
         "Lesson booking not found or not eligible for assessment.",
       );
     }
@@ -133,7 +135,8 @@ export async function saveTeacherClassAssessment(
       });
 
       if (!selectedTranscript) {
-        throw new Error(
+        throw new ContentServiceError(
+          "INVALID_INPUT",
           "The selected transcript is not available for this assessment.",
         );
       }
