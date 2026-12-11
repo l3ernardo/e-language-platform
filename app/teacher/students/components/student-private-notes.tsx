@@ -1,6 +1,8 @@
 
 "use client";
 
+import { buttonStyles } from "@/app/components/ui/primitives";
+import { fieldClass } from "@/app/components/ui/controls";
 import {
   useActionState,
   useState,
@@ -21,19 +23,9 @@ const initialState: StudentNoteFormState = {
   message: "",
 };
 
-const primaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md bg-neutral-900 px-4 py-2 text-sm " +
-  "font-medium text-white disabled:opacity-50 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:bg-white dark:text-neutral-900";
+const primaryButtonClass = buttonStyles.primary;
 
-const secondaryButtonClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium disabled:opacity-50 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700";
+const secondaryButtonClass = buttonStyles.outline;
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -140,7 +132,7 @@ function NoteEditor({
           }
           aria-describedby={`${fieldId}-help`}
           placeholder="Record relevant academic observations..."
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 dark:border-neutral-700 dark:bg-neutral-950"
+          className={fieldClass}
         />
 
         <p
@@ -247,7 +239,7 @@ export function StudentPrivateNotes({
   return (
     <section
       aria-labelledby="private-notes-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
+      className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
