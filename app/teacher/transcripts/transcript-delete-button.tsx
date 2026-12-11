@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/app/components/ui/primitives";
 
 type TranscriptDeleteButtonProps = {
   assetId: string;
@@ -64,14 +65,14 @@ export function TranscriptDeleteButton({
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
+      <Button
         type="button"
         onClick={handleDelete}
         disabled={isDeleting}
-        className="inline-flex min-h-11 items-center justify-center rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
+        variant="danger"
       >
         {isDeleting ? "Deleting..." : "Delete"}
-      </button>
+      </Button>
 
       {error && (
         <p role="alert" className="max-w-xs text-right text-xs text-red-600">
