@@ -40,9 +40,9 @@ export function ContentDiscover({
     <div className="space-y-8">
       <section
         aria-labelledby="discover-heading"
-        className="space-y-2"
+        className="space-y-3 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8"
       >
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
           Content Library
         </p>
 
@@ -53,7 +53,7 @@ export function ContentDiscover({
           Discover
         </h2>
 
-        <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <p className="max-w-2xl text-sm leading-6 text-neutral-300">
           Find learning content, explore
           your library and discover materials
           for your next teaching experience.
@@ -85,9 +85,9 @@ export function ContentDiscover({
                 href={area.href}
                 className={[
                   "group flex min-w-0 flex-col gap-4",
-                  "rounded-xl border border-neutral-200",
-                  "bg-white p-5 transition-colors sm:p-6",
-                  "hover:border-neutral-400",
+                  "rounded-xl border border-workspace-border",
+                  "bg-workspace-surface p-5 transition-colors sm:p-6",
+                  "hover:border-brand",
                   "hover:bg-neutral-50",
                   "focus-visible:outline-2",
                   "focus-visible:outline-offset-4",
@@ -100,7 +100,7 @@ export function ContentDiscover({
                 <div className="flex items-start justify-between gap-3">
                   <span
                     aria-hidden="true"
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-brand-charcoal dark:bg-brand-accent dark:text-brand-charcoal"
                   >
                     {area.href ===
                     "/teacher/content/capsules" ? (
@@ -177,7 +177,7 @@ export function ContentDiscover({
                   </p>
                 </div>
 
-                <span className="mt-auto text-sm font-medium">
+                <span className="mt-auto text-sm font-semibold text-brand-charcoal dark:text-neutral-100">
                   {area.action}
 
                   <span
