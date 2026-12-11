@@ -59,6 +59,7 @@ Engineering documents describe how to develop the application. They were moved f
 | [project-structure.md](engineering/project-structure.md) | Intended source layout for the Next.js application. |
 | [coding-conventions.md](engineering/coding-conventions.md) | Coding conventions. |
 | [testing-strategy.md](engineering/testing-strategy.md) | Testing approach. ADR-010 remains a placeholder and is a separate record. |
+| [ui-design-system.md](engineering/ui-design-system.md) | 2Connect UI baseline, component and interaction standards, implementation inventory and pending release validation. |
 
 These files do not carry a status line. They are working guidance. They do not replace an accepted ADR.
 
