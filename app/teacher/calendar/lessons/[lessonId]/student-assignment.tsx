@@ -1,6 +1,8 @@
 
 "use client";
 
+import { buttonStyles } from "@/app/components/ui/primitives";
+import { fieldClass } from "@/app/components/ui/controls";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -115,7 +117,7 @@ export function StudentAssignment({
   return (
     <section
       aria-labelledby="assignment-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
         <h3
@@ -169,7 +171,7 @@ export function StudentAssignment({
               onChange={(event) =>
                 setSearch(event.target.value)
               }
-              className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
+              className={fieldClass}
             />
           </div>
 
@@ -207,7 +209,7 @@ export function StudentAssignment({
                         onChange={() =>
                           toggleStudent(student.id)
                         }
-                        className="h-4 w-4"
+                        className="h-4 w-4 accent-brand-accent"
                       />
 
                       <span className="min-w-0">
@@ -254,7 +256,7 @@ export function StudentAssignment({
                   selectionLimit
               }
               onClick={handleAssignment}
-              className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+              className={buttonStyles.primary}
             >
               {pending
                 ? "Confirming..."
