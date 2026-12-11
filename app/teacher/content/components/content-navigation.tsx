@@ -50,7 +50,7 @@ export function ContentNavigation() {
   return (
     <nav
       aria-label="Content Library navigation"
-      className="flex flex-wrap items-center gap-x-2 border-b border-neutral-200 dark:border-neutral-800"
+      className="flex flex-wrap items-center gap-x-2 rounded-t-xl border-b border-workspace-border bg-workspace-surface px-2 dark:bg-neutral-900 dark:border-neutral-800"
     >
       {navigationItems.map((item) => {
         const active = isNavigationItemActive(
@@ -69,7 +69,7 @@ export function ContentNavigation() {
               "inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2",
               active
-                ? "border-neutral-900 text-neutral-950 dark:border-neutral-100 dark:text-neutral-100"
+                ? "border-brand-accent text-brand-charcoal dark:border-brand-accent dark:text-neutral-100"
                 : "border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100",
             ].join(" ")}
           >
