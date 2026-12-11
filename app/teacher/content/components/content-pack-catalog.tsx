@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import { fieldClass, emptyStateClass } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import {
   type SearchableContentPack,
@@ -58,11 +60,8 @@ import {
   ContentPackCard,
 } from "./content-pack-card";
 
-const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
 
-const buttonClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+const buttonClass = buttonStyles.outline;
 
 type PackFilterKey =
   Exclude<keyof PackPresentationFilters, "sort">;
@@ -385,7 +384,7 @@ export function ContentPackCatalog({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <section className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">
             Find Content Packs
@@ -551,7 +550,7 @@ export function ContentPackCatalog({
             ))}
           </div>
         ) : (
-          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <div className={emptyStateClass}>
             <h4 className="font-semibold">
               {packs.length === 0
                 ? "No Content Packs yet"
