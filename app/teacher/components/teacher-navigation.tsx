@@ -73,8 +73,8 @@ function workspaceLinkClass(
     "mb-1 block rounded-md px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
 
     isActive
-      ? "bg-neutral-100 text-neutral-950 dark:bg-neutral-800 dark:text-neutral-100"
-      : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800",
+      ? "bg-brand-accent text-brand-on-accent dark:bg-brand-accent dark:text-brand-on-accent"
+      : "text-brand-ink hover:bg-brand-accent-soft dark:text-neutral-300 dark:hover:bg-neutral-800",
   ].join(" ");
 }
 
@@ -123,9 +123,10 @@ export function TeacherNavigation({
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-neutral-200 bg-white px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-workspace-border bg-workspace-surface px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
         <p className="px-3 text-sm font-semibold tracking-wide text-neutral-900 dark:text-neutral-100">
-          Teacher Workspace
+          <span className="text-xl font-bold tracking-tight text-brand-ink dark:text-white">2connect<span className="text-brand-accent">.</span></span>
+          <span className="mt-2 block text-xs font-medium text-brand-ink dark:text-neutral-300">Teacher Workspace</span>
         </p>
 
         <nav
@@ -178,7 +179,7 @@ export function TeacherNavigation({
         }}
         onClose={onDialogClose}
       >
-        <div className="h-full overflow-y-auto bg-white px-4 py-5 dark:bg-neutral-950">
+        <div className="h-full overflow-y-auto bg-workspace-surface px-4 py-5 dark:bg-neutral-950">
           <div className="flex items-center justify-between gap-3">
             <h2
               className="text-sm font-semibold tracking-wide"
