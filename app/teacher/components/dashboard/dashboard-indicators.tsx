@@ -85,7 +85,7 @@ export function DashboardIndicators({
         <Link
           key={indicator.label}
           href={indicator.href}
-          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:p-6"
+          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-workspace-border bg-workspace-surface p-5 transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-3">
@@ -101,7 +101,7 @@ export function DashboardIndicators({
             <div
               className={
                 indicator.highlighted
-                  ? "shrink-0 rounded-xl bg-amber-50 p-3 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                  ? "shrink-0 rounded-xl bg-brand-accent-soft p-3 text-brand-on-accent dark:bg-brand-accent dark:text-brand-on-accent"
                   : "shrink-0 rounded-xl bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
               }
             >
