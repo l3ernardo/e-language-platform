@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { buttonStyles, IconCircle } from "@/app/components/ui/primitives";
+import { buttonStyles, IconCircle, textLinkClass } from "@/app/components/ui/primitives";
 import Link from "next/link";
 import { Input, Select, StatusBadge, tableStyles, emptyStateClass } from "@/app/components/ui/controls";
 
@@ -57,12 +57,7 @@ const counterStyles: Record<
 };
 
 
-const profileLinkClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-3 py-2 " +
-  "text-xs font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+const profileLinkClass = buttonStyles.outline;
 
 function resolveStatusFilter(
   value: string | null,
@@ -125,7 +120,7 @@ function StudentIdentity({
       <div className="min-w-0 space-y-1">
         <Link
           href={studentProfilePath(student.id)}
-          className="break-words font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className={`break-words font-medium hover:underline ${textLinkClass}`}
         >
           {student.name}
         </Link>
@@ -407,7 +402,7 @@ export function StudentsTable({
               onClick={() =>
                 changeStatus(counter.status)
               }
-              className={`rounded-xl border bg-workspace-surface p-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
+              className={`rounded-xl border bg-workspace-surface p-4 text-left transition-colors duration-[180ms] motion-reduce:transition-none hover:bg-neutral-50 hover:border-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
                 selected
                   ? "border-brand-accent ring-1 ring-brand-accent dark:border-brand-accent dark:ring-brand-accent"
                   : "border-workspace-border dark:border-neutral-800"
