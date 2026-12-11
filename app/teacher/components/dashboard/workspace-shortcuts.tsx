@@ -96,10 +96,10 @@ export function WorkspaceShortcuts() {
           <Link
             key={shortcut.href}
             href={shortcut.href}
-            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
+            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 transition-colors hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="rounded-lg bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+              <div className="rounded-full bg-brand-accent-soft p-3 text-brand-charcoal dark:bg-brand-accent dark:text-brand-charcoal">
                 <WorkspaceIcon
                   name={shortcut.icon}
                 />
