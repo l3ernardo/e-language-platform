@@ -23,13 +23,14 @@ async function StudentsContent() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
+      <header className="flex flex-wrap items-center justify-between gap-5 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">Academic workspace</p>
           <h1 className="text-2xl font-semibold">
             My Students
           </h1>
 
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-300">
             Manage your students and their academic journey.
           </p>
         </div>
