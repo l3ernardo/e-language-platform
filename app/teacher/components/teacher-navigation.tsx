@@ -82,11 +82,11 @@ function workspaceLinkClass(
   isActive: boolean,
 ): string {
   return [
-    "mb-1 flex items-center gap-3 rounded-md border-l-4 px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
+    "mb-1 flex items-center gap-3 rounded-md border-l-4 px-3 py-2.5 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent",
 
     isActive
       ? "border-brand-accent bg-brand-accent-soft font-semibold text-brand-charcoal dark:bg-brand-accent dark:text-brand-on-accent"
-      : "border-transparent text-brand-ink hover:bg-brand-accent-soft dark:text-neutral-300 dark:hover:bg-neutral-800",
+      : "border-transparent text-brand-ink hover:bg-brand-accent-soft hover:text-brand-charcoal dark:text-neutral-300 dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal",
   ].join(" ");
 }
 
