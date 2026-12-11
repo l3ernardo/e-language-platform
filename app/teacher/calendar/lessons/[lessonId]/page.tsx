@@ -11,7 +11,6 @@ import {
 import { LessonControls } from "./lesson-controls";
 import { StudentAssignment } from "./student-assignment";
 import { BookingRequestControls } from "./booking-request-controls";
-
 import { MeetingControls } from "./meeting-controls";
 
 type LessonPageProps = {
@@ -34,10 +33,7 @@ const bookingStatusLabels = {
   CANCELLED: "Cancelled",
 };
 
-function formatLessonDate(
-  value: string,
-  timeZone: string,
-) {
+function formatLessonDate(value: string, timeZone: string) {
   return new Intl.DateTimeFormat("en-GB", {
     dateStyle: "full",
     timeStyle: "short",
@@ -50,8 +46,7 @@ async function LessonDetailsContent({
 }: LessonPageProps) {
   const { lessonId } = await params;
 
-  const lesson =
-    await getTeacherLessonDetails(lessonId);
+  const lesson = await getTeacherLessonDetails(lessonId);
 
   if (!lesson) {
     notFound();
@@ -74,23 +69,19 @@ async function LessonDetailsContent({
     lesson.status === "PUBLISHED" &&
     new Date(lesson.startsAt) > new Date();
 
-  // Pending requests may be confirmed through
-  // the assignment service.
-  // Existing confirmed or terminal bookings
-  // cannot be assigned again.
+  const isCompletedIndividualLesson =
+    lesson.kind === "INDIVIDUAL" &&
+    new Date(lesson.endsAt) < new Date();
+
   const excludedStudentIds = new Set(
     lesson.bookings
-      .filter(
-        (booking) =>
-          booking.status !== "REQUESTED",
-      )
+      .filter((booking) => booking.status !== "REQUESTED")
       .map((booking) => booking.studentId),
   );
 
   const eligibleStudents = canAssignStudents
     ? (await getEligibleLessonStudents()).filter(
-        (student) =>
-          !excludedStudentIds.has(student.id),
+        (student) => !excludedStudentIds.has(student.id),
       )
     : [];
 
@@ -134,72 +125,44 @@ async function LessonDetailsContent({
 
         <dl className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Starts
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Starts</dt>
             <dd className="text-sm font-medium">
-              {formatLessonDate(
-                lesson.startsAt,
-                lesson.timeZone,
-              )}
+              {formatLessonDate(lesson.startsAt, lesson.timeZone)}
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Ends
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Ends</dt>
             <dd className="text-sm font-medium">
-              {formatLessonDate(
-                lesson.endsAt,
-                lesson.timeZone,
-              )}
+              {formatLessonDate(lesson.endsAt, lesson.timeZone)}
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Duration
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Duration</dt>
             <dd className="text-sm font-medium">
               {duration} minutes
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Time zone
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Time zone</dt>
             <dd className="text-sm font-medium">
               {lesson.timeZone}
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Capacity
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Capacity</dt>
             <dd className="text-sm font-medium">
-              {confirmedCount} / {lesson.capacity}{" "}
-              confirmed
+              {confirmedCount} / {lesson.capacity} confirmed
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
-              Available places
-            </dt>
-
+            <dt className="text-sm text-neutral-500">Available places</dt>
             <dd className="text-sm font-medium">
-              {Math.max(
-                0,
-                lesson.capacity - confirmedCount,
-              )}
+              {Math.max(0, lesson.capacity - confirmedCount)}
             </dd>
           </div>
         </dl>
@@ -207,13 +170,10 @@ async function LessonDetailsContent({
 
       <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold">
-            Participants
-          </h3>
+          <h3 className="text-lg font-semibold">Participants</h3>
 
           <span className="text-sm text-neutral-500">
-            {confirmedCount} / {lesson.capacity}{" "}
-            confirmed · {pendingCount} pending
+            {confirmedCount} / {lesson.capacity} confirmed · {pendingCount} pending
           </span>
         </div>
 
@@ -240,7 +200,7 @@ async function LessonDetailsContent({
                   )}
                 </div>
 
-                <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <span
                     className={`inline-block rounded-md px-2.5 py-1 text-xs font-medium ${
                       booking.status === "CONFIRMED"
@@ -248,24 +208,27 @@ async function LessonDetailsContent({
                         : "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
                     }`}
                   >
-                    {
-                      bookingStatusLabels[
-                        booking.status
-                      ]
-                    }
+                    {bookingStatusLabels[booking.status]}
                   </span>
+
+                  {isCompletedIndividualLesson &&
+                    booking.status === "CONFIRMED" && (
+                      <Link
+                        href={`/teacher/class-assessments/${booking.id}`}
+                        className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      >
+                        Class assessment
+                      </Link>
+                    )}
 
                   {booking.status === "REQUESTED" &&
                     lesson.status === "PUBLISHED" && (
                       <BookingRequestControls
                         bookingId={booking.id}
-                        studentName={
-                          booking.student.name
-                        }
+                        studentName={booking.student.name}
                         canConfirm={
                           canAssignStudents &&
-                          confirmedCount <
-                            lesson.capacity
+                          confirmedCount < lesson.capacity
                         }
                       />
                     )}
@@ -297,16 +260,11 @@ async function LessonDetailsContent({
   );
 }
 
-export default function LessonDetailsPage(
-  props: LessonPageProps,
-) {
+export default function LessonDetailsPage(props: LessonPageProps) {
   return (
     <Suspense
       fallback={
-        <div
-          role="status"
-          className="p-6 text-sm text-neutral-500"
-        >
+        <div role="status" className="p-6 text-sm text-neutral-500">
           Loading lesson...
         </div>
       }
