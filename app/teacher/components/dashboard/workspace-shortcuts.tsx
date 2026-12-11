@@ -1,4 +1,4 @@
-import { CardLink, IconCircle } from "@/app/components/ui/primitives";
+import { CardLink, IconCircle, arrowMotionClass } from "@/app/components/ui/primitives";
 
 type WorkspaceIconName =
   | "library"
@@ -107,7 +107,7 @@ export function WorkspaceShortcuts() {
 
               <span
                 aria-hidden="true"
-                className="text-neutral-500 transition-transform motion-safe:group-hover:translate-x-1"
+                className={`text-neutral-500 ${arrowMotionClass}`}
               >
                 →
               </span>
