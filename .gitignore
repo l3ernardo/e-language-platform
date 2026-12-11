@@ -44,3 +44,5 @@ next-env.d.ts
 
 # Private local content storage
 /.local-storage/
+
+.vscode/settings.json
