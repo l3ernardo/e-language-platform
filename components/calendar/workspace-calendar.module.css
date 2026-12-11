@@ -21,11 +21,11 @@
     var(--foreground) 58%,
     transparent
   );
-  --calendar-accent: #4f46e5;
-  --calendar-accent-hover: #6366f1;
+  --calendar-accent: var(--color-brand-accent, #ffab17);
+  --calendar-accent-hover: var(--color-brand-accent-soft, #fff3d9);
   --calendar-accent-soft: color-mix(
     in srgb,
-    #4f46e5 9%,
+    var(--calendar-accent) 15%,
     transparent
   );
 
@@ -222,4 +222,18 @@
   .lessonMetadata {
     gap: 0.1rem;
   }
+}
+
+/* Brand toolbar selection; event colors remain independent. */
+.button[aria-pressed="true"],
+.button:global(.fc-button-active) {
+  background: var(--calendar-accent);
+  border-color: var(--calendar-accent);
+  color: #242424;
+}
+.button[aria-pressed="true"]:hover:not(:disabled),
+.button:global(.fc-button-active):hover:not(:disabled) {
+  background: var(--calendar-accent-hover);
+  border-color: var(--calendar-accent);
+  color: #242424;
 }
