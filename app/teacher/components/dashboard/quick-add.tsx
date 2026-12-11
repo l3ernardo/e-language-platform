@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/app/components/ui/primitives";
 
 import {
   useEffect,
@@ -90,7 +91,7 @@ export function QuickAdd({
         }
       }}
     >
-      <button
+      <Button
         ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
@@ -98,7 +99,7 @@ export function QuickAdd({
         onClick={() =>
           setIsOpen((current) => !current)
         }
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-accent px-4 py-2.5 text-sm font-semibold text-brand-charcoal hover:bg-brand-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-brand-accent dark:text-brand-charcoal dark:hover:bg-brand-accent-soft sm:w-auto"      >
+        className="w-full sm:w-auto"      >
         <span
           aria-hidden="true"
           className="text-lg leading-none"
@@ -124,7 +125,7 @@ export function QuickAdd({
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </button>
+      </Button>
 
       <div
         id="dashboard-quick-add"
