@@ -299,6 +299,86 @@ export async function uploadManagedAsset(
   }
 }
 
+export async function associateTranscriptWithLesson(
+  assetId: string,
+  lessonBookingId: string,
+) {
+  const teacher = await requireAssetTeacher();
+
+  return runContentTransaction(
+    teacher.id,
+    async (transaction) => {
+      const booking = await transaction.lessonBooking.findFirst({
+        where: {
+          id: lessonBookingId,
+          status: "CONFIRMED",
+          lesson: {
+            teacherId: teacher.id,
+            kind: "INDIVIDUAL",
+            endsAt: {
+              lt: new Date(),
+            },
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!booking) {
+        throw new ContentServiceError(
+          "INVALID_INPUT",
+          "The selected lesson is not eligible for transcript association.",
+        );
+      }
+
+      const asset = await transaction.managedAsset.findFirst({
+        where: {
+          id: assetId,
+          ownerType: "TEACHER",
+          ownerId: teacher.id,
+          resourceType: "DOCUMENT",
+          status: "READY",
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!asset) {
+        throw new ContentServiceError(
+          "NOT_FOUND",
+          "Transcript asset not found.",
+        );
+      }
+
+      const existingAssociation =
+        await transaction.lessonTranscript.findUnique({
+          where: {
+            assetId,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+      if (existingAssociation) {
+        throw new ContentServiceError(
+          "CONFLICT",
+          "This transcript is already associated with a lesson.",
+        );
+      }
+
+      return transaction.lessonTranscript.create({
+        data: {
+          lessonBookingId: booking.id,
+          assetId: asset.id,
+        },
+      });
+    },
+  );
+}
+
 export async function retrieveManagedAsset(
   assetId: string,
 ) {

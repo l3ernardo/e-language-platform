@@ -152,6 +152,8 @@ model User {
   studentStatusChanges StudentStatusHistory[] @relation("StudentStatusChangedBy")
   authoredStudentNotes StudentTeacherNote[]   @relation("StudentTeacherNoteAuthor")
 
+  classAssessments TeacherClassAssessment[] @relation("TeacherClassAssessments")
+
   @@unique([email])
   @@map("user")
 }
@@ -262,12 +264,27 @@ model LessonBooking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Restrict)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  lesson      Lesson                  @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  student     Student                 @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  transcripts LessonTranscript[]
+  assessment  TeacherClassAssessment?
 
   @@unique([lessonId, studentId])
   @@index([studentId, status])
   @@index([lessonId, status])
+}
+
+model LessonTranscript {
+  id              String   @id @default(uuid())
+  lessonBookingId String
+  assetId         String   @unique
+  createdAt       DateTime @default(now())
+
+  lessonBooking LessonBooking           @relation(fields: [lessonBookingId], references: [id], onDelete: Restrict)
+  asset         ManagedAsset            @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  assessment    TeacherClassAssessment?
+
+  @@index([lessonBookingId, createdAt])
 }
 
 enum LessonKind {
@@ -552,7 +569,8 @@ model ManagedAsset {
   owner  User @relation("ManagedAssetOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   author User @relation("ManagedAssetAuthor", fields: [authorId], references: [id], onDelete: Restrict)
 
-  resources LearningResource[]
+  resources        LearningResource[]
+  lessonTranscript LessonTranscript?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -609,4 +627,26 @@ model StudentResourceCompletion {
   @@id([assignmentId, resourceId])
   @@index([capsuleVersionId])
   @@index([resourceId])
+}
+
+model TeacherClassAssessment {
+  id                 String  @id @default(uuid())
+  lessonBookingId    String  @unique
+  sourceTranscriptId String? @unique
+  teacherId          String
+
+  observations        String?
+  strengths           String?
+  areasForImprovement String?
+  pronunciationNotes  String?
+  nextSteps           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lessonBooking    LessonBooking     @relation(fields: [lessonBookingId], references: [id], onDelete: Restrict)
+  sourceTranscript LessonTranscript? @relation(fields: [sourceTranscriptId], references: [id], onDelete: Restrict)
+  teacher          User              @relation("TeacherClassAssessments", fields: [teacherId], references: [id], onDelete: Restrict)
+
+  @@index([teacherId, updatedAt])
 }

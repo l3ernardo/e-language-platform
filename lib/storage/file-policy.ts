@@ -14,7 +14,8 @@ export type FileSignature =
   | "WAV"
   | "OGG"
   | "M4A"
-  | "ZIP";
+  | "ZIP"
+  | "TEXT";
 
 export type SupportedFileFormat = {
   extension: string;
@@ -32,6 +33,22 @@ export type SupportedFileFormat = {
 
 export const SUPPORTED_FILE_FORMATS:
   readonly SupportedFileFormat[] = [
+    {
+      extension: "txt",
+      resourceType: "DOCUMENT",
+      contentType: "text/plain",
+      maxSizeBytes: 10 * MIB,
+      signature: "TEXT",
+      requiresContainerInspection: false,
+    },
+    {
+      extension: "md",
+      resourceType: "DOCUMENT",
+      contentType: "text/markdown",
+      maxSizeBytes: 10 * MIB,
+      signature: "TEXT",
+      requiresContainerInspection: false,
+    },
     {
       extension: "pdf",
       resourceType: "DOCUMENT",
