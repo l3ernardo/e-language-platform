@@ -50,10 +50,10 @@ export function StudentProfileTabs({
                   ? "page"
                   : undefined
               }
-              className={`inline-flex min-h-11 items-center border-b-2 px-2 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              className={`inline-flex min-h-11 items-center border-b-2 px-2 py-2 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent ${
                 activeTab === tab.id
                   ? "border-brand-accent text-brand-charcoal dark:border-brand-accent dark:text-white"
-                  : "border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                  : "border-transparent text-neutral-600 hover:bg-brand-accent-soft hover:text-brand-charcoal dark:text-neutral-400 dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal"
               }`}
             >
               {tab.label}
