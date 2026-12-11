@@ -24,3 +24,15 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* 2Connect UI exploration: brand tokens, independent of system color scheme. */
+@theme {
+  --color-brand: #7d7f85;
+  --color-brand-ink: #454850;
+  --color-brand-accent: #ffab17;
+  --color-brand-accent-soft: #fff3d9;
+  --color-brand-on-accent: #303238;
+  --color-workspace: #f5f6f8;
+  --color-workspace-surface: #ffffff;
+  --color-workspace-border: #e5e7eb;
+}
