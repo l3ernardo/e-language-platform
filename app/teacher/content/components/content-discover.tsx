@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { CardLink, arrowMotionClass } from "@/app/components/ui/primitives";
 
 import {
   ContentCatalog,
@@ -80,22 +80,10 @@ export function ContentDiscover({
                 : contentPacks.length;
 
             return (
-              <Link
+              <CardLink
                 key={area.href}
                 href={area.href}
-                className={[
-                  "group flex min-w-0 flex-col gap-4",
-                  "rounded-xl border border-workspace-border",
-                  "bg-workspace-surface p-5 transition-colors sm:p-6",
-                  "hover:border-brand",
-                  "hover:bg-neutral-50",
-                  "focus-visible:outline-2",
-                  "focus-visible:outline-offset-4",
-                  "dark:border-neutral-800",
-                  "dark:bg-neutral-900",
-                  "dark:hover:border-neutral-600",
-                  "dark:hover:bg-neutral-800",
-                ].join(" ")}
+                className="flex min-w-0 flex-col gap-4 sm:p-6"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
@@ -177,17 +165,17 @@ export function ContentDiscover({
                   </p>
                 </div>
 
-                <span className="mt-auto text-sm font-semibold text-brand-charcoal dark:text-neutral-100">
+                <span className="mt-auto text-sm font-semibold text-brand-charcoal group-hover:text-brand-accent-ink dark:text-neutral-100 dark:group-hover:text-brand-accent">
                   {area.action}
 
                   <span
                     aria-hidden="true"
-                    className="ml-2"
+                    className={`ml-2 inline-block ${arrowMotionClass}`}
                   >
                     →
                   </span>
                 </span>
-              </Link>
+              </CardLink>
             );
           })}
         </div>
