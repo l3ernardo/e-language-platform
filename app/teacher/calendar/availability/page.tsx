@@ -13,11 +13,11 @@ async function TeacherAvailabilityContent() {
 
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
+      <header className="space-y-2 rounded-xl bg-brand-charcoal p-6 text-white">
         <h2 className="text-2xl font-semibold tracking-tight">
           Manage teaching availability
         </h2>
-        <p className="max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+        <p className="max-w-3xl text-sm leading-6 text-neutral-300">
           Set your recurring weekly hours and dates that replace them. These
           settings describe availability, not confirmed or bookable lessons.
         </p>
