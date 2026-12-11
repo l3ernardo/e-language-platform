@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CardLink, IconCircle } from "@/app/components/ui/primitives";
 
 type DashboardIndicatorsProps = {
   activeStudents: number;
@@ -82,10 +82,11 @@ export function DashboardIndicators({
       className="grid gap-4 sm:grid-cols-2"
     >
       {indicators.map((indicator) => (
-        <Link
+        <CardLink
+          accent
           key={indicator.label}
           href={indicator.href}
-          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-workspace-border border-b-4 border-b-brand-accent bg-workspace-surface p-5 transition-colors hover:border-brand hover:border-b-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:border-b-brand-accent dark:bg-neutral-900 dark:hover:border-neutral-600 dark:hover:border-b-brand-accent sm:p-6"
+          className="flex min-w-0 flex-col justify-between gap-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-3">
@@ -98,17 +99,11 @@ export function DashboardIndicators({
               </p>
             </div>
 
-            <div
-              className={
-                indicator.highlighted
-                  ? "shrink-0 rounded-full bg-brand-accent p-3 text-brand-on-accent dark:bg-brand-accent dark:text-brand-on-accent"
-                  : "shrink-0 rounded-full bg-brand-charcoal p-3 text-white dark:bg-neutral-700 dark:text-white"
-              }
-            >
+            <IconCircle tone={indicator.highlighted ? "amber" : "charcoal"}>
               <IndicatorIcon
                 type={indicator.icon}
               />
-            </div>
+            </IconCircle>
           </div>
 
           <div className="flex items-center justify-between gap-3 text-sm text-neutral-600 dark:text-neutral-400">
@@ -123,7 +118,7 @@ export function DashboardIndicators({
               →
             </span>
           </div>
-        </Link>
+        </CardLink>
       ))}
     </section>
   );
