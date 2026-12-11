@@ -64,15 +64,15 @@
   font-size: 0.8125rem;
   font-weight: 600;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 
 .button:hover:not(:disabled) {
-  border-color: var(--calendar-border-strong);
-  background: var(--calendar-surface-muted);
-  color: var(--foreground);
+  border-color: var(--calendar-accent);
+  background: var(--calendar-accent-hover);
+  color: #242424;
 }
 
 .button:focus {
@@ -100,7 +100,7 @@
 }
 
 .dayCell {
-  transition: background-color 150ms ease;
+  transition: background-color 180ms ease;
 }
 
 .dayLane {
@@ -233,7 +233,11 @@
 }
 .button[aria-pressed="true"]:hover:not(:disabled),
 .button:global(.fc-button-active):hover:not(:disabled) {
-  background: var(--calendar-accent-hover);
+  background: var(--calendar-accent);
   border-color: var(--calendar-accent);
   color: #242424;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .dayCell { transition: none; }
 }
