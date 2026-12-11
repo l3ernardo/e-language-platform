@@ -29,6 +29,7 @@ body {
 @theme {
   --color-brand: #7d7f85;
   --color-brand-ink: #454850;
+  --color-brand-charcoal: #242424;
   --color-brand-accent: #ffab17;
   --color-brand-accent-soft: #fff3d9;
   --color-brand-on-accent: #303238;
