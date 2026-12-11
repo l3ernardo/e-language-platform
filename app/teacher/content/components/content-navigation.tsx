@@ -66,11 +66,11 @@ export function ContentNavigation() {
               active ? "location" : undefined
             }
             className={[
-              "inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors",
-              "focus-visible:outline-2 focus-visible:outline-offset-2",
+              "inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent",
               active
                 ? "border-brand-accent text-brand-charcoal dark:border-brand-accent dark:text-neutral-100"
-                : "border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100",
+                : "border-transparent text-neutral-600 hover:bg-brand-accent-soft hover:text-brand-charcoal dark:text-neutral-400 dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal",
             ].join(" ")}
           >
             {item.label}
