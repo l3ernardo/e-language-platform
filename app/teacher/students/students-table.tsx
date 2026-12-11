@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonStyles, IconCircle } from "@/app/components/ui/primitives";
 import Link from "next/link";
 import { Input, Select, StatusBadge, tableStyles, emptyStateClass } from "@/app/components/ui/controls";
 
@@ -116,7 +117,7 @@ function StudentIdentity({
     <div className="flex min-w-0 items-center gap-3">
       <div
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold dark:bg-neutral-800"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-sm font-semibold text-brand-charcoal dark:bg-brand-accent"
       >
         {getInitials(student.name)}
       </div>
@@ -219,7 +220,7 @@ function MobileStudentCard({
   student: StudentListItem;
 }) {
   return (
-    <li className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+    <li className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <StudentIdentity student={student} />
 
       <dl className="grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
@@ -406,10 +407,10 @@ export function StudentsTable({
               onClick={() =>
                 changeStatus(counter.status)
               }
-              className={`rounded-lg border bg-white p-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
+              className={`rounded-xl border bg-workspace-surface p-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
                 selected
-                  ? "border-neutral-900 ring-1 ring-neutral-900 dark:border-white dark:ring-white"
-                  : "border-neutral-200 dark:border-neutral-800"
+                  ? "border-brand-accent ring-1 ring-brand-accent dark:border-brand-accent dark:ring-brand-accent"
+                  : "border-workspace-border dark:border-neutral-800"
               }`}
             >
               <p className="text-sm text-neutral-500">
@@ -430,7 +431,7 @@ export function StudentsTable({
 
       <section
         aria-label="Student filters"
-        className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
+        className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
@@ -517,6 +518,7 @@ export function StudentsTable({
           aria-label="Student list empty state"
           className={emptyStateClass}
         >
+          <div className="flex justify-center"><IconCircle tone="soft"><svg aria-hidden="true" className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><circle cx="10" cy="7" r="4"/><path d="M3 21v-2a7 7 0 0 1 14 0v2M18 8h4m-2-2v4"/></svg></IconCircle></div>
           <h2 className="font-semibold">
             {students.length === 0
               ? "No students registered yet"
@@ -532,7 +534,7 @@ export function StudentsTable({
           {students.length === 0 ? (
             <Link
               href="/teacher/students/create"
-              className={profileLinkClass}
+              className={buttonStyles.primary}
             >
               Register student
             </Link>
