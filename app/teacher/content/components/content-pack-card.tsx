@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { StatusBadge } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import type {
   SearchableContentPack,
@@ -25,16 +27,7 @@ import {
   ContentPackPedagogy,
 } from "./content-pack-pedagogy";
 
-const statusStyles: Record<ContentStatus, string> = {
-  DRAFT:
-    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-
-  PUBLISHED:
-    "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-
-  ARCHIVED:
-    "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-};
+const statusTones: Record<ContentStatus, "warning" | "success" | "neutral"> = { DRAFT: "warning", PUBLISHED: "success", ARCHIVED: "neutral" };
 
 export function ContentPackCard({
   pack,
@@ -81,11 +74,9 @@ export function ContentPackCard({
           </span>
 
           {pack.status && (
-            <span
-              className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyles[pack.status]}`}
-            >
+            <StatusBadge tone={statusTones[pack.status]}>
               {CONTENT_STATUS_LABELS[pack.status]}
-            </span>
+            </StatusBadge>
           )}
         </div>
 
@@ -151,7 +142,7 @@ export function ContentPackCard({
         <Link
           href={`/teacher/content/packs/${encodeURIComponent(pack.id)}`}
           aria-label={`View Content Pack ${pack.title}`}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className={`${buttonStyles.outline} w-full`}
         >
           View pack
 
