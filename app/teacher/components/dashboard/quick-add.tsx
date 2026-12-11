@@ -75,7 +75,7 @@ export function QuickAdd({
   }, [isOpen]);
 
   const actionClassName =
-    "block rounded-md px-3 py-3 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-neutral-800";
+    "block rounded-md px-3 py-3 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none hover:bg-brand-accent-soft hover:text-brand-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal dark:focus-visible:outline-brand-accent";
 
   return (
     <div
