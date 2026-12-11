@@ -8,6 +8,8 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { Input, Textarea, StatusBadge } from "@/app/components/ui/controls";
+import { Button, buttonStyles } from "@/app/components/ui/primitives";
 
 import type {
   ManagedStudent,
@@ -29,10 +31,6 @@ const initialState: StudentFormState = {
   message: "",
 };
 
-const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
 
 const sectionClass =
   "space-y-4 border-b border-neutral-200 pb-6 " +
@@ -173,7 +171,7 @@ function ProfileField({
         {required ? " *" : ""}
       </label>
 
-      <input
+      <Input
         id={name}
         name={name}
         type={type}
@@ -192,9 +190,6 @@ function ProfileField({
         aria-describedby={
           describedBy || undefined
         }
-        className={`${inputClass} ${
-          error ? "border-red-500" : ""
-        }`}
       />
 
       {error && (
@@ -275,7 +270,7 @@ export function StudentForm({
   return (
     <form
       action={formAction}
-      className={`space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 ${
+      className={`space-y-6 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900 ${
         isEditing
           ? "max-w-4xl"
           : "max-w-2xl"
@@ -472,7 +467,7 @@ export function StudentForm({
                   Learning goals
                 </label>
 
-                <textarea
+                <Textarea
                   id="learningGoals"
                   name="learningGoals"
                   value={values.learningGoals}
@@ -493,11 +488,6 @@ export function StudentForm({
                       ? "learningGoals-help learningGoals-error"
                       : "learningGoals-help"
                   }
-                  className={`${inputClass} ${
-                    fieldErrors.learningGoals
-                      ? "border-red-500"
-                      : ""
-                  }`}
                 />
 
                 {fieldErrors.learningGoals && (
@@ -578,17 +568,9 @@ export function StudentForm({
             Academic status
           </p>
 
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-              student.status === "ACTIVE"
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                : student.status === "INACTIVE"
-                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-            }`}
-          >
+          <StatusBadge tone={student.status === "ACTIVE" ? "success" : student.status === "INACTIVE" ? "warning" : "neutral"}>
             {STATUS_LABELS[student.status]}
-          </span>
+          </StatusBadge>
 
           {student.statusReason && (
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -642,17 +624,16 @@ export function StudentForm({
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
         >
           {pending
             ? "Saving..."
             : isEditing
               ? "Save changes"
               : "Register student"}
-        </button>
+        </Button>
 
         <Link
           href={
@@ -660,7 +641,7 @@ export function StudentForm({
               ? `/teacher/students/${encodeURIComponent(student.id)}`
               : "/teacher/students"
           }
-          className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium dark:border-neutral-700"
+          className={buttonStyles.outline}
         >
           Cancel
         </Link>
