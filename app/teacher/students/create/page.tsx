@@ -17,12 +17,12 @@ async function CreateStudentContent() {
         ← Back to students
       </Link>
 
-      <header className="space-y-2">
+      <header className="space-y-2 rounded-xl bg-brand-charcoal p-6 text-white">
         <h1 className="text-2xl font-semibold">
           Register student
         </h1>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-neutral-300">
           Create a new academic student profile.
           Platform access can be configured later.
         </p>
