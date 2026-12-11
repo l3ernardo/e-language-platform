@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { buttonStyles, IconCircle } from "@/app/components/ui/primitives";
 import { StatusBadge, emptyStateClass } from "@/app/components/ui/controls";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
-export default async function TeacherTranscriptsPage() {
+async function TeacherTranscriptsContent() {
   const user = await getCurrentUser();
   if (!user || user.role !== "TEACHER") notFound();
 
@@ -182,5 +183,19 @@ export default async function TeacherTranscriptsPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function TeacherTranscriptsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" aria-busy="true" className="p-6 text-sm text-neutral-500">
+          Loading transcripts...
+        </div>
+      }
+    >
+      <TeacherTranscriptsContent />
+    </Suspense>
   );
 }
