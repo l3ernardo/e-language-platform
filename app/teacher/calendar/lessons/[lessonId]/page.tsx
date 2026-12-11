@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { StatusBadge } from "@/app/components/ui/controls";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -25,6 +26,8 @@ const statusLabels = {
   CANCELLED: "Cancelled",
   COMPLETED: "Completed",
 };
+
+const lessonTones = { DRAFT: "neutral", PUBLISHED: "info", CANCELLED: "danger", COMPLETED: "neutral" } as const;
 
 const bookingStatusLabels = {
   REQUESTED: "Requested",
@@ -94,7 +97,7 @@ async function LessonDetailsContent({
         &larr; Back to calendar
       </Link>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold tracking-tight">
             {lesson.title}
@@ -107,12 +110,12 @@ async function LessonDetailsContent({
           </p>
         </div>
 
-        <span className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm font-medium dark:border-neutral-700">
+        <StatusBadge tone={lessonTones[lesson.status]}>
           {statusLabels[lesson.status]}
-        </span>
+        </StatusBadge>
       </header>
 
-      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <h3 className="text-lg font-semibold">
           Lesson information
         </h3>
@@ -168,7 +171,7 @@ async function LessonDetailsContent({
         </dl>
       </section>
 
-      <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-semibold">Participants</h3>
 
