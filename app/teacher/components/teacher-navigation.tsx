@@ -66,15 +66,27 @@ function isNavigationItemActive(
   );
 }
 
+function NavigationIcon({ href }: { href: string }) {
+  const paths: Record<string, string> = {
+    "/teacher": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    "/teacher/students": "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M22 21v-2a4 4 0 0 0-3-4 M16 3a4 4 0 0 1 0 8",
+    "/teacher/calendar": "M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16 M8 14h2 M14 14h2 M8 17h2",
+    "/teacher/content": "M4 5h4v15H4z M10 5h4v15h-4z M16 6l4-1 3 14-4 1z",
+    "/teacher/transcripts": "M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5",
+  };
+
+  return <svg aria-hidden="true" className="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={paths[href]} /></svg>;
+}
+
 function workspaceLinkClass(
   isActive: boolean,
 ): string {
   return [
-    "mb-1 block rounded-md px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
+    "mb-1 flex items-center gap-3 rounded-md border-l-4 px-3 py-2.5 text-sm font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:focus-visible:outline-neutral-100",
 
     isActive
-      ? "bg-brand-accent text-brand-on-accent dark:bg-brand-accent dark:text-brand-on-accent"
-      : "text-brand-ink hover:bg-brand-accent-soft dark:text-neutral-300 dark:hover:bg-neutral-800",
+      ? "border-brand-accent bg-brand-accent-soft font-semibold text-brand-charcoal dark:bg-brand-accent dark:text-brand-on-accent"
+      : "border-transparent text-brand-ink hover:bg-brand-accent-soft dark:text-neutral-300 dark:hover:bg-neutral-800",
   ].join(" ");
 }
 
@@ -126,13 +138,14 @@ export function TeacherNavigation({
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-workspace-border bg-workspace-surface px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
         <p className="px-3 text-sm font-semibold tracking-wide text-neutral-900 dark:text-neutral-100">
           <span className="text-xl font-bold tracking-tight text-brand-ink dark:text-white">2connect<span className="text-brand-accent">.</span></span>
-          <span className="mt-2 block text-xs font-medium text-brand-ink dark:text-neutral-300">Teacher Workspace</span>
+          <span className="mt-2 block text-xs font-medium text-brand-ink dark:text-neutral-300">Learning Platform</span>
         </p>
 
         <nav
           aria-label="Teacher workspace navigation"
           className="mt-8"
         >
+          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-brand-ink dark:text-neutral-400">Workspace</p>
           {visibleItems.map((item) => {
             const active =
               isNavigationItemActive(
@@ -156,6 +169,7 @@ export function TeacherNavigation({
                 }
                 href={item.href}
               >
+                <NavigationIcon href={item.href} />
                 {item.label}
               </Link>
             );
@@ -227,7 +241,8 @@ export function TeacherNavigation({
                   href={item.href}
                   onClick={onClose}
                 >
-                  {item.label}
+                  <NavigationIcon href={item.href} />
+                {item.label}
                 </Link>
               );
             })}
