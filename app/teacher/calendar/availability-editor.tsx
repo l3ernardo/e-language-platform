@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { fieldClass } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import {
   removeDateOverride,
@@ -376,7 +378,7 @@ export function AvailabilityEditor({
     <div className="space-y-8">
       <section
         aria-labelledby="time-zone-heading"
-        className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+        className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div>
           <h3
@@ -395,7 +397,7 @@ export function AvailabilityEditor({
           className="flex flex-wrap items-end gap-3"
           onSubmit={handleTimeZoneSubmit}
         >
-          <div className="min-w-64 flex-1 space-y-1">
+          <div className="min-w-0 flex-1 basis-64 space-y-1">
             <label
               className="block text-sm font-medium"
               htmlFor="scheduling-time-zone"
@@ -403,7 +405,7 @@ export function AvailabilityEditor({
               IANA time zone
             </label>
             <select
-              className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+              className={fieldClass}
               id="scheduling-time-zone"
               onChange={(event) => setSelectedTimeZone(event.target.value)}
               required
@@ -418,7 +420,7 @@ export function AvailabilityEditor({
             </select>
           </div>
           <button
-            className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+            className={buttonStyles.primary}
             disabled={isSaving || !selectedTimeZone}
             type="submit"
           >
@@ -426,7 +428,7 @@ export function AvailabilityEditor({
           </button>
           {!settings.timeZone ? (
             <button
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+              className={buttonStyles.outline}
               onClick={suggestBrowserTimeZone}
               type="button"
             >
@@ -451,7 +453,7 @@ export function AvailabilityEditor({
         <>
           <section
             aria-labelledby="weekly-availability-heading"
-            className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+            className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div>
               <h3
@@ -522,7 +524,7 @@ export function AvailabilityEditor({
                               <label className="flex min-h-11 items-center gap-2 text-sm">
                                 <input
                                   checked={interval.endAtMidnight}
-                                  className="size-4 accent-neutral-900"
+                                  className="size-4 accent-brand-accent"
                                   onChange={(event) =>
                                     updateInterval(
                                       dayOfWeek,
@@ -537,7 +539,7 @@ export function AvailabilityEditor({
                               </label>
                               <button
                                 aria-label={`Remove ${DAY_LABELS[dayOfWeek]} interval ${intervalIndex + 1}`}
-                                className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                                className={buttonStyles.outline}
                                 onClick={() =>
                                   setWeeklySchedule((current) => ({
                                     ...current,
@@ -556,7 +558,7 @@ export function AvailabilityEditor({
                       </div>
                     )}
                     <button
-                      className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                      className={buttonStyles.outline}
                       onClick={() =>
                         setWeeklySchedule((current) => ({
                           ...current,
@@ -578,7 +580,7 @@ export function AvailabilityEditor({
                 ))}
               </div>
               <button
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+                className={buttonStyles.primary}
                 disabled={isSaving}
                 type="submit"
               >
@@ -589,7 +591,7 @@ export function AvailabilityEditor({
 
           <section
             aria-labelledby="date-overrides-heading"
-            className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+            className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div>
               <h3
@@ -613,7 +615,7 @@ export function AvailabilityEditor({
                   Date
                 </label>
                 <input
-                  className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+                  className={fieldClass}
                   id="override-date"
                   onChange={(event) => setOverrideDate(event.target.value)}
                   required
@@ -625,7 +627,7 @@ export function AvailabilityEditor({
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input
                   checked={allDayUnavailable}
-                  className="size-4 accent-neutral-900"
+                  className="size-4 accent-brand-accent"
                   onChange={(event) => {
                     setAllDayUnavailable(event.target.checked);
                     if (!event.target.checked && overrideIntervals.length === 0) {
@@ -682,7 +684,7 @@ export function AvailabilityEditor({
                       <label className="flex min-h-11 items-center gap-2 text-sm">
                         <input
                           checked={interval.endAtMidnight}
-                          className="size-4 accent-neutral-900"
+                          className="size-4 accent-brand-accent"
                           onChange={(event) =>
                             updateOverrideInterval(
                               intervalIndex,
@@ -696,7 +698,7 @@ export function AvailabilityEditor({
                       </label>
                       <button
                         aria-label={`Remove date override interval ${intervalIndex + 1}`}
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className={buttonStyles.outline}
                         onClick={() =>
                           setOverrideIntervals((current) =>
                             current.filter(
@@ -711,7 +713,7 @@ export function AvailabilityEditor({
                     </div>
                   ))}
                   <button
-                    className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                    className={buttonStyles.outline}
                     onClick={() =>
                       setOverrideIntervals((current) => [
                         ...current,
@@ -730,7 +732,7 @@ export function AvailabilityEditor({
               ) : null}
 
               <button
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+                className={buttonStyles.primary}
                 disabled={isSaving}
                 type="submit"
               >
@@ -771,7 +773,7 @@ export function AvailabilityEditor({
                       </div>
                       <button
                         aria-label={`Edit override for ${override.date}`}
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className={buttonStyles.outline}
                         disabled={isSaving}
                         onClick={() => {
                           setOverrideDate(override.date);
@@ -787,7 +789,7 @@ export function AvailabilityEditor({
                         Edit
                       </button>
                       <button
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className={buttonStyles.outline}
                         disabled={isSaving}
                         onClick={() => void handleOverrideDelete(override.date)}
                         type="button"
@@ -852,7 +854,7 @@ function TimeInput({
         {label}
       </label>
       <input
-        className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+        className={fieldClass}
         disabled={disabled}
         id={id}
         onChange={(event) => onChange(event.target.value)}
