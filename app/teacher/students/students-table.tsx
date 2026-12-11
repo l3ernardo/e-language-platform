@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Input, Select, StatusBadge, tableStyles, emptyStateClass } from "@/app/components/ui/controls";
 
 import {
   useRouter,
@@ -35,19 +36,7 @@ type StudentListItem = Pick<
 
 type StatusFilter = "ALL" | AcademicStatus;
 
-const statusStyles: Record<
-  AcademicStatus,
-  string
-> = {
-  ACTIVE:
-    "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-
-  INACTIVE:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-
-  ARCHIVED:
-    "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
-};
+const statusTones = { ACTIVE: "success", INACTIVE: "warning", ARCHIVED: "neutral" } as const;
 
 const counterStyles: Record<
   StatusFilter,
@@ -66,10 +55,6 @@ const counterStyles: Record<
     "text-neutral-600 dark:text-neutral-400",
 };
 
-const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
 
 const profileLinkClass =
   "inline-flex min-h-10 items-center justify-center " +
@@ -197,13 +182,9 @@ function StudentStatus({
 }) {
   return (
     <div className="space-y-2">
-      <span
-        className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${
-          statusStyles[student.status]
-        }`}
-      >
+      <StatusBadge tone={statusTones[student.status]}>
         {STATUS_LABELS[student.status]}
-      </span>
+      </StatusBadge>
 
       {student.statusReason && (
         <p className="max-w-48 break-words text-xs text-neutral-500">
@@ -460,7 +441,7 @@ export function StudentsTable({
               Search students
             </label>
 
-            <input
+            <Input
               id="student-search"
               type="search"
               value={search}
@@ -468,7 +449,6 @@ export function StudentsTable({
                 setSearch(event.target.value)
               }
               placeholder="Search name, email or phone..."
-              className={inputClass}
             />
           </div>
 
@@ -480,7 +460,7 @@ export function StudentsTable({
               Academic status
             </label>
 
-            <select
+            <Select
               id="student-status"
               value={status}
               onChange={(event) =>
@@ -490,7 +470,6 @@ export function StudentsTable({
                   ),
                 )
               }
-              className={inputClass}
             >
               <option value="ALL">
                 All statuses
@@ -507,7 +486,7 @@ export function StudentsTable({
               <option value="ARCHIVED">
                 Archived
               </option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -536,7 +515,7 @@ export function StudentsTable({
       {filteredStudents.length === 0 ? (
         <section
           aria-label="Student list empty state"
-          className="space-y-3 rounded-lg border border-dashed border-neutral-300 p-10 text-center dark:border-neutral-700"
+          className={emptyStateClass}
         >
           <h2 className="font-semibold">
             {students.length === 0
@@ -569,13 +548,13 @@ export function StudentsTable({
         </section>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
-            <table className="w-full text-left text-sm">
+          <div className={`${tableStyles.container} hidden lg:block`}>
+            <table className={tableStyles.table}>
               <caption className="sr-only">
                 Student profiles
               </caption>
 
-              <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
+              <thead className={tableStyles.head}>
                 <tr>
                   {[
                     "Student",
@@ -588,7 +567,7 @@ export function StudentsTable({
                     <th
                       key={heading}
                       scope="col"
-                      className="whitespace-nowrap px-4 py-4 font-medium"
+                      className={tableStyles.heading}
                     >
                       {heading}
                     </th>
@@ -596,12 +575,12 @@ export function StudentsTable({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+              <tbody className={tableStyles.body}>
                 {filteredStudents.map(
                   (student) => (
                     <tr
                       key={student.id}
-                      className="hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                      className={tableStyles.row}
                     >
                       <td className="min-w-48 px-4 py-4 align-top">
                         <StudentIdentity
@@ -609,31 +588,31 @@ export function StudentsTable({
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <p className="break-words">
                           {student.phone || "—"}
                         </p>
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <AcademicLevel
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <StudentStatus
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <PlatformAccountStatus
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <Link
                           href={studentProfilePath(
                             student.id,
