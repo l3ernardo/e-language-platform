@@ -1,3 +1,4 @@
+import { buttonStyles } from "@/app/components/ui/primitives";
 import type {
   CapsuleEditorState,
 } from "@/lib/content/capsule-editor";
@@ -137,7 +138,7 @@ export function CapsulePreview({
         )}
       </header>
 
-      <section className="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+      <section className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <h4 className="font-semibold">
           Pedagogical information
         </h4>
@@ -204,7 +205,7 @@ export function CapsulePreview({
       </section>
 
       {outcomes.length > 0 && (
-        <section className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+        <section className="space-y-3 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <h4 className="font-semibold">
             Learning outcomes
           </h4>
@@ -240,7 +241,7 @@ export function CapsulePreview({
               return (
                 <li
                   key={id}
-                  className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                  className="space-y-3 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
                 >
                   <p className="text-xs font-medium text-neutral-500">
                     {
@@ -272,7 +273,7 @@ export function CapsulePreview({
                         href={externalUrl.data}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                        className={buttonStyles.outline}
                       >
                         Open external resource ↗
                       </a>
@@ -302,7 +303,7 @@ export function CapsulePreview({
                           resource.assetId,
                         )}
                         download
-                        className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                        className={buttonStyles.outline}
                       >
                         Download teacher copy
                       </a>
@@ -328,7 +329,7 @@ export function CapsulePreview({
         )}
       </section>
 
-      <section className="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+      <section className="space-y-2 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
         <h4 className="font-semibold">
           Structural publication checklist
         </h4>
