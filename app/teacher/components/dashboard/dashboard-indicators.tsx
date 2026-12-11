@@ -1,4 +1,4 @@
-import { CardLink, IconCircle } from "@/app/components/ui/primitives";
+import { CardLink, IconCircle, arrowMotionClass } from "@/app/components/ui/primitives";
 
 type DashboardIndicatorsProps = {
   activeStudents: number;
@@ -113,7 +113,7 @@ export function DashboardIndicators({
 
             <span
               aria-hidden="true"
-              className="transition-transform motion-safe:group-hover:translate-x-1"
+              className={arrowMotionClass}
             >
               →
             </span>
