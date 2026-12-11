@@ -1,5 +1,7 @@
 
 import Link from "next/link";
+import { StatusBadge } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import {
   CONTENT_STATUS_LABELS,
@@ -27,19 +29,7 @@ import type {
   ContentStatus,
 } from "@/lib/content/content-types";
 
-const statusStyles: Record<
-  ContentStatus,
-  string
-> = {
-  DRAFT:
-    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
-
-  PUBLISHED:
-    "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
-
-  ARCHIVED:
-    "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-};
+const statusTones: Record<ContentStatus, "warning" | "success" | "neutral"> = { DRAFT: "warning", PUBLISHED: "success", ARCHIVED: "neutral" };
 
 const tagClass =
   "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
@@ -125,13 +115,11 @@ export function CapsuleCard({
             {categoryLabel}
           </span>
 
-          <span
-            className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyles[capsule.status]}`}
-          >
+          <StatusBadge tone={statusTones[capsule.status]}>
             {CONTENT_STATUS_LABELS[
               capsule.status
             ]}
-          </span>
+          </StatusBadge>
         </div>
 
         <h3 className="break-words text-base font-semibold leading-6">
@@ -287,7 +275,7 @@ export function CapsuleCard({
           <Link
             href={`/teacher/content/capsules/${encodeURIComponent(capsule.id)}`}
             aria-label={`View Learning Capsule ${capsule.title}`}
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className={`${buttonStyles.outline} w-full`}
           >
             View capsule
 

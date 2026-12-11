@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Input } from "@/app/components/ui/controls";
+import { Button } from "@/app/components/ui/primitives";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -37,17 +39,17 @@ export function SignInForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-4">
+    <form onSubmit={handleSubmit} aria-busy={loading} className="w-full space-y-5">
       <div className="space-y-1.5">
         <label htmlFor="sign-in-email" className="block text-sm font-medium">
           Email
         </label>
-        <input
+        <Input
           id="sign-in-email"
           name="email"
           type="email"
           autoComplete="email"
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm"
+          disabled={loading}
           placeholder="Enter your email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -62,13 +64,13 @@ export function SignInForm() {
         >
           Password
         </label>
-        <input
+        <Input
           id="sign-in-password"
           name="password"
           type="password"
           autoComplete="current-password"
           minLength={8}
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm"
+          disabled={loading}
           placeholder="Enter your password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -76,16 +78,16 @@ export function SignInForm() {
         />
       </div>
 
-      <button
+      <Button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md border border-neutral-900 bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full"
       >
         {loading ? "Signing in..." : "Sign in"}
-      </button>
+      </Button>
 
       {message ? (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {message}
         </p>
       ) : null}

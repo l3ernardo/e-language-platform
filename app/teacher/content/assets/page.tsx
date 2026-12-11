@@ -1,4 +1,6 @@
 
+import { buttonStyles } from "@/app/components/ui/primitives";
+import { emptyStateClass } from "@/app/components/ui/controls";
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -85,12 +87,12 @@ async function MyStuffContent() {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
+      <header className="space-y-2 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
         <h2 className="text-2xl font-semibold tracking-tight">
           My Stuff
         </h2>
 
-        <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <p className="max-w-2xl text-sm leading-6 text-neutral-300">
           Keep your teaching files organized
           and ready to reuse in your
           learning materials.
@@ -101,7 +103,7 @@ async function MyStuffContent() {
         aria-label="My Stuff summary"
         className="grid grid-cols-2 gap-3 lg:grid-cols-3"
       >
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <dt className="text-sm text-neutral-500">
             Total files
           </dt>
@@ -111,7 +113,7 @@ async function MyStuffContent() {
           </dd>
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <dt className="text-sm text-neutral-500">
             Ready files
           </dt>
@@ -121,7 +123,7 @@ async function MyStuffContent() {
           </dd>
         </div>
 
-        <div className="col-span-2 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-1">
+        <div className="col-span-2 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-1">
           <dt className="text-sm text-neutral-500">
             Reserved storage
           </dt>
@@ -176,7 +178,7 @@ async function MyStuffContent() {
         </div>
 
         {assets.length === 0 ? (
-          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <div className={emptyStateClass}>
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -205,7 +207,7 @@ async function MyStuffContent() {
             role="region"
             aria-label="My files table"
             tabIndex={0}
-            className="overflow-x-auto rounded-lg border border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900"
+            className="overflow-x-auto rounded-xl border border-workspace-border bg-workspace-surface focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900"
           >
             <table className="w-full text-left text-sm">
               <thead className="bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
@@ -289,7 +291,7 @@ async function MyStuffContent() {
                                   asset.originalFilename
                                 }
                                 aria-label={`Download ${asset.originalFilename}`}
-                                className="rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                                className={buttonStyles.outline}
                               >
                                 Download
                               </a>

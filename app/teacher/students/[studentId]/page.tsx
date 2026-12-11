@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { buttonStyles } from "@/app/components/ui/primitives";
+import { StatusBadge } from "@/app/components/ui/controls";
 import { notFound } from "next/navigation";
 
 import { getStudent } from "@/lib/students/student-management";
@@ -19,7 +21,6 @@ import {
 import {
   STATUS_LABELS,
   STATUS_REASON_LABELS,
-  type AcademicStatus,
 } from "@/lib/students/student-status-domain";
 
 import {
@@ -75,27 +76,11 @@ type Student = NonNullable<
   Awaited<ReturnType<typeof getStudent>>
 >;
 
-const statusClasses: Record<AcademicStatus, string> = {
-  ACTIVE:
-    "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
+const statusTones = { ACTIVE: "success", INACTIVE: "warning", ARCHIVED: "neutral" } as const;
 
-  INACTIVE:
-    "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
+const cardClass = "min-w-0 space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
-  ARCHIVED:
-    "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-};
-
-const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
-
-const secondaryLinkClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+const secondaryLinkClass = buttonStyles.outline;
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -481,7 +466,7 @@ async function LearningPanel({
           {student.status === "ACTIVE" ? (
             <Link
               href={`${path}/new`}
-              className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+              className={buttonStyles.primary}
             >
               Assign Capsule
             </Link>
@@ -767,12 +752,12 @@ async function StudentProfileContent({
         ← Back to students
       </Link>
 
-      <header className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
+      <header className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <div
               aria-hidden="true"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-lg font-semibold dark:bg-neutral-800"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-charcoal text-lg font-semibold text-brand-accent"
             >
               {initials(student.name)}
             </div>
@@ -797,11 +782,9 @@ async function StudentProfileContent({
                 </p>
               )}
 
-              <span
-                className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${statusClasses[student.status]}`}
-              >
+              <StatusBadge tone={statusTones[student.status]}>
                 {STATUS_LABELS[student.status]}
-              </span>
+              </StatusBadge>
 
               {student.statusReason && (
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -818,7 +801,7 @@ async function StudentProfileContent({
           <div className="flex flex-wrap gap-2">
             <Link
               href={`${basePath}?tab=details#personal-information`}
-              className={secondaryLinkClass}
+              className={buttonStyles.primary}
             >
               Edit profile
             </Link>

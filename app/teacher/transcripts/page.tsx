@@ -1,5 +1,8 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { buttonStyles, IconCircle } from "@/app/components/ui/primitives";
+import { StatusBadge, emptyStateClass } from "@/app/components/ui/controls";
 import { notFound } from "next/navigation";
 
 import { TranscriptUploadForm } from "./transcript-upload-form";
@@ -21,7 +24,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
-export default async function TeacherTranscriptsPage() {
+async function TeacherTranscriptsContent() {
   const user = await getCurrentUser();
   if (!user || user.role !== "TEACHER") notFound();
 
@@ -71,17 +74,30 @@ export default async function TeacherTranscriptsPage() {
   );
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 px-6 py-8">
-      <header className="space-y-2">
-        <p className="text-sm font-medium text-neutral-500">
-          Teacher Workspace
+    <div className="min-w-0 space-y-8">
+      <header className="space-y-3 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
+          Lesson documentation
         </p>
         <h1 className="text-2xl font-semibold">Transcripts</h1>
-        <p className="max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="max-w-2xl text-sm leading-6 text-neutral-300">
           Upload and access exported lesson transcripts. Analysis is not part
           of this first increment.
         </p>
       </header>
+
+      <section aria-label="Transcript summary" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[
+          { label: "Uploaded transcripts", value: transcripts.length },
+          { label: "Associated", value: transcripts.filter((item) => item.lessonTranscript).length },
+          { label: "Not associated", value: transcripts.filter((item) => !item.lessonTranscript).length },
+        ].map((metric) => (
+          <div key={metric.label} className="space-y-2 rounded-xl border border-workspace-border border-b-4 border-b-brand-accent bg-workspace-surface p-4 dark:border-neutral-800 dark:border-b-brand-accent dark:bg-neutral-900">
+            <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">{metric.label}</p>
+            <p className="text-3xl font-semibold tabular-nums">{metric.value}</p>
+          </div>
+        ))}
+      </section>
 
       <TranscriptUploadForm />
 
@@ -94,26 +110,28 @@ export default async function TeacherTranscriptsPage() {
         </div>
 
         {transcripts.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-neutral-300 p-8 text-center dark:border-neutral-700">
+          <div className={emptyStateClass}>
+            <div className="flex justify-center"><IconCircle tone="soft"><svg aria-hidden="true" className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg></IconCircle></div>
             <p className="font-medium">No transcripts uploaded yet</p>
             <p className="mt-1 text-sm text-neutral-500">
               Uploaded TXT and Markdown files will appear here.
             </p>
           </div>
         ) : (
-          <ul className="divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+          <ul className="divide-y divide-workspace-border rounded-xl border border-workspace-border bg-workspace-surface dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-900">
             {transcripts.map((transcript) => {
               const association = transcript.lessonTranscript;
 
               return (
                 <li
                   key={transcript.id}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4"
+                  className="flex flex-wrap items-start justify-between gap-4 p-5"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <p className="break-all text-sm font-medium">
-                      {transcript.originalFilename}
-                    </p>
+                  <div className="min-w-0 flex-1 basis-72 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="min-w-0 break-all text-sm font-semibold">{transcript.originalFilename}</p>
+                      <StatusBadge tone={association ? "success" : "warning"}>{association ? "Associated" : "Not associated"}</StatusBadge>
+                    </div>
 
                     <p className="text-xs text-neutral-500">
                       {formatBytes(transcript.sizeBytes)} ·{" "}
@@ -145,10 +163,10 @@ export default async function TeacherTranscriptsPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-start gap-2">
                     <Link
                       href={`/api/teacher/content/assets/${transcript.id}`}
-                      className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                      className={buttonStyles.outline}
                     >
                       Download
                     </Link>
@@ -164,6 +182,20 @@ export default async function TeacherTranscriptsPage() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
+  );
+}
+
+export default function TeacherTranscriptsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div role="status" aria-busy="true" className="p-6 text-sm text-neutral-500">
+          Loading transcripts...
+        </div>
+      }
+    >
+      <TeacherTranscriptsContent />
+    </Suspense>
   );
 }

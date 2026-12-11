@@ -3,6 +3,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Input } from "@/app/components/ui/controls";
+import { Button, IconCircle } from "@/app/components/ui/primitives";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
@@ -84,19 +86,22 @@ export function TranscriptUploadForm() {
     <form
       onSubmit={handleSubmit}
       aria-busy={pending}
-      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
     >
-      <div className="space-y-1">
+      <div className="flex items-start gap-3">
+        <IconCircle tone="soft"><svg aria-hidden="true" className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg></IconCircle>
+        <div className="min-w-0 space-y-1">
         <h2 className="text-lg font-semibold">Upload transcript</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
           Upload an exported lesson transcript in TXT or Markdown format.
           Maximum size: 10 MiB.
         </p>
+        </div>
       </div>
 
       <label className="block space-y-2">
         <span className="text-sm font-medium">Transcript file</span>
-        <input
+        <Input
           ref={inputRef}
           type="file"
           accept=".txt,.md,text/plain,text/markdown"
@@ -106,7 +111,7 @@ export function TranscriptUploadForm() {
             setError("");
             setNotice("");
           }}
-          className="block w-full rounded-md border border-neutral-300 p-3 text-sm dark:border-neutral-700"
+          className="block file:mr-3 file:rounded-md file:border-0 file:bg-brand-accent-soft file:px-3 file:py-2 file:font-medium file:text-brand-charcoal"
         />
       </label>
 
@@ -128,13 +133,12 @@ export function TranscriptUploadForm() {
         </p>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={!file || pending}
-        className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
       >
         {pending ? "Uploading..." : "Upload transcript"}
-      </button>
+      </Button>
 
       <p className="text-xs leading-5 text-neutral-500">
         This upload currently uses the existing local-development storage

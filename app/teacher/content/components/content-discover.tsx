@@ -1,5 +1,5 @@
 
-import Link from "next/link";
+import { CardLink, arrowMotionClass } from "@/app/components/ui/primitives";
 
 import {
   ContentCatalog,
@@ -40,9 +40,9 @@ export function ContentDiscover({
     <div className="space-y-8">
       <section
         aria-labelledby="discover-heading"
-        className="space-y-2"
+        className="space-y-3 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8"
       >
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">
           Content Library
         </p>
 
@@ -53,7 +53,7 @@ export function ContentDiscover({
           Discover
         </h2>
 
-        <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <p className="max-w-2xl text-sm leading-6 text-neutral-300">
           Find learning content, explore
           your library and discover materials
           for your next teaching experience.
@@ -80,27 +80,15 @@ export function ContentDiscover({
                 : contentPacks.length;
 
             return (
-              <Link
+              <CardLink
                 key={area.href}
                 href={area.href}
-                className={[
-                  "group flex min-w-0 flex-col gap-4",
-                  "rounded-xl border border-neutral-200",
-                  "bg-white p-5 transition-colors sm:p-6",
-                  "hover:border-neutral-400",
-                  "hover:bg-neutral-50",
-                  "focus-visible:outline-2",
-                  "focus-visible:outline-offset-4",
-                  "dark:border-neutral-800",
-                  "dark:bg-neutral-900",
-                  "dark:hover:border-neutral-600",
-                  "dark:hover:bg-neutral-800",
-                ].join(" ")}
+                className="flex min-w-0 flex-col gap-4 sm:p-6"
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
                     aria-hidden="true"
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-brand-charcoal dark:bg-brand-accent dark:text-brand-charcoal"
                   >
                     {area.href ===
                     "/teacher/content/capsules" ? (
@@ -177,17 +165,17 @@ export function ContentDiscover({
                   </p>
                 </div>
 
-                <span className="mt-auto text-sm font-medium">
+                <span className="mt-auto text-sm font-semibold text-brand-charcoal group-hover:text-brand-accent-ink dark:text-neutral-100 dark:group-hover:text-brand-accent">
                   {area.action}
 
                   <span
                     aria-hidden="true"
-                    className="ml-2"
+                    className={`ml-2 inline-block ${arrowMotionClass}`}
                   >
                     →
                   </span>
                 </span>
-              </Link>
+              </CardLink>
             );
           })}
         </div>

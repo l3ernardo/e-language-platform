@@ -3,6 +3,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Select } from "@/app/components/ui/controls";
+import { Button } from "@/app/components/ui/primitives";
 
 type EligibleLesson = {
   id: string;
@@ -83,11 +85,11 @@ export function TranscriptAssociationControl({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <select
+      <Select
         value={lessonBookingId}
         onChange={(event) => setLessonBookingId(event.target.value)}
         disabled={pending}
-        className="max-w-xs rounded-md border border-neutral-300 bg-white p-2 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+        className="max-w-xs"
         aria-label="Select lesson to associate"
       >
         <option value="">Select a lesson</option>
@@ -98,16 +100,16 @@ export function TranscriptAssociationControl({
             {new Date(booking.lesson.startsAt).toLocaleDateString()})
           </option>
         ))}
-      </select>
+      </Select>
 
-      <button
+      <Button
         type="button"
         onClick={handleAssociate}
         disabled={!lessonBookingId || pending}
-        className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-50 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        variant="outline"
       >
         {pending ? "Associating..." : "Associate with lesson"}
-      </button>
+      </Button>
 
       {error && (
         <p role="alert" className="w-full text-sm text-red-700 dark:text-red-300">

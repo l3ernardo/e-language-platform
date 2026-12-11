@@ -1,6 +1,8 @@
 
 "use client";
 
+import { fieldClass } from "@/app/components/ui/controls";
+
 import type {
   CatalogViewMode,
 } from "@/lib/content/catalog-presentation";
@@ -11,7 +13,7 @@ type SortOption<Value extends string> = {
 };
 
 const buttonClass =
-  "inline-flex min-h-10 min-w-10 items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex min-h-10 min-w-10 items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent";
 
 export function CatalogViewControls<
   SortValue extends string,
@@ -33,8 +35,8 @@ export function CatalogViewControls<
   ) {
     return `${buttonClass} ${
       view === value
-        ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-        : "bg-white text-neutral-600 hover:bg-neutral-100 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        ? "bg-brand-accent text-brand-charcoal dark:bg-brand-accent dark:text-brand-charcoal"
+        : "bg-workspace text-neutral-600 hover:bg-brand-accent-soft hover:text-brand-charcoal dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal"
     }`;
   }
 
@@ -52,7 +54,7 @@ export function CatalogViewControls<
               event.target.value as SortValue,
             )
           }
-          className="min-h-10 max-w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950"
+          className={fieldClass}
         >
           {sortOptions.map((option) => (
             <option
