@@ -9,6 +9,7 @@ describe("canAccessPermission", () => {
     ["ADMIN", "administrative-functions"],
     ["TEACHER", "teacher-workspace"],
     ["STUDENT", "student-learning-space"],
+    ["PARENT", "parent-learning-space"],
   ] as const)(
     "allows %s to access %s",
     (role, permission) => {
@@ -22,6 +23,9 @@ describe("canAccessPermission", () => {
     ["TEACHER", "administrative-functions"],
     ["STUDENT", "teacher-workspace"],
     ["STUDENT", "administrative-functions"],
+    ["PARENT", "student-learning-space"],
+    ["PARENT", "teacher-workspace"],
+    ["PARENT", "administrative-functions"],
   ] as const)(
     "denies %s access to %s",
     (role, permission) => {
