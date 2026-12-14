@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { revokeAssignment } from "@/lib/assignments/assignment-service";
+import { revokeAssignment } from "@/lib/assignments/revoke-assignment";
 import { updateAssignmentMetadata } from "@/lib/assignments/update-assignment-metadata";
 import { createStudentAssignment } from "@/lib/assignments/create-student-assignment";
 import {
