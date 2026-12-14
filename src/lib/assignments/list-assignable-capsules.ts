@@ -1,6 +1,5 @@
 import { getCurrentUserState } from "@/lib/auth-authorization";
 import {
-  assignmentFailure,
   assignmentSuccess,
   AssignmentServiceError,
   type AssignmentResult,
