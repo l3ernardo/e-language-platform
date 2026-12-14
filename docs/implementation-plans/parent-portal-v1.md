@@ -1,0 +1,140 @@
+# Parent Portal V1 — Implementation Plan
+
+- Status: Proposed for review
+- Target: V1
+- Branch: `feature/parent-portal-v1`
+- Base: `main`
+
+## Goal
+
+Add a separate, read-only parent experience so a parent/guardian can sign in with their own email and password and view the academic progress of explicitly linked student(s).
+
+Preserve the existing Next.js modular monolith, PostgreSQL/Prisma data model, Better Auth email/password authentication, teacher-managed student provisioning, and application-owned authorization.
+
+## Approved V1 product decisions
+
+1. Keep Better Auth and the current email/password sign-in flow.
+2. Keep public self-registration disabled.
+3. Every student account has its own unique email address. If a student does not already have one, the parent arranges a separate email address for the student.
+4. A parent has an independent account with the parent's own email address and password. The parent's email is not reused as the student's login email.
+5. A parent account is linked to a student through an explicit, persisted relationship; email equality or contact fields do not establish authorization.
+6. The parent experience is read-only in V1 and limited to the linked student's grades/progress.
+7. Teachers continue to create student profiles and provision student accounts. Parent access is granted through a teacher-managed invitation/linking flow.
+8. Password recovery remains email-based. No username authentication or custom recovery flow is in scope.
+
+## Current implementation constraints observed on main
+
+- `User.email` is required and unique; `User.role` is a string with application role validation.
+- Current roles are `ADMIN`, `TEACHER`, and `STUDENT`.
+- `Student` is a separate academic profile linked optionally to a `User`; its `email` is optional, while student account provisioning validates it and creates a unique `User.email`.
+- `Student.guardianName`, `guardianEmail`, and `guardianPhone` are contact fields, not authenticated parent identities or authorization relationships.
+- `Invitation` is currently one invitation per user, stores a SHA-256 token hash, expires after 24 hours, and is consumed during activation.
+- Better Auth is configured for email/password with public sign-up disabled.
+- Application-owned role/permission checks and server-side student ownership checks already exist.
+- ADR-004 currently lists guardian accounts as out of scope; this feature therefore needs an explicit decision update/addendum before implementation is considered complete.
+
+## Proposed domain change
+
+Add a parent role and an explicit parent-to-student relationship. Keep the student academic profile distinct from the authentication account.
+
+Proposed minimal relationship shape (names to align with repository conventions during implementation):
+
+- `GuardianStudent`
+  - `id`
+  - `guardianUserId` — FK to parent `User`
+  - `studentId` — FK to academic `Student`
+  - `status` — V1 can use `ACTIVE` / `REVOKED`
+  - `createdAt`, `updatedAt`
+  - unique constraint on (`guardianUserId`, `studentId`)
+  - indexes supporting lookups by guardian and student
+
+For V1, one parent may be linked to multiple students and a student may be linked to multiple parents. The relation—not the role or a matching email—grants access to the specific student.
+
+Do not use the existing guardian contact fields as the source of authorization. They may remain as operational contact details during this change.
+
+## Proposed workflows
+
+### Teacher onboarding
+
+1. Teacher creates/maintains the student profile as today.
+2. Student account is provisioned with the student's own unique email and activated through the existing student invitation flow.
+3. Teacher creates or invites the parent account using the parent's own email.
+4. Parent accepts the invitation and sets a password through the existing activation mechanism.
+5. The application creates/activates the explicit guardian-student relationship only after the parent account is established and the teacher-authorized link is validated.
+
+Implementation must preserve invitation token hashing, expiry, single-use behavior, transaction boundaries, and existing activation eligibility checks. Avoid weakening the current student activation path.
+
+### Parent access
+
+1. Parent signs in through the existing Better Auth email/password flow.
+2. Parent workspace resolves only students connected through active `GuardianStudent` records.
+3. Parent can view the V1-approved grade/progress information for those students.
+4. Parent cannot edit grades, complete student work, access teacher notes, manage student credentials, or access unlinked students.
+
+## Authorization rules
+
+- Add a dedicated parent permission/workspace permission.
+- Parent authorization must combine role validation with relationship-scoped data access.
+- Every parent-facing server page, server action, route handler, and data query must scope by the authenticated parent user ID and active guardian-student relationship.
+- Never accept a student ID from the client as sufficient proof of access.
+- Teacher access remains scoped to the teacher's existing student ownership/assignment rules.
+- Student access remains scoped to the authenticated student's own profile.
+- Admin access does not automatically imply parent or student workspace access unless explicitly authorized by a separate policy.
+- Revoking a relationship must immediately prevent further parent access.
+
+## V1 non-goals
+
+- Username login or username-only accounts.
+- Sharing a parent email between parent and student accounts.
+- Parent ability to edit grades, assignments, attendance, or student profile data.
+- Parent-to-parent invitations initiated by students.
+- Complex legal custody workflows, multiple guardian types, delegated access, or guardian dispute resolution.
+- Parent messaging, billing, payment management, or school-wide analytics.
+- Custom identity recovery. Email-based password recovery only.
+- Replacing Better Auth, changing the authentication provider, or redesigning existing student/teacher authentication.
+
+## Implementation sequence
+
+1. **Architecture and schema**
+   - Update ADR-004 or add a focused ADR documenting parent identity, relationship-based authorization, and V1 scope.
+   - Add `PARENT` role and explicit relationship model.
+   - Add migration and validate referential actions/constraints.
+2. **Parent provisioning**
+   - Extend the existing invitation lifecycle in a backward-compatible way to support parent account activation and a teacher-authorized student link.
+   - Keep parent email separate from student email.
+   - Ensure invitation purpose/target cannot be confused between teacher, student, and parent activation.
+3. **Authorization**
+   - Add parent permission and server-side `requireParent` / relationship-scoped access helpers.
+   - Add tests for unlinked students, revoked links, suspended accounts, unauthenticated access, and cross-student access.
+4. **Parent read-only workspace**
+   - Add a protected parent route/layout and minimal dashboard.
+   - Reuse existing grade/progress domain queries where suitable; do not duplicate grade calculation logic.
+   - Confirm exactly which existing assessment/progress records are appropriate to expose before building the view.
+5. **Validation**
+   - Run Prisma validation/generation, typecheck, lint, unit tests, integration tests, and production build.
+   - Review migration behavior and invitation regression coverage.
+   - Open/maintain a PR for review; do not merge without explicit approval.
+
+## Acceptance criteria
+
+- Existing teacher and student sign-in and workspace behavior remain unchanged.
+- Student and parent accounts require distinct, unique email addresses.
+- Parent activation cannot activate or modify a student account.
+- A parent can view only students with an active explicit relationship.
+- A parent cannot access student assignments as the student, teacher-only notes, or grade mutation operations.
+- Teacher can link a parent only to students within the teacher's authorized scope.
+- Relationship revocation immediately blocks parent access.
+- Invitation tokens remain hashed, expiring, and single-use.
+- Automated tests cover authorization boundaries and invitation lifecycle regressions.
+- All repository validation commands pass.
+
+## Open implementation questions to resolve from the codebase
+
+- Which existing assessment/progress models and queries define the grade data that the parent should see?
+- Which current teacher UI/service is the correct entry point for creating a parent invitation and linking a student?
+- Does the current invitation UI support reusing the activation screen without introducing ambiguous invitation purposes?
+- Which email delivery mechanism is already available or configured? Do not select a new provider silently.
+
+## Review boundary
+
+This plan intentionally separates the architectural/data-model work from the parent UI. The first implementation slice should establish the domain relationship, parent role, invitation lifecycle, and authorization tests before exposing any student data in a parent portal.
