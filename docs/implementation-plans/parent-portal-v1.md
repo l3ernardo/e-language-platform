@@ -132,11 +132,11 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 
 ## Open implementation questions to resolve from the codebase
 
-- The schema currently exposes qualitative teacher assessments and assignment/resource completion, but no explicit numeric grade entity. Is V1 parent scope limited to this progress information, or is a formal grade model planned separately?
+- The schema currently exposes qualitative teacher assessments and assignment/resource completion, but no explicit numeric grade entity. V1 parent scope is a consolidated view of existing student feedback, specifically to validate parent access to student report data; formal numeric grades are out of scope for this slice.
 - Which current teacher UI/service is the correct entry point for creating a parent invitation and linking a student?
 - Does the current invitation UI support reusing the activation screen without introducing ambiguous invitation purposes?
 - Which email delivery mechanism is already available or configured? Do not select a new provider silently.
 
 ## Review boundary
 
-This plan intentionally separates the architectural/data-model work from the parent UI. The first implementation slice should establish the domain relationship, parent role, invitation lifecycle, and authorization tests before exposing any student data in a parent portal.
+The first implementation slice should establish the domain relationship, parent role, invitation lifecycle, and authorization tests. The parent report view then validates that the parent can read only the feedback/report data belonging to linked students. Keep the view intentionally small and read-only.
