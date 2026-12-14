@@ -125,8 +125,9 @@ import {
   createStudentAssignment,
   listAssignableCapsules,
   revokeAssignment,
-  updateAssignment,
 } from "@/lib/assignments/assignment-service";
+
+import { updateAssignmentMetadata } from "@/lib/assignments/update-assignment-metadata";
 
 import {
   getMyAssignedCapsule,
@@ -231,7 +232,7 @@ describe("assignment service authorization", () => {
       code: "INVALID_INPUT",
     });
     expect(
-      await updateAssignment({
+      await updateAssignmentMetadata({
         assignmentId: "invalid",
         revision: -1,
       }),
