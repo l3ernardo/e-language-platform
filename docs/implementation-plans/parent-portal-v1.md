@@ -1,6 +1,6 @@
 # Parent Portal V1 — Implementation Plan
 
-- Status: Proposed for review
+- Status: In progress
 - Target: V1
 - Branch: `feature/parent-portal-v1`
 - Base: `main`
@@ -142,3 +142,28 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 ## Review boundary
 
 The POC should establish the parent role, explicit relationship, and relationship-scoped authorization, then expose the five persisted teacher-reviewed assessment fields in a small read-only view. There is no existing student report UI/query to reuse, so reuse the current assessment records and field definitions rather than duplicating assessment capture or AI analysis workflows. The POC validates that a parent can read only information belonging to linked students.
+
+
+## Implementation progress
+
+### Completed in the first implementation slice
+
+- Added the `PARENT` application role and registered it with Better Auth's restricted role configuration.
+- Added the dedicated `parent-learning-space` permission; it is not inherited by ADMIN, TEACHER, or STUDENT.
+- Added the `/parent` workspace destination and a protected parent workspace layout.
+- Added the `GuardianStudent` relationship model with ACTIVE/REVOKED status, unique guardian/student pairing, teacher provenance, indexes, and restrictive foreign keys.
+- Added the corresponding Prisma migration.
+- Added a parent feedback query that derives the parent identity from the authenticated session and requires an ACTIVE relationship in the database query.
+- Added a read-only parent page exposing only the five persisted teacher-reviewed assessment fields.
+- Added unit coverage for parent role validation, permission isolation, and workspace routing.
+- Added ADR-015 to record the parent identity and relationship-based authorization decision without rewriting ADR-004.
+
+### Remaining before V1 is complete
+
+- Implement teacher-managed parent provisioning and a distinct parent invitation/activation lifecycle. The existing teacher/student Invitation flow remains unchanged.
+- Add end-to-end authorization tests for active, revoked, unlinked, cross-student, and suspended-parent cases.
+- Add teacher-side UI for creating a parent invitation/link.
+- Validate Prisma schema/migration, typecheck, lint, unit/integration tests, and production build in a local environment.
+- Review the complete diff and CI results before marking the PR ready for review.
+
+The PR remains a draft. No merge is authorized.
