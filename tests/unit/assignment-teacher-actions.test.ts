@@ -8,7 +8,7 @@ const assignmentCalls =
   }));
 
 vi.mock(
-  "@/lib/assignments/assignment-service",
+  "@/lib/assignments/revoke-assignment",
   () => ({
     revokeAssignment:
       assignmentCalls.revoke,
