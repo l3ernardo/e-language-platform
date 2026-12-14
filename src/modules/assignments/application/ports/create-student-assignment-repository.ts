@@ -2,7 +2,7 @@ import type { AssignmentResource } from "@/modules/assignments/domain/assignment
 
 export type AssignableStudentSnapshot = {
   id: string;
-  teacherId: string;
+  teacherId: string | null;
   status: "ACTIVE" | "INACTIVE";
 };
 
