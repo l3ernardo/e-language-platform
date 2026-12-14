@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getStudent } from "@/lib/students/student-management";
-import { listAssignableCapsules } from "@/lib/assignments/assignment-service";
+import { listAssignableCapsules } from "@/lib/assignments/list-assignable-capsules";
 import { AssignCapsuleForm } from "@/app/teacher/students/components/assign-capsule-form";
 
 type PageProps = {
