@@ -26,7 +26,7 @@ import {
 import {
   runStudentAssignmentTransaction,
   type AssignmentTransaction,
-} from "./assignment-transaction";
+} from "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction";
 
 async function getStudentActor() {
   const state =
