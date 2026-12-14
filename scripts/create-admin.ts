@@ -5,8 +5,8 @@ import { stdin, stdout } from "node:process";
 import { Writable } from "node:stream";
 import { z } from "zod";
 
-import { auth } from "../lib/auth";
-import { prisma } from "../lib/prisma";
+import { auth } from "../src/lib/auth";
+import { prisma } from "../src/lib/prisma";
 
 const emailSchema = z.email();
 
