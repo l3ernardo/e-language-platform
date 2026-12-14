@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { isUserRole } from "@/lib/auth-roles";
 
 describe("isUserRole", () => {
-  it.each(["ADMIN", "TEACHER", "STUDENT"])(
+  it.each(["ADMIN", "TEACHER", "STUDENT", "PARENT"])(
     "accepts the valid role %s",
     (role) => {
       expect(isUserRole(role)).toBe(true);

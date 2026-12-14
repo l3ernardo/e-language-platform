@@ -14,5 +14,9 @@ export function getWorkspaceDestination(
     return "/student";
   }
 
+  if (role === "PARENT") {
+    return "/parent";
+  }
+
   return "/unauthorized";
 }

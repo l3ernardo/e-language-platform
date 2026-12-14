@@ -36,6 +36,7 @@ export const auth = betterAuth({
         ADMIN: restrictedRole,
         TEACHER: restrictedRole,
         STUDENT: restrictedRole,
+        PARENT: restrictedRole,
       },
     }),
   ],

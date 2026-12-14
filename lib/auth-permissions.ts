@@ -7,6 +7,7 @@ import {
   export const PERMISSIONS = [
     "teacher-workspace",
     "student-learning-space",
+    "parent-learning-space",
     "administrative-functions",
   ] as const;
   
@@ -22,6 +23,9 @@ import {
     ],
     STUDENT: [
       "student-learning-space",
+    ],
+    PARENT: [
+      "parent-learning-space",
     ],
   };
   
