@@ -29,6 +29,8 @@ Preserve the existing Next.js modular monolith, PostgreSQL/Prisma data model, Be
 - `Student` is a separate academic profile linked optionally to a `User`; its `email` is optional, while student account provisioning validates it and creates a unique `User.email`.
 - `Student.guardianName`, `guardianEmail`, and `guardianPhone` are contact fields, not authenticated parent identities or authorization relationships.
 - `Invitation` is currently one invitation per user, stores a SHA-256 token hash, expires after 24 hours, and is consumed during activation.
+- The current assessment model (`TeacherClassAssessment`) stores qualitative feedback (observations, strengths, areas for improvement, pronunciation notes, and next steps); the schema inspected does not show a numeric grade field.
+- Student progress data also includes capsule assignments and resource completion timestamps. These are progress signals, not necessarily formal grades.
 - Better Auth is configured for email/password with public sign-up disabled.
 - Application-owned role/permission checks and server-side student ownership checks already exist.
 - ADR-004 currently lists guardian accounts as out of scope; this feature therefore needs an explicit decision update/addendum before implementation is considered complete.
@@ -109,7 +111,7 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 4. **Parent read-only workspace**
    - Add a protected parent route/layout and minimal dashboard.
    - Reuse existing grade/progress domain queries where suitable; do not duplicate grade calculation logic.
-   - Confirm exactly which existing assessment/progress records are appropriate to expose before building the view.
+   - Confirm exactly which existing assessment/progress records are appropriate to expose before building the view. Current schema evidence shows qualitative teacher assessment and assignment/resource completion, but no explicit numeric grade model. Do not label qualitative feedback as a numeric grade or expose teacher-only notes by assumption.
 5. **Validation**
    - Run Prisma validation/generation, typecheck, lint, unit tests, integration tests, and production build.
    - Review migration behavior and invitation regression coverage.
@@ -130,7 +132,7 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 
 ## Open implementation questions to resolve from the codebase
 
-- Which existing assessment/progress models and queries define the grade data that the parent should see?
+- The schema currently exposes qualitative teacher assessments and assignment/resource completion, but no explicit numeric grade entity. Is V1 parent scope limited to this progress information, or is a formal grade model planned separately?
 - Which current teacher UI/service is the correct entry point for creating a parent invitation and linking a student?
 - Does the current invitation UI support reusing the activation screen without introducing ambiguous invitation purposes?
 - Which email delivery mechanism is already available or configured? Do not select a new provider silently.
