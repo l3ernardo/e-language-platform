@@ -3,13 +3,17 @@ import {
   assignmentFailure,
   assignmentSuccess,
   AssignmentServiceError,
+  type AssignmentResult,
 } from "@/modules/assignments/application/assignment-errors";
+import type { AssignableCapsuleDto } from "@/modules/assignments/application/dto/assignment-dto";
 import { createAssignmentModule } from "@/modules/assignments/infrastructure/assignment-module";
 import { normalizeAssignmentError } from "@/modules/assignments/infrastructure/persistence/prisma-assignment-error-mapper";
 
 const assignmentModule = createAssignmentModule();
 
-export async function listAssignableCapsules() {
+export async function listAssignableCapsules(): Promise<
+  AssignmentResult<AssignableCapsuleDto[]>
+> {
   try {
     const state = await getCurrentUserState();
 
@@ -20,6 +24,6 @@ export async function listAssignableCapsules() {
     const result = await assignmentModule.listAssignableCapsules.execute(state.user.id);
     return assignmentSuccess(result);
   } catch (error) {
-    return normalizeAssignmentError(error);
+    return normalizeAssignmentError<AssignableCapsuleDto[]>(error);
   }
 }
