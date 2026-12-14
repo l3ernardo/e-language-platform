@@ -7,7 +7,7 @@
 
 ## Goal
 
-Add a separate, read-only parent experience so a parent/guardian can sign in with their own email and password and view the academic progress of explicitly linked student(s).
+Add a separate, read-only parent experience so a parent/guardian can sign in with their own email and password and view the teacher-reviewed lesson feedback of explicitly linked student(s).
 
 Preserve the existing Next.js modular monolith, PostgreSQL/Prisma data model, Better Auth email/password authentication, teacher-managed student provisioning, and application-owned authorization.
 
@@ -18,7 +18,7 @@ Preserve the existing Next.js modular monolith, PostgreSQL/Prisma data model, Be
 3. Every student account has its own unique email address. If a student does not already have one, the parent arranges a separate email address for the student.
 4. A parent has an independent account with the parent's own email address and password. The parent's email is not reused as the student's login email.
 5. A parent account is linked to a student through an explicit, persisted relationship; email equality or contact fields do not establish authorization.
-6. The parent experience is read-only in V1 and limited to the linked student's grades/progress.
+6. The parent experience is read-only in this POC and limited to persisted, teacher-reviewed lesson feedback for linked students.
 7. Teachers continue to create student profiles and provision student accounts. Parent access is granted through a teacher-managed invitation/linking flow.
 8. Password recovery remains email-based. No username authentication or custom recovery flow is in scope.
 
@@ -30,7 +30,9 @@ Preserve the existing Next.js modular monolith, PostgreSQL/Prisma data model, Be
 - `Student.guardianName`, `guardianEmail`, and `guardianPhone` are contact fields, not authenticated parent identities or authorization relationships.
 - `Invitation` is currently one invitation per user, stores a SHA-256 token hash, expires after 24 hours, and is consumed during activation.
 - The current assessment model (`TeacherClassAssessment`) stores qualitative feedback (observations, strengths, areas for improvement, pronunciation notes, and next steps); the schema inspected does not show a numeric grade field.
-- Student progress data also includes capsule assignments and resource completion timestamps. These are progress signals, not necessarily formal grades.
+- The student workspace currently has no feedback/report page or report query. Its overview is a placeholder; the existing student lessons area is focused on lesson bookings and meeting access.
+- The existing teacher class-assessment page is the only current UI for `TeacherClassAssessment`. It saves five teacher-reviewed fields: observations, strengths, areas for improvement, pronunciation notes, and next steps.
+- The teacher form also handles transcript selection and AI-assisted analysis, but those are teacher workflow features and are not part of the parent read-only view.
 - Better Auth is configured for email/password with public sign-up disabled.
 - Application-owned role/permission checks and server-side student ownership checks already exist.
 - ADR-004 currently lists guardian accounts as out of scope; this feature therefore needs an explicit decision update/addendum before implementation is considered complete.
@@ -70,8 +72,8 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 
 1. Parent signs in through the existing Better Auth email/password flow.
 2. Parent workspace resolves only students connected through active `GuardianStudent` records.
-3. Parent can view the V1-approved grade/progress information for those students.
-4. Parent cannot edit grades, complete student work, access teacher notes, manage student credentials, or access unlinked students.
+3. Parent can view the five persisted assessment fields for each linked student's lesson: observations, strengths, areas for improvement, pronunciation notes, and next steps.
+4. Parent cannot edit assessments, access transcript content or AI analysis workflow data, access `StudentTeacherNote` records, manage student credentials, or access unlinked students.
 
 ## Authorization rules
 
@@ -88,7 +90,7 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 
 - Username login or username-only accounts.
 - Sharing a parent email between parent and student accounts.
-- Parent ability to edit grades, assignments, attendance, or student profile data.
+- Parent ability to edit assessments, assignments, attendance, or student profile data.
 - Parent-to-parent invitations initiated by students.
 - Complex legal custody workflows, multiple guardian types, delegated access, or guardian dispute resolution.
 - Parent messaging, billing, payment management, or school-wide analytics.
@@ -110,8 +112,8 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
    - Add tests for unlinked students, revoked links, suspended accounts, unauthenticated access, and cross-student access.
 4. **Parent read-only workspace**
    - Add a protected parent route/layout and minimal dashboard.
-   - Reuse existing grade/progress domain queries where suitable; do not duplicate grade calculation logic.
-   - Confirm exactly which existing assessment/progress records are appropriate to expose before building the view. Current schema evidence shows qualitative teacher assessment and assignment/resource completion, but no explicit numeric grade model. Do not label qualitative feedback as a numeric grade or expose teacher-only notes by assumption.
+   - Reuse the existing `TeacherClassAssessment` records and assessment field definitions; add only the relationship-scoped read query and minimal read-only presentation required for the POC.
+   - There is no existing student-facing report query or page to reuse. Expose only the five persisted teacher-reviewed assessment fields listed above. Do not expose transcript content, AI-generated analysis, or `StudentTeacherNote` records.
 5. **Validation**
    - Run Prisma validation/generation, typecheck, lint, unit tests, integration tests, and production build.
    - Review migration behavior and invitation regression coverage.
@@ -139,4 +141,4 @@ Implementation must preserve invitation token hashing, expiry, single-use behavi
 
 ## Review boundary
 
-The first implementation slice should establish the domain relationship, parent role, invitation lifecycle, and authorization tests. The parent report view then validates that the parent can read only the feedback/report data belonging to linked students. Keep the view intentionally small and read-only.
+The POC should establish the parent role, explicit relationship, and relationship-scoped authorization, then expose the five persisted teacher-reviewed assessment fields in a small read-only view. There is no existing student report UI/query to reuse, so reuse the current assessment records and field definitions rather than duplicating assessment capture or AI analysis workflows. The POC validates that a parent can read only information belonging to linked students.
