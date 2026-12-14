@@ -1,6 +1,7 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
 import type {
+  AssignableStudentSnapshot,
   CreateStudentAssignmentRecord,
   CreateStudentAssignmentRepository,
   CreateStudentAssignmentTransaction,
@@ -19,7 +20,7 @@ class PrismaCreateStudentAssignmentTransaction implements CreateStudentAssignmen
     return rows.length === 1;
   }
 
-  findStudent(studentId: string) {
+  async findStudent(studentId: string): Promise<AssignableStudentSnapshot | null> {
     return this.transaction.student.findFirst({
       where: { id: studentId },
       select: { id: true, teacherId: true, status: true },
