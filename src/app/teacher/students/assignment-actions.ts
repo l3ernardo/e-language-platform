@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache";
 
 import {
-  createStudentAssignment,
   revokeAssignment,
   updateAssignment,
 } from "@/lib/assignments/assignment-service";
+import { createStudentAssignment } from "@/lib/assignments/create-student-assignment";
 import {
   assignmentLookupSchema,
   studentAssignmentListingSchema,
