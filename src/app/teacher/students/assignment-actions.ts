@@ -2,10 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  revokeAssignment,
-  updateAssignment,
-} from "@/lib/assignments/assignment-service";
+import { revokeAssignment } from "@/lib/assignments/assignment-service";
+import { updateAssignmentMetadata } from "@/lib/assignments/update-assignment-metadata";
 import { createStudentAssignment } from "@/lib/assignments/create-student-assignment";
 import {
   assignmentLookupSchema,
@@ -246,7 +244,7 @@ export async function updateAssignmentAction(
   }
 
   const result =
-    await updateAssignment({
+    await updateAssignmentMetadata({
       assignmentId,
       revision,
       instructions:
