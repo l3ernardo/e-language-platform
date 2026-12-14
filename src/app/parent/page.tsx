@@ -1,4 +1,6 @@
-import { getParentStudentFeedback } from "@/lib/guardians/parent-feedback-query";
+
+import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
+import { createParentModule } from "@/modules/parents/infrastructure/parent-module";
 
 const feedbackFields = [
   ["observations", "Teacher observations"],
@@ -9,7 +11,10 @@ const feedbackFields = [
 ] as const;
 
 export default async function ParentOverviewPage() {
-  const students = await getParentStudentFeedback();
+  const parent = await requireParentWorkspaceAccess();
+
+  const { getParentStudentFeedback } = createParentModule();
+  const students = await getParentStudentFeedback.execute(parent.id);
 
   return (
     <div className="space-y-8">
@@ -31,6 +36,7 @@ export default async function ParentOverviewPage() {
           {students.map((student) => (
             <section key={student.id} className="space-y-5">
               <h3 className="text-xl font-semibold">{student.name}</h3>
+
               {student.feedback.length === 0 ? (
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
                   No teacher feedback is available yet.
@@ -48,6 +54,7 @@ export default async function ParentOverviewPage() {
                           {item.lessonDate.toLocaleDateString()}
                         </p>
                       </header>
+
                       <dl className="space-y-4">
                         {feedbackFields.map(([field, label]) => {
                           const value = item[field];

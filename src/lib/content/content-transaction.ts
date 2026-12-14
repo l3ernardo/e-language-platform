@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 import type {
   Prisma,
-} from "@/app/generated/prisma/client";
+} from "@/generated/prisma/client";
 
 import {
   ContentServiceError,

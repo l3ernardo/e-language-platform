@@ -4,7 +4,7 @@ import type {
   LessonBookingStatus,
   LessonKind,
   LessonStatus,
-} from "@/app/generated/prisma/enums";
+} from "@/generated/prisma/enums";
 import {
   calculateAvailabilityForRange,
   canonicalizeIanaTimeZone,

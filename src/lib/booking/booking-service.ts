@@ -1,9 +1,9 @@
-import type { Prisma } from "@/app/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import type {
   LessonBookingStatus,
   LessonKind,
   LessonStatus,
-} from "@/app/generated/prisma/enums";
+} from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { requireTeacher } from "@/lib/students/require-teacher";
