@@ -10,12 +10,24 @@ const assignmentCalls =
 vi.mock(
   "@/lib/assignments/assignment-service",
   () => ({
-    createStudentAssignment:
-      assignmentCalls.create,
-    updateAssignment:
-      assignmentCalls.update,
     revokeAssignment:
       assignmentCalls.revoke,
+  }),
+);
+
+vi.mock(
+  "@/lib/assignments/update-assignment-metadata",
+  () => ({
+    updateAssignmentMetadata:
+      assignmentCalls.update,
+  }),
+);
+
+vi.mock(
+  "@/lib/assignments/create-student-assignment",
+  () => ({
+    createStudentAssignment:
+      assignmentCalls.create,
   }),
 );
 
