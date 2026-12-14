@@ -1,4 +1,3 @@
-import type { CreateAssignmentInput } from "@/lib/validations/assignment.schema";
 import type { CreateStudentAssignmentRepository } from "@/modules/assignments/application/ports/create-student-assignment-repository";
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
 import {
@@ -6,10 +5,19 @@ import {
   isSupportedAssignmentResource,
 } from "@/modules/assignments/domain/assignment-policy";
 
+export type CreateStudentAssignmentInput = {
+  studentId: string;
+  capsuleId: string;
+  confirmedVersionId: string;
+  expectedCapsuleRevision: number;
+  instructions?: string | null;
+  dueDate?: Date | null;
+};
+
 export class CreateStudentAssignment {
   constructor(private readonly repository: CreateStudentAssignmentRepository) {}
 
-  async execute(teacherId: string, input: CreateAssignmentInput): Promise<{ assignmentId: string }> {
+  async execute(teacherId: string, input: CreateStudentAssignmentInput): Promise<{ assignmentId: string }> {
     return this.repository.withTeacherTransaction(teacherId, async (transaction) => {
       const studentLocked = await transaction.lockStudent(input.studentId);
 
