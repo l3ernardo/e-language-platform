@@ -121,10 +121,8 @@ vi.mock("@/lib/auth-authorization", () => ({
     async () => authState.current,
 }));
 
-import {
-  createStudentAssignment,
-  listAssignableCapsules,
-} from "@/lib/assignments/assignment-service";
+import { createStudentAssignment } from "@/lib/assignments/create-student-assignment";
+import { listAssignableCapsules } from "@/lib/assignments/list-assignable-capsules";
 
 import { revokeAssignment } from "@/lib/assignments/revoke-assignment";
 
