@@ -76,7 +76,7 @@ const assignmentTransactionState =
   }));
 
 vi.mock(
-  "@/lib/assignments/assignment-transaction",
+  "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction",
   () => ({
     runTeacherAssignmentTransaction:
       async (

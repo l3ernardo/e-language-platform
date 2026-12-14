@@ -1,4 +1,4 @@
-import { createStudentSchema } from "../lib/validations/student.schema";
+import { createStudentSchema } from "../src/lib/validations/student.schema";
 
 const validStudent = {
   name: "John Smith",

@@ -40,7 +40,7 @@ vi.mock("@/lib/auth-authorization", () => ({
 }));
 
 vi.mock(
-  "@/lib/assignments/assignment-transaction",
+  "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction",
   () => ({
     runStudentAssignmentTransaction:
       async (
