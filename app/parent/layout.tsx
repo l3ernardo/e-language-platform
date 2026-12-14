@@ -1,9 +1,11 @@
+
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { LogoutButton } from "@/app/dashboard/logout-button";
 
-export default async function ParentLayout({
+async function ParentWorkspace({
   children,
 }: {
   children: ReactNode;
@@ -21,9 +23,34 @@ export default async function ParentLayout({
           <LogoutButton />
         </div>
       </header>
+
       <main className="mx-auto w-full max-w-5xl space-y-8 px-5 py-8 sm:px-8 sm:py-10">
         {children}
       </main>
     </div>
+  );
+}
+
+function ParentWorkspaceFallback() {
+  return (
+    <div className="min-h-screen bg-neutral-50 p-8 dark:bg-neutral-950">
+      <div className="mx-auto max-w-5xl animate-pulse space-y-6">
+        <div className="h-16 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-8 w-1/3 rounded bg-neutral-200 dark:bg-neutral-800" />
+        <div className="h-40 rounded-lg bg-neutral-200 dark:bg-neutral-800" />
+      </div>
+    </div>
+  );
+}
+
+export default function ParentLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <Suspense fallback={<ParentWorkspaceFallback />}>
+      <ParentWorkspace>{children}</ParentWorkspace>
+    </Suspense>
   );
 }
