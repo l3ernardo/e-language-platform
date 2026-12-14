@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type {
   TeacherAssignmentDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
   LEARNING_CYCLE_STAGE_LABELS,

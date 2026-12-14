@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 
 import type {
   TeacherAssignmentDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
   assignmentActionInitialState,

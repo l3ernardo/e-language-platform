@@ -6,7 +6,7 @@ import type {
 
 import type {
   TeacherAssignmentDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import type {
   StudentClassesResult,

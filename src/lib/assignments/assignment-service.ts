@@ -10,15 +10,15 @@ import {
 import {
   isPublishedCapsuleAssignable,
   isSupportedAssignmentResource,
-} from "./assignment-policy";
+} from "@/modules/assignments/domain/assignment-policy";
 
 import type {
   AssignmentResource,
-} from "./assignment-types";
+} from "@/modules/assignments/domain/assignment-types";
 
 import type {
   AssignableCapsuleDto,
-} from "./assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
   AssignmentServiceError,
@@ -26,7 +26,7 @@ import {
   assignmentSuccess,
   normalizeAssignmentError,
   type AssignmentResult,
-} from "./assignment-errors";
+} from "@/modules/assignments/application/assignment-errors";
 
 import {
   runTeacherAssignmentTransaction,

@@ -1,6 +1,6 @@
 import type {
   TeacherAssignmentDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 export function getStudentAssignmentSummaryCounts(
   assignments:

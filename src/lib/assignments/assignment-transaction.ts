@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 
 import {
   AssignmentServiceError,
-} from "./assignment-errors";
+} from "@/modules/assignments/application/assignment-errors";
 
 export type AssignmentTransaction =
   Prisma.TransactionClient;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   normalizeAssignmentError,
   AssignmentServiceError,
-} from "@/lib/assignments/assignment-errors";
+} from "@/modules/assignments/application/assignment-errors";
 
 describe("assignment structured errors", () => {
   it("preserves stable service error codes", () => {

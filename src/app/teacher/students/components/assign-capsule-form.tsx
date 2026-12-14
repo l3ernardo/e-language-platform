@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import type {
   AssignableCapsuleDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
   assignmentActionInitialState,

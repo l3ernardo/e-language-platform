@@ -14,12 +14,12 @@ import {
   deriveAssignmentCompletedAt,
   deriveLearningProgress,
   getResourceCompletionPercentage,
-} from "./assignment-domain";
+} from "@/modules/assignments/domain/assignment-domain";
 
 import type {
   AssignmentProgressDto,
   TeacherAssignmentDto,
-} from "./assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
   AssignmentServiceError,
@@ -27,7 +27,7 @@ import {
   assignmentSuccess,
   normalizeAssignmentError,
   type AssignmentResult,
-} from "./assignment-errors";
+} from "@/modules/assignments/application/assignment-errors";
 
 async function getTeacherActor() {
   const state =

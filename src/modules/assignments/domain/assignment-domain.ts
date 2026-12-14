@@ -1,7 +1,7 @@
 import type {
   LearningProgressState,
   StudentCapsuleAssignmentStatus,
-} from "./assignment-types";
+} from "@/modules/assignments/domain/assignment-types";
 
 export type AssignmentMetadataInput = {
   instructions: string | null;

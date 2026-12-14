@@ -8,7 +8,7 @@ import {
   getResourceCompletionPercentage,
   isDuplicateAssignment,
   validateAssignmentMetadata,
-} from "@/lib/assignments/assignment-domain";
+} from "@/modules/assignments/domain/assignment-domain";
 
 describe("assignment domain", () => {
   it("allows only active-to-revoked transitions", () => {

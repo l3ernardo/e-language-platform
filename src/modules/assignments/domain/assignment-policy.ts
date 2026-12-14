@@ -1,7 +1,7 @@
 import type {
   AssignmentEligibilityInput,
   AssignmentResource,
-} from "./assignment-types";
+} from "@/modules/assignments/domain/assignment-types";
 
 export function isSupportedAssignmentResource(
   resource: AssignmentResource,

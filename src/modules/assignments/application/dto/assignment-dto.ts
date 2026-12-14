@@ -1,6 +1,6 @@
 import type {
   LearningProgressState,
-} from "./assignment-types";
+} from "@/modules/assignments/domain/assignment-types";
 
 export type AssignmentProgressDto = {
   state: LearningProgressState;

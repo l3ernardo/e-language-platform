@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type {
   TeacherAssignmentDto,
-} from "@/lib/assignments/assignment-dto";
+} from "@/modules/assignments/application/dto/assignment-dto";
 import {
   getStudentAssignmentSummaryCounts,
 } from "@/app/teacher/students/components/student-assignment-summary";

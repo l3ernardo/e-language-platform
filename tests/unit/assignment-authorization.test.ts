@@ -5,7 +5,7 @@ import {
   isAccountSuspended,
   isCurrentStudent,
   isCurrentTeacher,
-} from "@/lib/assignments/assignment-authorization";
+} from "@/modules/assignments/domain/assignment-authorization";
 
 const now =
   new Date("2026-12-07T12:00:00Z");
