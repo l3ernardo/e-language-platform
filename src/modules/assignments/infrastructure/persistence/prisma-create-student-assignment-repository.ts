@@ -13,9 +13,9 @@ class PrismaCreateStudentAssignmentTransaction implements CreateStudentAssignmen
   constructor(private readonly transaction: PrismaTransaction) {}
 
   async lockStudent(studentId: string): Promise<boolean> {
-    const rows = await this.transaction.$queryRaw<{ id: string }[]>\`
+    const rows = await this.transaction.$queryRaw<{ id: string }[]>`
       SELECT "id" FROM "Student" WHERE "id" = ${studentId} FOR UPDATE
-    \`;
+    `;
     return rows.length === 1;
   }
 
@@ -27,9 +27,9 @@ class PrismaCreateStudentAssignmentTransaction implements CreateStudentAssignmen
   }
 
   async lockCapsule(capsuleId: string): Promise<void> {
-    await this.transaction.$queryRaw\`
+    await this.transaction.$queryRaw`
       SELECT "id" FROM "LearningCapsule" WHERE "id" = ${capsuleId} FOR UPDATE
-    \`;
+    `;
   }
 
   findTeacherOwnedCapsule(capsuleId: string, teacherId: string) {
