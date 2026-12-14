@@ -30,7 +30,7 @@ import {
 
 import {
   runTeacherAssignmentTransaction,
-} from "./assignment-transaction";
+} from "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction";
 
 async function getTeacherActor() {
   const state =
