@@ -1,3 +1,5 @@
+import { normalizeAssignmentError } from "@/modules/assignments/infrastructure/persistence/prisma-assignment-error-mapper";
+
 import { getCurrentUserState } from "@/lib/auth-authorization";
 import { prisma } from "@/lib/prisma";
 
@@ -25,7 +27,6 @@ import {
   AssignmentServiceError,
   assignmentFailure,
   assignmentSuccess,
-  normalizeAssignmentError,
   type AssignmentResult,
 } from "@/modules/assignments/application/assignment-errors";
 
