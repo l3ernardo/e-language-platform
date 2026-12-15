@@ -17,7 +17,7 @@ export type TeacherAssignmentSnapshot = {
     capsuleId: string;
     versionNumber: number;
     title: string;
-    metadata: unknown;
+    learningCycleStages: ("EXPLORE" | "CONNECT" | "REFLECT" | "PRACTISE")[];
     resources: {
       id: string;
       title: string;
