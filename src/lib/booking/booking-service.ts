@@ -373,13 +373,15 @@ async function assertLessonAvailable(
     reject("NOT_AVAILABLE", "The lesson is outside configured availability.");
   }
 
+  const bufferedStart = new Date(lesson.startsAt.getTime() - 10 * 60_000);
+  const bufferedEnd = new Date(lesson.endsAt.getTime() + 10 * 60_000);
   const conflictingLesson = await transaction.lesson.findFirst({
     where: {
       teacherId,
       id: { not: lesson.id },
       status: { in: ["PUBLISHED", "COMPLETED"] },
-      startsAt: { lt: lesson.endsAt },
-      endsAt: { gt: lesson.startsAt },
+      startsAt: { lt: bufferedEnd },
+      endsAt: { gt: bufferedStart },
     },
     select: { id: true },
   });
@@ -394,6 +396,8 @@ async function assertStudentHasNoConflict(
   studentId: string,
   lesson: LockedLesson,
 ): Promise<void> {
+  const bufferedStart = new Date(lesson.startsAt.getTime() - 10 * 60_000);
+  const bufferedEnd = new Date(lesson.endsAt.getTime() + 10 * 60_000);
   const conflictingBooking = await transaction.lessonBooking.findFirst({
     where: {
       studentId,
@@ -402,8 +406,8 @@ async function assertStudentHasNoConflict(
         is: {
           id: { not: lesson.id },
           status: { in: ["PUBLISHED", "COMPLETED"] },
-          startsAt: { lt: lesson.endsAt },
-          endsAt: { gt: lesson.startsAt },
+          startsAt: { lt: bufferedEnd },
+          endsAt: { gt: bufferedStart },
         },
       },
     },
@@ -1193,6 +1197,12 @@ export async function assignLessonStudents(
         start: lesson.startsAt,
         end: lesson.endsAt,
       });
+      if (lesson.startsAt.getTime() < Date.now() + 30 * 60_000) {
+        reject(
+          "INVALID_TRANSITION",
+          "Teacher-initiated bookings require at least 30 minutes' notice.",
+        );
+      }
 
       await assertLessonAvailable(
         transaction,
