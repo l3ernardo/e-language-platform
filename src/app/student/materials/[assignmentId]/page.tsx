@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  getMyAssignment,
-  getMyAssignedCapsule,
-} from "@/lib/assignments/student-assignment-query-service";
+import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
+import { getMyAssignedCapsule } from "@/lib/assignments/student-assignment-query-service";
 
 import { StartLearningButton } from "../learning-actions";
 
