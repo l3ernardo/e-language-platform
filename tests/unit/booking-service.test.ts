@@ -118,6 +118,9 @@ const transactionClient = {
     findFirst: mocks.lessonFindFirst,
     updateMany: mocks.lessonUpdateMany,
   },
+  lessonMeeting: {
+    create: mocks.lessonMeetingCreate,
+  },
   lessonBooking: {
     findUnique: mocks.bookingFindUnique,
     findFirst: mocks.bookingFindFirst,
