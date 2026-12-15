@@ -115,6 +115,11 @@ export const lessonRevisionSchema = z.object({
   revision: revisionSchema,
 });
 
+export const declineLessonBookingSchema = z.object({
+  bookingId: bookingIdSchema,
+  reason: z.string().trim().min(1, "A decline reason is required.").max(1000),
+});
+
 export const bookingIdInputSchema = z.object({
   bookingId: bookingIdSchema,
 });

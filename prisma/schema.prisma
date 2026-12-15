@@ -288,6 +288,7 @@ model LessonBooking {
   confirmedAt DateTime? @db.Timestamptz(3)
   declinedAt  DateTime? @db.Timestamptz(3)
   cancelledAt DateTime? @db.Timestamptz(3)
+  declineReason String? @db.VarChar(1000)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

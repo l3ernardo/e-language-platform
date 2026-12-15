@@ -744,7 +744,7 @@ describe("multi-student assignment transactions", () => {
 });
 
 describe("student booking cancellation", () => {
-  const input = { bookingId };
+  const input = { bookingId, reason: "The requested time is no longer available." };
 
   function expectNoBookingWrites() {
     expect(mocks.bookingCreate).not.toHaveBeenCalled();

@@ -19,6 +19,7 @@ import {
 import {
   assignLessonStudentsSchema,
   bookingIdInputSchema,
+  declineLessonBookingSchema,
   createLessonSchema,
   createConfirmedLessonSchema,
   lessonIdInputSchema,
@@ -855,6 +856,7 @@ async function changeBookingStatus<
   teacherId,
   studentId,
   studentUserId,
+  declineReason,
 }: {
   bookingId: string;
   actor: BookingActor;
@@ -862,6 +864,7 @@ async function changeBookingStatus<
   teacherId: string;
   studentId?: string;
   studentUserId?: string;
+  declineReason?: string;
 }): Promise<BookingResult<{ bookingId: string; status: Status }>> {
   const reference = await getBookingReference(bookingId);
 
@@ -936,7 +939,7 @@ async function changeBookingStatus<
         },
         data:
           targetStatus === "DECLINED"
-            ? { status: targetStatus, declinedAt: now }
+            ? { status: targetStatus, declinedAt: now, declineReason }
             : { status: targetStatus, cancelledAt: now },
       });
 
@@ -953,7 +956,7 @@ export async function declineLessonBooking(
   input: unknown,
 ): Promise<BookingResult<{ bookingId: string; status: "DECLINED" }>> {
   const teacher = await requireTeacher();
-  const parsed = bookingIdInputSchema.safeParse(input);
+  const parsed = declineLessonBookingSchema.safeParse(input);
 
   if (!parsed.success) {
     return validationFailure();
@@ -964,6 +967,7 @@ export async function declineLessonBooking(
     actor: "TEACHER",
     targetStatus: "DECLINED",
     teacherId: teacher.id,
+    declineReason: parsed.data.reason,
   });
 }
 

@@ -54,7 +54,7 @@ export function BookingRequestControls({
       const result = await (
         action === "confirm"
           ? confirmTeacherBooking({ bookingId })
-          : declineTeacherBooking({ bookingId })
+          : declineTeacherBooking({ bookingId, reason: declineReason })
       );
 
       if (!result.success) {
