@@ -8,6 +8,8 @@ import { ListMyAssignments } from "@/modules/assignments/application/use-cases/l
 import { GetMyAssignment } from "@/modules/assignments/application/use-cases/get-my-assignment";
 import { GetMyAssignedCapsule } from "@/modules/assignments/application/use-cases/get-my-assigned-capsule";
 import { GetMyAuthorizedResource } from "@/modules/assignments/application/use-cases/get-my-authorized-resource";
+import { StartMyAssignment } from "@/modules/assignments/application/use-cases/start-my-assignment";
+import { CompleteMyResource } from "@/modules/assignments/application/use-cases/complete-my-resource";
 
 import { PrismaCreateStudentAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-create-student-assignment-repository";
 import { PrismaUpdateAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-update-assignment-repository";
@@ -15,10 +17,12 @@ import { PrismaRevokeAssignmentRepository } from "@/modules/assignments/infrastr
 import { PrismaListAssignableCapsulesRepository } from "@/modules/assignments/infrastructure/persistence/prisma-list-assignable-capsules-repository";
 import { PrismaTeacherAssignmentQueryRepository } from "@/modules/assignments/infrastructure/persistence/prisma-teacher-assignment-query-repository";
 import { PrismaStudentAssignmentQueryRepository } from "@/modules/assignments/infrastructure/persistence/prisma-student-assignment-query-repository";
+import { PrismaStudentAssignmentProgressRepository } from "@/modules/assignments/infrastructure/persistence/prisma-student-assignment-progress-repository";
 
 export function createAssignmentModule() {
   const teacherAssignmentQueryRepository = new PrismaTeacherAssignmentQueryRepository();
   const studentAssignmentQueryRepository = new PrismaStudentAssignmentQueryRepository();
+  const studentAssignmentProgressRepository = new PrismaStudentAssignmentProgressRepository();
 
   return {
     createStudentAssignment: new CreateStudentAssignment(
@@ -45,5 +49,7 @@ export function createAssignmentModule() {
     getMyAssignment: new GetMyAssignment(studentAssignmentQueryRepository),
     getMyAssignedCapsule: new GetMyAssignedCapsule(studentAssignmentQueryRepository),
     getMyAuthorizedResource: new GetMyAuthorizedResource(studentAssignmentQueryRepository),
+    startMyAssignment: new StartMyAssignment(studentAssignmentProgressRepository),
+    completeMyResource: new CompleteMyResource(studentAssignmentProgressRepository),
   };
 }
