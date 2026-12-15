@@ -3,10 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
-import {
-  getMyAssignedCapsule,
-  getMyAuthorizedResource,
-} from "@/lib/assignments/student-assignment-query-service";
+import { getMyAssignedCapsule } from "@/lib/assignments/get-my-assigned-capsule";
+import { getMyAuthorizedResource } from "@/lib/assignments/get-my-authorized-resource";
 
 import { CompleteResourceButton } from "../../../learning-actions";
 
