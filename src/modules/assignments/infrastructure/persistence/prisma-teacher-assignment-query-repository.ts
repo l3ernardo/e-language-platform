@@ -1,3 +1,4 @@
+import { pedagogicalMetadataSchema } from "@/lib/validations/content-metadata.schema";
 import { prisma } from "@/lib/prisma";
 import type {
   TeacherAssignmentQueryRepository,
@@ -50,6 +51,24 @@ const assignmentSelection = {
   },
 } as const;
 
+function toTeacherAssignmentSnapshot(
+  assignment: Awaited<ReturnType<typeof prisma.studentCapsuleAssignment.findFirst>> & {},
+): TeacherAssignmentSnapshot {
+  const metadata = pedagogicalMetadataSchema.safeParse(
+    assignment.capsuleVersion.metadata,
+  );
+
+  return {
+    ...assignment,
+    capsuleVersion: {
+      ...assignment.capsuleVersion,
+      learningCycleStages: metadata.success
+        ? metadata.data.learningCycleStages
+        : [],
+    },
+  };
+}
+
 export class PrismaTeacherAssignmentQueryRepository
   implements TeacherAssignmentQueryRepository
 {
@@ -57,7 +76,7 @@ export class PrismaTeacherAssignmentQueryRepository
     teacherId: string,
     studentId: string,
   ): Promise<TeacherAssignmentSnapshot[]> {
-    return prisma.studentCapsuleAssignment.findMany({
+    const assignments = await prisma.studentCapsuleAssignment.findMany({
       where: {
         assignedByTeacherId: teacherId,
         studentId,
@@ -71,13 +90,15 @@ export class PrismaTeacherAssignmentQueryRepository
         { id: "asc" },
       ],
     });
+
+    return assignments.map(toTeacherAssignmentSnapshot);
   }
 
   async findById(
     teacherId: string,
     assignmentId: string,
   ): Promise<TeacherAssignmentSnapshot | null> {
-    return prisma.studentCapsuleAssignment.findFirst({
+    const assignment = await prisma.studentCapsuleAssignment.findFirst({
       where: {
         id: assignmentId,
         assignedByTeacherId: teacherId,
@@ -87,5 +108,7 @@ export class PrismaTeacherAssignmentQueryRepository
       },
       select: assignmentSelection,
     });
+
+    return assignment ? toTeacherAssignmentSnapshot(assignment) : null;
   }
 }
