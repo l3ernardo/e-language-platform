@@ -2,10 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 
-import {
-  completeMyResource,
-  startMyAssignment,
-} from "@/lib/assignments/assignment-progress-service";
+import { completeMyResource } from "@/lib/assignments/complete-my-resource";
+import { startMyAssignment } from "@/lib/assignments/start-my-assignment";
 
 export type LearningActionState = {
   success: boolean;

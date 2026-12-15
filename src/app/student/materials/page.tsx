@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
-import { listMyAssignments } from "@/lib/assignments/student-assignment-query-service";
+import { listMyAssignments } from "@/lib/assignments/list-my-assignments";
 
 import { MaterialList } from "./material-list";
 

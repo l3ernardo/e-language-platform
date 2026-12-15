@@ -127,12 +127,10 @@ import { listAssignableCapsules } from "@/lib/assignments/list-assignable-capsul
 import { revokeAssignment } from "@/lib/assignments/revoke-assignment";
 import { updateAssignmentMetadata } from "@/lib/assignments/update-assignment-metadata";
 
-import {
-  getMyAssignedCapsule,
-  getMyAssignment,
-  getMyAuthorizedResource,
-  listMyAssignments,
-} from "@/lib/assignments/student-assignment-query-service";
+import { getMyAssignedCapsule } from "@/lib/assignments/get-my-assigned-capsule";
+import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
+import { getMyAuthorizedResource } from "@/lib/assignments/get-my-authorized-resource";
+import { listMyAssignments } from "@/lib/assignments/list-my-assignments";
 
 describe("assignment service authorization", () => {
   beforeEach(() => {
