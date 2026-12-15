@@ -14,25 +14,21 @@ type PageProps = {
   }>;
 };
 
-export default async function TeacherClassAssessmentPage({
+export default function TeacherClassAssessmentPage({
   params,
 }: PageProps) {
-  const { lessonBookingId } = await params;
-
   return (
     <Suspense fallback={<AssessmentLoadingFallback />}>
-      <TeacherClassAssessmentContent
-        lessonBookingId={lessonBookingId}
-      />
+      <TeacherClassAssessmentContent params={params} />
     </Suspense>
   );
 }
 
 async function TeacherClassAssessmentContent({
-  lessonBookingId,
-}: {
-  lessonBookingId: string;
-}) {
+  params,
+}: PageProps) {
+  const { lessonBookingId } = await params;
+
   const context =
     await getTeacherClassAssessmentContext(lessonBookingId);
 
