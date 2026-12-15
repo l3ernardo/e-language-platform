@@ -1,399 +1,143 @@
-import {
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const authState =
-  vi.hoisted(() => ({
-    current: {
-      status: "unauthenticated",
-    } as
+const mocks = vi.hoisted(() => ({
+  authState: {
+    current: { status: "unauthenticated" } as
       | { status: "unauthenticated" }
       | { status: "suspended" }
-      | {
-          status: "authenticated";
-          user: {
-            id: string;
-            role: string;
-          };
-        },
-  }));
-
-const progressState =
-  vi.hoisted(() => ({
-    startedAt: null as Date | null,
-    completions: [] as {
-      resourceId: string;
-      completedAt: Date;
-    }[],
-    status: "ACTIVE" as
-      | "ACTIVE"
-      | "REVOKED",
-  }));
-
-vi.mock("@/lib/auth-authorization", () => ({
-  getCurrentUserState:
-    async () => authState.current,
+      | { status: "authenticated"; user: { id: string; role: string } },
+  },
+  startExecute: vi.fn(),
+  completeExecute: vi.fn(),
 }));
 
-vi.mock(
-  "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction",
-  () => ({
-    runStudentAssignmentTransaction:
-      async (
-        _studentId: string,
-        operation: (
-          transaction: unknown,
-        ) => Promise<unknown>,
-      ) =>
-        operation({
-          $queryRaw: async () => [],
-          student: {
-            findFirst:
-              async () => ({
-                id: "student-profile",
-                status: "ACTIVE",
-                teacherId: "teacher",
-                userId: "student",
-              }),
-          },
-          studentCapsuleAssignment: {
-            findFirst:
-              async () => ({
-                id: assignmentId,
-                studentId:
-                  "student-profile",
-                assignedByTeacherId:
-                  "teacher",
-                capsuleVersionId:
-                  "550e8400-e29b-41d4-a716-446655440003",
-                status:
-                  progressState.status,
-                startedAt:
-                  progressState.startedAt,
-                capsuleVersion: {
-                  status:
-                    "PUBLISHED",
-                  resources: [
-                    {
-                      id: resourceId,
-                      type: "TEXT",
-                      source: "NATIVE",
-                      text:
-                        "Required text",
-                      url: null,
-                      position: 0,
-                    },
-                    {
-                      id:
-                        "550e8400-e29b-41d4-a716-446655440004",
-                      type: "TEXT",
-                      source: "NATIVE",
-                      text:
-                        "Second text",
-                      url: null,
-                      position: 1,
-                    },
-                  ],
-                },
-                student: {
-                  status:
-                    "ACTIVE",
-                  teacherId:
-                    "teacher",
-                  userId:
-                    "student",
-                },
-                completions:
-                  progressState.completions,
-              }),
-            update:
-              async (
-                args: {
-                  data: {
-                    startedAt?: Date;
-                  };
-                },
-              ) => {
-                if (
-                  args.data
-                    .startedAt
-                ) {
-                  progressState.startedAt =
-                    args.data
-                      .startedAt;
-                }
-                return {
-                  startedAt:
-                    progressState.startedAt,
-                };
-              },
-          },
-          user: {
-            findUnique:
-              async () => ({
-                role:
-                  "TEACHER",
-                banned:
-                  false,
-                banExpires:
-                  null,
-              }),
-          },
-          studentResourceCompletion: {
-            findUnique:
-              async () =>
-                progressState
-                  .completions
-                  .find(
-                    (
-                      completion,
-                    ) =>
-                      completion.resourceId ===
-                      resourceId,
-                  ) ??
-                null,
-            create:
-              async () => {
-                const completion =
-                  {
-                    resourceId,
-                    completedAt:
-                      new Date(
-                        "2026-12-07T13:00:00Z",
-                      ),
-                  };
-                progressState.completions =
-                  [
-                    ...progressState
-                      .completions,
-                    completion,
-                  ];
-                return completion;
-              },
-          },
-        }),
+vi.mock("@/lib/auth-authorization", () => ({
+  getCurrentUserState: async () => mocks.authState.current,
+}));
+
+vi.mock("@/modules/assignments/infrastructure/assignment-module", () => ({
+  createAssignmentModule: () => ({
+    startMyAssignment: { execute: mocks.startExecute },
+    completeMyResource: { execute: mocks.completeExecute },
   }),
-);
+}));
 
-import {
-  completeMyResource,
-  startMyAssignment,
-} from "@/lib/assignments/assignment-progress-service";
+import { completeMyResource } from "@/lib/assignments/complete-my-resource";
+import { startMyAssignment } from "@/lib/assignments/start-my-assignment";
 
-const assignmentId =
-  "550e8400-e29b-41d4-a716-446655440001";
-const resourceId =
-  "550e8400-e29b-41d4-a716-446655440002";
+const assignmentId = "550e8400-e29b-41d4-a716-446655440001";
+const resourceId = "550e8400-e29b-41d4-a716-446655440002";
 
-describe("assignment progress service authorization", () => {
+describe("student assignment progress boundaries", () => {
   beforeEach(() => {
-    authState.current = {
-      status: "unauthenticated",
-    };
-    progressState.startedAt =
-      null;
-    progressState.completions =
-      [];
-    progressState.status =
-      "ACTIVE";
-  });
-
-  it("rejects missing student session", async () => {
-    expect(
-      await startMyAssignment({
-        assignmentId,
-      }),
-    ).toMatchObject({
-      success: false,
-      code: "FORBIDDEN",
+    mocks.authState.current = { status: "unauthenticated" };
+    vi.clearAllMocks();
+    mocks.startExecute.mockResolvedValue({
+      state: "IN_PROGRESS",
+      requiredResourceCount: 2,
+      completedResourceCount: 0,
+      completionPercentage: 0,
+      startedAt: new Date("2026-12-07T12:00:00Z"),
+      completedAt: null,
+      completedResourceIds: [],
+    });
+    mocks.completeExecute.mockResolvedValue({
+      state: "IN_PROGRESS",
+      requiredResourceCount: 2,
+      completedResourceCount: 1,
+      completionPercentage: 50,
+      startedAt: new Date("2026-12-07T12:00:00Z"),
+      completedAt: null,
+      completedResourceIds: [resourceId],
     });
   });
 
-  it("rejects suspended student session", async () => {
-    authState.current = {
-      status: "suspended",
-    };
-
-    expect(
-      await completeMyResource({
-        assignmentId,
-        resourceId,
-      }),
-    ).toMatchObject({
+  it("rejects a missing student session", async () => {
+    await expect(startMyAssignment({ assignmentId })).resolves.toMatchObject({
       success: false,
       code: "FORBIDDEN",
     });
+    expect(mocks.startExecute).not.toHaveBeenCalled();
+  });
+
+  it("rejects a suspended student session", async () => {
+    mocks.authState.current = { status: "suspended" };
+
+    await expect(completeMyResource({ assignmentId, resourceId })).resolves.toMatchObject({
+      success: false,
+      code: "FORBIDDEN",
+    });
+    expect(mocks.completeExecute).not.toHaveBeenCalled();
   });
 
   it("rejects TEACHER and ADMIN progress mutations", async () => {
-    for (const role of [
-      "TEACHER",
-      "ADMIN",
-    ]) {
-      authState.current = {
+    for (const role of ["TEACHER", "ADMIN"]) {
+      mocks.authState.current = {
         status: "authenticated",
-        user: {
-          id: "user",
-          role,
-        },
+        user: { id: "user-1", role },
       };
 
-      expect(
-        await startMyAssignment({
-          assignmentId,
-        }),
-      ).toMatchObject({
+      await expect(startMyAssignment({ assignmentId })).resolves.toMatchObject({
         success: false,
         code: "FORBIDDEN",
       });
     }
+
+    expect(mocks.startExecute).not.toHaveBeenCalled();
   });
 
-  it("rejects invalid start input", async () => {
-    authState.current = {
+  it("rejects invalid start and completion input before executing use cases", async () => {
+    mocks.authState.current = {
       status: "authenticated",
-      user: {
-        id: "student",
-        role: "STUDENT",
-      },
+      user: { id: "student-1", role: "STUDENT" },
     };
 
-    expect(
-      await startMyAssignment({
-        assignmentId: "invalid",
-      }),
-    ).toMatchObject({
+    await expect(startMyAssignment({ assignmentId: "invalid" })).resolves.toMatchObject({
       success: false,
       code: "INVALID_INPUT",
     });
-  });
-
-  it("rejects invalid completion input", async () => {
-    authState.current = {
-      status: "authenticated",
-      user: {
-        id: "student",
-        role: "STUDENT",
-      },
-    };
-
-    expect(
-      await completeMyResource({
-        assignmentId,
-        resourceId: "invalid",
-      }),
-    ).toMatchObject({
+    await expect(completeMyResource({ assignmentId, resourceId: "invalid" })).resolves.toMatchObject({
       success: false,
       code: "INVALID_INPUT",
     });
+
+    expect(mocks.startExecute).not.toHaveBeenCalled();
+    expect(mocks.completeExecute).not.toHaveBeenCalled();
   });
 
-  it("starts explicitly and preserves repeated start timestamps", async () => {
-    authState.current = {
+  it("delegates start to the use case with the authenticated account identity", async () => {
+    mocks.authState.current = {
       status: "authenticated",
-      user: {
-        id: "student",
-        role: "STUDENT",
-      },
+      user: { id: "student-1", role: "STUDENT" },
     };
 
-    const first =
-      await startMyAssignment({
-        assignmentId,
-      });
-    const repeated =
-      await startMyAssignment({
-        assignmentId,
-      });
-
-    expect(first).toMatchObject({
+    await expect(startMyAssignment({ assignmentId })).resolves.toMatchObject({
       success: true,
-      data: {
-        state: "IN_PROGRESS",
-      },
+      data: { state: "IN_PROGRESS" },
     });
-    expect(repeated).toMatchObject({
-      success: true,
-      data: {
-        state: "IN_PROGRESS",
-      },
-    });
-    expect(
-      repeated.success &&
-        first.success &&
-        repeated.data.startedAt?.getTime(),
-    ).toBe(
-      first.success
-        ? first.data.startedAt?.getTime()
-        : undefined,
-    );
+    expect(mocks.startExecute).toHaveBeenCalledWith("student-1", assignmentId);
   });
 
-  it("completes a resource and derives partial progress", async () => {
-    authState.current = {
+  it("delegates resource completion with the authenticated identity and resource", async () => {
+    mocks.authState.current = {
       status: "authenticated",
-      user: {
-        id: "student",
-        role: "STUDENT",
-      },
+      user: { id: "student-1", role: "STUDENT" },
     };
 
-    progressState.startedAt =
-      new Date(
-        "2026-12-07T12:00:00Z",
-      );
-
-    const result =
-      await completeMyResource({
-        assignmentId,
-        resourceId,
-      });
-
-    expect(result).toMatchObject({
+    await expect(completeMyResource({ assignmentId, resourceId })).resolves.toMatchObject({
       success: true,
       data: {
         state: "IN_PROGRESS",
         requiredResourceCount: 2,
         completedResourceCount: 1,
         completionPercentage: 50,
-        completedResourceIds: [
-          resourceId,
-        ],
+        completedResourceIds: [resourceId],
       },
     });
-  });
-
-  it("preserves a repeated resource completion timestamp", async () => {
-    authState.current = {
-      status: "authenticated",
-      user: {
-        id: "student",
-        role: "STUDENT",
-      },
-    };
-    progressState.startedAt =
-      new Date(
-        "2026-12-07T12:00:00Z",
-      );
-
-    await completeMyResource({
+    expect(mocks.completeExecute).toHaveBeenCalledWith(
+      "student-1",
       assignmentId,
       resourceId,
-    });
-    const repeated =
-      await completeMyResource({
-        assignmentId,
-        resourceId,
-      });
-
-    expect(
-      repeated.success &&
-        repeated.data
-          .completedResourceIds,
-    ).toEqual([resourceId]);
+    );
   });
 });
