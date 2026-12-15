@@ -51,6 +51,55 @@ export const createLessonSchema = z
     }
   });
 
+export const createConfirmedLessonSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  kind: z.enum(["INDIVIDUAL", "GROUP"]),
+  capacity: z.number().int().min(1).max(2_147_483_647),
+  startsAt: instantSchema,
+  durationMinutes: z.union([z.literal(15), z.literal(30), z.literal(45), z.literal(60)]),
+  studentIds: z.array(studentIdSchema).min(1).max(100).refine(
+    (ids) => new Set(ids).size === ids.length,
+    { message: "Duplicate students are not allowed." },
+  ),
+  meetingUrl: z.string().url().max(2048).refine(
+    (value) => {
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" &&
+          url.hostname === "meet.google.com" &&
+          url.port === "" && url.username === "" &&
+          url.password === "" && url.hash === "" &&
+          /^\/[a-z]{3}-[a-z]{4}-[a-z]{3}\/?$/i.test(url.pathname);
+      } catch {
+        return false;
+      }
+    },
+    { message: "Enter a valid HTTPS Google Meet URL." },
+  ),
+}).superRefine((lesson, context) => {
+  if (!isValidLessonCapacity(lesson.kind, lesson.capacity)) {
+    context.addIssue({
+      code: "custom",
+      path: ["capacity"],
+      message: "Lesson capacity is invalid for its type.",
+    });
+  }
+  if (lesson.kind === "INDIVIDUAL" && lesson.studentIds.length !== 1) {
+    context.addIssue({
+      code: "custom",
+      path: ["studentIds"],
+      message: "An individual lesson requires exactly one student.",
+    });
+  }
+  if (lesson.kind === "GROUP" && lesson.studentIds.length > lesson.capacity) {
+    context.addIssue({
+      code: "custom",
+      path: ["studentIds"],
+      message: "Selected students exceed lesson capacity.",
+    });
+  }
+});
+
 export const lessonRevisionSchema = z.object({
   lessonId: lessonIdSchema,
   revision: revisionSchema,

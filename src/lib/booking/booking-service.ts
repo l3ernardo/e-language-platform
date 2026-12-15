@@ -20,6 +20,7 @@ import {
   assignLessonStudentsSchema,
   bookingIdInputSchema,
   createLessonSchema,
+  createConfirmedLessonSchema,
   lessonIdInputSchema,
   lessonRevisionSchema,
 } from "@/lib/validations/booking.schema";
@@ -422,6 +423,128 @@ async function getBookingReference(bookingId: string) {
       lesson: { select: { teacherId: true } },
     },
   });
+}
+
+export async function createConfirmedLesson(
+  input: unknown,
+): Promise<BookingResult<{ lessonId: string; revision: number; bookingIds: string[] }>> {
+  const teacher = await requireTeacher();
+  const parsed = createConfirmedLessonSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  const { title, kind, capacity, startsAt, durationMinutes, studentIds, meetingUrl } = parsed.data;
+  const sortedStudentIds = [...studentIds].sort();
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, teacher.id);
+
+      const preferences = await transaction.teacherSchedulingPreferences.findUnique({
+        where: { teacherId: teacher.id },
+        select: { timeZone: true },
+      });
+      if (!preferences?.timeZone) {
+        reject("TIME_ZONE_REQUIRED", "Configure a time zone first.");
+      }
+
+      const timeZone = canonicalizeIanaTimeZone(preferences.timeZone);
+      if (!timeZone) {
+        throw new Error("Stored scheduling time zone is invalid.");
+      }
+
+      const start = startsAt;
+      const end = new Date(start.getTime() + durationMinutes * 60_000);
+      const now = new Date();
+      if (start.getTime() < now.getTime() + 30 * 60_000) {
+        reject("INVALID_TRANSITION", "Book a lesson at least 30 minutes in advance.");
+      }
+
+      // Validate the selected wall-clock slot in the teacher's configured timezone.
+      const localStart = new Intl.DateTimeFormat("en-GB", {
+        timeZone,
+        minute: "2-digit",
+      }).format(start);
+      const minute = Number(localStart);
+      if (!Number.isInteger(minute) || minute % 10 !== 0) {
+        reject("VALIDATION", "Lesson start times must use 10-minute increments.");
+      }
+
+      for (const studentId of sortedStudentIds) {
+        await lockStudent(transaction, studentId, teacher.id, { requireActive: true });
+      }
+
+      const lesson = await transaction.lesson.create({
+        data: {
+          teacherId: teacher.id,
+          title,
+          kind,
+          capacity,
+          startsAt: start,
+          endsAt: end,
+          timeZone,
+          status: "DRAFT",
+        },
+        select: {
+          id: true,
+          teacherId: true,
+          kind: true,
+          status: true,
+          capacity: true,
+          startsAt: true,
+          endsAt: true,
+          timeZone: true,
+          revision: true,
+        },
+      });
+
+      await assertLessonAvailable(transaction, teacher.id, lesson);
+
+      for (const studentId of sortedStudentIds) {
+        await assertStudentHasNoConflict(transaction, studentId, lesson);
+        const existing = await transaction.lessonBooking.findUnique({
+          where: { lessonId_studentId: { lessonId: lesson.id, studentId } },
+          select: { id: true },
+        });
+        if (existing) {
+          reject("ALREADY_EXISTS", "A booking already exists for a selected student.");
+        }
+      }
+
+      await transaction.lessonMeeting.create({
+        data: {
+          lessonId: lesson.id,
+          meetingUrl,
+        },
+      });
+
+      const bookingIds: string[] = [];
+      for (const studentId of sortedStudentIds) {
+        const booking = await transaction.lessonBooking.create({
+          data: {
+            lessonId: lesson.id,
+            studentId,
+            status: "CONFIRMED",
+            confirmedAt: now,
+          },
+          select: { id: true },
+        });
+        bookingIds.push(booking.id);
+      }
+
+      const updated = await transaction.lesson.updateMany({
+        where: { id: lesson.id, teacherId: teacher.id, status: "DRAFT", revision: lesson.revision },
+        data: { status: "PUBLISHED", revision: { increment: 1 } },
+      });
+      if (updated.count !== 1) {
+        reject("CONFLICT", "The lesson could not be confirmed. Try again.");
+      }
+
+      return { lessonId: lesson.id, revision: lesson.revision + 1, bookingIds };
+    }, { isolationLevel: "Serializable" }),
+  );
 }
 
 export async function createLesson(
