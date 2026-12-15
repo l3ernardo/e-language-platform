@@ -1134,6 +1134,7 @@ describe("teacher booking decline", () => {
       data: {
         status: "DECLINED",
         declinedAt: expect.any(Date),
+        declineReason: input.reason,
       },
     });
   });
