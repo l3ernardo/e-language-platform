@@ -182,6 +182,7 @@ export async function getTeacherLessonDetails(
           requestedAt: true,
           confirmedAt: true,
           declinedAt: true,
+          declineReason: true,
           cancelledAt: true,
           student: {
             select: {

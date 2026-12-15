@@ -198,6 +198,11 @@ async function LessonDetailsContent({
                       {booking.student.email}
                     </p>
                   )}
+                  {booking.status === "DECLINED" && booking.declineReason && (
+                    <p className="mt-1 max-w-xl text-xs text-neutral-500">
+                      Reason: {booking.declineReason}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
