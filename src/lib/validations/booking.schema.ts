@@ -29,27 +29,28 @@ export const createLessonSchema = z
     endsAt: instantSchema,
   })
   .superRefine((lesson, context) => {
-    if (
-      !isValidLessonInterval({
-        start: lesson.startsAt,
-        end: lesson.endsAt,
-      })
-    ) {
+    const hasValidInterval = isValidLessonInterval({
+      start: lesson.startsAt,
+      end: lesson.endsAt,
+    });
+
+    if (!hasValidInterval) {
       context.addIssue({
         code: "custom",
         path: ["endsAt"],
         message: "Lesson end must be after its start.",
       });
-    }
+    } else {
+      const durationMinutes =
+        (lesson.endsAt.getTime() - lesson.startsAt.getTime()) / 60_000;
 
-    const durationMinutes =
-      (lesson.endsAt.getTime() - lesson.startsAt.getTime()) / 60_000;
-    if (![15, 30, 45, 60].includes(durationMinutes)) {
-      context.addIssue({
-        code: "custom",
-        path: ["endsAt"],
-        message: "Lesson duration must be 15, 30, 45, or 60 minutes.",
-      });
+      if (![15, 30, 45, 60].includes(durationMinutes)) {
+        context.addIssue({
+          code: "custom",
+          path: ["endsAt"],
+          message: "Lesson duration must be 15, 30, 45, or 60 minutes.",
+        });
+      }
     }
 
     if (!isValidLessonCapacity(lesson.kind, lesson.capacity)) {
