@@ -5,7 +5,10 @@ import type {
   StudentAssignmentProgressTransaction,
   StudentProgressCompletionSnapshot,
 } from "@/modules/assignments/application/ports/student-assignment-progress-repository";
-import { runStudentAssignmentTransaction } from "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction";
+import {
+  runStudentAssignmentTransaction,
+  type AssignmentTransaction,
+} from "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction";
 
 function isSuspended(account: { banned: boolean | null; banExpires: Date | null } | null): boolean {
   if (!account) return true;
@@ -13,11 +16,12 @@ function isSuspended(account: { banned: boolean | null; banExpires: Date | null 
 }
 
 class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentProgressTransaction {
-  constructor(private readonly transaction: Parameters<Parameters<typeof runStudentAssignmentTransaction>[1]>[0]) {}
+  constructor(
+    private readonly transaction: AssignmentTransaction,
+    private readonly authenticatedUserId: string,
+  ) {}
 
   async findProgressContext(assignmentId: string): Promise<StudentAssignmentProgressSnapshot> {
-    const authenticatedUserId = await this.getAuthenticatedUserId();
-
     await this.transaction.$queryRaw`
       SELECT "id" FROM "Student" WHERE "userId" = ${authenticatedUserId} FOR UPDATE
     `;
@@ -134,12 +138,6 @@ class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentPro
     }
   }
 
-  private async getAuthenticatedUserId(): Promise<string> {
-    // The transaction wrapper attaches the authenticated account ID to this adapter instance.
-    return this.authenticatedUserId;
-  }
-
-  private readonly authenticatedUserId: string;
 }
 
 export class PrismaStudentAssignmentProgressRepository implements StudentAssignmentProgressRepository {
