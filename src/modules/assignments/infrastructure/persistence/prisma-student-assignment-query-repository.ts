@@ -1,6 +1,7 @@
 import { pedagogicalMetadataSchema } from "@/lib/validations/content-metadata.schema";
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
 import type {
+  StudentAssignmentDetailSnapshot,
   StudentAssignmentListSnapshot,
   StudentAssignmentQueryRepository,
 } from "@/modules/assignments/application/ports/student-assignment-query-repository";
