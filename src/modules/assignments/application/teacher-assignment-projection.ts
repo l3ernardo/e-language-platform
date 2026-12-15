@@ -1,4 +1,3 @@
-import { pedagogicalMetadataSchema } from "@/lib/validations/content-metadata.schema";
 import type {
   AssignmentProgressDto,
   TeacherAssignmentDto,
@@ -42,7 +41,6 @@ export function projectTeacherAssignment(
       completion.completedAt,
     ]),
   );
-  const metadata = pedagogicalMetadataSchema.safeParse(assignment.capsuleVersion.metadata);
 
   return {
     id: assignment.id,
@@ -59,7 +57,7 @@ export function projectTeacherAssignment(
     revokedAt: assignment.revokedAt,
     startedAt: assignment.startedAt,
     revision: assignment.revision,
-    learningCycleStages: metadata.success ? metadata.data.learningCycleStages : [],
+    learningCycleStages: assignment.capsuleVersion.learningCycleStages,
     progress: buildProgress(
       assignment.startedAt,
       resources.map((resource) => resource.id),
