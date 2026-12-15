@@ -1,4 +1,5 @@
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -36,7 +37,23 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
-export default async function TeacherTranscriptsPage() {
+export default function TeacherTranscriptsPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-5xl px-6 py-8">
+          <p role="status" className="text-sm text-neutral-500">
+            Loading transcripts...
+          </p>
+        </main>
+      }
+    >
+      <TeacherTranscriptsContent />
+    </Suspense>
+  );
+}
+
+async function TeacherTranscriptsContent() {
   const user = await getCurrentUser();
   if (!user || user.role !== "TEACHER") notFound();
 
