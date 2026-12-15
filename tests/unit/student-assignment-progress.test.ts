@@ -43,7 +43,7 @@ function setup(
     ...transactionOverrides,
   };
   const repository: StudentAssignmentProgressRepository = {
-    withStudentTransaction: vi.fn((_userId, operation) => operation(transaction)),
+    withStudentTransaction: async (_userId, operation) => operation(transaction),
   };
   return { transaction, repository };
 }
