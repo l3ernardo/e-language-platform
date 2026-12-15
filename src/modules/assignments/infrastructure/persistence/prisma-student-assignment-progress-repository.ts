@@ -27,11 +27,11 @@ class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentPro
     `;
 
     const student = await this.transaction.student.findFirst({
-      where: { userId: authenticatedUserId },
+      where: { userId: this.authenticatedUserId },
       select: { id: true, status: true, teacherId: true, userId: true },
     });
 
-    if (!student || student.status !== "ACTIVE" || student.userId !== authenticatedUserId) {
+    if (!student || student.status !== "ACTIVE" || student.userId !== this.authenticatedUserId) {
       throw new AssignmentServiceError("FORBIDDEN", "The linked academic student profile is unavailable.");
     }
 
@@ -69,7 +69,7 @@ class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentPro
     if (
       assignment.student.status !== "ACTIVE" ||
       assignment.student.teacherId !== assignment.assignedByTeacherId ||
-      assignment.student.userId !== authenticatedUserId
+      assignment.student.userId !== this.authenticatedUserId
     ) {
       throw new AssignmentServiceError("FORBIDDEN", "The assignment is no longer available.");
     }
