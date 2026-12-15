@@ -108,7 +108,7 @@ function toIntervals(
   const parsed = intervals.map((interval) => {
     const startMinute = minuteFromInput(interval.startTime);
     const endMinute =
-      interval.endTime === "00:00" && startMinute !== null && startMinute > 0
+      interval.endTime === "00:00"
         ? 1440
         : minuteFromInput(interval.endTime);
 
@@ -235,7 +235,7 @@ export function AvailabilityEditor({
 
     if (parsedSchedule.some((day) => day.intervals === null)) {
       setErrorMessage(
-        "Check each time range. End times must follow start times, and intervals cannot overlap.",
+        "Check each time slot. End times must follow start times, and time slots cannot overlap.",
       );
       setIsSaving(false);
       return;
@@ -276,7 +276,7 @@ export function AvailabilityEditor({
       (!allDayUnavailable && intervals.length === 0)
     ) {
       setErrorMessage(
-        "Choose a valid date, add an interval, or select unavailable all day.",
+        "Choose a valid date, add a time slot, or select unavailable all day.",
       );
       setIsSaving(false);
       return;
@@ -341,7 +341,7 @@ export function AvailabilityEditor({
     dayOfWeek: AvailabilityWeekday,
     intervalIndex: number,
     field: keyof EditableInterval,
-    value: string | boolean,
+    value: string,
   ) {
     setWeeklySchedule((current) => ({
       ...current,
@@ -356,7 +356,7 @@ export function AvailabilityEditor({
   function updateOverrideInterval(
     intervalIndex: number,
     field: keyof EditableInterval,
-    value: string | boolean,
+    value: string,
   ) {
     setOverrideIntervals((current) =>
       current.map((interval, index) =>
@@ -428,7 +428,7 @@ export function AvailabilityEditor({
                                 value={interval.startTime}
                               />
                               <TimeInput
-                                                                id={`${dayOfWeek}-end-${intervalIndex}`}
+                                id={`${dayOfWeek}-end-${intervalIndex}`}
                                 label="End time (00:00 = midnight)"
                                 onChange={(value) =>
                                   updateInterval(
@@ -441,7 +441,7 @@ export function AvailabilityEditor({
                                 value={interval.endTime}
                               />
                               <button
-                                aria-label={`Remove ${DAY_LABELS[dayOfWeek]} interval ${intervalIndex + 1}`}
+                                aria-label={`Remove ${DAY_LABELS[dayOfWeek]} time slot ${intervalIndex + 1}`}
                                 className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
                                 onClick={() =>
                                   setWeeklySchedule((current) => ({
@@ -470,7 +470,7 @@ export function AvailabilityEditor({
                             {
                               startTime: "09:00",
                               endTime: "10:00",
-                                                          },
+                            },
                           ],
                         }))
                       }
@@ -537,7 +537,7 @@ export function AvailabilityEditor({
                         {
                           startTime: "09:00",
                           endTime: "10:00",
-                                                  },
+                          },
                       ]);
                     }
                   }}
@@ -566,7 +566,7 @@ export function AvailabilityEditor({
                         value={interval.startTime}
                       />
                       <TimeInput
-                                                id={`override-end-${intervalIndex}`}
+                        id={`override-end-${intervalIndex}`}
                         label="End time (00:00 = midnight)"
                         onChange={(value) =>
                           updateOverrideInterval(
@@ -578,7 +578,7 @@ export function AvailabilityEditor({
                         value={interval.endTime}
                       />
                       <button
-                        aria-label={`Remove date override interval ${intervalIndex + 1}`}
+                        aria-label={`Remove date override time slot ${intervalIndex + 1}`}
                         className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
                         onClick={() =>
                           setOverrideIntervals((current) =>
@@ -601,7 +601,7 @@ export function AvailabilityEditor({
                         {
                           startTime: "09:00",
                           endTime: "10:00",
-                                                  },
+                          },
                       ])
                     }
                     type="button"
@@ -789,13 +789,11 @@ export function AvailabilityEditor({
 }
 
 function TimeInput({
-  disabled = false,
   id,
   label,
   onChange,
   value,
 }: {
-  disabled?: boolean;
   id: string;
   label: string;
   onChange: (value: string) => void;
@@ -808,7 +806,6 @@ function TimeInput({
       </label>
       <input
         className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
-        disabled={disabled}
         id={id}
         onChange={(event) => onChange(event.target.value)}
         required
