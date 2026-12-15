@@ -29,6 +29,18 @@ export type AssignmentResourceProgressDto = {
   completedAt: Date | null;
 };
 
+export type StudentAssignmentDetailDto = {
+  id: string;
+  status: "ACTIVE" | "REVOKED";
+  instructions: string | null;
+  dueDate: Date | null;
+  assignedAt: Date;
+  revokedAt: Date | null;
+  startedAt: Date | null;
+  revision: number;
+  progress: AssignmentProgressDto;
+};
+
 export type StudentAssignmentListItemDto = {
   id: string;
   capsuleVersionId: string;
