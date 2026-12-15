@@ -14,7 +14,7 @@ import {
 import type {
   Prisma,
   PrismaClient,
-} from "@/app/generated/prisma/client";
+} from "@/generated/prisma/client";
 
 import {
   createContentTestDatabase,

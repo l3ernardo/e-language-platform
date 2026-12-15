@@ -70,8 +70,8 @@ describe("Content Library category reconciliation", () => {
           CONTENT_CATEGORY_LABELS[category],
       ),
     ).toEqual([
-      "Learning Capsule",
-      "Content Pack",
+  "Building Block",
+  "Learning Sequence",
     ]);
   });
 

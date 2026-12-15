@@ -3,7 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 import {
   PrismaClient,
-} from "@/app/generated/prisma/client";
+} from "@/generated/prisma/client";
 
 export function validateTestDatabaseUrl(
   value: string | undefined,

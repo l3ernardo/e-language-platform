@@ -6,6 +6,7 @@ describe("getWorkspaceDestination", () => {
   it.each([
     ["ADMIN", undefined, "/admin"],
     ["TEACHER", undefined, "/teacher"],
+    ["PARENT", undefined, "/parent"],
     ["STUDENT", "ACTIVE", "/student"],
     ["STUDENT", null, "/unauthorized"],
     ["STUDENT", "INACTIVE", "/unauthorized"],

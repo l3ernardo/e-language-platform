@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   isPublishedCapsuleAssignable,
   isSupportedAssignmentResource,
-} from "@/lib/assignments/assignment-policy";
+} from "@/modules/assignments/domain/assignment-policy";
 
 const nativeResource = {
   id: "550e8400-e29b-41d4-a716-446655440001",

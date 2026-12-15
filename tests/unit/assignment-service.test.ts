@@ -1,3 +1,4 @@
+
 import {
   beforeEach,
   describe,
@@ -76,7 +77,7 @@ const assignmentTransactionState =
   }));
 
 vi.mock(
-  "@/lib/assignments/assignment-transaction",
+  "@/modules/assignments/infrastructure/persistence/prisma-assignment-transaction",
   () => ({
     runTeacherAssignmentTransaction:
       async (
@@ -121,19 +122,15 @@ vi.mock("@/lib/auth-authorization", () => ({
     async () => authState.current,
 }));
 
-import {
-  createStudentAssignment,
-  listAssignableCapsules,
-  revokeAssignment,
-  updateAssignment,
-} from "@/lib/assignments/assignment-service";
+import { createStudentAssignment } from "@/lib/assignments/create-student-assignment";
+import { listAssignableCapsules } from "@/lib/assignments/list-assignable-capsules";
+import { revokeAssignment } from "@/lib/assignments/revoke-assignment";
+import { updateAssignmentMetadata } from "@/lib/assignments/update-assignment-metadata";
 
-import {
-  getMyAssignedCapsule,
-  getMyAssignment,
-  getMyAuthorizedResource,
-  listMyAssignments,
-} from "@/lib/assignments/student-assignment-query-service";
+import { getMyAssignedCapsule } from "@/lib/assignments/get-my-assigned-capsule";
+import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
+import { getMyAuthorizedResource } from "@/lib/assignments/get-my-authorized-resource";
+import { listMyAssignments } from "@/lib/assignments/list-my-assignments";
 
 describe("assignment service authorization", () => {
   beforeEach(() => {
@@ -231,7 +228,7 @@ describe("assignment service authorization", () => {
       code: "INVALID_INPUT",
     });
     expect(
-      await updateAssignment({
+      await updateAssignmentMetadata({
         assignmentId: "invalid",
         revision: -1,
       }),
@@ -685,4 +682,3 @@ describe("explicit learning start authorization", () => {
     });
   });
 });
-

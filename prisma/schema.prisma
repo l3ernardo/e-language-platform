@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../app/generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -35,6 +35,8 @@ model Student {
 
   teacher User? @relation("TeacherStudents", fields: [teacherId], references: [id], onDelete: Restrict)
   user    User? @relation("StudentAccount", fields: [userId], references: [id], onDelete: SetNull)
+
+  guardianLinks GuardianStudent[]
 
   lessonBookings LessonBooking[]
   assignments    StudentCapsuleAssignment[]
@@ -134,6 +136,8 @@ model User {
 
   students              Student[]                     @relation("TeacherStudents")
   studentProfile        Student?                      @relation("StudentAccount")
+  guardianStudentLinks  GuardianStudent[]              @relation("GuardianStudentGuardian")
+  createdGuardianLinks  GuardianStudent[]              @relation("GuardianStudentCreatedBy")
   schedulingPreferences TeacherSchedulingPreferences?
 
   lessons Lesson[] @relation("TeacherLessons")
@@ -156,6 +160,30 @@ model User {
 
   @@unique([email])
   @@map("user")
+}
+
+enum GuardianStudentStatus {
+  ACTIVE
+  REVOKED
+}
+
+model GuardianStudent {
+  id                 String                @id @default(uuid())
+  guardianUserId     String
+  studentId          String
+  createdByTeacherId String
+  status             GuardianStudentStatus @default(ACTIVE)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  guardian  User    @relation("GuardianStudentGuardian", fields: [guardianUserId], references: [id], onDelete: Restrict)
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  createdBy User    @relation("GuardianStudentCreatedBy", fields: [createdByTeacherId], references: [id], onDelete: Restrict)
+
+  @@unique([guardianUserId, studentId])
+  @@index([guardianUserId, status])
+  @@index([studentId, status])
+  @@index([createdByTeacherId])
 }
 
 model TeacherSchedulingPreferences {

@@ -1,3 +1,4 @@
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const assignmentCalls =
@@ -8,14 +9,23 @@ const assignmentCalls =
   }));
 
 vi.mock(
-  "@/lib/assignments/assignment-service",
+  "@/lib/assignments/revoke-assignment",
   () => ({
-    createStudentAssignment:
-      assignmentCalls.create,
-    updateAssignment:
-      assignmentCalls.update,
-    revokeAssignment:
-      assignmentCalls.revoke,
+    revokeAssignment: assignmentCalls.revoke,
+  }),
+);
+
+vi.mock(
+  "@/lib/assignments/update-assignment-metadata",
+  () => ({
+    updateAssignmentMetadata: assignmentCalls.update,
+  }),
+);
+
+vi.mock(
+  "@/lib/assignments/create-student-assignment",
+  () => ({
+    createStudentAssignment: assignmentCalls.create,
   }),
 );
 
@@ -46,8 +56,7 @@ describe("teacher assignment actions", () => {
       },
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "studentId",
       "550e8400-e29b-41d4-a716-446655440001",
@@ -60,29 +69,17 @@ describe("teacher assignment actions", () => {
       "confirmedVersionId",
       "550e8400-e29b-41d4-a716-446655440003",
     );
-    form.set(
-      "expectedCapsuleRevision",
-      "4",
-    );
-    form.set(
-      "instructions",
-      "Read first.",
-    );
-    form.set(
-      "dueDate",
-      "2026-12-31",
-    );
+    form.set("expectedCapsuleRevision", "4");
+    form.set("instructions", "Read first.");
+    form.set("dueDate", "2026-12-31");
 
-    const result =
-      await createAssignmentAction(
-        assignmentActionInitialState,
-        form,
-      );
+    const result = await createAssignmentAction(
+      assignmentActionInitialState,
+      form,
+    );
 
     expect(result.success).toBe(true);
-    expect(
-      assignmentCalls.create,
-    ).toHaveBeenCalledWith({
+    expect(assignmentCalls.create).toHaveBeenCalledWith({
       studentId:
         "550e8400-e29b-41d4-a716-446655440001",
       capsuleId:
@@ -90,10 +87,8 @@ describe("teacher assignment actions", () => {
       confirmedVersionId:
         "550e8400-e29b-41d4-a716-446655440003",
       expectedCapsuleRevision: 4,
-      instructions:
-        "Read first.",
-      dueDate:
-        "2026-12-31",
+      instructions: "Read first.",
+      dueDate: "2026-12-31",
     });
   });
 
@@ -105,8 +100,7 @@ describe("teacher assignment actions", () => {
         "The capsule changed. Refresh and reconfirm.",
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "studentId",
       "550e8400-e29b-41d4-a716-446655440001",
@@ -119,10 +113,7 @@ describe("teacher assignment actions", () => {
       "confirmedVersionId",
       "550e8400-e29b-41d4-a716-446655440003",
     );
-    form.set(
-      "expectedCapsuleRevision",
-      "4",
-    );
+    form.set("expectedCapsuleRevision", "4");
 
     expect(
       await createAssignmentAction(
@@ -145,8 +136,7 @@ describe("teacher assignment actions", () => {
       },
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "assignmentId",
       "550e8400-e29b-41d4-a716-446655440010",
@@ -156,10 +146,7 @@ describe("teacher assignment actions", () => {
       "550e8400-e29b-41d4-a716-446655440001",
     );
     form.set("revision", "0");
-    form.set(
-      "instructions",
-      "",
-    );
+    form.set("instructions", "");
     form.set("dueDate", "");
 
     expect(
@@ -170,9 +157,8 @@ describe("teacher assignment actions", () => {
     ).toMatchObject({
       success: true,
     });
-    expect(
-      assignmentCalls.update,
-    ).toHaveBeenCalledWith({
+
+    expect(assignmentCalls.update).toHaveBeenCalledWith({
       assignmentId:
         "550e8400-e29b-41d4-a716-446655440010",
       revision: 0,
@@ -191,8 +177,7 @@ describe("teacher assignment actions", () => {
       },
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "assignmentId",
       "550e8400-e29b-41d4-a716-446655440010",
@@ -208,9 +193,7 @@ describe("teacher assignment actions", () => {
       form,
     );
 
-    expect(
-      assignmentCalls.update,
-    ).toHaveBeenCalledWith({
+    expect(assignmentCalls.update).toHaveBeenCalledWith({
       assignmentId:
         "550e8400-e29b-41d4-a716-446655440010",
       revision: 0,
@@ -220,8 +203,7 @@ describe("teacher assignment actions", () => {
   });
 
   it("rejects malformed revisions instead of coercing them to zero", async () => {
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "assignmentId",
       "550e8400-e29b-41d4-a716-446655440010",
@@ -241,9 +223,8 @@ describe("teacher assignment actions", () => {
       success: false,
       code: "INVALID_INPUT",
     });
-    expect(
-      assignmentCalls.update,
-    ).not.toHaveBeenCalled();
+
+    expect(assignmentCalls.update).not.toHaveBeenCalled();
   });
 
   it("dispatches a revoke request with the current assignment revision", async () => {
@@ -256,8 +237,7 @@ describe("teacher assignment actions", () => {
       },
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "assignmentId",
       "550e8400-e29b-41d4-a716-446655440010",
@@ -286,8 +266,7 @@ describe("teacher assignment actions", () => {
         "This student already has an active assignment.",
     });
 
-    const form =
-      new FormData();
+    const form = new FormData();
     form.set(
       "studentId",
       "550e8400-e29b-41d4-a716-446655440001",
@@ -300,10 +279,7 @@ describe("teacher assignment actions", () => {
       "confirmedVersionId",
       "550e8400-e29b-41d4-a716-446655440003",
     );
-    form.set(
-      "expectedCapsuleRevision",
-      "4",
-    );
+    form.set("expectedCapsuleRevision", "4");
 
     expect(
       await createAssignmentAction(
@@ -312,8 +288,7 @@ describe("teacher assignment actions", () => {
       ),
     ).toMatchObject({
       success: false,
-      code:
-        "DUPLICATE_ASSIGNMENT",
+      code: "DUPLICATE_ASSIGNMENT",
     });
   });
 });
