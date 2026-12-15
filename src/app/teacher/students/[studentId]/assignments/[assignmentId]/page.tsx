@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getStudent } from "@/lib/students/student-management";
-import { getTeacherAssignment } from "@/lib/assignments/assignment-query-service";
+import { getTeacherAssignment } from "@/lib/assignments/get-teacher-assignment";
 import { AssignmentDetails } from "@/app/teacher/students/components/assignment-details";
 
 type PageProps = {
