@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { connection } from "next/server";
 
@@ -40,7 +39,7 @@ export default function LearningCapsulesPage() {
           role="status"
           className="text-sm text-neutral-500"
         >
-          Loading Learning Capsules...
+          Loading Building Blocks...
         </p>
       }
     >

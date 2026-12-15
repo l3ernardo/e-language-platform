@@ -85,11 +85,11 @@ const sortOptions: {
   },
   {
     value: "CAPSULE_COUNT_DESC",
-    label: "Most capsules",
+    label: "Most Building Blocks",
   },
   {
     value: "CAPSULE_COUNT_ASC",
-    label: "Fewest capsules",
+    label: "Fewest Building Blocks",
   },
   {
     value: "RELEVANCE",
@@ -388,7 +388,7 @@ export function ContentPackCatalog({
       <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">
-            Find Content Packs
+            Find Learning Sequences
           </h3>
 
           <button
@@ -424,7 +424,7 @@ export function ContentPackCatalog({
               type="search"
               maxLength={200}
               value={filters.search}
-              placeholder="Search packs, capsules, topics or learning outcomes..."
+              placeholder="Search sequences, Building Blocks, topics or learning outcomes..."
               onChange={(event) =>
                 updateFilter(
                   "search",
@@ -493,9 +493,9 @@ export function ContentPackCatalog({
         />
 
         <p className="text-xs leading-5 text-neutral-500">
-          Pedagogical filters match packs containing
-          at least one capsule that satisfies all
-          selected pedagogical criteria.
+          Pedagogical filters match Learning Sequences
+          containing at least one Building Block that
+          satisfies all selected pedagogical criteria.
         </p>
       </section>
 
@@ -505,7 +505,7 @@ export function ContentPackCatalog({
             <h3 className="font-semibold">
               {hasFilters
                 ? "Search results"
-                : "Pack catalog"}
+                : "Sequences Catalog"}
             </h3>
 
             <p
@@ -515,8 +515,8 @@ export function ContentPackCatalog({
             >
               {visiblePacks.length}{" "}
               {visiblePacks.length === 1
-                ? "collection"
-                : "collections"}
+                ? "sequence"
+                : "sequences"}
 
               {hasFilters && (
                 <> of {packs.length}</>
@@ -554,13 +554,13 @@ export function ContentPackCatalog({
           <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
             <h4 className="font-semibold">
               {packs.length === 0
-                ? "No Content Packs yet"
-                : "No matching Content Packs"}
+                ? "No Learning Sequences yet"
+                : "No matching Learning Sequences"}
             </h4>
 
             <p className="text-sm text-neutral-500">
               {packs.length === 0
-                ? "Create your first collection to organize teaching content."
+                ? "Create your first sequence to organize teaching content."
                 : "Try a different search or clear your filters."}
             </p>
 
@@ -578,7 +578,7 @@ export function ContentPackCatalog({
 
         {pageCount > 1 && (
           <nav
-            aria-label="Content Pack pagination"
+            aria-label="Learning Sequence pagination"
             className="flex flex-wrap items-center justify-center gap-4"
           >
             <button

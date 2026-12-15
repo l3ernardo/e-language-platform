@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -44,7 +45,7 @@ export default async function AssignmentDetailPage({
           </h2>
         </header>
         <p className="text-sm text-neutral-600 dark:text-neutral-300">
-          The assigned capsule content is unavailable. Its progress record remains in your history.
+          The assigned Building Block content is unavailable. Its progress record remains in your history.
         </p>
       </div>
     );
@@ -73,7 +74,7 @@ export default async function AssignmentDetailPage({
 
       <header className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-          Assigned Learning Capsule
+          Assigned Building Block
         </p>
         <h2 className="text-2xl font-semibold tracking-tight">{capsule.title}</h2>
         {capsule.description ? (

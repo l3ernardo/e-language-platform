@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -21,16 +20,16 @@ async function NewContentPackContent() {
         href="/teacher/content/packs"
         className="text-sm text-neutral-600 hover:underline dark:text-neutral-400"
       >
-        ← All Content Packs
+        ← All Learning Sequences
       </Link>
 
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold">
-          New Content Pack
+          New Learning Sequence
         </h2>
 
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Create a collection of reusable learning content.
+          Create a collection of reusable Building Blocks.
         </p>
       </header>
 
@@ -44,7 +43,7 @@ export default function NewContentPackPage() {
     <Suspense
       fallback={
         <p role="status" className="text-sm">
-          Loading Content Pack form...
+          Loading Learning Sequence form...
         </p>
       }
     >

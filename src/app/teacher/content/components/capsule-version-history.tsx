@@ -52,7 +52,7 @@ export function CapsuleVersionHistory({
 
       {versions.length === 0 ? (
         <p className="text-sm text-neutral-500">
-          Save this capsule to establish its first version.
+          Save this Building Block to establish its first version.
         </p>
       ) : (
         <ol className="space-y-3">

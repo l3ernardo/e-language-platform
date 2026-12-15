@@ -1,3 +1,4 @@
+
 import type {
   CapsuleEditorState,
 } from "@/lib/content/capsule-editor";
@@ -110,7 +111,7 @@ export function CapsulePreview({
     <section className="min-w-0 space-y-6">
       <header className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-          Learning material preview
+          Building Block preview
         </p>
 
         <div className="flex flex-wrap gap-2">
@@ -127,7 +128,7 @@ export function CapsulePreview({
 
         <h3 className="break-words text-2xl font-semibold">
           {capsule.title.trim() ||
-            "Untitled material"}
+            "Untitled Building Block"}
         </h3>
 
         {capsule.description && (
