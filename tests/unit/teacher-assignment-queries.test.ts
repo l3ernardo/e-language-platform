@@ -22,7 +22,7 @@ function snapshot(overrides: Partial<TeacherAssignmentSnapshot> = {}): TeacherAs
       capsuleId: "capsule-1",
       versionNumber: 1,
       title: "First capsule",
-      metadata: {},
+      learningCycleStages: ["EXPLORE", "CONNECT"],
       resources: [{ id: "resource-1", title: "Reading", position: 0 }],
     },
     completions: [],
@@ -55,6 +55,7 @@ describe("ListStudentAssignments", () => {
       studentId: "student-1",
       studentName: "Student One",
       capsuleTitle: "First capsule",
+      learningCycleStages: ["EXPLORE", "CONNECT"],
       progress: {
         requiredResourceCount: 1,
         completedResourceCount: 0,
