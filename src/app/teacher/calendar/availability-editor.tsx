@@ -18,7 +18,6 @@ import {
 type EditableInterval = {
   startTime: string;
   endTime: string;
-  endAtMidnight: boolean;
 };
 
 type EditorSettings = {
@@ -82,7 +81,6 @@ function toEditableIntervals(
   return intervals.map((interval) => ({
     startTime: minuteToInput(interval.startMinute),
     endTime: minuteToInput(interval.endMinute),
-    endAtMidnight: interval.endMinute === 1440,
   }));
 }
 
@@ -109,9 +107,10 @@ function toIntervals(
 ): AvailabilityInterval[] | null {
   const parsed = intervals.map((interval) => {
     const startMinute = minuteFromInput(interval.startTime);
-    const endMinute = interval.endAtMidnight
-      ? 1440
-      : minuteFromInput(interval.endTime);
+    const endMinute =
+      interval.endTime === "00:00" && startMinute !== null && startMinute > 0
+        ? 1440
+        : minuteFromInput(interval.endTime);
 
     if (startMinute === null || endMinute === null) {
       return null;
@@ -170,7 +169,7 @@ export function AvailabilityEditor({
   const [overrideIntervals, setOverrideIntervals] = useState<
     EditableInterval[]
   >([
-    { startTime: "09:00", endTime: "10:00", endAtMidnight: false },
+    { startTime: "09:00", endTime: "10:00" },
   ]);
   const [allDayUnavailable, setAllDayUnavailable] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -182,6 +181,7 @@ export function AvailabilityEditor({
       success: false;
       message: string;
     },
+    successMessage = "Availability settings saved.",
   ): boolean {
     setStatusMessage(null);
     setErrorMessage(null);
@@ -189,15 +189,11 @@ export function AvailabilityEditor({
     if (!result.success) {
       setErrorMessage(result.message);
 
-      if ("reason" in result && result.reason === "STALE_REVISION") {
-        router.refresh();
-      }
-
       return false;
     }
 
     setRevision(result.revision);
-    setStatusMessage("Availability settings saved.");
+    setStatusMessage(successMessage);
     router.refresh();
     return true;
   }
@@ -216,7 +212,7 @@ export function AvailabilityEditor({
         revision,
       });
 
-      showResult(saved);
+      showResult(saved, "Time zone saved successfully.");
     } catch {
       setErrorMessage("The time zone could not be saved. Try again.");
     } finally {
@@ -254,7 +250,7 @@ export function AvailabilityEditor({
         })),
       });
 
-      showResult(saved);
+      showResult(saved, "Weekly time slots saved successfully.");
     } catch {
       setErrorMessage("Weekly availability could not be saved. Try again.");
     } finally {
@@ -293,10 +289,10 @@ export function AvailabilityEditor({
         revision,
       });
 
-      if (showResult(saved)) {
+      if (showResult(saved, "Date override saved successfully.")) {
         setOverrideDate("");
         setOverrideIntervals([
-          { startTime: "09:00", endTime: "10:00", endAtMidnight: false },
+          { startTime: "09:00", endTime: "10:00" },
         ]);
         setAllDayUnavailable(false);
       }
@@ -313,7 +309,10 @@ export function AvailabilityEditor({
     setErrorMessage(null);
 
     try {
-      showResult(await removeDateOverride({ date, revision }));
+      showResult(
+        await removeDateOverride({ date, revision }),
+        "Date override removed successfully.",
+      );
     } catch {
       setErrorMessage("The date override could not be removed. Try again.");
     } finally {
@@ -374,79 +373,6 @@ export function AvailabilityEditor({
 
   return (
     <div className="space-y-8">
-      <section
-        aria-labelledby="time-zone-heading"
-        className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
-      >
-        <div>
-          <h3
-            className="text-lg font-semibold"
-            id="time-zone-heading"
-          >
-            Time zone
-          </h3>
-          <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-            Recurring hours and date overrides use local wall-clock time in
-            this zone.
-          </p>
-        </div>
-
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={handleTimeZoneSubmit}
-        >
-          <div className="min-w-64 flex-1 space-y-1">
-            <label
-              className="block text-sm font-medium"
-              htmlFor="scheduling-time-zone"
-            >
-              IANA time zone
-            </label>
-            <select
-              className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
-              id="scheduling-time-zone"
-              onChange={(event) => setSelectedTimeZone(event.target.value)}
-              required
-              value={selectedTimeZone}
-            >
-              <option value="">Choose a time zone</option>
-              {timeZoneOptions.map((timeZone) => (
-                <option key={timeZone} value={timeZone}>
-                  {formatTimeZoneLabel(timeZone)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
-            disabled={isSaving || !selectedTimeZone}
-            type="submit"
-          >
-            {isSaving ? "Saving..." : "Save time zone"}
-          </button>
-          {!settings.timeZone ? (
-            <button
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
-              onClick={suggestBrowserTimeZone}
-              type="button"
-            >
-              Suggest browser time zone
-            </button>
-          ) : null}
-        </form>
-
-        {timeZoneChanged ? (
-          <p
-            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
-            role="note"
-          >
-            Changing the time zone keeps your weekday, wall-clock hours, and
-            override dates unchanged, but changes their corresponding UTC
-            times. Review your availability after saving.
-          </p>
-        ) : null}
-      </section>
-
       {settings.timeZone ? (
         <>
           <section
@@ -461,8 +387,8 @@ export function AvailabilityEditor({
                 Recurring weekly availability
               </h3>
               <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-                Use separate intervals for breaks. Adjacent intervals are
-                allowed; overlapping and cross-midnight intervals are not.
+                Use separate time slots for breaks. Adjacent time slots are
+                allowed; overlapping and cross-midnight time slots are not.
               </p>
             </div>
 
@@ -478,7 +404,7 @@ export function AvailabilityEditor({
                     </legend>
                     {weeklySchedule[dayOfWeek].length === 0 ? (
                       <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                        No availability set for this day.
+                        No time slots set for this day.
                       </p>
                     ) : (
                       <div className="space-y-3">
@@ -502,13 +428,8 @@ export function AvailabilityEditor({
                                 value={interval.startTime}
                               />
                               <TimeInput
-                                disabled={interval.endAtMidnight}
-                                id={`${dayOfWeek}-end-${intervalIndex}`}
-                                label={
-                                  interval.endAtMidnight
-                                    ? "End time (24:00)"
-                                    : "End time"
-                                }
+                                                                id={`${dayOfWeek}-end-${intervalIndex}`}
+                                label="End time (00:00 = midnight)"
                                 onChange={(value) =>
                                   updateInterval(
                                     dayOfWeek,
@@ -519,22 +440,6 @@ export function AvailabilityEditor({
                                 }
                                 value={interval.endTime}
                               />
-                              <label className="flex min-h-11 items-center gap-2 text-sm">
-                                <input
-                                  checked={interval.endAtMidnight}
-                                  className="size-4 accent-neutral-900"
-                                  onChange={(event) =>
-                                    updateInterval(
-                                      dayOfWeek,
-                                      intervalIndex,
-                                      "endAtMidnight",
-                                      event.target.checked,
-                                    )
-                                  }
-                                  type="checkbox"
-                                />
-                                Ends at midnight (24:00)
-                              </label>
                               <button
                                 aria-label={`Remove ${DAY_LABELS[dayOfWeek]} interval ${intervalIndex + 1}`}
                                 className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
@@ -565,14 +470,13 @@ export function AvailabilityEditor({
                             {
                               startTime: "09:00",
                               endTime: "10:00",
-                              endAtMidnight: false,
-                            },
+                                                          },
                           ],
                         }))
                       }
                       type="button"
                     >
-                      Add interval
+                      Add time slot
                     </button>
                   </fieldset>
                 ))}
@@ -582,7 +486,7 @@ export function AvailabilityEditor({
                 disabled={isSaving}
                 type="submit"
               >
-                {isSaving ? "Saving..." : "Save weekly schedule"}
+                {isSaving ? "Saving..." : "Save"}
               </button>
             </form>
           </section>
@@ -633,8 +537,7 @@ export function AvailabilityEditor({
                         {
                           startTime: "09:00",
                           endTime: "10:00",
-                          endAtMidnight: false,
-                        },
+                                                  },
                       ]);
                     }
                   }}
@@ -663,13 +566,8 @@ export function AvailabilityEditor({
                         value={interval.startTime}
                       />
                       <TimeInput
-                        disabled={interval.endAtMidnight}
-                        id={`override-end-${intervalIndex}`}
-                        label={
-                          interval.endAtMidnight
-                            ? "End time (24:00)"
-                            : "End time"
-                        }
+                                                id={`override-end-${intervalIndex}`}
+                        label="End time (00:00 = midnight)"
                         onChange={(value) =>
                           updateOverrideInterval(
                             intervalIndex,
@@ -679,21 +577,6 @@ export function AvailabilityEditor({
                         }
                         value={interval.endTime}
                       />
-                      <label className="flex min-h-11 items-center gap-2 text-sm">
-                        <input
-                          checked={interval.endAtMidnight}
-                          className="size-4 accent-neutral-900"
-                          onChange={(event) =>
-                            updateOverrideInterval(
-                              intervalIndex,
-                              "endAtMidnight",
-                              event.target.checked,
-                            )
-                          }
-                          type="checkbox"
-                        />
-                        Ends at midnight (24:00)
-                      </label>
                       <button
                         aria-label={`Remove date override interval ${intervalIndex + 1}`}
                         className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
@@ -718,13 +601,12 @@ export function AvailabilityEditor({
                         {
                           startTime: "09:00",
                           endTime: "10:00",
-                          endAtMidnight: false,
-                        },
+                                                  },
                       ])
                     }
                     type="button"
                   >
-                    Add interval
+                    Add time slot
                   </button>
                 </div>
               ) : null}
@@ -734,7 +616,7 @@ export function AvailabilityEditor({
                 disabled={isSaving}
                 type="submit"
               >
-                {isSaving ? "Saving..." : "Save date override"}
+                {isSaving ? "Saving..." : "Save override"}
               </button>
             </form>
 
@@ -818,6 +700,79 @@ export function AvailabilityEditor({
           </p>
         </section>
       )}
+
+      <section
+        aria-labelledby="time-zone-heading"
+        className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+      >
+        <div>
+          <h3
+            className="text-lg font-semibold"
+            id="time-zone-heading"
+          >
+            Time zone
+          </h3>
+          <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+            Recurring hours and date overrides use local wall-clock time in
+            this zone.
+          </p>
+        </div>
+
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={handleTimeZoneSubmit}
+        >
+          <div className="min-w-64 flex-1 space-y-1">
+            <label
+              className="block text-sm font-medium"
+              htmlFor="scheduling-time-zone"
+            >
+              IANA time zone
+            </label>
+            <select
+              className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+              id="scheduling-time-zone"
+              onChange={(event) => setSelectedTimeZone(event.target.value)}
+              required
+              value={selectedTimeZone}
+            >
+              <option value="">Choose a time zone</option>
+              {timeZoneOptions.map((timeZone) => (
+                <option key={timeZone} value={timeZone}>
+                  {formatTimeZoneLabel(timeZone)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+            disabled={isSaving || !selectedTimeZone}
+            type="submit"
+          >
+            {isSaving ? "Saving..." : "Save time zone"}
+          </button>
+          {!settings.timeZone ? (
+            <button
+              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+              onClick={suggestBrowserTimeZone}
+              type="button"
+            >
+              Suggest browser time zone
+            </button>
+          ) : null}
+        </form>
+
+        {timeZoneChanged ? (
+          <p
+            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+            role="note"
+          >
+            Changing the time zone keeps your weekday, wall-clock hours, and
+            override dates unchanged, but changes their corresponding UTC
+            times. Review your availability after saving.
+          </p>
+        ) : null}
+      </section>
 
       {statusMessage ? (
         <p className="text-sm text-emerald-800 dark:text-emerald-300" role="status">

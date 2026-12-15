@@ -55,12 +55,14 @@ export async function getTeacherLessons(input: unknown) {
       endsAt: true,
       timeZone: true,
       revision: true,
+      bookings: {
+        where: { status: "REQUESTED" },
+        select: { id: true },
+      },
       _count: {
         select: {
           bookings: {
-            where: {
-              status: "CONFIRMED",
-            },
+            where: { status: "CONFIRMED" },
           },
         },
       },
@@ -70,11 +72,12 @@ export async function getTeacherLessons(input: unknown) {
     },
   });
 
-  return lessons.map(({ _count, ...lesson }) => ({
+  return lessons.map(({ _count, bookings, ...lesson }) => ({
     ...lesson,
     startsAt: lesson.startsAt.toISOString(),
     endsAt: lesson.endsAt.toISOString(),
     confirmedCount: _count.bookings,
+    requestedCount: bookings.length,
   }));
 }
 
