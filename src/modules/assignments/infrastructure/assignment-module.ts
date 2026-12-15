@@ -6,6 +6,8 @@ import { ListStudentAssignments } from "@/modules/assignments/application/use-ca
 import { GetTeacherAssignment } from "@/modules/assignments/application/use-cases/get-teacher-assignment";
 import { ListMyAssignments } from "@/modules/assignments/application/use-cases/list-my-assignments";
 import { GetMyAssignment } from "@/modules/assignments/application/use-cases/get-my-assignment";
+import { GetMyAssignedCapsule } from "@/modules/assignments/application/use-cases/get-my-assigned-capsule";
+import { GetMyAuthorizedResource } from "@/modules/assignments/application/use-cases/get-my-authorized-resource";
 
 import { PrismaCreateStudentAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-create-student-assignment-repository";
 import { PrismaUpdateAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-update-assignment-repository";
@@ -41,5 +43,7 @@ export function createAssignmentModule() {
       studentAssignmentQueryRepository,
     ),
     getMyAssignment: new GetMyAssignment(studentAssignmentQueryRepository),
+    getMyAssignedCapsule: new GetMyAssignedCapsule(studentAssignmentQueryRepository),
+    getMyAuthorizedResource: new GetMyAuthorizedResource(studentAssignmentQueryRepository),
   };
 }
