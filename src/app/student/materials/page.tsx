@@ -1,3 +1,4 @@
+
 import { Suspense } from "react";
 
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
@@ -30,7 +31,7 @@ async function MyMaterialsContent() {
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">My Materials</h2>
         <p className="max-w-3xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-          Assigned Learning Capsules and your learning progress.
+          Assigned Building Blocks and your learning progress.
         </p>
       </header>
 
@@ -38,7 +39,7 @@ async function MyMaterialsContent() {
         <section className="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
           <h3 className="font-semibold">No assigned materials yet</h3>
           <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            When your teacher assigns Learning Capsules, they will appear here.
+            When your teacher assigns Building Blocks, they will appear here.
           </p>
         </section>
       ) : (

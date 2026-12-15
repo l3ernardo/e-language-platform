@@ -18,8 +18,8 @@ export const CONTENT_CATEGORY_LABELS: Record<
   ContentCategory,
   string
 > = {
-  LEARNING_CAPSULE: "Learning Capsule",
-  CONTENT_PACK: "Content Pack",
+  LEARNING_CAPSULE: "Building Block",
+  CONTENT_PACK: "Learning Sequence",
   TEACHER_MADE_MATERIAL: "Teacher-made Material",
 };
 

@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 
 import type {
@@ -49,7 +50,7 @@ export function ContentPackCard({
 
   const metrics = [
     {
-      label: "Capsules",
+      label: "Building Blocks",
       value: pack.totalCapsules,
     },
     {
@@ -77,7 +78,7 @@ export function ContentPackCard({
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            Content Pack
+            Learning Sequence
           </span>
 
           {pack.status && (
@@ -115,7 +116,7 @@ export function ContentPackCard({
         }
       >
         <dl
-          aria-label="Content Pack statistics"
+          aria-label="Learning Sequence statistics"
           className="grid grid-cols-2 gap-3 rounded-md bg-neutral-50 p-3 dark:bg-neutral-950"
         >
           {metrics.map((metric) => (
@@ -150,10 +151,10 @@ export function ContentPackCard({
       >
         <Link
           href={`/teacher/content/packs/${encodeURIComponent(pack.id)}`}
-          aria-label={`View Content Pack ${pack.title}`}
+          aria-label={`View Learning Sequence ${pack.title}`}
           className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
         >
-          View pack
+          View Learning Sequence
 
           <span aria-hidden="true" className="ml-2">
             →

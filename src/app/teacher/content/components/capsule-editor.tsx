@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -467,7 +466,7 @@ export function CapsuleEditor({
 
     if (
       !window.confirm(
-        "Archive this capsule? Published versions will be preserved, but new assignments will not be allowed.",
+        "Archive this Building Block? Published versions will be preserved, but new assignments will not be allowed.",
       )
     ) {
       return;
@@ -513,15 +512,15 @@ export function CapsuleEditor({
         }}
         className="text-sm font-medium text-neutral-600 hover:underline dark:text-neutral-400"
       >
-        ← Back to Learning Capsules
+        ← Back to Building Blocks
       </button>
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
           <h2 className="break-words text-2xl font-semibold tracking-tight">
             {isNew
-              ? "New Learning Capsule"
-              : state.title || "Untitled capsule"}
+              ? "New Building Block"
+              : state.title || "Untitled Building Block"}
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -529,7 +528,7 @@ export function CapsuleEditor({
             {" · "}
             {CONTENT_STATUS_LABELS[versionStatus]}
             {capsuleStatus === "ARCHIVED"
-              ? " · Capsule archived"
+              ? " · Building Block archived"
               : ""}
             {dirty ? " · Unsaved changes" : ""}
           </p>
@@ -615,7 +614,7 @@ export function CapsuleEditor({
                 onClick={archiveCapsule}
                 className={`${buttonClass} text-red-700 dark:text-red-300`}
               >
-                Archive capsule
+                Archive Building Block
               </button>
             )}
         </div>
@@ -649,7 +648,7 @@ export function CapsuleEditor({
       )}
 
       <nav
-        aria-label="Capsule editor sections"
+        aria-label="Building Block editor sections"
         className="flex flex-wrap gap-2 border-b border-neutral-200 dark:border-neutral-800"
       >
         {sections.map((item) => (
@@ -678,7 +677,7 @@ export function CapsuleEditor({
         <div hidden={section !== "overview"}>
           <section className="space-y-4">
             <h3 className="text-lg font-semibold">
-              Capsule overview
+              Building Block overview
             </h3>
 
             <label className="block space-y-2">
@@ -767,17 +766,19 @@ export function CapsuleEditor({
         <div hidden={section !== "organization"}>
           <section className="space-y-4">
             <h3 className="text-lg font-semibold">
-              Content Pack membership
+              Learning Sequence membership
             </h3>
 
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Capsules can belong to multiple collections.
-              Membership applies to the capsule, not an individual version.
+              Building Blocks can belong to multiple
+              Learning Sequences.
+              Membership applies to the Building Block,
+              not an individual version.
             </p>
 
             {contentPacks.length === 0 && (
               <p className="text-sm text-neutral-500">
-                No Content Packs available.
+                No Learning Sequences available.
               </p>
             )}
 

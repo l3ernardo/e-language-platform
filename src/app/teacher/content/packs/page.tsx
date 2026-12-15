@@ -46,7 +46,7 @@ async function ContentPacksContent() {
 
     if (!definition) {
       throw new Error(
-        "Inconsistent Content Pack state.",
+        "Inconsistent Learning Sequence state.",
       );
     }
 
@@ -62,12 +62,12 @@ async function ContentPacksContent() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold tracking-tight">
-            Content Packs
+            Learning Sequences
           </h2>
 
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
             Discover and organize collections
-            of reusable Learning Capsules.
+            of reusable Building Blocks.
           </p>
         </div>
 
@@ -75,7 +75,7 @@ async function ContentPacksContent() {
           href="/teacher/content/packs/new"
           className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
         >
-          + New pack
+          + New Learning Sequence
         </Link>
       </header>
 
@@ -92,7 +92,7 @@ export default function ContentPacksPage() {
     <Suspense
       fallback={
         <p role="status" className="text-sm">
-          Loading Content Packs...
+          Loading Learning Sequences...
         </p>
       }
     >

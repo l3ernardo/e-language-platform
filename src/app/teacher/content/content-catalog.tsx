@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useMemo } from "react";
@@ -488,7 +487,7 @@ export function ContentCatalog({
             <h2 className="text-2xl font-semibold tracking-tight">
               {includeContentPacks
                 ? "Content Library"
-                : "Learning Capsules"}
+                : "Building Blocks"}
             </h2>
 
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -504,7 +503,7 @@ export function ContentCatalog({
                   href="/teacher/content/packs/new"
                   className={buttonClass}
                 >
-                  + New Content Pack
+                  + New Learning Sequence
                 </Link>
               )}
 
@@ -514,7 +513,7 @@ export function ContentCatalog({
                   primaryButtonClass
                 }
               >
-                + New material
+                + New Building Block
               </Link>
             </div>
           )}
@@ -539,10 +538,10 @@ export function ContentCatalog({
 
           {includeContentPacks && (
             <p className="text-sm text-neutral-500">
-              {contentPacks.length} Content{" "}
+              {contentPacks.length} Learning{" "}
               {contentPacks.length === 1
-                ? "Pack"
-                : "Packs"}{" "}
+                ? "Sequence"
+                : "Sequences"}{" "}
               also available.
             </p>
           )}
@@ -904,11 +903,11 @@ export function ContentCatalog({
                 !includeContentPacks &&
                 !isDiscover && (
                   <CatalogSelect
-                    label="Content Pack"
+                    label="Learning Sequence"
                     value={
                       filters.contentPackId
                     }
-                    placeholder="All packs"
+                    placeholder="All sequences"
                     options={
                       contentPacks.map(
                         (pack) => ({
@@ -937,9 +936,9 @@ export function ContentCatalog({
 
         {includeContentPacks && (
           <p className="text-xs leading-5 text-neutral-500">
-            Content Packs match pedagogical
+            Learning Sequences match pedagogical
             filters when at least one member
-            material matches all selected
+            Building Block matches all selected
             criteria.
           </p>
         )}
@@ -952,7 +951,7 @@ export function ContentCatalog({
               <h3 className="font-semibold">
                 {isDiscover
                   ? "Search results"
-                  : "Capsule catalog"}
+                  : "Blocks Catalog"}
               </h3>
 
               <p
@@ -1108,7 +1107,7 @@ export function ContentCatalog({
             <p className="mt-2 text-sm text-neutral-500">
               Enter a search term or select
               a filter to discover matching
-              learning capsules and content packs.
+              Building Blocks and Learning Sequences.
             </p>
           </div>
         )}

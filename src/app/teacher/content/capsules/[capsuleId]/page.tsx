@@ -1,4 +1,3 @@
-
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -94,7 +93,7 @@ export default function CapsuleDetailsPage(
     <Suspense
       fallback={
         <p role="status" className="text-sm">
-          Loading Learning Capsule...
+          Loading Building Block...
         </p>
       }
     >

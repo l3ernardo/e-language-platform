@@ -322,7 +322,7 @@ export function MetadataEditor({
           </p>
 
           <p className={`${fieldClass} bg-neutral-50 dark:bg-neutral-900`}>
-            Learning Capsule
+            Building Block
           </p>
         </div>
 

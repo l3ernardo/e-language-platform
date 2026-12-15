@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -53,7 +54,7 @@ export default async function NewAssignmentPage({
 
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">
-          Assign Learning Capsule
+          Assign Building Block
         </h1>
         <p className="text-sm text-neutral-500">
           Student: {student.name}

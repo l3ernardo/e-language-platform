@@ -18,17 +18,17 @@ type ContentDiscoverProps = {
 const browseAreas = [
   {
     href: "/teacher/content/capsules",
-    title: "Learning Capsules",
+    title: "Building Blocks",
     description:
       "Find reusable learning materials for your teaching practice.",
-    action: "Browse capsules",
+    action: "Browse Building Blocks",
   },
   {
     href: "/teacher/content/packs",
-    title: "Content Packs",
+    title: "Learning Sequences",
     description:
       "Explore collections of connected learning materials.",
-    action: "Browse content packs",
+    action: "Browse Learning Sequences",
   },
 ] as const;
 
@@ -38,27 +38,52 @@ export function ContentDiscover({
 }: ContentDiscoverProps) {
   return (
     <div className="space-y-8">
-      <section
-        aria-labelledby="discover-heading"
-        className="space-y-2"
+<section
+  aria-labelledby="discover-heading"
+  className="flex flex-wrap items-start justify-between gap-4"
+>
+  <div className="space-y-2">
+    <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
+      Content Library
+    </p>
+
+    <h2
+      id="discover-heading"
+      className="text-3xl font-semibold tracking-tight"
+    >
+      Discover
+    </h2>
+
+    <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+      Find learning content, explore
+      your library and discover materials
+      for your next teaching experience.
+    </p>
+  </div>
+
+  <details className="relative shrink-0">
+    <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800 [&::-webkit-details-marker]:hidden">
+      Quick add
+      <span aria-hidden="true">▾</span>
+    </summary>
+
+    <div className="absolute right-0 z-20 mt-2 w-60 rounded-lg border border-neutral-200 bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+      <Link
+        href="/teacher/content/capsules/new"
+        className="block rounded-md px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] dark:text-neutral-100 dark:hover:bg-neutral-800"
       >
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-          Content Library
-        </p>
+        Add Building Block
+      </Link>
 
-        <h2
-          id="discover-heading"
-          className="text-3xl font-semibold tracking-tight"
-        >
-          Discover
-        </h2>
-
-        <p className="max-w-2xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-          Find learning content, explore
-          your library and discover materials
-          for your next teaching experience.
-        </p>
-      </section>
+      <Link
+        href="/teacher/content/packs/new"
+        className="block rounded-md px-3 py-2.5 text-sm font-medium text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] dark:text-neutral-100 dark:hover:bg-neutral-800"
+      >
+        Create Learning Sequence
+      </Link>
+    </div>
+  </details>
+</section>
 
       <section
         aria-labelledby="browse-heading"

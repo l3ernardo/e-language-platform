@@ -10,16 +10,16 @@ const navigationItems = [
     label: "Discover",
     exact: true,
   },
-  {
-    href: "/teacher/content/capsules",
-    label: "Learning Capsules",
-    exact: false,
-  },
-  {
-    href: "/teacher/content/packs",
-    label: "Content Packs",
-    exact: false,
-  },
+{
+  href: "/teacher/content/capsules",
+  label: "Building Blocks",
+  exact: false,
+},
+{
+  href: "/teacher/content/packs",
+  label: "Learning Sequences",
+  exact: false,
+},
   {
     href: "/teacher/content/assets",
     label: "My Stuff",
@@ -34,7 +34,7 @@ function isNavigationItemActive(
   pathname: string,
   item: NavigationItem,
 ): boolean {
-  if (item.exact) {
+  if (item.exact === true) {
     return pathname === item.href;
   }
 

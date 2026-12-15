@@ -286,7 +286,7 @@ export function CapsuleCard({
         >
           <Link
             href={`/teacher/content/capsules/${encodeURIComponent(capsule.id)}`}
-            aria-label={`View Learning Capsule ${capsule.title}`}
+            aria-label={`View Building Block ${capsule.title}`}
             className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
           >
             View capsule

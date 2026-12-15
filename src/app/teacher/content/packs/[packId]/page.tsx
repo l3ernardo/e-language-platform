@@ -56,7 +56,7 @@ async function ContentPackDetails({
 
   const metrics = [
     {
-      label: "Learning Capsules",
+      label: "Building Blocks",
       value: pedagogy.capsuleCount,
     },
     {
@@ -86,7 +86,7 @@ async function ContentPackDetails({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <p className="text-xs font-medium text-neutral-500">
-              Content Pack
+              Learning Sequence
             </p>
 
             <h2 className="break-words text-2xl font-semibold tracking-tight">
@@ -124,8 +124,8 @@ async function ContentPackDetails({
 
         {archived && (
           <p className="rounded-md bg-neutral-100 p-3 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-            This Content Pack is archived.
-            Its Learning Capsules remain
+            This Learning Sequence is archived.
+            Its Building Blocks remain
             available according to their own
             status and permissions.
           </p>
@@ -139,8 +139,8 @@ async function ContentPackDetails({
       <details className="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <summary className="cursor-pointer rounded-lg p-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2">
           {archived
-            ? "Content Pack settings"
-            : "Edit Content Pack"}
+            ? "Learning Sequence settings"
+            : "Edit Learning Sequence"}
         </summary>
 
         <div className="p-4 pt-0">
@@ -152,7 +152,7 @@ async function ContentPackDetails({
       </details>
 
       <section
-        aria-label="Content Pack learning materials"
+        aria-label="Learning Sequence materials"
         className="space-y-4"
       >
         <div className="space-y-1">
@@ -161,7 +161,7 @@ async function ContentPackDetails({
           </h3>
 
           <p className="text-sm text-neutral-500">
-            Open a Learning Capsule to review
+            Open a Building Block to review
             its learning outcomes, resources
             and available versions.
             Materials are not arranged in a
@@ -197,7 +197,7 @@ export default function ContentPackDetailsPage({
     <Suspense
       fallback={
         <p role="status" className="text-sm">
-          Loading Content Pack...
+          Loading Learning Sequence...
         </p>
       }
     >

@@ -134,7 +134,7 @@ export function ContentPackForm({
 
     if (
       !window.confirm(
-        "Archive this Content Pack? Its Learning Capsules will remain available.",
+        "Archive this Learning Sequence? Its Building Blocks will remain available.",
       )
     ) {
       return;
@@ -165,7 +165,7 @@ export function ContentPackForm({
       className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
     >
       <h3 className="text-lg font-semibold">
-        {pack ? "Content Pack details" : "Create Content Pack"}
+        {pack ? "Learning Sequence details" : "Create Learning Sequence"}
       </h3>
 
       <label className="block space-y-2">
@@ -213,7 +213,7 @@ export function ContentPackForm({
 
       {archived ? (
         <p className="text-sm text-neutral-500">
-          Archived Content Packs are read-only.
+          Archived Learning Sequences are read-only.
         </p>
       ) : (
         <div className="flex flex-wrap gap-3">
@@ -226,7 +226,7 @@ export function ContentPackForm({
               ? "Working..."
               : pack
                 ? "Save changes"
-                : "Create pack"}
+                : "Create Learning Sequence"}
           </button>
 
           <button
@@ -252,7 +252,7 @@ export function ContentPackForm({
               onClick={handleArchive}
               className={`${buttonClass} text-red-700 dark:text-red-300`}
             >
-              Archive pack
+              Archive Learning Sequence
             </button>
           )}
         </div>
