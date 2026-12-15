@@ -15,6 +15,21 @@ function isTranscriptFilename(filename: string): boolean {
   return /\.(txt|md)$/i.test(filename);
 }
 
+function formatDateTime(value: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+  }).format(value);
+}
+
+function formatDate(value: Date): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  }).format(value);
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
@@ -117,7 +132,7 @@ export default async function TeacherTranscriptsPage() {
 
                     <p className="text-xs text-neutral-500">
                       {formatBytes(transcript.sizeBytes)} ·{" "}
-                      {transcript.createdAt.toLocaleString()}
+                      {formatDateTime(transcript.createdAt)}
                     </p>
 
                     {association ? (
@@ -129,7 +144,7 @@ export default async function TeacherTranscriptsPage() {
                         {" · "}
                         {association.lessonBooking.student.name}
                         {" · "}
-                        {association.lessonBooking.lesson.startsAt.toLocaleDateString()}
+                        {formatDate(association.lessonBooking.lesson.startsAt)}
                       </p>
                     ) : (
                       <div className="space-y-2">
