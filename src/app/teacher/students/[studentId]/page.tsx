@@ -24,7 +24,7 @@ import {
 
 import {
   listStudentAssignments,
-} from "@/lib/assignments/assignment-query-service";
+} from "@/lib/assignments/list-student-assignments";
 
 import { StudentForm } from "../student-form";
 import { StudentStatusForm } from "../student-status-form";
