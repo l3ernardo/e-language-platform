@@ -132,7 +132,7 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
         </section>
         <div className="space-y-2">
           <label htmlFor="lesson-meeting-url" className="block text-sm font-medium">Google Meet URL</label>
-          <input id="lesson-meeting-url" type="url" className={inputClassName} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://meet.google.com/xxx-yyyy-zzz" required />
+          <input id="lesson-meeting-url" type="url" className={inputClassName} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://meet.google.com/xxx-yyyy-zzz" />
         </div>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">Confirm booking checks your availability and requires at least 30 minutes&apos; notice.</p>
         <div className="flex flex-wrap justify-end gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
