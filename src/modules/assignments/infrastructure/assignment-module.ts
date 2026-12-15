@@ -4,15 +4,18 @@ import { RevokeAssignment } from "@/modules/assignments/application/use-cases/re
 import { ListAssignableCapsules } from "@/modules/assignments/application/use-cases/list-assignable-capsules";
 import { ListStudentAssignments } from "@/modules/assignments/application/use-cases/list-student-assignments";
 import { GetTeacherAssignment } from "@/modules/assignments/application/use-cases/get-teacher-assignment";
+import { ListMyAssignments } from "@/modules/assignments/application/use-cases/list-my-assignments";
 
 import { PrismaCreateStudentAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-create-student-assignment-repository";
 import { PrismaUpdateAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-update-assignment-repository";
 import { PrismaRevokeAssignmentRepository } from "@/modules/assignments/infrastructure/persistence/prisma-revoke-assignment-repository";
 import { PrismaListAssignableCapsulesRepository } from "@/modules/assignments/infrastructure/persistence/prisma-list-assignable-capsules-repository";
 import { PrismaTeacherAssignmentQueryRepository } from "@/modules/assignments/infrastructure/persistence/prisma-teacher-assignment-query-repository";
+import { PrismaStudentAssignmentQueryRepository } from "@/modules/assignments/infrastructure/persistence/prisma-student-assignment-query-repository";
 
 export function createAssignmentModule() {
   const teacherAssignmentQueryRepository = new PrismaTeacherAssignmentQueryRepository();
+  const studentAssignmentQueryRepository = new PrismaStudentAssignmentQueryRepository();
 
   return {
     createStudentAssignment: new CreateStudentAssignment(
@@ -32,6 +35,9 @@ export function createAssignmentModule() {
     ),
     getTeacherAssignment: new GetTeacherAssignment(
       teacherAssignmentQueryRepository,
+    ),
+    listMyAssignments: new ListMyAssignments(
+      studentAssignmentQueryRepository,
     ),
   };
 }
