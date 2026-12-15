@@ -22,6 +22,21 @@ export type StudentAssignmentListSnapshot = {
   }[];
 };
 
+
+export type StudentAssignmentDetailSnapshot = {
+  id: string;
+  status: "ACTIVE" | "REVOKED";
+  instructions: string | null;
+  dueDate: Date | null;
+  assignedAt: Date;
+  revokedAt: Date | null;
+  startedAt: Date | null;
+  revision: number;
+  resources: { id: string }[];
+  completions: { resourceId: string; completedAt: Date }[];
+};
+
 export interface StudentAssignmentQueryRepository {
   findForCurrentStudent(authenticatedUserId: string): Promise<StudentAssignmentListSnapshot[]>;
+  findByIdForCurrentStudent(authenticatedUserId: string, assignmentId: string): Promise<StudentAssignmentDetailSnapshot>;
 }
