@@ -1,4 +1,4 @@
-
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -19,6 +19,20 @@ export default async function TeacherClassAssessmentPage({
 }: PageProps) {
   const { lessonBookingId } = await params;
 
+  return (
+    <Suspense fallback={<AssessmentLoadingFallback />}>
+      <TeacherClassAssessmentContent
+        lessonBookingId={lessonBookingId}
+      />
+    </Suspense>
+  );
+}
+
+async function TeacherClassAssessmentContent({
+  lessonBookingId,
+}: {
+  lessonBookingId: string;
+}) {
   const context =
     await getTeacherClassAssessmentContext(lessonBookingId);
 
@@ -89,5 +103,18 @@ export default async function TeacherClassAssessmentPage({
         assessment={context.assessment}
       />
     </div>
+  );
+}
+
+function AssessmentLoadingFallback() {
+  return (
+    <main
+      aria-busy="true"
+      className="mx-auto max-w-4xl space-y-6"
+    >
+      <p role="status" className="text-sm text-neutral-500">
+        Loading class assessment...
+      </p>
+    </main>
   );
 }
