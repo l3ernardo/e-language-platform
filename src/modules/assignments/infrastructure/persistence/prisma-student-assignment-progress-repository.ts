@@ -23,7 +23,7 @@ class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentPro
 
   async findProgressContext(assignmentId: string): Promise<StudentAssignmentProgressSnapshot> {
     await this.transaction.$queryRaw`
-      SELECT "id" FROM "Student" WHERE "userId" = ${authenticatedUserId} FOR UPDATE
+      SELECT "id" FROM "Student" WHERE "userId" = ${this.authenticatedUserId} FOR UPDATE
     `;
 
     const student = await this.transaction.student.findFirst({
