@@ -36,7 +36,34 @@ export type StudentAssignmentDetailSnapshot = {
   completions: { resourceId: string; completedAt: Date }[];
 };
 
+export type StudentAssignmentContentResourceSnapshot = {
+  id: string;
+  title: string;
+  description: string | null;
+  type: string;
+  source: string;
+  position: number;
+  text: string | null;
+  url: string | null;
+  assetId: string | null;
+};
+
+export type StudentAssignmentContentSnapshot = {
+  status: "ACTIVE" | "REVOKED";
+  startedAt: Date | null;
+  capsuleVersion: {
+    id: string;
+    capsuleId: string;
+    status: string;
+    versionNumber: number;
+    title: string;
+    description: string | null;
+    resources: StudentAssignmentContentResourceSnapshot[];
+  };
+};
+
 export interface StudentAssignmentQueryRepository {
   findForCurrentStudent(authenticatedUserId: string): Promise<StudentAssignmentListSnapshot[]>;
   findByIdForCurrentStudent(authenticatedUserId: string, assignmentId: string): Promise<StudentAssignmentDetailSnapshot>;
+  findContentForCurrentStudent(authenticatedUserId: string, assignmentId: string): Promise<StudentAssignmentContentSnapshot>;
 }
