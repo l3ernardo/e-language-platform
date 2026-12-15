@@ -1,5 +1,8 @@
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
-import type { StudentAssignedCapsuleDto } from "@/modules/assignments/application/dto/assignment-dto";
+import type {
+  AssignmentResourceDto,
+  StudentAssignedCapsuleDto,
+} from "@/modules/assignments/application/dto/assignment-dto";
 import type { StudentAssignmentQueryRepository } from "@/modules/assignments/application/ports/student-assignment-query-repository";
 
 function isSafeExternalUrl(value: string): boolean {
@@ -25,19 +28,22 @@ export class GetMyAssignedCapsule {
     }
 
     const hasStarted = assignment.startedAt !== null;
-    const resources = assignment.capsuleVersion.resources.flatMap((resource) => {
-      if (resource.source === "FILE") return [];
+    const resources: AssignmentResourceDto[] = [];
+
+    for (const resource of assignment.capsuleVersion.resources) {
+      if (resource.source === "FILE") continue;
 
       if (resource.source === "NATIVE" && resource.type === "TEXT" && resource.text && resource.assetId === null) {
-        return [{
+        resources.push({
           id: resource.id,
           title: resource.title,
           description: resource.description,
-          type: "TEXT" as const,
+          type: "TEXT",
           position: resource.position,
           text: hasStarted ? resource.text : null,
           url: null,
-        }];
+        });
+        continue;
       }
 
       if (
@@ -46,7 +52,7 @@ export class GetMyAssignedCapsule {
         resource.url &&
         isSafeExternalUrl(resource.url)
       ) {
-        return [{
+        resources.push({
           id: resource.id,
           title: resource.title,
           description: resource.description,
@@ -54,11 +60,9 @@ export class GetMyAssignedCapsule {
           position: resource.position,
           text: null,
           url: hasStarted ? resource.url : null,
-        }];
+        });
       }
-
-      return [];
-    });
+    }
 
     return {
       capsuleId: assignment.capsuleVersion.capsuleId,
