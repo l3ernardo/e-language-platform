@@ -226,4 +226,110 @@ export class PrismaStudentAssignmentQueryRepository implements StudentAssignment
     });
   }
 
+
+  async findContentForCurrentStudent(
+    authenticatedUserId: string,
+    assignmentId: string,
+  ): Promise<import("@/modules/assignments/application/ports/student-assignment-query-repository").StudentAssignmentContentSnapshot> {
+    return runStudentAssignmentTransaction(authenticatedUserId, async (transaction) => {
+      await transaction.$queryRaw`
+        SELECT "id"
+        FROM "Student"
+        WHERE "userId" = ${authenticatedUserId}
+        FOR UPDATE
+      `;
+
+      const profile = await transaction.student.findFirst({
+        where: { userId: authenticatedUserId },
+        select: { id: true, status: true, teacherId: true, userId: true },
+      });
+
+      if (!profile || profile.status !== "ACTIVE" || profile.userId !== authenticatedUserId) {
+        throw new AssignmentServiceError("FORBIDDEN", "The linked academic student profile is unavailable.");
+      }
+
+      await transaction.$queryRaw`
+        SELECT "id"
+        FROM "StudentCapsuleAssignment"
+        WHERE "id" = ${assignmentId}
+        FOR UPDATE
+      `;
+
+      const assignment = await transaction.studentCapsuleAssignment.findFirst({
+        where: { id: assignmentId, studentId: profile.id },
+        include: {
+          student: { select: { teacherId: true, status: true, userId: true } },
+          capsuleVersion: {
+            select: {
+              id: true,
+              capsuleId: true,
+              status: true,
+              versionNumber: true,
+              title: true,
+              description: true,
+              resources: {
+                select: {
+                  id: true,
+                  title: true,
+                  description: true,
+                  type: true,
+                  source: true,
+                  position: true,
+                  text: true,
+                  url: true,
+                  assetId: true,
+                },
+                orderBy: { position: "asc" },
+              },
+            },
+          },
+        },
+      });
+
+      if (!assignment) {
+        throw new AssignmentServiceError("NOT_FOUND", "The requested assignment was not found.");
+      }
+
+      if (
+        assignment.student.status !== "ACTIVE" ||
+        assignment.student.teacherId !== assignment.assignedByTeacherId
+      ) {
+        throw new AssignmentServiceError("FORBIDDEN", "The assignment is no longer available.");
+      }
+
+      await transaction.$queryRaw`
+        SELECT "id"
+        FROM "user"
+        WHERE "id" = ${assignment.assignedByTeacherId}
+        FOR SHARE
+      `;
+
+      const teacher = await transaction.user.findUnique({
+        where: { id: assignment.assignedByTeacherId },
+        select: { role: true, banned: true, banExpires: true },
+      });
+
+      const suspended =
+        Boolean(teacher?.banned) &&
+        (teacher?.banExpires === null || (teacher?.banExpires != null && teacher.banExpires >= new Date()));
+
+      if (!teacher || teacher.role !== "TEACHER" || suspended) {
+        throw new AssignmentServiceError("FORBIDDEN", "The assignment is currently unavailable.");
+      }
+
+      return {
+        status: assignment.status,
+        startedAt: assignment.startedAt,
+        capsuleVersion: {
+          id: assignment.capsuleVersion.id,
+          capsuleId: assignment.capsuleVersion.capsuleId,
+          status: assignment.capsuleVersion.status,
+          versionNumber: assignment.capsuleVersion.versionNumber,
+          title: assignment.capsuleVersion.title,
+          description: assignment.capsuleVersion.description,
+          resources: assignment.capsuleVersion.resources,
+        },
+      };
+    });
+  }
 }
