@@ -27,7 +27,7 @@ export async function getTeacherAssignment(input: unknown): Promise<
       throw new AssignmentServiceError("FORBIDDEN", "Teacher access is required.");
     }
 
-    return assignmentModule.getTeacherAssignment.execute(
+    return await assignmentModule.getTeacherAssignment.execute(
       state.user.id,
       parsed.data.assignmentId,
     );
