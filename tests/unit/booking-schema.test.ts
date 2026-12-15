@@ -101,3 +101,18 @@ describe("confirmed lesson validation", () => {
     expect(createConfirmedLessonSchema.safeParse({ ...valid, kind: "GROUP", capacity: 1, studentIds: [valid.studentIds[0], "550e8400-e29b-41d4-a716-446655440004"] }).success).toBe(false);
   });
 });
+
+
+describe("draft lesson duration validation", () => {
+  it.each([15, 30, 45, 60])("accepts %s-minute lessons", (duration) => {
+    const startsAt = new Date(validLesson.startsAt);
+    const endsAt = new Date(startsAt.getTime() + duration * 60_000).toISOString();
+    expect(createLessonSchema.safeParse({ ...validLesson, endsAt }).success).toBe(true);
+  });
+
+  it("rejects unsupported draft durations", () => {
+    const startsAt = new Date(validLesson.startsAt);
+    const endsAt = new Date(startsAt.getTime() + 20 * 60_000).toISOString();
+    expect(createLessonSchema.safeParse({ ...validLesson, endsAt }).success).toBe(false);
+  });
+});

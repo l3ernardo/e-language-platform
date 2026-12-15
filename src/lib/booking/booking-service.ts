@@ -623,12 +623,6 @@ export async function publishLesson(
       }
 
       assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
-      if (lesson.startsAt.getTime() < Date.now() + 24 * 60 * 60_000) {
-        reject(
-          "INVALID_TRANSITION",
-          "Student booking requests must be made at least 24 hours before the lesson.",
-        );
-      }
       await assertLessonAvailable(transaction, teacher.id, lesson);
 
       const updated = await transaction.lesson.updateMany({
@@ -699,6 +693,12 @@ export async function requestLessonBooking(
       }
 
       assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
+      if (lesson.startsAt.getTime() < Date.now() + 24 * 60 * 60_000) {
+        reject(
+          "INVALID_TRANSITION",
+          "Student booking requests must be made at least 24 hours before the lesson.",
+        );
+      }
       await assertLessonAvailable(
         transaction,
         reference.teacherId,
