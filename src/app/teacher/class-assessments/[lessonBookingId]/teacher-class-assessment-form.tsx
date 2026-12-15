@@ -366,7 +366,9 @@ export function TeacherClassAssessmentForm({
             .map((transcript) => (
               <option key={transcript.id} value={transcript.id}>
                 {transcript.filename} —{" "}
-                {new Date(transcript.createdAt).toLocaleDateString()}
+                {new Intl.DateTimeFormat("en-GB", {
+                  timeZone: "UTC",
+                }).format(new Date(transcript.createdAt))}
               </option>
             ))}
         </select>
