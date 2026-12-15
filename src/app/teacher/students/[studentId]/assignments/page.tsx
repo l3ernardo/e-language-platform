@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getStudent } from "@/lib/students/student-management";
-import { listStudentAssignments } from "@/lib/assignments/assignment-query-service";
+import { listStudentAssignments } from "@/lib/assignments/list-student-assignments";
 import { StudentAssignmentSummary } from "../../components/student-assignment-summary";
 import { StudentAssignmentList } from "../../components/student-assignment-list";
 
