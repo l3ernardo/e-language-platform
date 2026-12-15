@@ -109,7 +109,7 @@ class PrismaStudentAssignmentProgressTransaction implements StudentAssignmentPro
       data: { startedAt },
       select: { startedAt: true },
     });
-    return updated.startedAt;
+    return updated.startedAt ?? startedAt;
   }
 
   findCompletion(assignmentId: string, resourceId: string): Promise<StudentProgressCompletionSnapshot | null> {
