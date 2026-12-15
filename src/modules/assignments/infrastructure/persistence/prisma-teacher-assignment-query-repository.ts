@@ -51,9 +51,15 @@ const assignmentSelection = {
   },
 } as const;
 
-function toTeacherAssignmentSnapshot(
-  assignment: Awaited<ReturnType<typeof prisma.studentCapsuleAssignment.findFirst>> & {},
-): TeacherAssignmentSnapshot {
+function toTeacherAssignmentSnapshot<
+  T extends { capsuleVersion: { metadata: unknown } },
+>(
+  assignment: T,
+): T & {
+  capsuleVersion: T["capsuleVersion"] & {
+    learningCycleStages: ("EXPLORE" | "CONNECT" | "REFLECT" | "PRACTISE")[];
+  };
+} {
   const metadata = pedagogicalMetadataSchema.safeParse(
     assignment.capsuleVersion.metadata,
   );
