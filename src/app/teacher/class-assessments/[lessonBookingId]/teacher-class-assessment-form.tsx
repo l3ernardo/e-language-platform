@@ -376,7 +376,7 @@ export function TeacherClassAssessmentForm({
       className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold">Assessment notes</h2>
+        <h2 className="text-lg font-semibold">Feedback notes</h2>
 
         <p className="text-sm text-neutral-500">
           Record your professional observations. These notes form
@@ -732,7 +732,7 @@ export function TeacherClassAssessmentForm({
 
       {success && (
         <p role="status" className="text-sm text-green-700 dark:text-green-400">
-          Assessment saved successfully.
+          Feedback saved successfully.
         </p>
       )}
 
@@ -754,7 +754,7 @@ export function TeacherClassAssessmentForm({
           disabled={saving || publishing}
           className="rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
         >
-          {saving ? "Saving..." : "Save assessment"}
+          {saving ? "Saving..." : "Save feedback"}
         </button>
         <button
           type="button"
