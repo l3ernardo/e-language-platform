@@ -86,6 +86,17 @@ export function TeacherClassAssessmentForm({
     assessment?.nextSteps ?? "",
   );
 
+  const currentSnapshot = JSON.stringify({
+    sourceTranscriptId,
+    observations,
+    strengths,
+    areasForImprovement,
+    pronunciationNotes,
+    nextSteps,
+  });
+  const [savedSnapshot, setSavedSnapshot] = useState(currentSnapshot);
+  const isDirty = currentSnapshot !== savedSnapshot;
+
   const [publishedAt, setPublishedAt] = useState(assessment?.publishedAt ?? null);
   const [hasSavedAssessment, setHasSavedAssessment] = useState(Boolean(assessment));
   const [publishing, setPublishing] = useState(false);
@@ -210,6 +221,7 @@ export function TeacherClassAssessmentForm({
 
       setSuccess(true);
       setHasSavedAssessment(true);
+      setSavedSnapshot(currentSnapshot);
       setPublishedAt(null);
     } catch (err) {
       setError(
@@ -747,7 +759,7 @@ export function TeacherClassAssessmentForm({
         <button
           type="button"
           onClick={handlePublish}
-          disabled={!hasSavedAssessment || publishing || saving || Boolean(publishedAt)}
+          disabled={!hasSavedAssessment || isDirty || publishing || saving || Boolean(publishedAt)}
           className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           {publishing ? "Publishing..." : publishedAt ? "Published" : "Publish feedback"}
