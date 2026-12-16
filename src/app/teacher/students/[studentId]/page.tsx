@@ -239,7 +239,7 @@ async function LearningPanel({
           message={`Unable to load assignments: ${result.message}`}
         />
       )}
-      <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Existing assessment results remain in Academic Records.</p>
+      <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Published class feedback is available in Assessments.</p>
     </section>
     </div>
   );
