@@ -11,11 +11,17 @@ const { mockRequireTeacher, mockPrisma, mockTx } = vi.hoisted(() => {
     },
     teacherClassAssessment: {
       upsert: vi.fn(),
+      findFirst: vi.fn(),
+      update: vi.fn(),
     },
   };
 
   const prismaMock = {
     lessonBooking: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+    },
+    student: {
       findFirst: vi.fn(),
     },
     $transaction: vi.fn(
@@ -41,6 +47,8 @@ vi.mock("@/lib/students/require-teacher", () => ({
 
 import {
   getTeacherClassAssessmentContext,
+  getStudentClassAssessments,
+  publishTeacherClassAssessment,
   saveTeacherClassAssessment,
 } from "@/lib/booking/teacher-class-assessment-service";
 import { ContentServiceError } from "@/lib/content/content-service-errors";
@@ -88,6 +96,20 @@ describe("teacher-class-assessment-service", () => {
     });
 
     mockPrisma.lessonBooking.findFirst.mockResolvedValue(null);
+    mockPrisma.lessonBooking.findMany.mockResolvedValue([]);
+    mockPrisma.student.findFirst.mockResolvedValue({ id: "student-1" });
+    mockTx.teacherClassAssessment.findFirst.mockResolvedValue({
+      id: "assessment-1",
+      observations: "Good work",
+      strengths: null,
+      areasForImprovement: null,
+      pronunciationNotes: null,
+      nextSteps: null,
+    });
+    mockTx.teacherClassAssessment.update.mockResolvedValue({
+      id: "assessment-1",
+      publishedAt: new Date("2026-12-16T12:00:00Z"),
+    });
 
     mockPrisma.$transaction.mockImplementation(
       (callback: (transaction: typeof mockTx) => unknown) =>
@@ -370,5 +392,104 @@ describe("teacher-class-assessment-service", () => {
       expect(upsertArguments.create.sourceTranscriptId).toBeNull();
       expect(upsertArguments.update.sourceTranscriptId).toBeNull();
     });
+
+
+  describe("student class assessment listing", () => {
+    it("lists only completed individual bookings for a student owned by the authenticated teacher", async () => {
+      mockPrisma.lessonBooking.findMany.mockResolvedValue([
+        {
+          id: "booking-1",
+          lesson: {
+            title: "Conversation",
+            startsAt: new Date("2026-12-10T10:00:00Z"),
+            endsAt: new Date("2026-12-10T11:00:00Z"),
+          },
+          assessment: {
+            id: "assessment-1",
+            publishedAt: null,
+            updatedAt: new Date("2026-12-10T12:00:00Z"),
+          },
+        },
+      ]);
+
+      const result = await getStudentClassAssessments("student-1");
+
+      expect(mockPrisma.student.findFirst).toHaveBeenCalledWith({
+        where: { id: "student-1", teacherId: teacher.id },
+        select: { id: true },
+      });
+      expect(mockPrisma.lessonBooking.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            studentId: "student-1",
+            status: "CONFIRMED",
+            lesson: expect.objectContaining({
+              teacherId: teacher.id,
+              kind: "INDIVIDUAL",
+            }),
+          }),
+        }),
+      );
+      expect(result).toHaveLength(1);
+      expect(result?.[0].assessment?.publishedAt).toBeNull();
+    });
+
+    it("returns null when the student does not belong to the authenticated teacher", async () => {
+      mockPrisma.student.findFirst.mockResolvedValue(null);
+
+      await expect(getStudentClassAssessments("student-2")).resolves.toBeNull();
+      expect(mockPrisma.lessonBooking.findMany).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("publishTeacherClassAssessment", () => {
+    it("publishes a saved assessment for an eligible booking", async () => {
+      const result = await publishTeacherClassAssessment("booking-1");
+
+      expect(mockTx.teacherClassAssessment.findFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            lessonBookingId: "booking-1",
+            teacherId: teacher.id,
+            lessonBooking: expect.objectContaining({
+              status: "CONFIRMED",
+            }),
+          }),
+        }),
+      );
+      expect(mockTx.teacherClassAssessment.update).toHaveBeenCalledWith({
+        where: { id: "assessment-1" },
+        data: { publishedAt: expect.any(Date) },
+        select: { id: true, publishedAt: true },
+      });
+      expect(result.id).toBe("assessment-1");
+    });
+
+    it("does not publish an empty assessment", async () => {
+      mockTx.teacherClassAssessment.findFirst.mockResolvedValue({
+        id: "assessment-1",
+        observations: null,
+        strengths: " ",
+        areasForImprovement: null,
+        pronunciationNotes: null,
+        nextSteps: null,
+      });
+
+      await expect(
+        publishTeacherClassAssessment("booking-1"),
+      ).rejects.toThrow("Add assessment feedback before publishing.");
+      expect(mockTx.teacherClassAssessment.update).not.toHaveBeenCalled();
+    });
+
+    it("rejects assessments that are not owned or eligible", async () => {
+      mockTx.teacherClassAssessment.findFirst.mockResolvedValue(null);
+
+      await expect(
+        publishTeacherClassAssessment("booking-1"),
+      ).rejects.toThrow("Assessment not found or not eligible for publication.");
+      expect(mockTx.teacherClassAssessment.update).not.toHaveBeenCalled();
+    });
+  });
+
   });
 });
