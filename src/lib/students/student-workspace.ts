@@ -1,10 +1,10 @@
-import { cache } from "react";
 import { redirect } from "next/navigation";
 
 import { getCurrentUserState } from "@/lib/auth-authorization";
 import { prisma } from "@/lib/prisma";
 
-export const requireStudentWorkspaceAccess = cache(async () => {
+// Check current academic eligibility on every protected invocation.
+export async function requireStudentWorkspaceAccess() {
   const currentUser = await getCurrentUserState();
 
   if (currentUser.status === "unauthenticated") {
@@ -39,4 +39,4 @@ export const requireStudentWorkspaceAccess = cache(async () => {
   }
 
   return { user, student };
-});
+}
