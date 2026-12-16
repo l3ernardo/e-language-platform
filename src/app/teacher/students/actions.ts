@@ -234,7 +234,7 @@ export async function changeStudentStatusAction(
       {
         status: formData.get("status"),
 
-        reason: formData.get("reason"),
+        reason: formData.get("reason") || undefined,
 
         observation:
           formData.get("observation") ??
