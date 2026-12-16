@@ -27,6 +27,8 @@ import {
   listStudentAssignments,
 } from "@/lib/assignments/list-student-assignments";
 
+import { StudentLearningEditor } from "../components/student-learning-editor";
+import { AssignedLearningFilter } from "../components/assigned-learning-filter";
 import { StudentForm } from "../student-form";
 import { StudentStatusForm } from "../student-status-form";
 import { ProvisionAccountButton } from "../provision-account-button";
@@ -35,10 +37,6 @@ import { StudentInvitationButton } from "../student-invitation-button";
 import {
   StudentAssignmentSummary,
 } from "../components/student-assignment-summary";
-
-import {
-  StudentAssignmentList,
-} from "../components/student-assignment-list";
 
 import {
   StudentStatusHistory,
@@ -69,6 +67,7 @@ type PageProps = {
 
   searchParams: Promise<{
     tab?: string | string[];
+    edit?: string | string[];
   }>;
 };
 
@@ -212,7 +211,7 @@ function LearningGoals({
         </h2>
 
         <Link
-          href={`${profilePath(student.id)}?tab=details#academic-fields-heading`}
+          href={`${profilePath(student.id)}?tab=learning&edit=goals#learningGoals`}
           className={secondaryLinkClass}
         >
           {student.learningGoals
@@ -322,8 +321,10 @@ function PlatformAccount({
 
 async function LearningPanel({
   student,
+  editGoals,
 }: {
   student: Student;
+  editGoals: boolean;
 }) {
   const result =
     await listStudentAssignments({
@@ -334,11 +335,13 @@ async function LearningPanel({
     `${profilePath(student.id)}/assignments`;
 
   return (
-    <section className="space-y-4">
+    <div className="space-y-6">
+      <StudentLearningEditor key={`${student.id}:goals:${editGoals}`} studentId={student.id} field="learningGoals" value={student.learningGoals} initiallyEditing={editGoals} />
+      <section className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">
-            Learning Assignments
+            Assigned learning
           </h2>
 
           <p className="text-sm text-neutral-500">
@@ -360,7 +363,7 @@ async function LearningPanel({
               href={`${path}/new`}
               className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
             >
-              Assign Capsule
+              Assign content
             </Link>
           ) : (
             <span className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-500 dark:border-neutral-700">
@@ -376,7 +379,7 @@ async function LearningPanel({
             assignments={result.data}
           />
 
-          <StudentAssignmentList
+          <AssignedLearningFilter
             studentId={student.id}
             assignments={result.data}
           />
@@ -386,7 +389,10 @@ async function LearningPanel({
           message={`Unable to load assignments: ${result.message}`}
         />
       )}
+      <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Existing assessment results remain in Academic Records.</p>
     </section>
+    <StudentLearningEditor key={`${student.id}:focus`} studentId={student.id} field="currentFocus" value={student.currentFocus} />
+    </div>
   );
 }
 
@@ -459,7 +465,7 @@ async function OverviewPanel({
       <section className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">
-            Learning overview
+            Assigned learning
           </h2>
 
           <Link
@@ -725,7 +731,7 @@ async function StudentProfileContent({
       )}
 
       {activeTab === "learning" && (
-        <LearningPanel student={student} />
+        <LearningPanel student={student} editGoals={query.edit === "goals"} />
       )}
 
       {activeTab === "classes" && (
