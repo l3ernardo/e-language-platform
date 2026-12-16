@@ -143,130 +143,6 @@ async function loadClasses(studentId: string) {
   }
 }
 
-function AcademicRecord({
-  student,
-}: {
-  student: Student;
-}) {
-  return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold">
-        Academic information
-      </h2>
-
-      <dl className="space-y-3 text-sm">
-        <div>
-          <dt className="text-neutral-500">
-            Academic status
-          </dt>
-
-          <dd className="font-medium">
-            {STATUS_LABELS[student.status]}
-          </dd>
-        </div>
-
-        {student.statusReason && (
-          <div>
-            <dt className="text-neutral-500">
-              Current reason
-            </dt>
-
-            <dd>
-              {
-                STATUS_REASON_LABELS[
-                  student.statusReason
-                ]
-              }
-            </dd>
-          </div>
-        )}
-
-        {student.learningLanguage && (
-          <div>
-            <dt className="text-neutral-500">
-              Learning language
-            </dt>
-
-            <dd className="break-words">
-              {student.learningLanguage}
-            </dd>
-          </div>
-        )}
-
-        {student.proficiencyLevel && (
-          <div>
-            <dt className="text-neutral-500">
-              Proficiency level
-            </dt>
-
-            <dd className="break-words">
-              {student.proficiencyLevel}
-            </dd>
-          </div>
-        )}
-
-        <div>
-          <dt className="text-neutral-500">
-            Registered
-          </dt>
-
-          <dd>
-            <time
-              dateTime={
-                student.createdAt.toISOString()
-              }
-            >
-              {formatDate(student.createdAt)}
-            </time>
-          </dd>
-        </div>
-
-        {student.statusChangedAt && (
-          <div>
-            <dt className="text-neutral-500">
-              Last status change
-            </dt>
-
-            <dd>
-              <time
-                dateTime={
-                  student.statusChangedAt.toISOString()
-                }
-              >
-                {formatDate(
-                  student.statusChangedAt,
-                )}
-              </time>
-            </dd>
-          </div>
-        )}
-
-        {student.expectedReturnDate && (
-          <div>
-            <dt className="text-neutral-500">
-              Expected return date
-            </dt>
-
-            <dd>
-              <time
-                dateTime={
-                  student.expectedReturnDate
-                    .toISOString()
-                    .slice(0, 10)
-                }
-              >
-                {formatDate(
-                  student.expectedReturnDate,
-                )}
-              </time>
-            </dd>
-          </div>
-        )}
-      </dl>
-    </section>
-  );
-}
-
 function ContactInformation({
   student,
 }: {
@@ -525,7 +401,7 @@ async function PrivateNotesPanel({
     return (
       <section className={cardClass}>
         <h2 className="text-lg font-semibold">
-          Private teacher notes
+          Teacher’s Private Notes
         </h2>
 
         <LoadError
@@ -604,13 +480,7 @@ async function OverviewPanel({
         )}
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <AcademicRecord student={student} />
-
-        <ContactInformation
-          student={student}
-        />
-      </div>
+      <ContactInformation student={student} />
 
       <Suspense
         fallback={
@@ -705,7 +575,9 @@ async function DetailsPanel({
         />
       </section>
 
-      <AcademicRecord student={student} />
+      <p className="text-sm text-neutral-500">
+        Registered on: <time dateTime={student.createdAt.toISOString()}>{formatDate(student.createdAt)}</time>
+      </p>
 
       <section id="manage-academic-status">
         <StudentStatusForm
@@ -803,7 +675,7 @@ async function StudentProfileContent({
                 {STATUS_LABELS[student.status]}
               </span>
 
-              {student.statusReason && (
+              {student.status !== "ACTIVE" && student.statusReason && (
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
                   {
                     STATUS_REASON_LABELS[
