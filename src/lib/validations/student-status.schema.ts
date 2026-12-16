@@ -11,7 +11,7 @@ export const studentStatusTransitionSchema = z
   .object({
     status: z.enum(STUDENT_STATUSES),
 
-    reason: z.enum(STUDENT_STATUS_REASONS),
+    reason: z.preprocess(value => value === "" || value === null ? undefined : value, z.enum(STUDENT_STATUS_REASONS).optional()),
 
     observation: z
       .string()
@@ -41,10 +41,9 @@ export const studentStatusTransitionSchema = z
   })
   .superRefine((data, context) => {
     if (
-      !isStatusReasonAllowed(
-        data.status,
-        data.reason,
-      )
+      (data.reason === undefined
+        ? data.status !== "ACTIVE"
+        : !isStatusReasonAllowed(data.status, data.reason))
     ) {
       context.addIssue({
         code: "custom",
@@ -67,10 +66,7 @@ export const studentStatusTransitionSchema = z
 
     if (
       data.expectedReturnDate &&
-      !supportsExpectedReturnDate(
-        data.status,
-        data.reason,
-      )
+      (!data.reason || !supportsExpectedReturnDate(data.status, data.reason))
     ) {
       context.addIssue({
         code: "custom",
