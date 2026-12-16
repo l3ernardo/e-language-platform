@@ -51,11 +51,13 @@ export function StudentWorkspaceShell({
   const pageTitle =
     pathname === "/student/profile"
       ? "My Profile"
-      : pathname === "/student/lessons"
-        ? "My Lessons"
+      : pathname.startsWith("/student/lessons")
+        ? "My Classes"
         : pathname.startsWith("/student/materials")
-          ? "My Materials"
-          : "Overview";
+          ? "My Learning"
+          : pathname.startsWith("/student/feedback")
+            ? "My Feedback"
+            : "Dashboard";
 
   return (
     <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">

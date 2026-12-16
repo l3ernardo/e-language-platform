@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { classifyAcademicClass } from "./student-academic-classification";
 import { requireTeacher } from "./require-teacher";
 
 export async function getStudentClasses(
@@ -100,19 +101,8 @@ export async function getStudentClasses(
     ];
   });
 
-  const upcoming = classes.filter(
-    (item) =>
-      item.status === "PUBLISHED" &&
-      item.bookingStatus === "CONFIRMED" &&
-      item.startsAt > now,
-  );
-
-  const completed = classes.filter(
-    (item) =>
-      item.status === "COMPLETED" &&
-      item.bookingStatus === "CONFIRMED" &&
-      item.endsAt <= now,
-  );
+  const upcoming = classes.filter(item => classifyAcademicClass(item, now) === "upcoming");
+  const completed = classes.filter(item => classifyAcademicClass(item, now) === "completed");
 
   const past = classes
     .filter(

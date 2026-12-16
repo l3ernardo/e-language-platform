@@ -1,5 +1,6 @@
 
 import { Suspense } from "react";
+import { classifyAcademicClass } from "@/lib/students/student-academic-classification";
 
 import {
   getAvailableStudentLessons,
@@ -48,27 +49,19 @@ async function StudentLessonsContent() {
 
   const now = new Date();
 
-  const upcomingBookings = bookings.filter(
-    (booking) =>
-      booking.status === "CONFIRMED" &&
-      booking.lesson.status === "PUBLISHED" &&
-      new Date(booking.lesson.endsAt) > now,
-  );
-
-  const pendingBookings = bookings.filter(
-    (booking) =>
-      booking.status === "REQUESTED" &&
-      booking.lesson.status === "PUBLISHED" &&
-      new Date(booking.lesson.startsAt) > now,
-  );
-
-  const completedBookings = bookings.filter(
-    (booking) =>
-      booking.status === "CONFIRMED" &&
-      booking.lesson.status === "COMPLETED",
-  );
+  const classify = (booking: (typeof bookings)[number]) => classifyAcademicClass({
+    status: booking.lesson.status,
+    bookingStatus: booking.status,
+    startsAt: new Date(booking.lesson.startsAt),
+    endsAt: new Date(booking.lesson.endsAt),
+  }, now);
+  const upcomingBookings = bookings.filter(booking => classify(booking) === "upcoming");
+  const ongoingBookings = bookings.filter(booking => classify(booking) === "ongoing");
+  const pendingBookings = bookings.filter(booking => classify(booking) === "pending");
+  const completedBookings = bookings.filter(booking => classify(booking) === "completed");
 
   const activeBookingIds = new Set([
+    ...ongoingBookings.map(booking => booking.id),
     ...upcomingBookings.map(
       (booking) => booking.id,
     ),
@@ -92,7 +85,7 @@ async function StudentLessonsContent() {
     <div className="max-w-6xl space-y-8">
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">
-          My Lessons
+          My Classes
         </h2>
 
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -131,6 +124,7 @@ async function StudentLessonsContent() {
         />
       </section>
 
+      {ongoingBookings.length > 0 && <BookingList title="Ongoing lessons" description="Your classes in progress." bookings={ongoingBookings} emptyMessage="" />}
       <BookingList
         title="Upcoming lessons"
         description="Your confirmed and scheduled lessons."

@@ -73,7 +73,7 @@ async function StudentLessonDetailsContent({
         href="/student/lessons"
         className="inline-flex text-sm font-medium text-neutral-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-400"
       >
-        &larr; Back to My Lessons
+        &larr; Back to My Classes
       </Link>
 
       <header className="space-y-2">
