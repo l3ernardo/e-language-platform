@@ -237,9 +237,11 @@ describe("teacher-class-assessment-service", () => {
           teacherId: teacher.id,
           sourceTranscriptId: null,
           ...normalizedAssessmentData,
+          publishedAt: null,
         },
         update: {
           ...normalizedAssessmentData,
+          publishedAt: null,
         },
       });
 
@@ -276,6 +278,7 @@ describe("teacher-class-assessment-service", () => {
             areasForImprovement: null,
             pronunciationNotes: null,
             nextSteps: "Keep practicing",
+            publishedAt: null,
           },
         }),
       );
