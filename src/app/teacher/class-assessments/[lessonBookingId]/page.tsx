@@ -96,7 +96,10 @@ async function TeacherClassAssessmentContent({
           status: transcript.asset.status,
           createdAt: transcript.createdAt.toISOString(),
         }))}
-        assessment={context.assessment}
+        assessment={context.assessment ? {
+          ...context.assessment,
+          publishedAt: context.assessment.publishedAt?.toISOString() ?? null,
+        } : null}
       />
     </div>
   );
