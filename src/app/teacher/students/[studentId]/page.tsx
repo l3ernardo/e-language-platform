@@ -426,17 +426,6 @@ async function OverviewPanel({
 
       <ContactInformation student={student} />
 
-      <Suspense
-        fallback={
-          <p role="status" aria-busy="true">
-            Loading private notes...
-          </p>
-        }
-      >
-        <PrivateNotesPanel
-          studentId={student.id}
-        />
-      </Suspense>
     </div>
   );
 }
@@ -673,6 +662,18 @@ async function StudentProfileContent({
 
       {activeTab === "classes" && (
         <ClassesPanel studentId={student.id} />
+      )}
+
+      {activeTab === "notes" && (
+        <Suspense
+          fallback={
+            <p role="status" aria-busy="true">
+              Loading private notes...
+            </p>
+          }
+        >
+          <PrivateNotesPanel studentId={student.id} />
+        </Suspense>
       )}
 
       {activeTab === "academic-records" && (
