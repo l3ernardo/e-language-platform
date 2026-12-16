@@ -81,6 +81,7 @@ type FormValues = {
 
 function getInitialValues(
   student?: ManagedStudent,
+  defaultTimeZone = "",
 ): FormValues {
   return {
     name: student?.name ?? "",
@@ -96,7 +97,7 @@ function getInitialValues(
         .slice(0, 10) ?? "",
 
     timeZone:
-      student?.timeZone ?? "",
+      student?.timeZone ?? defaultTimeZone,
 
     learningLanguage:
       student?.learningLanguage ?? "",
@@ -216,8 +217,10 @@ function ProfileField({
 
 export function StudentForm({
   student,
+  defaultTimeZone = "",
 }: {
   student?: ManagedStudent;
+  defaultTimeZone?: string;
 }) {
   const isEditing = Boolean(student);
 
@@ -226,7 +229,7 @@ export function StudentForm({
 
   const [values, setValues] =
     useState<FormValues>(
-      () => getInitialValues(student),
+      () => getInitialValues(student, defaultTimeZone),
     );
 
   const [state, formAction, pending] =
@@ -264,8 +267,9 @@ export function StudentForm({
     };
   }
 
-  const today =
-    new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const age = values.dateOfBirth ? Number(today.slice(0, 4)) - Number(values.dateOfBirth.slice(0, 4)) - (today.slice(5) < values.dateOfBirth.slice(5) ? 1 : 0) : null;
+  const requiresGuardian = age !== null && age < 18;
 
   return (
     <form
@@ -535,6 +539,7 @@ export function StudentForm({
               <ProfileField
                 {...fieldProps("guardianName")}
                 label="Parent / Guardian name"
+                required={requiresGuardian}
                 maxLength={120}
                 placeholder="Full name"
               />
@@ -545,6 +550,7 @@ export function StudentForm({
                     "guardianEmail",
                   )}
                   label="Contact email"
+                  required={requiresGuardian}
                   type="email"
                   maxLength={254}
                   placeholder="guardian@example.com"
@@ -555,6 +561,7 @@ export function StudentForm({
                     "guardianPhone",
                   )}
                   label="Contact phone"
+                  required={requiresGuardian}
                   type="tel"
                   maxLength={40}
                   placeholder="+55..."
