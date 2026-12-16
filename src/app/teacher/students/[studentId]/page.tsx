@@ -235,86 +235,23 @@ function LearningGoals({
   );
 }
 
-function PlatformAccount({
-  student,
-}: {
-  student: Student;
-}) {
+function PortalAccess({ student }: { student: Student }) {
+  const user = student.user;
+  const linked = Boolean(student.userId && user && user.role === "STUDENT");
+  const configured = linked && Boolean(user?.accounts.length);
+  const invitation = user?.invitation;
+  const pending = !configured && Boolean(invitation && !invitation.consumedAt && invitation.expiresAt > new Date());
+  const suspended = Boolean(user?.banned && (!user.banExpires || user.banExpires >= new Date()));
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">
-        Platform account
-      </h2>
-
-      {!student.userId ? (
-        <div className="space-y-3">
-          <p className="text-sm text-neutral-500">
-            No platform account has been
-            configured.
-          </p>
-
-          {student.status !== "ACTIVE" ? (
-            <p className="text-xs text-neutral-500">
-              Only active students can receive
-              a platform account.
-            </p>
-          ) : !student.email ? (
-            <p className="text-xs text-amber-600">
-              Add and save a valid email
-              address first.
-            </p>
-          ) : (
-            <ProvisionAccountButton
-              studentId={student.id}
-            />
-          )}
-        </div>
-      ) : !student.user ||
-        student.user.role !== "STUDENT" ? (
-        <LoadError
-          message="Invalid account relationship. Contact an administrator."
-        />
-      ) : student.user.banned ? (
-        <p className="text-sm font-medium text-red-600">
-          Account suspended
-        </p>
-      ) : student.user.accounts.length > 0 ? (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-green-600 dark:text-green-400">
-            Account activated
-          </p>
-
-          <p className="text-xs text-neutral-500">
-            The student has configured their
-            login credentials.
-          </p>
-
-          {student.status !== "ACTIVE" && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
-              Student workspace access is
-              restricted until active academic
-              status is restored.
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-amber-600">
-            Pending activation
-          </p>
-
-          {student.status === "ACTIVE" ? (
-            <StudentInvitationButton
-              studentId={student.id}
-            />
-          ) : (
-            <p className="text-xs text-neutral-500">
-              Restore active academic status
-              before generating an invitation.
-            </p>
-          )}
-        </div>
-      )}
+      <h2 className="text-lg font-semibold">Portal access</h2>
+      <p className="text-sm font-medium">{configured ? "Account linked" : pending ? "Invitation pending" : "Not invited"}</p>
+      <p className="text-sm text-neutral-500">{student.status !== "ACTIVE" ? "Portal access blocked until academic status returns to Active." : suspended ? "Portal access blocked: account suspended." : configured ? "Eligible for student portal access, subject to security checks." : "Portal access requires configured login credentials."}</p>
+      {student.userId && !linked ? <LoadError message="Invalid account relationship. Contact an administrator." /> : suspended ? <p className="text-sm text-red-600">Account suspended</p> : configured ? null : !linked ? (
+        student.status !== "ACTIVE" ? <p className="text-xs text-neutral-500">Restore Active status before configuring portal access.</p> : !student.email ? <p className="text-xs text-amber-600">Add and save a valid email address first.</p> : <ProvisionAccountButton studentId={student.id} />
+      ) : student.status === "ACTIVE" ? <StudentInvitationButton studentId={student.id} /> : <p className="text-xs text-neutral-500">Restore Active status before generating an invitation link.</p>}
+      {pending && invitation && <p className="text-xs text-neutral-500">Invitation expires: {formatDate(invitation.expiresAt)}. Generating a link does not send an email.</p>}
+      <p className="text-xs text-neutral-500">Academic status and portal account configuration are managed separately.</p>
     </section>
   );
 }
@@ -601,7 +538,7 @@ async function DetailsPanel({
         />
       </section>
 
-      <PlatformAccount student={student} />
+      <PortalAccess student={student} />
 
       {student.statusChangedAt && (
         <p className="text-sm text-neutral-500">Last status change: {formatDate(student.statusChangedAt)}</p>
