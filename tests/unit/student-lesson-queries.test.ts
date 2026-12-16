@@ -610,6 +610,7 @@ describe("student lesson details authorization", () => {
     mocks.lessonFindFirst.mockResolvedValue({
       ...lesson,
       kind: "INDIVIDUAL",
+      startsAt: new Date(now.getTime() - 3_600_000),
       endsAt: new Date(now.getTime() - 60_000),
       bookings: [{
         id: bookingId,
