@@ -56,11 +56,13 @@ async function AuthenticatedOverview() {
         </div>
 
         {isTeacher && (
-          <QuickAdd
-            canScheduleClass={
-              Boolean(timeZone)
-            }
-          />
+          <div className="hidden sm:block">
+            <QuickAdd
+              canScheduleClass={
+                Boolean(timeZone)
+              }
+            />
+          </div>
         )}
       </div>
 
@@ -90,6 +92,16 @@ async function AuthenticatedOverview() {
           </div>
 
           <WorkspaceShortcuts />
+
+          {isTeacher && (
+            <div className="sm:hidden">
+              <QuickAdd
+                canScheduleClass={
+                  Boolean(timeZone)
+                }
+              />
+            </div>
+          )}
         </>
       ) : (
         <section
