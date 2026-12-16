@@ -72,7 +72,6 @@ type FormValues = {
 
   learningLanguage: string;
   proficiencyLevel: string;
-  learningGoals: string;
 
   guardianName: string;
   guardianEmail: string;
@@ -105,8 +104,6 @@ function getInitialValues(
     proficiencyLevel:
       student?.proficiencyLevel ?? "",
 
-    learningGoals:
-      student?.learningGoals ?? "",
 
     guardianName:
       student?.guardianName ?? "",
@@ -414,8 +411,7 @@ export function StudentForm({
                 </h3>
 
                 <p className="text-sm text-neutral-500">
-                  Record the current learning
-                  language, level and goals.
+                  Record the current learning language and level. Learning goals are managed in the Learning tab.
                 </p>
               </div>
 
@@ -463,60 +459,6 @@ export function StudentForm({
                 </datalist>
               </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="learningGoals"
-                  className="block text-sm font-medium"
-                >
-                  Learning goals
-                </label>
-
-                <textarea
-                  id="learningGoals"
-                  name="learningGoals"
-                  value={values.learningGoals}
-                  rows={5}
-                  maxLength={5000}
-                  onChange={(event) =>
-                    updateField(
-                      "learningGoals",
-                      event.target.value,
-                    )
-                  }
-                  placeholder="Describe the learning objectives, priorities and expected outcomes."
-                  aria-invalid={Boolean(
-                    fieldErrors.learningGoals,
-                  )}
-                  aria-describedby={
-                    fieldErrors.learningGoals
-                      ? "learningGoals-help learningGoals-error"
-                      : "learningGoals-help"
-                  }
-                  className={`${inputClass} ${
-                    fieldErrors.learningGoals
-                      ? "border-red-500"
-                      : ""
-                  }`}
-                />
-
-                {fieldErrors.learningGoals && (
-                  <p
-                    id="learningGoals-error"
-                    role="alert"
-                    className="text-sm text-red-600 dark:text-red-400"
-                  >
-                    {fieldErrors.learningGoals}
-                  </p>
-                )}
-
-                <p
-                  id="learningGoals-help"
-                  className="text-xs text-neutral-500"
-                >
-                  {values.learningGoals.length}
-                  /5000 characters
-                </p>
-              </div>
             </section>
 
             <section
