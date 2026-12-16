@@ -14,7 +14,7 @@ Provide teachers with a student-scoped view of class feedback and an explicit pu
 - Saving changes resets publication to draft. The teacher must explicitly publish again.
 - Publishing requires at least one non-empty assessment field.
 - The teacher identity is derived from the authenticated session. Student ownership and lesson ownership are checked server-side.
-- Student access is scoped to the student's own confirmed lesson booking and published feedback only. Draft feedback is never selected for the student view.
+- Student access is scoped to the student's own confirmed lesson booking and published feedback only. Draft feedback is never selected for the student view. Students read published feedback from the corresponding lesson details under My Lessons.
 
 ## Learning Snapshots
 
