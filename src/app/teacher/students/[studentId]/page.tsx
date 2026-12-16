@@ -28,6 +28,7 @@ import {
 } from "@/lib/assignments/list-student-assignments";
 
 import { StudentLearningEditor } from "../components/student-learning-editor";
+import { StudentProfileOverview } from "../components/student-profile-overview";
 import { AssignedLearningFilter } from "../components/assigned-learning-filter";
 import { StudentForm } from "../student-form";
 import { StudentStatusForm } from "../student-status-form";
@@ -328,7 +329,6 @@ async function LearningPanel({
       )}
       <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Existing assessment results remain in Academic Records.</p>
     </section>
-    <StudentLearningEditor key={`${student.id}:focus`} studentId={student.id} field="currentFocus" value={student.currentFocus} />
     </div>
   );
 }
@@ -369,64 +369,35 @@ async function OverviewPanel({
 }: {
   student: Student;
 }) {
-  const [assignments, classes] =
-    await Promise.all([
-      listStudentAssignments({
-        studentId: student.id,
-      }),
-
-      loadClasses(student.id),
-    ]);
+  const [assignments, classes, notes] = await Promise.all([
+    listStudentAssignments({ studentId: student.id }),
+    loadClasses(student.id),
+    getStudentTeacherNotes(student.id).catch(() => null),
+  ]);
 
   return (
-    <div className="space-y-6">
-      <LearningGoals student={student} />
+    <StudentProfileOverview
+      student={student}
+      assignments={assignments.success ? assignments.data : null}
+      classes={classes}
+      notes={notes}
+    />
+  );
+}
 
-      {classes ? (
-        <StudentClassOverview
-          studentId={student.id}
-          result={classes}
-        />
-      ) : (
-        <section className={cardClass}>
-          <h2 className="text-lg font-semibold">
-            Class overview
-          </h2>
-
-          <LoadError
-            message="Unable to load class information."
-          />
-        </section>
-      )}
-
-      <section className={cardClass}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold">
-            Assigned learning
-          </h2>
-
-          <Link
-            href={`${profilePath(student.id)}?tab=learning`}
-            className={secondaryLinkClass}
-          >
-            View learning
-          </Link>
-        </div>
-
-        {assignments.success ? (
-          <StudentAssignmentSummary
-            assignments={assignments.data}
-          />
-        ) : (
-          <LoadError
-            message={`Unable to load assignment summary: ${assignments.message}`}
-          />
-        )}
-      </section>
-
-      <ContactInformation student={student} />
-
-    </div>
+function FutureProfilePanel({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <section className={cardClass}>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="text-sm text-neutral-600 dark:text-neutral-400">{description}</p>
+      <p className="text-sm text-neutral-500">This section will become available in a future platform update.</p>
+    </section>
   );
 }
 
@@ -656,8 +627,20 @@ async function StudentProfileContent({
         <OverviewPanel student={student} />
       )}
 
-      {activeTab === "learning" && (
+      {activeTab === "progress" && (
         <LearningPanel student={student} editGoals={query.edit === "goals"} />
+      )}
+
+      {activeTab === "attendance" && (
+        <FutureProfilePanel title="Attendance" description="Attendance history and attendance metrics will be available when attendance tracking is introduced." />
+      )}
+
+      {activeTab === "assessments" && (
+        <FutureProfilePanel title="Assessments" description="Formal assessments, teacher feedback and learning snapshots will be introduced in a future phase." />
+      )}
+
+      {activeTab === "learning-gps" && (
+        <FutureProfilePanel title="Learning GPS" description="A structured view of learning direction and progress will be introduced in a future phase." />
       )}
 
       {activeTab === "classes" && (
