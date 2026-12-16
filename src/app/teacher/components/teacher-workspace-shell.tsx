@@ -71,7 +71,7 @@ function getWorkspacePageTitle(
     return "Students";
   }
 
-  return "Overview";
+  return "Dashboard";
 }
 
 export function TeacherWorkspaceShell({
