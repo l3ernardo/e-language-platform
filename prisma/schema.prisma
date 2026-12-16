@@ -669,6 +669,7 @@ model TeacherClassAssessment {
   areasForImprovement String?
   pronunciationNotes  String?
   nextSteps           String?
+  publishedAt         DateTime? @db.Timestamptz(3)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
