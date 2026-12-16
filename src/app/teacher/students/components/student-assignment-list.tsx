@@ -32,8 +32,13 @@ export function StudentAssignmentList({
 
   return (
     <ul className="space-y-3">
-      {assignments.map(
-        (assignment) => (
+      {assignments.map((assignment) => {
+        const percentage = Math.min(
+          100,
+          Math.max(0, assignment.progress.completionPercentage),
+        );
+
+        return (
           <li
             key={assignment.id}
             className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
@@ -49,54 +54,59 @@ export function StudentAssignmentList({
               </div>
 
               <span className="rounded-md border border-neutral-300 px-2 py-1 text-xs font-medium dark:border-neutral-700">
-                {assignment.status === "ACTIVE"
-                  ? "Active"
-                  : "Revoked"}
+                {assignment.status === "ACTIVE" ? "Active" : "Revoked"}
               </span>
             </div>
+
+            <div className="mt-4 flex items-center gap-3">
+              <div
+                role="progressbar"
+                aria-label={`${assignment.capsuleTitle} completion`}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={percentage}
+                className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700"
+              >
+                <div
+                  className="h-full rounded-full bg-blue-600 dark:bg-blue-500"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
+              <p className="shrink-0 text-right text-sm tabular-nums">
+                <span className="font-semibold">{percentage}%</span>
+                <span className="text-neutral-500">
+                  {" "}· {assignment.progress.completedResourceCount}/
+                  {assignment.progress.requiredResourceCount}
+                </span>
+              </p>
+            </div>
+
+            <p className="mt-2 text-xs text-neutral-500">
+              {progressLabels[assignment.progress.state]}
+            </p>
 
             {assignment.learningCycleStages.length > 0 && (
               <p className="mt-3 text-xs text-neutral-600 dark:text-neutral-400">
                 Learning Cycle:{" "}
                 {assignment.learningCycleStages
-                  .map(
-                    (stage) =>
-                      LEARNING_CYCLE_STAGE_LABELS[
-                        stage
-                      ],
-                  )
+                  .map((stage) => LEARNING_CYCLE_STAGE_LABELS[stage])
                   .join(", ")}
               </p>
             )}
 
-            <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+            <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
               <p>
-                <span className="text-neutral-500">
-                  Progress:
-                </span>{" "}
-                {progressLabels[
-                  assignment.progress.state
-                ]}{" "}
-                ({assignment.progress.completionPercentage}%)
+                <span className="text-neutral-500">Assigned:</span>{" "}
+                {assignment.assignedAt.toLocaleDateString("en-GB", {
+                  timeZone: "UTC",
+                })}
               </p>
               <p>
-                <span className="text-neutral-500">
-                  Assigned:
-                </span>{" "}
-                {assignment.assignedAt.toLocaleDateString(
-                  "en-GB",
-                  { timeZone: "UTC" },
-                )}
-              </p>
-              <p>
-                <span className="text-neutral-500">
-                  Due:
-                </span>{" "}
+                <span className="text-neutral-500">Due:</span>{" "}
                 {assignment.dueDate
-                  ? assignment.dueDate.toLocaleDateString(
-                      "en-GB",
-                      { timeZone: "UTC" },
-                    )
+                  ? assignment.dueDate.toLocaleDateString("en-GB", {
+                      timeZone: "UTC",
+                    })
                   : "No due date"}
               </p>
             </div>
@@ -108,8 +118,8 @@ export function StudentAssignmentList({
               View assignment
             </Link>
           </li>
-        ),
-      )}
+        );
+      })}
     </ul>
   );
 }
