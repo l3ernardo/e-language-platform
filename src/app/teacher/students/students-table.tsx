@@ -33,7 +33,7 @@ type StudentListItem = Pick<
   | "userId"
 >;
 
-type StatusFilter = "ALL" | AcademicStatus;
+type StatusFilter = "ALL" | AcademicStatus | "NOT_ACTIVE";
 
 const statusStyles: Record<
   AcademicStatus,
@@ -64,6 +64,9 @@ const counterStyles: Record<
 
   ARCHIVED:
     "text-neutral-600 dark:text-neutral-400",
+
+  NOT_ACTIVE:
+    "text-amber-700 dark:text-amber-400",
 };
 
 const inputClass =
@@ -82,6 +85,10 @@ function resolveStatusFilter(
   value: string | null,
 ): StatusFilter {
   const normalized = value?.toUpperCase();
+
+  if (normalized === "NOT_ACTIVE") {
+    return "NOT_ACTIVE";
+  }
 
   if (
     normalized === "ACTIVE" ||
@@ -306,6 +313,15 @@ export function StudentsTable({
   const searchParams = useSearchParams();
 
   const [search, setSearch] = useState("");
+  const [level, setLevel] = useState("ALL");
+
+  const proficiencyLevels = Array.from(
+    new Set(
+      students
+        .map((student) => student.proficiencyLevel?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ).sort((left, right) => left.localeCompare(right));
 
   const status = resolveStatusFilter(
     searchParams.get("status"),
@@ -337,6 +353,7 @@ export function StudentsTable({
 
   function clearFilters() {
     setSearch("");
+    setLevel("ALL");
     changeStatus("ALL");
   }
 
@@ -357,9 +374,15 @@ export function StudentsTable({
 
       const matchesStatus =
         status === "ALL" ||
-        student.status === status;
+        (status === "NOT_ACTIVE"
+          ? student.status !== "ACTIVE"
+          : student.status === status);
 
-      return matchesSearch && matchesStatus;
+      const matchesLevel =
+        level === "ALL" ||
+        (student.proficiencyLevel ?? "").trim() === level;
+
+      return matchesSearch && matchesStatus && matchesLevel;
     },
   );
 
@@ -393,24 +416,24 @@ export function StudentsTable({
     },
 
     {
-      status: "ARCHIVED",
-      label: "Archived",
+      status: "NOT_ACTIVE",
+      label: "Inactive or archived",
       value: students.filter(
-        (student) =>
-          student.status === "ARCHIVED",
+        (student) => student.status !== "ACTIVE",
       ).length,
     },
   ];
 
   const hasFilters =
     status !== "ALL" ||
+    level !== "ALL" ||
     search.trim().length > 0;
 
   return (
     <div className="min-w-0 space-y-6">
       <section
         aria-label="Student status summary"
-        className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+        className="grid gap-3 sm:grid-cols-3"
       >
         {counters.map((counter) => {
           const selected =
@@ -451,7 +474,7 @@ export function StudentsTable({
         aria-label="Student filters"
         className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 xl:grid-cols-3">
           <div className="space-y-2">
             <label
               htmlFor="student-search"
@@ -504,9 +527,32 @@ export function StudentsTable({
                 Inactive
               </option>
 
-              <option value="ARCHIVED">
-                Archived
+              <option value="NOT_ACTIVE">
+                Inactive or archived
               </option>
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="student-level"
+              className="block text-sm font-medium"
+            >
+              Proficiency level
+            </label>
+
+            <select
+              id="student-level"
+              value={level}
+              onChange={(event) => setLevel(event.target.value)}
+              className={inputClass}
+            >
+              <option value="ALL">All levels</option>
+              {proficiencyLevels.map((proficiencyLevel) => (
+                <option key={proficiencyLevel} value={proficiencyLevel}>
+                  {proficiencyLevel}
+                </option>
+              ))}
             </select>
           </div>
         </div>
