@@ -507,3 +507,15 @@ describe("Student academic status history", () => {
       .not.toHaveBeenCalled();
   });
 });
+
+describe("Activation without a portal account or reason", () => {
+  it("reactivates the academic record without changing the linked account", async () => {
+    findFirstMock.mockResolvedValueOnce({ ...student, status: "ARCHIVED", userId: "existing-account" });
+    const result = await changeStudentAcademicStatus("student-1", {
+      expectedStatus: "ARCHIVED", expectedUpdatedAt: updatedAt.toISOString(), status: "ACTIVE", activationConfirmed: true, observation: "Payment confirmed by teacher.",
+    });
+    expect(result.success).toBe(true);
+    expect(updateManyMock.mock.calls[0][0].data).not.toHaveProperty("userId");
+    expect(historyCreateMock.mock.calls[0][0].data).toMatchObject({ reason: null, observation: "Payment confirmed by teacher." });
+  });
+});
