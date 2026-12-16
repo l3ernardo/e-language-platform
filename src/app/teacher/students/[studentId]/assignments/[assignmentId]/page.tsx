@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -12,7 +13,15 @@ type PageProps = {
   }>;
 };
 
-export default async function AssignmentDetailsPage({
+export default function AssignmentDetailsPage(props: PageProps) {
+  return (
+    <Suspense fallback={<p role="status" aria-busy="true">Loading assignment details...</p>}>
+      <AssignmentDetailsPageContent {...props} />
+    </Suspense>
+  );
+}
+
+async function AssignmentDetailsPageContent({
   params,
 }: PageProps) {
   const {
