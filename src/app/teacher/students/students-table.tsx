@@ -1,709 +1,296 @@
-
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
-import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import type { StudentDirectoryItem } from "@/lib/students/student-directory";
 
-import type {
-  ManagedStudent,
-} from "@/lib/students/student-management";
-
-import {
-  STATUS_LABELS,
-  STATUS_REASON_LABELS,
-  type AcademicStatus,
-} from "@/lib/students/student-status-domain";
-
-type StudentListItem = Pick<
-  ManagedStudent,
-  | "id"
-  | "name"
-  | "preferredName"
-  | "email"
-  | "phone"
-  | "learningLanguage"
-  | "proficiencyLevel"
-  | "status"
-  | "statusReason"
-  | "userId"
->;
-
-type StatusFilter = "ALL" | AcademicStatus | "NOT_ACTIVE";
-
-const statusStyles: Record<
-  AcademicStatus,
-  string
-> = {
-  ACTIVE:
-    "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-
-  INACTIVE:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-
-  ARCHIVED:
-    "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
-};
-
-const counterStyles: Record<
-  StatusFilter,
-  string
-> = {
-  ALL:
-    "text-neutral-900 dark:text-white",
-
-  ACTIVE:
-    "text-green-700 dark:text-green-400",
-
-  INACTIVE:
-    "text-amber-700 dark:text-amber-400",
-
-  ARCHIVED:
-    "text-neutral-600 dark:text-neutral-400",
-
-  NOT_ACTIVE:
-    "text-amber-700 dark:text-amber-400",
-};
+type AcademicStatusFilter = "ALL" | "ACTIVE" | "INACTIVE" | "ARCHIVED" | "NOT_ACTIVE";
+type LearningStatusFilter = "ALL" | "ON_TRACK" | "NEEDS_ATTENTION" | "NO_ACTIVE_LEARNING";
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
+  "min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 outline-offset-2 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus-visible:outline-neutral-100";
 
-const profileLinkClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-3 py-2 " +
-  "text-xs font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+const learningStatusPresentation = {
+  ON_TRACK: {
+    label: "On track",
+    className: "text-emerald-700 dark:text-emerald-400",
+  },
+  NEEDS_ATTENTION: {
+    label: "Needs attention",
+    className: "text-amber-700 dark:text-amber-400",
+  },
+  NO_ACTIVE_LEARNING: {
+    label: "No active learning",
+    className: "text-neutral-500 dark:text-neutral-400",
+  },
+} as const;
 
-function resolveStatusFilter(
-  value: string | null,
-): StatusFilter {
-  const normalized = value?.toUpperCase();
-
-  if (normalized === "NOT_ACTIVE") {
-    return "NOT_ACTIVE";
+function resolveAcademicStatus(value: string | null): AcademicStatusFilter {
+  if (value === "ACTIVE" || value === "INACTIVE" || value === "ARCHIVED" || value === "NOT_ACTIVE") {
+    return value;
   }
-
-  if (
-    normalized === "ACTIVE" ||
-    normalized === "INACTIVE" ||
-    normalized === "ARCHIVED"
-  ) {
-    return normalized;
-  }
-
   return "ALL";
 }
 
-function getInitials(name: string) {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (parts.length === 0) {
-    return "ST";
-  }
-
-  if (parts.length === 1) {
-    return parts[0]
-      .slice(0, 2)
-      .toUpperCase();
-  }
-
-  return (
-    parts[0][0] +
-    parts[parts.length - 1][0]
-  ).toUpperCase();
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "ST";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function studentProfilePath(
-  studentId: string,
-) {
+function profilePath(studentId: string) {
   return `/teacher/students/${encodeURIComponent(studentId)}`;
 }
 
-function StudentIdentity({
-  student,
-}: {
-  student: StudentListItem;
-}) {
+function StudentIdentity({ student }: { student: StudentDirectoryItem }) {
+  const academicDetails = [
+    student.learningLanguage,
+    student.proficiencyLevel,
+  ].filter(Boolean).join(" · ");
+
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold dark:bg-neutral-800"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
       >
-        {getInitials(student.name)}
+        {initials(student.name)}
       </div>
-
       <div className="min-w-0 space-y-1">
         <Link
-          href={studentProfilePath(student.id)}
-          className="break-words font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          href={profilePath(student.id)}
+          className="block truncate text-sm font-semibold text-neutral-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-100"
         >
           {student.name}
         </Link>
-
-        {student.preferredName &&
-          student.preferredName !==
-            student.name && (
-            <p className="break-words text-xs text-neutral-500">
-              Preferred name:{" "}
-              {student.preferredName}
-            </p>
-          )}
-
-        <p className="break-all text-xs text-neutral-500">
-          {student.email || "No email"}
+        <p className="truncate text-xs text-neutral-500">
+          {academicDetails || "Language and level not recorded"}
         </p>
       </div>
     </div>
   );
 }
 
-function AcademicLevel({
-  student,
-}: {
-  student: StudentListItem;
-}) {
+function LearningStatus({ student }: { student: StudentDirectoryItem }) {
+  const presentation = learningStatusPresentation[student.learningStatus];
+
   return (
-    <div className="space-y-1 text-sm">
-      {student.learningLanguage && (
-        <p className="break-words">
-          {student.learningLanguage}
-        </p>
-      )}
-
-      {student.proficiencyLevel && (
-        <p className="break-words text-xs text-neutral-500">
-          {student.proficiencyLevel}
-        </p>
-      )}
-
-      {!student.learningLanguage &&
-        !student.proficiencyLevel && (
-          <span className="text-xs text-neutral-500">
-            Not recorded
-          </span>
-        )}
+    <div className="space-y-1">
+      <p className={`text-sm font-semibold ${presentation.className}`}>
+        {presentation.label}
+      </p>
+      <p className="text-xs text-neutral-500">
+        {student.learningStatusDetail}
+      </p>
     </div>
   );
 }
 
-function StudentStatus({
-  student,
-}: {
-  student: StudentListItem;
-}) {
-  return (
-    <div className="space-y-2">
-      <span
-        className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${
-          statusStyles[student.status]
-        }`}
-      >
-        {STATUS_LABELS[student.status]}
-      </span>
-
-      {student.statusReason && (
-        <p className="max-w-48 break-words text-xs text-neutral-500">
-          {
-            STATUS_REASON_LABELS[
-              student.statusReason
-            ]
-          }
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PlatformAccountStatus({
-  student,
-}: {
-  student: StudentListItem;
-}) {
-  return (
-    <span className="text-xs text-neutral-500">
-      {student.userId
-        ? "Account linked"
-        : "Not configured"}
-    </span>
-  );
-}
-
-function MobileStudentCard({
-  student,
-}: {
-  student: StudentListItem;
-}) {
-  return (
-    <li className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-      <StudentIdentity student={student} />
-
-      <dl className="grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
-        <div className="min-w-0 space-y-1">
-          <dt className="text-xs text-neutral-500">
-            Academic status
-          </dt>
-
-          <dd>
-            <StudentStatus student={student} />
-          </dd>
-        </div>
-
-        <div className="min-w-0 space-y-1">
-          <dt className="text-xs text-neutral-500">
-            Language and level
-          </dt>
-
-          <dd>
-            <AcademicLevel student={student} />
-          </dd>
-        </div>
-
-        <div className="min-w-0 space-y-1">
-          <dt className="text-xs text-neutral-500">
-            Phone
-          </dt>
-
-          <dd className="break-words">
-            {student.phone || "Not provided"}
-          </dd>
-        </div>
-
-        <div className="min-w-0 space-y-1">
-          <dt className="text-xs text-neutral-500">
-            Platform account
-          </dt>
-
-          <dd>
-            <PlatformAccountStatus
-              student={student}
-            />
-          </dd>
-        </div>
-      </dl>
-
-      <Link
-        href={studentProfilePath(student.id)}
-        aria-label={`View profile for ${student.name}`}
-        className={`${profileLinkClass} w-full`}
-      >
-        View profile
-      </Link>
-    </li>
-  );
-}
-
-export function StudentsTable({
-  students,
-}: {
-  students: StudentListItem[];
-}) {
+export function StudentsTable({ students }: { students: StudentDirectoryItem[] }) {
   const router = useRouter();
-
   const searchParams = useSearchParams();
-
   const [search, setSearch] = useState("");
   const [level, setLevel] = useState("ALL");
+  const [learningStatus, setLearningStatus] = useState<LearningStatusFilter>("ALL");
 
-  const proficiencyLevels = Array.from(
-    new Set(
+  const proficiencyLevels = useMemo(
+    () => Array.from(new Set(
       students
         .map((student) => student.proficiencyLevel?.trim())
         .filter((value): value is string => Boolean(value)),
-    ),
-  ).sort((left, right) => left.localeCompare(right));
-
-  const status = resolveStatusFilter(
-    searchParams.get("status"),
+    )).sort((left, right) => left.localeCompare(right)),
+    [students],
   );
 
-  function changeStatus(
-    nextStatus: StatusFilter,
-  ) {
-    const params = new URLSearchParams(
-      searchParams.toString(),
-    );
+  const academicStatus = resolveAcademicStatus(searchParams.get("status"));
 
-    if (nextStatus === "ALL") {
-      params.delete("status");
-    } else {
-      params.set("status", nextStatus);
-    }
+  function changeAcademicStatus(nextStatus: AcademicStatusFilter) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextStatus === "ALL") params.delete("status");
+    else params.set("status", nextStatus);
 
     const query = params.toString();
-
-    router.replace(
-      query
-        ? `/teacher/students?${query}`
-        : "/teacher/students",
-
-      { scroll: false },
-    );
+    router.replace(query ? `/teacher/students?${query}` : "/teacher/students", {
+      scroll: false,
+    });
   }
 
   function clearFilters() {
     setSearch("");
     setLevel("ALL");
-    changeStatus("ALL");
+    setLearningStatus("ALL");
+    changeAcademicStatus("ALL");
   }
 
-  const query = search.trim().toLowerCase();
+  const filteredStudents = students.filter((student) => {
+    const normalizedSearch = search.trim().toLocaleLowerCase();
+    const matchesSearch = !normalizedSearch || [
+      student.name,
+      student.preferredName,
+      student.email,
+      student.learningLanguage,
+      student.proficiencyLevel,
+      student.currentFocus,
+    ].some((value) => value?.toLocaleLowerCase().includes(normalizedSearch));
 
-  const filteredStudents = students.filter(
-    (student) => {
-      const matchesSearch = [
-        student.name,
-        student.preferredName,
-        student.email,
-        student.phone,
-      ].some((value) =>
-        (value ?? "")
-          .toLowerCase()
-          .includes(query),
-      );
+    const matchesAcademicStatus =
+      academicStatus === "ALL" || (academicStatus === "NOT_ACTIVE" ? student.status !== "ACTIVE" : student.status === academicStatus);
+    const matchesLevel =
+      level === "ALL" || student.proficiencyLevel === level;
+    const matchesLearningStatus =
+      learningStatus === "ALL" || student.learningStatus === learningStatus;
 
-      const matchesStatus =
-        status === "ALL" ||
-        (status === "NOT_ACTIVE"
-          ? student.status !== "ACTIVE"
-          : student.status === status);
+    return matchesSearch && matchesAcademicStatus && matchesLevel && matchesLearningStatus;
+  });
 
-      const matchesLevel =
-        level === "ALL" ||
-        (student.proficiencyLevel ?? "").trim() === level;
-
-      return matchesSearch && matchesStatus && matchesLevel;
-    },
-  );
-
-  const counters: {
-    status: StatusFilter;
-    label: string;
-    value: number;
-  }[] = [
-    {
-      status: "ALL",
-      label: "Total students",
-      value: students.length,
-    },
-
-    {
-      status: "ACTIVE",
-      label: "Active",
-      value: students.filter(
-        (student) =>
-          student.status === "ACTIVE",
-      ).length,
-    },
-
-    {
-      status: "NOT_ACTIVE",
-      label: "Inactive or archived",
-      value: students.filter(
-        (student) => student.status !== "ACTIVE",
-      ).length,
-    },
-  ];
-
+  const onTrackCount = students.filter((student) => student.learningStatus === "ON_TRACK").length;
+  const needsAttentionCount = students.filter((student) => student.learningStatus === "NEEDS_ATTENTION").length;
   const hasFilters =
-    status !== "ALL" ||
+    search.trim().length > 0 ||
     level !== "ALL" ||
-    search.trim().length > 0;
+    academicStatus !== "ALL" ||
+    learningStatus !== "ALL";
 
   return (
-    <div className="min-w-0 space-y-6">
-      <section
-        aria-label="Student status summary"
-        className="grid gap-3 sm:grid-cols-3"
-      >
-        {counters.map((counter) => {
-          const selected =
-            status === counter.status;
-
-          return (
-            <button
-              key={counter.status}
-              type="button"
-              aria-pressed={selected}
-              aria-label={`Filter ${counter.label}: ${counter.value} students`}
-              onClick={() =>
-                changeStatus(counter.status)
-              }
-              className={`rounded-lg border bg-white p-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
-                selected
-                  ? "border-neutral-900 ring-1 ring-neutral-900 dark:border-white dark:ring-white"
-                  : "border-neutral-200 dark:border-neutral-800"
-              }`}
-            >
-              <p className="text-sm text-neutral-500">
-                {counter.label}
-              </p>
-
-              <p
-                className={`mt-2 text-3xl font-semibold tabular-nums ${
-                  counterStyles[counter.status]
-                }`}
-              >
-                {counter.value}
-              </p>
-            </button>
-          );
-        })}
+    <div className="min-w-0 space-y-5">
+      <section aria-label="Student learning summary" className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-neutral-500">Total students</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums text-neutral-900 dark:text-white">
+            {students.length}
+          </p>
+        </div>
+        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-neutral-500">On track</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+            {onTrackCount}
+          </p>
+        </div>
+        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-neutral-500">Need attention</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
+            {needsAttentionCount}
+          </p>
+        </div>
       </section>
 
       <section
         aria-label="Student filters"
-        className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
+        className="grid gap-3 rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.6fr)_repeat(3,minmax(140px,1fr))]"
       >
-        <div className="grid gap-4 xl:grid-cols-3">
-          <div className="space-y-2">
-            <label
-              htmlFor="student-search"
-              className="block text-sm font-medium"
-            >
-              Search students
-            </label>
+        <label className="sr-only" htmlFor="student-search">Search students</label>
+        <input
+          id="student-search"
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Search students..."
+          className={inputClass}
+        />
 
-            <input
-              id="student-search"
-              type="search"
-              value={search}
-              onChange={(event) =>
-                setSearch(event.target.value)
-              }
-              placeholder="Search name, email or phone..."
-              className={inputClass}
-            />
-          </div>
+        <label className="sr-only" htmlFor="student-level">Proficiency level</label>
+        <select id="student-level" value={level} onChange={(event) => setLevel(event.target.value)} className={inputClass}>
+          <option value="ALL">All levels</option>
+          {proficiencyLevels.map((item) => <option key={item} value={item}>{item}</option>)}
+        </select>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="student-status"
-              className="block text-sm font-medium"
-            >
-              Academic status
-            </label>
+        <label className="sr-only" htmlFor="student-academic-status">Academic status</label>
+        <select
+          id="student-academic-status"
+          value={academicStatus}
+          onChange={(event) => changeAcademicStatus(event.target.value as AcademicStatusFilter)}
+          className={inputClass}
+        >
+          <option value="ALL">All students</option>
+          <option value="ACTIVE">Active</option>
+          <option value="INACTIVE">Inactive</option>
+          <option value="ARCHIVED">Archived</option>
+          <option value="NOT_ACTIVE">Inactive or archived</option>
+        </select>
 
-            <select
-              id="student-status"
-              value={status}
-              onChange={(event) =>
-                changeStatus(
-                  resolveStatusFilter(
-                    event.target.value,
-                  ),
-                )
-              }
-              className={inputClass}
-            >
-              <option value="ALL">
-                All statuses
-              </option>
-
-              <option value="ACTIVE">
-                Active
-              </option>
-
-              <option value="INACTIVE">
-                Inactive
-              </option>
-
-              <option value="ARCHIVED">
-                Archived
-              </option>
-
-              <option value="NOT_ACTIVE">
-                Inactive or archived
-              </option>
-            </select>
-          </div>
-
-          <div className="space-y-2">
-            <label
-              htmlFor="student-level"
-              className="block text-sm font-medium"
-            >
-              Proficiency level
-            </label>
-
-            <select
-              id="student-level"
-              value={level}
-              onChange={(event) => setLevel(event.target.value)}
-              className={inputClass}
-            >
-              <option value="ALL">All levels</option>
-              {proficiencyLevels.map((proficiencyLevel) => (
-                <option key={proficiencyLevel} value={proficiencyLevel}>
-                  {proficiencyLevel}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p
-            role="status"
-            className="text-sm text-neutral-500"
-          >
-            Showing {filteredStudents.length}
-            {" of "}
-            {students.length} students
-          </p>
-
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="min-h-10 text-sm font-medium underline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >
-              Clear filters
-            </button>
-          )}
-        </div>
+        <label className="sr-only" htmlFor="student-learning-status">Learning status</label>
+        <select
+          id="student-learning-status"
+          value={learningStatus}
+          onChange={(event) => setLearningStatus(event.target.value as LearningStatusFilter)}
+          className={inputClass}
+        >
+          <option value="ALL">All learning statuses</option>
+          <option value="ON_TRACK">On track</option>
+          <option value="NEEDS_ATTENTION">Needs attention</option>
+          <option value="NO_ACTIVE_LEARNING">No active learning</option>
+        </select>
       </section>
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="text-xs text-neutral-500">
+          Showing {filteredStudents.length} of {students.length} students
+        </p>
+        {hasFilters && (
+          <button type="button" onClick={clearFilters} className="text-xs font-medium text-neutral-600 underline underline-offset-4 dark:text-neutral-300">
+            Clear filters
+          </button>
+        )}
+      </div>
+
       {filteredStudents.length === 0 ? (
-        <section
-          aria-label="Student list empty state"
-          className="space-y-3 rounded-lg border border-dashed border-neutral-300 p-10 text-center dark:border-neutral-700"
-        >
+        <section aria-label="Student list empty state" className="rounded-lg border border-dashed border-neutral-300 px-6 py-12 text-center dark:border-neutral-700">
           <h2 className="font-semibold">
-            {students.length === 0
-              ? "No students registered yet"
-              : "No matching students"}
+            {students.length === 0 ? "No students registered yet" : "No matching students"}
           </h2>
-
-          <p className="text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-neutral-500">
             {students.length === 0
-              ? "Register your first student to start managing their academic journey."
-              : "Try changing your search or academic status filter."}
+              ? "Register your first student to start managing their learning journey."
+              : "Try changing your search or filters."}
           </p>
-
-          {students.length === 0 ? (
-            <Link
-              href="/teacher/students/create"
-              className={profileLinkClass}
-            >
+          {students.length === 0 && (
+            <Link href="/teacher/students/create" className="mt-4 inline-flex min-h-10 items-center rounded-md bg-neutral-900 px-4 text-sm font-medium text-white dark:bg-white dark:text-neutral-900">
               Register student
             </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={clearFilters}
-              className={profileLinkClass}
-            >
-              Clear filters
-            </button>
           )}
         </section>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">
-                Student profiles
-              </caption>
+          <section aria-label="Students" className="hidden overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
+            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-5 border-b border-neutral-100 px-5 py-3 text-[10px] font-semibold uppercase tracking-wide text-neutral-400 dark:border-neutral-800">
+              <span>Student</span>
+              <span>Current focus</span>
+              <span>Learning status</span>
+            </div>
+            <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">
+              {filteredStudents.map((student) => (
+                <li key={student.id} className="grid min-h-[76px] grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-5 px-5 py-3 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                  <StudentIdentity student={student} />
+                  <p className="min-w-0 break-words text-sm text-neutral-700 dark:text-neutral-300">
+                    {student.currentFocus || <span className="text-neutral-400">Not recorded</span>}
+                  </p>
+                  <LearningStatus student={student} />
+                </li>
+              ))}
+            </ul>
+          </section>
 
-              <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
-                <tr>
-                  {[
-                    "Student",
-                    "Phone",
-                    "Language and level",
-                    "Academic status",
-                    "Platform account",
-                    "Actions",
-                  ].map((heading) => (
-                    <th
-                      key={heading}
-                      scope="col"
-                      className="whitespace-nowrap px-4 py-4 font-medium"
-                    >
-                      {heading}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
-                {filteredStudents.map(
-                  (student) => (
-                    <tr
-                      key={student.id}
-                      className="hover:bg-neutral-50 dark:hover:bg-neutral-800"
-                    >
-                      <td className="min-w-48 px-4 py-4 align-top">
-                        <StudentIdentity
-                          student={student}
-                        />
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <p className="break-words">
-                          {student.phone || "—"}
-                        </p>
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <AcademicLevel
-                          student={student}
-                        />
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <StudentStatus
-                          student={student}
-                        />
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <PlatformAccountStatus
-                          student={student}
-                        />
-                      </td>
-
-                      <td className="px-4 py-4 align-top">
-                        <Link
-                          href={studentProfilePath(
-                            student.id,
-                          )}
-                          aria-label={`View profile for ${student.name}`}
-                          className={`${profileLinkClass} whitespace-nowrap`}
-                        >
-                          View profile
-                        </Link>
-                      </td>
-                    </tr>
-                  ),
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <ul
-            aria-label="Student profiles"
-            className="space-y-3 lg:hidden"
-          >
-            {filteredStudents.map(
-              (student) => (
-                <MobileStudentCard
-                  key={student.id}
-                  student={student}
-                />
-              ),
-            )}
+          <ul aria-label="Student profiles" className="space-y-2 lg:hidden">
+            {filteredStudents.map((student) => (
+              <li key={student.id} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+                <StudentIdentity student={student} />
+                <div className="grid grid-cols-2 gap-4 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Current focus</p>
+                    <p className="break-words text-sm text-neutral-700 dark:text-neutral-300">
+                      {student.currentFocus || "Not recorded"}
+                    </p>
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Learning status</p>
+                    <LearningStatus student={student} />
+                  </div>
+                </div>
+              </li>
+            ))}
           </ul>
         </>
       )}

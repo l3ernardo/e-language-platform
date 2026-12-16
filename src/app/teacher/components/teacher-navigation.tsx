@@ -22,7 +22,7 @@ const workspaceNavigationItems:
   readonly WorkspaceNavigationItem[] = [
     {
       href: "/teacher",
-      label: "Overview",
+      label: "Dashboard",
       teacherOnly: false,
       exact: true,
     },
@@ -124,9 +124,11 @@ export function TeacherNavigation({
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-neutral-200 bg-white px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
-        <p className="px-3 text-sm font-semibold tracking-wide text-neutral-900 dark:text-neutral-100">
-          Teacher Workspace
-        </p>
+        <div className="px-3">
+          <p className="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-100">2Connect</p>
+          <p className="text-[9px] font-semibold tracking-[0.18em] text-neutral-500">LANGUAGE SCHOOL</p>
+        </div>
+        <p className="mt-8 px-3 text-[10px] font-semibold tracking-[0.16em] text-neutral-400">TEACHER SPACE</p>
 
         <nav
           aria-label="Teacher workspace navigation"
@@ -180,12 +182,13 @@ export function TeacherNavigation({
       >
         <div className="h-full overflow-y-auto bg-white px-4 py-5 dark:bg-neutral-950">
           <div className="flex items-center justify-between gap-3">
-            <h2
-              className="text-sm font-semibold tracking-wide"
-              id="teacher-navigation-heading"
-            >
-              Teacher Workspace navigation
-            </h2>
+            <div>
+              <p className="text-base font-bold tracking-tight">2Connect</p>
+              <p className="text-[9px] font-semibold tracking-[0.18em] text-neutral-500">LANGUAGE SCHOOL</p>
+              <h2 className="mt-5 text-[10px] font-semibold tracking-[0.16em] text-neutral-400" id="teacher-navigation-heading">
+                TEACHER SPACE
+              </h2>
+            </div>
 
             <button
               autoFocus

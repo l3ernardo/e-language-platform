@@ -1,60 +1,39 @@
 import { Suspense } from "react";
 import Link from "next/link";
 
-import { getStudents } from "@/lib/students/student-management";
+import { getStudentDirectory } from "@/lib/students/student-directory";
 import { StudentsTable } from "./students-table";
 
 async function StudentsContent() {
-  const students = await getStudents();
-
-  const listStudents = students.map((student) => ({
-    id: student.id,
-    name: student.name,
-    preferredName: student.preferredName,
-    email: student.email,
-    phone: student.phone,
-    learningLanguage: student.learningLanguage,
-    proficiencyLevel: student.proficiencyLevel,
-    status: student.status,
-    statusReason: student.statusReason,
-    userId: student.userId,
-  }));
+  const students = await getStudentDirectory();
 
   return (
-    <div className="min-w-0 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-semibold">
+    <div className="min-w-0 space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
             My Students
           </h1>
-
           <p className="text-sm text-neutral-500">
-            Manage your students and their academic journey.
+            Manage your students and monitor their learning journey.
           </p>
         </div>
-
         <Link
           href="/teacher/students/create"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+          className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           + Register student
         </Link>
       </header>
 
-      <StudentsTable students={listStudents} />
+      <StudentsTable students={students} />
     </div>
   );
 }
 
 export default function StudentsPage() {
   return (
-    <Suspense
-      fallback={
-        <p role="status" aria-busy="true">
-          Loading students...
-        </p>
-      }
-    >
+    <Suspense fallback={<p role="status" aria-busy="true">Loading students...</p>}>
       <StudentsContent />
     </Suspense>
   );
