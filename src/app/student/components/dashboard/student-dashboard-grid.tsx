@@ -13,10 +13,10 @@ function NextLiveClass({ nextClass }: { nextClass: DashboardData["classes"]["nex
         <>
           <span className="self-start rounded-full border border-neutral-400 px-3 py-1 text-xs font-medium dark:border-neutral-500">Confirmed</span>
           <div className="space-y-2">
-            <p className="break-words text-xl font-semibold tracking-tight sm:text-2xl">{nextClass.title}</p>
+            <p className="break-words [overflow-wrap:anywhere] text-xl font-semibold tracking-tight sm:text-2xl">{nextClass.title}</p>
             <p className={mutedClass}>
               <time dateTime={nextClass.startsAt}>{new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: nextClass.timeZone }).format(new Date(nextClass.startsAt))}</time>
-              <span className="block break-words text-xs">({nextClass.timeZone})</span>
+              <span className="block break-words [overflow-wrap:anywhere] text-xs">({nextClass.timeZone})</span>
             </p>
           </div>
           <div className="mt-auto pt-2">
@@ -39,7 +39,7 @@ function LatestFeedback({ feedback }: { feedback: DashboardData["latestFeedback"
     <DashboardCard title="Your Latest Feedback" className="@min-[48rem]:col-span-5">
       {feedback ? (
         <div className="space-y-2">
-          <p className="break-words text-lg font-semibold">{feedback.title}</p>
+          <p className="break-words [overflow-wrap:anywhere] text-lg font-semibold">{feedback.title}</p>
           <p className={mutedClass}>Class Feedback · Published <time dateTime={feedback.publishedAt}>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: feedback.timeZone }).format(new Date(feedback.publishedAt))}</time></p>
           <DashboardLink href={`/student/lessons/${feedback.lessonId}#teacher-feedback-heading`}>Read feedback</DashboardLink>
         </div>
@@ -57,7 +57,7 @@ function CurrentFocus({ focus }: { focus: DashboardData["currentFocus"] }) {
       </div>
       <div className="min-w-0 space-y-1">
         <h3 id="current-focus-heading" className="text-sm font-semibold">Your Current Focus</h3>
-        <p className={focus ? "whitespace-pre-wrap break-words text-lg font-semibold" : mutedClass}>{focus ?? "Your learning focus will appear here once your teacher sets it."}</p>
+        <p className={focus ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-lg font-semibold" : mutedClass}>{focus ?? "Your learning focus will appear here once your teacher sets it."}</p>
         {focus && <p className={mutedClass}>Defined by your teacher</p>}
       </div>
     </section>
@@ -67,11 +67,11 @@ function CurrentFocus({ focus }: { focus: DashboardData["currentFocus"] }) {
 function LearningProgress({ classes }: { classes: DashboardData["classes"] }) {
   return (
     <DashboardCard title="Your Learning Progress" className="@min-[48rem]:col-span-6">
-      <dl className="grid grid-cols-2 gap-3">
+      <dl className="grid grid-cols-1 gap-3 @min-[18rem]:grid-cols-2">
         {[{ label: "Classes completed", value: classes.completed }, { label: "Upcoming classes", value: classes.upcoming }].map(metric => (
           <div key={metric.label} className="flex min-w-0 flex-col gap-2 rounded-lg bg-neutral-100 p-3 sm:p-4 dark:bg-neutral-800">
-            <dt className="break-words text-xs font-medium text-neutral-600 sm:text-sm dark:text-neutral-400">{metric.label}</dt>
-            <dd className="break-words text-3xl font-semibold tabular-nums">{metric.value}</dd>
+            <dt className="break-words [overflow-wrap:anywhere] text-xs font-medium text-neutral-600 sm:text-sm dark:text-neutral-400">{metric.label}</dt>
+            <dd className="break-words [overflow-wrap:anywhere] text-3xl font-semibold tabular-nums">{metric.value}</dd>
           </div>
         ))}
       </dl>
