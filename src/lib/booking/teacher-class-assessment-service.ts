@@ -159,13 +159,130 @@ export async function saveTeacherClassAssessment(
         teacherId: teacher.id,
         sourceTranscriptId: input.sourceTranscriptId ?? null,
         ...assessmentData,
+        publishedAt: null,
       },
       update: {
         ...assessmentData,
+        publishedAt: null,
         ...(input.sourceTranscriptId !== undefined
           ? { sourceTranscriptId: input.sourceTranscriptId }
           : {}),
       },
+    });
+  });
+}
+
+
+/**
+ * Lists completed individual lessons for a teacher-owned student profile.
+ * An assessment without publishedAt is a teacher-only draft.
+ */
+export async function getStudentClassAssessments(studentId: string) {
+  const teacher = await requireTeacher();
+  const now = new Date();
+
+  const student = await prisma.student.findFirst({
+    where: { id: studentId, teacherId: teacher.id },
+    select: { id: true },
+  });
+
+  if (!student) return null;
+
+  const bookings = await prisma.lessonBooking.findMany({
+    where: {
+      studentId: student.id,
+      status: "CONFIRMED",
+      lesson: {
+        teacherId: teacher.id,
+        kind: "INDIVIDUAL",
+        endsAt: { lt: now },
+      },
+    },
+    select: {
+      id: true,
+      lesson: {
+        select: {
+          title: true,
+          startsAt: true,
+          endsAt: true,
+        },
+      },
+      assessment: {
+        select: {
+          id: true,
+          publishedAt: true,
+          updatedAt: true,
+        },
+      },
+    },
+    orderBy: { lesson: { startsAt: "desc" } },
+  });
+
+  return bookings.map((booking) => ({
+    bookingId: booking.id,
+    lesson: booking.lesson,
+    assessment: booking.assessment,
+  }));
+}
+
+/**
+ * Publishes a saved assessment to the student who owns the lesson booking.
+ * The teacher must own both the student and the completed lesson.
+ */
+export async function publishTeacherClassAssessment(lessonBookingId: string) {
+  const teacher = await requireTeacher();
+  const now = new Date();
+
+  return prisma.$transaction(async (tx) => {
+    const assessment = await tx.teacherClassAssessment.findFirst({
+      where: {
+        lessonBookingId,
+        teacherId: teacher.id,
+        lessonBooking: {
+          status: "CONFIRMED",
+          lesson: {
+            teacherId: teacher.id,
+            kind: "INDIVIDUAL",
+            endsAt: { lt: now },
+          },
+        },
+      },
+      select: {
+        id: true,
+        observations: true,
+        strengths: true,
+        areasForImprovement: true,
+        pronunciationNotes: true,
+        nextSteps: true,
+      },
+    });
+
+    if (!assessment) {
+      throw new ContentServiceError(
+        "NOT_FOUND",
+        "Assessment not found or not eligible for publication.",
+      );
+    }
+
+    const hasContent = [
+      assessment.observations,
+      assessment.strengths,
+      assessment.areasForImprovement,
+      assessment.pronunciationNotes,
+      assessment.nextSteps,
+    ].some((value) => Boolean(value?.trim()));
+
+    if (!hasContent) {
+      throw new ContentServiceError(
+        "INVALID_INPUT",
+        "Add assessment feedback before publishing.",
+      );
+    }
+
+    return tx.teacherClassAssessment.update({
+      where: { id: assessment.id },
+      data: { publishedAt: now },
+      select: { id: true, publishedAt: true },
     });
   });
 }
