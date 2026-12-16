@@ -73,4 +73,15 @@ describe("student directory learning status", () => {
       assignment({ dueDate: null }),
     ], today).status).toBe("ON_TRACK");
   });
+
+  it("keeps inactive or archived students out of learning follow-up counts", () => {
+    expect(deriveStudentLearningStatus([
+      assignment({ dueDate: new Date("2026-12-10T00:00:00.000Z") }),
+    ], today, "INACTIVE")).toEqual({
+      status: "NO_ACTIVE_LEARNING",
+      detail: "Academic status: inactive",
+    });
+    expect(deriveStudentLearningStatus([], today, "ARCHIVED").detail)
+      .toBe("Academic status: archived");
+  });
 });
