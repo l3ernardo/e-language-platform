@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 import type { StudentDirectoryItem } from "@/lib/students/student-directory";
 
-type AcademicStatusFilter = "ALL" | "ACTIVE" | "INACTIVE" | "ARCHIVED";
+type AcademicStatusFilter = "ALL" | "ACTIVE" | "INACTIVE" | "ARCHIVED" | "NOT_ACTIVE";
 type LearningStatusFilter = "ALL" | "ON_TRACK" | "NEEDS_ATTENTION" | "NO_ACTIVE_LEARNING";
 
 const inputClass =
@@ -28,7 +28,7 @@ const learningStatusPresentation = {
 } as const;
 
 function resolveAcademicStatus(value: string | null): AcademicStatusFilter {
-  if (value === "ACTIVE" || value === "INACTIVE" || value === "ARCHIVED") {
+  if (value === "ACTIVE" || value === "INACTIVE" || value === "ARCHIVED" || value === "NOT_ACTIVE") {
     return value;
   }
   return "ALL";
@@ -137,7 +137,7 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
     ].some((value) => value?.toLocaleLowerCase().includes(normalizedSearch));
 
     const matchesAcademicStatus =
-      academicStatus === "ALL" || student.status === academicStatus;
+      academicStatus === "ALL" || (academicStatus === "NOT_ACTIVE" ? student.status !== "ACTIVE" : student.status === academicStatus);
     const matchesLevel =
       level === "ALL" || student.proficiencyLevel === level;
     const matchesLearningStatus =
@@ -208,6 +208,7 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
           <option value="ACTIVE">Active</option>
           <option value="INACTIVE">Inactive</option>
           <option value="ARCHIVED">Archived</option>
+          <option value="NOT_ACTIVE">Inactive or archived</option>
         </select>
 
         <label className="sr-only" htmlFor="student-learning-status">Learning status</label>
