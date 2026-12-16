@@ -252,6 +252,10 @@ export async function updateStudent(
         select: {
           id: true,
           email: true,
+          dateOfBirth: true,
+          guardianName: true,
+          guardianEmail: true,
+          guardianPhone: true,
         },
       });
 
@@ -275,6 +279,21 @@ export async function updateStudent(
         message,
         fieldErrors: { email: message },
       };
+    }
+
+    const effectiveBirth = dateOfBirth === undefined
+      ? existing.dateOfBirth?.toISOString().slice(0, 10)
+      : dateOfBirth;
+    if (effectiveBirth) {
+      const today = new Date().toISOString().slice(0, 10);
+      const age = Number(today.slice(0, 4)) - Number(effectiveBirth.slice(0, 4)) - (today.slice(5) < effectiveBirth.slice(5) ? 1 : 0);
+      if (age < 18) {
+        const fieldErrors: Record<string, string> = {};
+        if (!(guardianName ?? existing.guardianName)?.trim()) fieldErrors.guardianName = "Guardian name is required for students under 18.";
+        if (!(guardianEmail ?? existing.guardianEmail)?.trim()) fieldErrors.guardianEmail = "Guardian email is required for students under 18.";
+        if (!(guardianPhone ?? existing.guardianPhone)?.trim()) fieldErrors.guardianPhone = "Guardian phone is required for students under 18.";
+        if (Object.keys(fieldErrors).length) return { success: false as const, message: "Complete the parent / guardian information.", fieldErrors };
+      }
     }
 
     const updated =
