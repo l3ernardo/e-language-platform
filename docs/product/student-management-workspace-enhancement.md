@@ -1,6 +1,6 @@
 # Teacher My Students — Research and Implementation Plan
 
-- **Status:** In progress
+- **Status:** Implemented — awaiting local validation
 - **Date:** 2026-12-16
 - **Base:** `main` at `abe081032d9d3c81dc186c32e7883bbc52793200`
 - **Feature branch:** `feature/student-enhancement-view`
@@ -100,7 +100,18 @@ This is an enhancement to the existing Student Management capability, not a rede
 - No unsupported progress, attendance, assessment, program or cohort data is fabricated.
 - Existing teacher ownership checks and portal access behavior remain unchanged.
 
-## 7. Validation evidence
+## 7. Implementation status
+
+Implemented on `feature/student-enhancement-view`:
+
+- Student Directory now has three accurate, clickable summary cards: Total students, Active, and Inactive or archived.
+- The combined Inactive or archived card applies a filter covering both academic statuses. Individual Inactive and Archived filters remain available in the status selector.
+- Added a proficiency-level selector derived from the teacher's actual student records. Search, status and proficiency filters compose; Clear filters resets all three.
+- Added a dedicated Notes tab to Student Profile and moved the existing private-notes panel out of Overview. The existing notes service, persistence and actions are reused.
+- No database schema or migration changes were introduced.
+- No unsupported progress, attendance, assessment, program or cohort metrics were added.
+
+## 8. Validation evidence
 
 Remote GitHub file operations can create and commit source changes, but they cannot run this repository's local Node.js, Prisma, Vitest, lint, typecheck or Next.js build commands. Those checks must be run in the local development environment and their actual results recorded before merge.
 
