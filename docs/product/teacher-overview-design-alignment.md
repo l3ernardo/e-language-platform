@@ -100,6 +100,14 @@ The design must not be filled with invented data or controls.
 - [ ] Existing Teacher Workspace shell, authorization, and design language are preserved.
 - [ ] Automated checks and manual UI validation pass.
 
+## Implementation status
+
+- Updated the responsive placement of Quick Add: desktop keeps it beside the greeting; mobile places it after Workspace Shortcuts.
+- Kept a single Quick Add instance in the rendered page to avoid duplicate element IDs and duplicate interactive controls.
+- Updated the loading skeleton to mirror the responsive placement.
+- No data model, database schema, dependency, or authorization changes.
+- Local validation and browser verification remain pending.
+
 ## Validation notes
 
 The repository contains unit tests for dashboard query behavior and date/time-zone calculations, plus dashboard routing integration coverage. These tests are useful evidence but do not replace visual, responsive, keyboard, or real database-backed tenant-isolation checks.
