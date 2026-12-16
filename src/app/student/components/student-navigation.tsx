@@ -6,9 +6,10 @@ import { useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 const navigationItems = [
-  { label: "Overview", href: "/student" },
-  { label: "My Lessons", href: "/student/lessons" },
-  { label: "My Materials", href: "/student/materials" },
+  { label: "Dashboard", href: "/student" },
+  { label: "My Learning", href: "/student/materials" },
+  { label: "My Classes", href: "/student/lessons" },
+  { label: "My Feedback", href: "/student/feedback" },
   { label: "My Profile", href: "/student/profile" },
 ] as const;
 

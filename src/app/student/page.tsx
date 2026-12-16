@@ -1,101 +1,63 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
+import { getStudentDashboard } from "@/lib/students/student-dashboard";
 
-import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
-
-const learningStages = [
-  {
-    title: "Explore",
-    description:
-      "Discover ideas, encounter language, and prepare asynchronously.",
-  },
-  {
-    title: "Connect",
-    description:
-      "Use live lessons and interaction for meaningful language use.",
-  },
-  {
-    title: "Reflect",
-    description:
-      "Notice learning through reflection and personalized feedback.",
-  },
-  {
-    title: "Practise",
-    description:
-      "Consolidate learning with individualized activities.",
-  },
-] as const;
-
-export default function StudentOverviewPage() {
+function DashboardCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Suspense fallback={<p role="status">Loading overview...</p>}>
-      <StudentOverview />
-    </Suspense>
+    <section className="min-w-0 space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <h3 className="text-base font-semibold">{title}</h3>
+      {children}
+    </section>
   );
 }
 
+const linkClass = "inline-block text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2";
+
 async function StudentOverview() {
-  const { user } = await requireStudentWorkspaceAccess();
-  const firstName = user.name.trim().split(/\s+/)[0];
-
+  const { greeting, currentFocus, classes, latestFeedback } = await getStudentDashboard();
   return (
-    <div className="space-y-10">
-      <section aria-labelledby="student-welcome-heading" className="space-y-3">
-        <h2
-          id="student-welcome-heading"
-          className="text-2xl font-semibold tracking-tight sm:text-3xl"
-        >
-          {firstName ? `Welcome, ${firstName}!` : "Welcome!"}
-        </h2>
-        <p className="max-w-3xl text-base leading-7 text-neutral-700 dark:text-neutral-300">
-          Your Learning Space supports learning before, during, and beyond
-          lessons.
-        </p>
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{greeting}</h2>
+        <p className="text-neutral-600 dark:text-neutral-400">Every conversation takes you a little further.</p>
+      </header>
+      <section aria-labelledby="current-focus-heading" className="space-y-3 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+        <h3 id="current-focus-heading" className="text-sm font-semibold">Your Current Focus</h3>
+        <p className="break-words whitespace-pre-wrap text-xl font-semibold">{currentFocus ?? "Your teacher hasn't defined your current focus yet."}</p>
+        {currentFocus && <p className="text-sm text-neutral-600 dark:text-neutral-400">Defined by your teacher</p>}
       </section>
-
-      <section
-        aria-labelledby="learning-cycle-heading"
-        className="space-y-5 border-t border-neutral-200 pt-8 dark:border-neutral-800"
-      >
-        <div className="space-y-2">
-          <h2 id="learning-cycle-heading" className="text-lg font-semibold">
-            The Learning Cycle
-          </h2>
-          <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
-            Learning grows through discovery, meaningful interaction,
-            reflection, and focused practice.
-          </p>
-        </div>
-
-        <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {learningStages.map((stage, index) => (
-            <li
-              key={stage.title}
-              className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
-            >
-              <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
-                Stage {index + 1}
-              </p>
-              <h3 className="mt-2 font-semibold">{stage.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-neutral-700 dark:text-neutral-300">
-                {stage.description}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section
-        aria-labelledby="learning-space-empty-heading"
-        className="space-y-3 border-t border-neutral-200 pt-8 dark:border-neutral-800"
-      >
-        <h2 id="learning-space-empty-heading" className="text-lg font-semibold">
-          Your learning space
-        </h2>
-        <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
-          Learning activities and information shared by your teacher will
-          appear here when available.
-        </p>
-      </section>
+      <div className="grid gap-4 md:grid-cols-2">
+        <DashboardCard title="Your Latest Feedback">
+          {latestFeedback ? <>
+            <p className="break-words font-medium">{latestFeedback.title}</p>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">Published {new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: latestFeedback.timeZone }).format(new Date(latestFeedback.publishedAt))}</p>
+            <Link className={linkClass} href={`/student/lessons/${latestFeedback.lessonId}#teacher-feedback-heading`}>Read feedback</Link>
+          </> : <p className="text-sm text-neutral-600 dark:text-neutral-400">Your teacher&apos;s published feedback will appear here.</p>}
+          <div><Link className={linkClass} href="/student/feedback">My Feedback</Link></div>
+        </DashboardCard>
+        <DashboardCard title="Your Learning Progress">
+          <dl className="grid grid-cols-2 gap-4">
+            <div><dt className="text-sm text-neutral-600 dark:text-neutral-400">Classes completed</dt><dd className="text-3xl font-semibold tabular-nums">{classes.completed}</dd></div>
+            <div><dt className="text-sm text-neutral-600 dark:text-neutral-400">Upcoming classes</dt><dd className="text-3xl font-semibold tabular-nums">{classes.upcoming}</dd></div>
+          </dl>
+          <Link className={linkClass} href="/student/lessons">My Classes</Link>
+        </DashboardCard>
+        <DashboardCard title="Your Next Live Class">
+          {classes.nextClass ? <>
+            <p className="break-words font-medium">{classes.nextClass.title}</p>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">{new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone: classes.nextClass.timeZone }).format(new Date(classes.nextClass.startsAt))} ({classes.nextClass.timeZone})</p>
+            <Link className={linkClass} href={`/student/lessons/${classes.nextClass.id}`}>View class</Link>
+          </> : <p className="text-sm text-neutral-600 dark:text-neutral-400">You have no upcoming confirmed classes.</p>}
+        </DashboardCard>
+        <DashboardCard title="Continue Learning">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">Explore your assigned learning activities.</p>
+          <Link className={linkClass} href="/student/materials">My Learning</Link>
+        </DashboardCard>
+      </div>
     </div>
   );
+}
+
+export default function StudentOverviewPage() {
+  return <Suspense fallback={<p role="status">Loading overview...</p>}><StudentOverview /></Suspense>;
 }
