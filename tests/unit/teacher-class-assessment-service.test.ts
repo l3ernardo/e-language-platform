@@ -394,6 +394,8 @@ describe("teacher-class-assessment-service", () => {
     });
 
 
+  });
+
   describe("student class assessment listing", () => {
     it("lists only completed individual bookings for a student owned by the authenticated teacher", async () => {
       mockPrisma.lessonBooking.findMany.mockResolvedValue([
