@@ -1,4 +1,6 @@
 import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
+import { STUDENT_SIDEBAR_COOKIE, parseStudentSidebarPreference } from "@/lib/students/student-navigation-preference";
 
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { StudentWorkspaceShell } from "./components/student-workspace-shell";
@@ -23,9 +25,11 @@ async function AuthenticatedStudentWorkspace({
   children: ReactNode;
 }) {
   const { user } = await requireStudentWorkspaceAccess();
+  const cookieStore = await cookies();
+  const initialSidebarExpanded = parseStudentSidebarPreference(cookieStore.get(STUDENT_SIDEBAR_COOKIE)?.value);
 
   return (
-    <StudentWorkspaceShell displayName={user.name}>
+    <StudentWorkspaceShell displayName={user.name} initialSidebarExpanded={initialSidebarExpanded}>
       {children}
     </StudentWorkspaceShell>
   );

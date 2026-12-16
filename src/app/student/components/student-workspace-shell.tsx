@@ -5,18 +5,27 @@ import { usePathname } from "next/navigation";
 
 import { LogoutButton } from "@/app/dashboard/logout-button";
 import { StudentNavigation } from "./student-navigation";
+import { studentSidebarCookie } from "@/lib/students/student-navigation-preference";
 
 const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
 
 export function StudentWorkspaceShell({
   children,
   displayName,
+  initialSidebarExpanded,
 }: {
   children: ReactNode;
   displayName: string;
+  initialSidebarExpanded: boolean;
 }) {
   const pathname = usePathname();
   const [isNavigationOpen, setIsNavigationOpen] = useState(false);
+  const [expanded, setExpanded] = useState(initialSidebarExpanded);
+  const toggleSidebar = () => {
+    const next = !expanded;
+    setExpanded(next);
+    document.cookie = studentSidebarCookie(next) + (window.location.protocol === "https:" ? "; Secure" : "");
+  };
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const desktopOverviewLinkRef = useRef<HTMLAnchorElement>(null);
 
@@ -63,12 +72,14 @@ export function StudentWorkspaceShell({
     <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
       <StudentNavigation
         desktopOverviewLinkRef={desktopOverviewLinkRef}
+        expanded={expanded}
+        onToggle={toggleSidebar}
         isOpen={isNavigationOpen}
         onClose={closeNavigation}
         onDialogClose={restoreNavigationFocus}
       />
 
-      <div className="min-h-screen lg:pl-60">
+      <div className={`min-h-screen min-w-0 motion-safe:transition-[padding-left] motion-safe:duration-[180ms] ${expanded ? "lg:pl-[248px]" : "lg:pl-[72px]"}`}>
         <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -86,20 +97,20 @@ export function StudentWorkspaceShell({
                 <span className="h-0.5 w-5 rounded bg-current" />
               </span>
             </button>
-            <h1 className="min-w-0 text-xl font-semibold tracking-tight">
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">
               {pageTitle}
             </h1>
           </div>
 
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            <span className="max-w-56 break-words text-right text-sm text-neutral-700 dark:text-neutral-300">
+            <span className="min-w-0 max-w-56 break-words [overflow-wrap:anywhere] text-right text-sm text-neutral-700 dark:text-neutral-300">
               {displayName}
             </span>
             <LogoutButton />
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1152px] px-5 py-8 sm:px-8 sm:py-10">
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
       </div>
