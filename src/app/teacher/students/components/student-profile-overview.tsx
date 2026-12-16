@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { getStudent } from "@/lib/students/student-management";
+import type { getStudent } from "@/lib/students/student-management";
 import type { StudentClassesResult } from "@/lib/students/student-classes-service";
 import type { StudentTeacherNoteEntry } from "@/lib/students/student-notes-service";
 import type { TeacherAssignmentDto } from "@/modules/assignments/application/dto/assignment-dto";
@@ -33,8 +33,8 @@ export function StudentProfileOverview({ student, assignments, classes, notes }:
   const latestNote = notes?.[0] ?? null;
   const basePath = `/teacher/students/${encodeURIComponent(student.id)}`;
   const metrics = [
-    { label: "Classes completed", value: classes ? String(classes.counts.completed) : "—" },
-    { label: "Upcoming classes", value: classes ? String(classes.counts.upcoming) : "—" },
+    { label: "Classes completed", value: classes ? String(classes.counts.completed) : "—", detail: classes ? undefined : "Unable to load" },
+    { label: "Upcoming classes", value: classes ? String(classes.counts.upcoming) : "—", detail: classes ? undefined : "Unable to load" },
     { label: "Attendance", value: "—", detail: "Not available yet" },
   ];
 
