@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Button } from "@/app/components/ui/primitives";
 
 import {
   useEffect,
@@ -74,7 +75,7 @@ export function QuickAdd({
   }, [isOpen]);
 
   const actionClassName =
-    "block rounded-md px-3 py-3 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-neutral-800";
+    "block rounded-md px-3 py-3 text-sm font-medium transition-colors duration-[180ms] motion-reduce:transition-none hover:bg-brand-accent-soft hover:text-brand-charcoal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:hover:bg-brand-accent-soft dark:hover:text-brand-charcoal dark:focus-visible:outline-brand-accent";
 
   return (
     <div
@@ -90,7 +91,7 @@ export function QuickAdd({
         }
       }}
     >
-      <button
+      <Button
         ref={triggerRef}
         type="button"
         aria-expanded={isOpen}
@@ -98,7 +99,7 @@ export function QuickAdd({
         onClick={() =>
           setIsOpen((current) => !current)
         }
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto"      >
+        className="w-full sm:w-auto"      >
         <span
           aria-hidden="true"
           className="text-lg leading-none"
@@ -124,12 +125,12 @@ export function QuickAdd({
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </button>
+      </Button>
 
       <div
         id="dashboard-quick-add"
         hidden={!isOpen}
-          className="absolute left-0 right-0 z-20 mt-2 rounded-xl border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 sm:left-auto sm:w-64"      >
+          className="absolute left-0 right-0 z-20 mt-2 rounded-xl border border-neutral-200 bg-white p-2 text-brand-ink shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 sm:right-auto sm:left-0 sm:w-64"      >
         <p className="px-3 py-2 text-xs font-medium text-neutral-500">
           Create something new
         </p>

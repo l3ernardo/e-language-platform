@@ -1,5 +1,7 @@
 
 import Link from "next/link";
+import { buttonStyles } from "@/app/components/ui/primitives";
+import { emptyStateClass } from "@/app/components/ui/controls";
 import { Suspense } from "react";
 
 import { AvailabilityCalendar } from "@/app/teacher/calendar/availability-calendar";
@@ -10,13 +12,14 @@ async function TeacherCalendarContent() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
+      <header className="flex flex-wrap items-start justify-between gap-5 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">Teaching schedule</p>
           <h2 className="text-2xl font-semibold tracking-tight">
             Teaching calendar
           </h2>
 
-          <p className="max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+          <p className="max-w-3xl text-sm leading-6 text-neutral-300">
             Manage your teaching availability,
             scheduled lessons and lesson drafts.
           </p>
@@ -24,7 +27,7 @@ async function TeacherCalendarContent() {
 
         <div className="flex flex-wrap gap-3">
           <Link
-            className="rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-medium dark:border-neutral-700"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-neutral-400 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2"
             href="/teacher/calendar/availability"
           >
             Manage availability
@@ -32,7 +35,7 @@ async function TeacherCalendarContent() {
 
           {settings.timeZone && (
             <Link
-              className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+              className={buttonStyles.primary}
               href="/teacher/calendar/lessons/new"
             >
               New lesson
@@ -44,7 +47,7 @@ async function TeacherCalendarContent() {
       {settings.timeZone ? (
         <section
           aria-labelledby="calendar-heading"
-          className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+          className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
         >
           <div className="space-y-1">
             <h3
@@ -74,7 +77,7 @@ async function TeacherCalendarContent() {
       ) : (
         <section
           aria-labelledby="calendar-empty-heading"
-          className="rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900"
+          className={emptyStateClass}
         >
           <h3
             className="text-lg font-semibold"
@@ -90,7 +93,7 @@ async function TeacherCalendarContent() {
           </p>
 
           <Link
-            className="mt-5 inline-flex rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+            className={`${buttonStyles.primary} mt-5`}
             href="/teacher/calendar/availability"
           >
             Configure availability

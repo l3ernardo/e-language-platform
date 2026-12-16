@@ -3,6 +3,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { fieldClass } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 import { Temporal } from "temporal-polyfill";
 
 import { createTeacherLesson } from "@/app/teacher/calendar/lesson-actions";
@@ -13,8 +15,7 @@ type LessonFormProps = {
 
 type LessonKind = "INDIVIDUAL" | "GROUP";
 
-const inputClassName =
-  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900";
+const inputClassName = fieldClass;
 
 export function LessonForm({ timeZone }: LessonFormProps) {
   const router = useRouter();
@@ -95,7 +96,7 @@ export function LessonForm({ timeZone }: LessonFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-6 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       {error && (
         <div
@@ -254,7 +255,7 @@ export function LessonForm({ timeZone }: LessonFormProps) {
             onClick={() =>
               router.push("/teacher/calendar")
             }
-            className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+            className={buttonStyles.outline}
           >
             Cancel
           </button>
@@ -262,7 +263,7 @@ export function LessonForm({ timeZone }: LessonFormProps) {
           <button
             type="submit"
             disabled={pending}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+            className={buttonStyles.primary}
           >
             {pending ? "Saving..." : "Save draft"}
           </button>

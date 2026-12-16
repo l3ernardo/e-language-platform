@@ -150,7 +150,7 @@ export function TeacherWorkspaceShell({
   }, []);
 
   return (
-    <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
+    <div className="min-h-screen bg-workspace font-sans text-brand-ink dark:bg-neutral-950 dark:text-neutral-100">
       <TeacherNavigation
         desktopOverviewLinkRef={
           desktopOverviewLinkRef
@@ -164,7 +164,7 @@ export function TeacherWorkspaceShell({
       />
 
       <main className="min-h-screen lg:pl-60">
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-workspace-border bg-workspace-surface/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
           <div className="flex min-w-0 items-center gap-3">
             <button
               ref={menuButtonRef}
@@ -173,7 +173,7 @@ export function TeacherWorkspaceShell({
                 isMobileNavigationOpen
               }
               aria-label="Open navigation menu"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100 lg:hidden"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100 lg:hidden"
               onClick={() =>
                 setIsMobileNavigationOpen(
                   true,

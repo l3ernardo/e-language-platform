@@ -1,3 +1,4 @@
+import { textLinkClass } from "@/app/components/ui/primitives";
 import Link from "next/link";
 
 import type {
@@ -88,7 +89,7 @@ export function PendingActions({
       id="needs-your-attention"
       aria-labelledby="pending-actions-heading"
       tabIndex={-1}
-      className="min-w-0 scroll-mt-32 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-6"
+      className="min-w-0 scroll-mt-32 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -156,7 +157,7 @@ export function PendingActions({
                   <Link
                     href={action.href}
                     aria-label={`${action.actionLabel}: ${action.description}`}
-                    className="inline-block text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className={`inline-block text-sm font-medium underline-offset-4 hover:underline ${textLinkClass}`}
                   >
                     {action.actionLabel} →
                   </Link>

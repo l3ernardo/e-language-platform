@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { Input, Select, Textarea, StatusBadge } from "@/app/components/ui/controls";
+import { Button } from "@/app/components/ui/primitives";
 
 import {
   STUDENT_STATUSES,
@@ -29,21 +31,8 @@ const initialState: StudentStatusFormState = {
   message: "",
 };
 
-const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
 
-const statusClasses: Record<AcademicStatus, string> = {
-  ACTIVE:
-    "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
-
-  INACTIVE:
-    "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-
-  ARCHIVED:
-    "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
-};
+const statusTones = { ACTIVE: "success", INACTIVE: "warning", ARCHIVED: "neutral" } as const;
 
 function getDefaultReason(
   currentStatus: AcademicStatus,
@@ -168,7 +157,7 @@ export function StudentStatusForm({
   return (
     <section
       aria-labelledby="academic-status-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
@@ -179,11 +168,9 @@ export function StudentStatusForm({
             Academic status
           </h2>
 
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${statusClasses[currentStatus]}`}
-          >
+          <StatusBadge tone={statusTones[currentStatus]}>
             {STATUS_LABELS[currentStatus]}
-          </span>
+          </StatusBadge>
 
           {currentReason && (
             <p className="text-sm text-neutral-600 dark:text-neutral-400">
@@ -195,39 +182,39 @@ export function StudentStatusForm({
         {!isOpen && (
           <div className="flex flex-wrap gap-2">
             {currentStatus !== "ACTIVE" && (
-              <button
+              <Button
                 type="button"
                 onClick={() => openForm("ACTIVE")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+                variant="primary"
               >
                 {currentStatus === "ARCHIVED"
                   ? "Reactivate student"
                   : "Activate student"}
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="button"
               onClick={() => openForm(defaultStatus)}
               aria-controls="academic-status-form"
               aria-expanded={false}
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+              variant="outline"
             >
               Change status
-            </button>
+            </Button>
 
             {currentStatus !== "ARCHIVED" && (
-              <button
+              <Button
                 type="button"
                 onClick={() => openForm("ARCHIVED")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+                variant="outline"
               >
                 Archive student
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -277,7 +264,7 @@ export function StudentStatusForm({
                 New academic status *
               </label>
 
-              <select
+              <Select
                 id="academic-next-status"
                 name="status"
                 value={status}
@@ -287,7 +274,6 @@ export function StudentStatusForm({
                     event.target.value as AcademicStatus,
                   )
                 }
-                className={inputClass}
               >
                 {STUDENT_STATUSES.map((item) => (
                   <option
@@ -301,7 +287,7 @@ export function StudentStatusForm({
                       : ""}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             <div className="space-y-2">
@@ -312,7 +298,7 @@ export function StudentStatusForm({
                 Reason *
               </label>
 
-              <select
+              <Select
                 id="academic-status-reason"
                 name="reason"
                 value={reason}
@@ -322,7 +308,6 @@ export function StudentStatusForm({
                     event.target.value as AcademicStatusReason,
                   )
                 }
-                className={inputClass}
               >
                 {allowedReasons.map((item) => (
                   <option
@@ -332,7 +317,7 @@ export function StudentStatusForm({
                     {STATUS_REASON_LABELS[item]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
 
             {showReturnDate && (
@@ -344,7 +329,7 @@ export function StudentStatusForm({
                   Expected return date (optional)
                 </label>
 
-                <input
+                <Input
                   id="academic-return-date"
                   name="expectedReturnDate"
                   type="date"
@@ -355,7 +340,6 @@ export function StudentStatusForm({
                     )
                   }
                   aria-describedby="academic-return-date-help"
-                  className={inputClass}
                 />
 
                 <p
@@ -377,7 +361,7 @@ export function StudentStatusForm({
                 Observation (optional)
               </label>
 
-              <textarea
+              <Textarea
                 id="academic-status-observation"
                 name="observation"
                 value={observation}
@@ -388,7 +372,6 @@ export function StudentStatusForm({
                 }
                 placeholder="Add relevant academic context..."
                 aria-describedby="academic-observation-help"
-                className={inputClass}
               />
 
               <p
@@ -419,7 +402,7 @@ export function StudentStatusForm({
                         event.target.checked,
                       )
                     }
-                    className="mt-1 h-4 w-4 shrink-0"
+                    className="mt-1 h-4 w-4 shrink-0 accent-brand-accent"
                   />
 
                   <span className="text-sm">
@@ -485,34 +468,34 @@ export function StudentStatusForm({
           )}
 
           {hasConflict && (
-            <button
+            <Button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+              variant="outline"
             >
               Refresh student profile
-            </button>
+            </Button>
           )}
 
           <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-            <button
+            <Button
               type="submit"
               disabled={!canSubmit}
-              className="min-h-11 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+              variant="primary"
             >
               {pending
                 ? "Updating..."
                 : "Confirm status change"}
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
               disabled={pending}
               onClick={closeForm}
-              className="min-h-11 rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium disabled:opacity-50 dark:border-neutral-700"
+              variant="outline"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}

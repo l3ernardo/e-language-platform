@@ -46,7 +46,10 @@ async function AuthenticatedOverview() {
 
   return (
     <div className="min-w-0 space-y-6 sm:space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="relative isolate rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 rounded-r-xl opacity-25 [mask-image:linear-gradient(to_right,transparent,black)]" style={{ backgroundImage: "radial-gradient(circle, #ffffff 1px, transparent 1px)", backgroundSize: "10px 10px" }} />
+        <div className="flex flex-col items-start gap-5">
+        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-brand-accent"><span aria-hidden="true" className="size-2 rounded-full bg-brand-accent" />Your teaching workspace</p>
         <div className="min-w-0 flex-1">
           <DashboardGreeting
             name={user.name}
@@ -62,6 +65,7 @@ async function AuthenticatedOverview() {
             }
           />
         )}
+        </div>
       </div>
 
       {dashboard ? (

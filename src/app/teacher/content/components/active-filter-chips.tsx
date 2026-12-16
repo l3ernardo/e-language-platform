@@ -53,7 +53,7 @@ export function ActiveFilterChips<
               onClick={() => onRemove(chip.key)}
               aria-label={`Remove filter: ${chip.label}`}
               title={`Remove filter: ${chip.label}`}
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-left text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-accent/40 bg-brand-accent-soft px-3 py-1.5 text-left text-xs font-medium text-brand-charcoal transition-colors hover:bg-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-brand-accent/60 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
             >
               <span className="min-w-0 break-words">
                 {chip.label}

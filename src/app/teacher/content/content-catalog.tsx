@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
+import { fieldClass, emptyStateClass } from "@/app/components/ui/controls";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import {
   CONTENT_STATUS_LABELS,
@@ -93,14 +95,10 @@ type ContentCatalogProps = {
   presentation?: "discover" | "catalog";
 };
 
-const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
 
-const buttonClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+const buttonClass = buttonStyles.outline;
 
-const primaryButtonClass =
-  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900";
+const primaryButtonClass = buttonStyles.primary;
 
 const tagClass =
   "inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
@@ -482,7 +480,7 @@ export function ContentCatalog({
   return (
     <div className="space-y-6">
       {!isDiscover && (
-        <header className="flex flex-wrap items-start justify-between gap-4">
+        <header className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
           <div className="space-y-2">
             <h2 className="text-2xl font-semibold tracking-tight">
               {includeContentPacks
@@ -490,7 +488,7 @@ export function ContentCatalog({
                 : "Building Blocks"}
             </h2>
 
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="text-sm text-neutral-300">
               Discover, organize and reuse
               your teaching content.
             </p>
@@ -501,7 +499,7 @@ export function ContentCatalog({
               {includeContentPacks && (
                 <Link
                   href="/teacher/content/packs/new"
-                  className={buttonClass}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-neutral-400 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-ink focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
                   + New Learning Sequence
                 </Link>
@@ -548,7 +546,7 @@ export function ContentCatalog({
         </section>
       )}
 
-      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <section className="space-y-5 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-semibold">
             Find learning content
@@ -1027,7 +1025,7 @@ export function ContentCatalog({
               )}
             </div>
           ) : (
-            <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <div className={emptyStateClass}>
               <h4 className="font-semibold">
                 {libraryIsEmpty
                   ? "Your library is empty"
@@ -1099,7 +1097,7 @@ export function ContentCatalog({
 
       {isDiscover &&
         !shouldShowResults && (
-          <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <div className={emptyStateClass}>
             <p className="text-sm font-medium">
               Find the right learning content
             </p>

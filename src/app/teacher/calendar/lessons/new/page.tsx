@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { buttonStyles } from "@/app/components/ui/primitives";
 import { Suspense } from "react";
 
 import { LessonForm } from "@/app/teacher/calendar/lessons/lesson-form";
@@ -10,10 +11,10 @@ async function NewLessonContent() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <header className="space-y-2">
+      <header className="space-y-2 rounded-xl bg-brand-charcoal p-6 text-white">
         <Link
           href="/teacher/calendar"
-          className="text-sm text-neutral-600 hover:underline dark:text-neutral-400"
+          className="text-sm text-brand-accent hover:underline"
         >
           Back to calendar
         </Link>
@@ -22,7 +23,7 @@ async function NewLessonContent() {
           New lesson
         </h2>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-neutral-300">
           Create an individual or group lesson.
           Draft lessons do not reserve availability.
         </p>
@@ -31,7 +32,7 @@ async function NewLessonContent() {
       {settings.timeZone ? (
         <LessonForm timeZone={settings.timeZone} />
       ) : (
-        <section className="space-y-4 rounded-lg border border-neutral-200 p-6 dark:border-neutral-800">
+        <section className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900">
           <h3 className="font-semibold">
             Time zone required
           </h3>
@@ -43,7 +44,7 @@ async function NewLessonContent() {
 
           <Link
             href="/teacher/calendar/availability"
-            className="inline-flex rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+            className={buttonStyles.primary}
           >
             Configure availability
           </Link>

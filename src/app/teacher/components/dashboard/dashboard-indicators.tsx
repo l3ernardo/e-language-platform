@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CardLink, IconCircle, arrowMotionClass } from "@/app/components/ui/primitives";
 
 type DashboardIndicatorsProps = {
   activeStudents: number;
@@ -82,10 +82,11 @@ export function DashboardIndicators({
       className="grid gap-4 sm:grid-cols-2"
     >
       {indicators.map((indicator) => (
-        <Link
+        <CardLink
+          accent
           key={indicator.label}
           href={indicator.href}
-          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:p-6"
+          className="flex min-w-0 flex-col justify-between gap-5 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-3">
@@ -98,17 +99,11 @@ export function DashboardIndicators({
               </p>
             </div>
 
-            <div
-              className={
-                indicator.highlighted
-                  ? "shrink-0 rounded-xl bg-amber-50 p-3 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  : "shrink-0 rounded-xl bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
-              }
-            >
+            <IconCircle tone={indicator.highlighted ? "amber" : "charcoal"}>
               <IndicatorIcon
                 type={indicator.icon}
               />
-            </div>
+            </IconCircle>
           </div>
 
           <div className="flex items-center justify-between gap-3 text-sm text-neutral-600 dark:text-neutral-400">
@@ -118,12 +113,12 @@ export function DashboardIndicators({
 
             <span
               aria-hidden="true"
-              className="transition-transform motion-safe:group-hover:translate-x-1"
+              className={arrowMotionClass}
             >
               →
             </span>
           </div>
-        </Link>
+        </CardLink>
       ))}
     </section>
   );

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { CardLink, IconCircle, arrowMotionClass } from "@/app/components/ui/primitives";
 
 type WorkspaceIconName =
   | "library"
@@ -93,21 +93,21 @@ export function WorkspaceShortcuts() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shortcuts.map((shortcut) => (
-          <Link
+          <CardLink
             key={shortcut.href}
             href={shortcut.href}
-            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
+            className="flex min-w-0 flex-col gap-4"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="rounded-lg bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+              <IconCircle tone="soft">
                 <WorkspaceIcon
                   name={shortcut.icon}
                 />
-              </div>
+              </IconCircle>
 
               <span
                 aria-hidden="true"
-                className="text-neutral-500 transition-transform motion-safe:group-hover:translate-x-1"
+                className={`text-neutral-500 ${arrowMotionClass}`}
               >
                 →
               </span>
@@ -122,7 +122,7 @@ export function WorkspaceShortcuts() {
                 {shortcut.description}
               </p>
             </div>
-          </Link>
+          </CardLink>
         ))}
       </div>
     </section>

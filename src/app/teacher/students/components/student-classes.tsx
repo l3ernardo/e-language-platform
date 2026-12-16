@@ -1,3 +1,4 @@
+import { buttonStyles } from "@/app/components/ui/primitives";
 import Link from "next/link";
 
 import type {
@@ -5,16 +6,9 @@ import type {
   StudentClassesResult,
 } from "@/lib/students/student-classes-service";
 
-const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
+const cardClass = "min-w-0 space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
-const linkClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+const linkClass = buttonStyles.outline;
 
 const lessonStatusLabels = {
   DRAFT: "Draft",
@@ -235,7 +229,7 @@ export function StudentClassCounters({
       {metrics.map((metric) => (
         <div
           key={metric.label}
-          className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
+          className="rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900"
         >
           <dt className="text-sm text-neutral-500">
             {metric.label}

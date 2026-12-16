@@ -1,3 +1,4 @@
+import { textLinkClass, buttonStyles } from "@/app/components/ui/primitives";
 import Link from "next/link";
 
 import type {
@@ -28,7 +29,7 @@ export function TodaysClasses({
   return (
     <section
       aria-labelledby="todays-classes-heading"
-      className="min-w-0 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="min-w-0 rounded-xl border border-workspace-border bg-workspace-surface p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
@@ -40,7 +41,7 @@ export function TodaysClasses({
 
         <Link
           href="/teacher/calendar"
-          className="text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className={`text-sm font-medium underline-offset-4 hover:underline ${textLinkClass}`}
         >
           View calendar →
         </Link>
@@ -55,7 +56,7 @@ export function TodaysClasses({
 
           <Link
             href="/teacher/calendar/availability"
-            className="text-sm font-medium underline"
+            className={`text-sm font-medium hover:underline ${textLinkClass}`}
           >
             Configure availability
           </Link>
@@ -81,7 +82,7 @@ export function TodaysClasses({
               <div className="min-w-0 flex-1 space-y-1">
                 <Link
                   href={lesson.href}
-                  className="break-words text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className={`break-words text-sm font-semibold hover:underline ${textLinkClass}`}
                 >
                   {lesson.title}
                 </Link>
@@ -113,7 +114,7 @@ export function TodaysClasses({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Join Meet for ${lesson.title} (opens in a new tab)`}
-                  className="shrink-0 rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                  className={buttonStyles.outline}
                 >
                   Join Meet
                 </a>

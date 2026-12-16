@@ -36,7 +36,7 @@ export function getCatalogCardClass(
   view: CatalogViewMode,
 ): string {
   const base =
-    "min-w-0 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
+    "min-w-0 rounded-xl border border-workspace-border bg-workspace-surface p-5 transition-colors duration-[180ms] motion-reduce:transition-none hover:border-brand-accent dark:hover:border-brand-accent dark:border-neutral-800 dark:bg-neutral-900";
 
   return view === "list"
     ? `${base} flex flex-col gap-4 lg:flex-row lg:items-center`

@@ -33,7 +33,7 @@ export function ContentSummary({
         {metrics.map((metric) => (
           <div
             key={metric.label}
-            className="space-y-2 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+            className="space-y-2 rounded-xl border border-workspace-border border-b-4 border-b-brand-accent bg-workspace-surface p-4 dark:border-neutral-800 dark:border-b-brand-accent dark:bg-neutral-900"
           >
             <dt className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
               {metric.label}

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { buttonStyles } from "@/app/components/ui/primitives";
 
 import { getStudents } from "@/lib/students/student-management";
 import { StudentsTable } from "./students-table";
@@ -22,20 +23,21 @@ async function StudentsContent() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-2">
+      <header className="flex flex-wrap items-center justify-between gap-5 rounded-xl bg-brand-charcoal p-6 text-white sm:p-8">
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-accent">Academic workspace</p>
           <h1 className="text-2xl font-semibold">
             My Students
           </h1>
 
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-300">
             Manage your students and their academic journey.
           </p>
         </div>
 
         <Link
           href="/teacher/students/create"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+          className={buttonStyles.primary}
         >
           + Register student
         </Link>

@@ -2,7 +2,9 @@
 "use client";
 
 import { useState } from "react";
+import { buttonStyles, IconCircle, textLinkClass } from "@/app/components/ui/primitives";
 import Link from "next/link";
+import { Input, Select, StatusBadge, tableStyles, emptyStateClass } from "@/app/components/ui/controls";
 
 import {
   useRouter,
@@ -35,19 +37,7 @@ type StudentListItem = Pick<
 
 type StatusFilter = "ALL" | AcademicStatus;
 
-const statusStyles: Record<
-  AcademicStatus,
-  string
-> = {
-  ACTIVE:
-    "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-
-  INACTIVE:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-
-  ARCHIVED:
-    "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300",
-};
+const statusTones = { ACTIVE: "success", INACTIVE: "warning", ARCHIVED: "neutral" } as const;
 
 const counterStyles: Record<
   StatusFilter,
@@ -66,17 +56,8 @@ const counterStyles: Record<
     "text-neutral-600 dark:text-neutral-400",
 };
 
-const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
 
-const profileLinkClass =
-  "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-3 py-2 " +
-  "text-xs font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+const profileLinkClass = buttonStyles.outline;
 
 function resolveStatusFilter(
   value: string | null,
@@ -131,7 +112,7 @@ function StudentIdentity({
     <div className="flex min-w-0 items-center gap-3">
       <div
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold dark:bg-neutral-800"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-accent-soft text-sm font-semibold text-brand-charcoal dark:bg-brand-accent"
       >
         {getInitials(student.name)}
       </div>
@@ -139,7 +120,7 @@ function StudentIdentity({
       <div className="min-w-0 space-y-1">
         <Link
           href={studentProfilePath(student.id)}
-          className="break-words font-medium hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className={`break-words font-medium hover:underline ${textLinkClass}`}
         >
           {student.name}
         </Link>
@@ -197,13 +178,9 @@ function StudentStatus({
 }) {
   return (
     <div className="space-y-2">
-      <span
-        className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${
-          statusStyles[student.status]
-        }`}
-      >
+      <StatusBadge tone={statusTones[student.status]}>
         {STATUS_LABELS[student.status]}
-      </span>
+      </StatusBadge>
 
       {student.statusReason && (
         <p className="max-w-48 break-words text-xs text-neutral-500">
@@ -238,7 +215,7 @@ function MobileStudentCard({
   student: StudentListItem;
 }) {
   return (
-    <li className="space-y-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+    <li className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <StudentIdentity student={student} />
 
       <dl className="grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4 text-sm dark:border-neutral-800">
@@ -425,10 +402,10 @@ export function StudentsTable({
               onClick={() =>
                 changeStatus(counter.status)
               }
-              className={`rounded-lg border bg-white p-4 text-left transition-colors hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
+              className={`rounded-xl border bg-workspace-surface p-4 text-left transition-colors duration-[180ms] motion-reduce:transition-none hover:bg-neutral-50 hover:border-brand-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-ink dark:focus-visible:outline-brand-accent dark:bg-neutral-900 dark:hover:bg-neutral-800 sm:p-5 ${
                 selected
-                  ? "border-neutral-900 ring-1 ring-neutral-900 dark:border-white dark:ring-white"
-                  : "border-neutral-200 dark:border-neutral-800"
+                  ? "border-brand-accent ring-1 ring-brand-accent dark:border-brand-accent dark:ring-brand-accent"
+                  : "border-workspace-border dark:border-neutral-800"
               }`}
             >
               <p className="text-sm text-neutral-500">
@@ -449,7 +426,7 @@ export function StudentsTable({
 
       <section
         aria-label="Student filters"
-        className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
+        className="space-y-4 rounded-xl border border-workspace-border bg-workspace-surface p-5 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
@@ -460,7 +437,7 @@ export function StudentsTable({
               Search students
             </label>
 
-            <input
+            <Input
               id="student-search"
               type="search"
               value={search}
@@ -468,7 +445,6 @@ export function StudentsTable({
                 setSearch(event.target.value)
               }
               placeholder="Search name, email or phone..."
-              className={inputClass}
             />
           </div>
 
@@ -480,7 +456,7 @@ export function StudentsTable({
               Academic status
             </label>
 
-            <select
+            <Select
               id="student-status"
               value={status}
               onChange={(event) =>
@@ -490,7 +466,6 @@ export function StudentsTable({
                   ),
                 )
               }
-              className={inputClass}
             >
               <option value="ALL">
                 All statuses
@@ -507,7 +482,7 @@ export function StudentsTable({
               <option value="ARCHIVED">
                 Archived
               </option>
-            </select>
+            </Select>
           </div>
         </div>
 
@@ -536,8 +511,9 @@ export function StudentsTable({
       {filteredStudents.length === 0 ? (
         <section
           aria-label="Student list empty state"
-          className="space-y-3 rounded-lg border border-dashed border-neutral-300 p-10 text-center dark:border-neutral-700"
+          className={emptyStateClass}
         >
+          <div className="flex justify-center"><IconCircle tone="soft"><svg aria-hidden="true" className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><circle cx="10" cy="7" r="4"/><path d="M3 21v-2a7 7 0 0 1 14 0v2M18 8h4m-2-2v4"/></svg></IconCircle></div>
           <h2 className="font-semibold">
             {students.length === 0
               ? "No students registered yet"
@@ -553,7 +529,7 @@ export function StudentsTable({
           {students.length === 0 ? (
             <Link
               href="/teacher/students/create"
-              className={profileLinkClass}
+              className={buttonStyles.primary}
             >
               Register student
             </Link>
@@ -569,13 +545,13 @@ export function StudentsTable({
         </section>
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
-            <table className="w-full text-left text-sm">
+          <div className={`${tableStyles.container} hidden lg:block`}>
+            <table className={tableStyles.table}>
               <caption className="sr-only">
                 Student profiles
               </caption>
 
-              <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
+              <thead className={tableStyles.head}>
                 <tr>
                   {[
                     "Student",
@@ -588,7 +564,7 @@ export function StudentsTable({
                     <th
                       key={heading}
                       scope="col"
-                      className="whitespace-nowrap px-4 py-4 font-medium"
+                      className={tableStyles.heading}
                     >
                       {heading}
                     </th>
@@ -596,12 +572,12 @@ export function StudentsTable({
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-neutral-200 dark:divide-neutral-800">
+              <tbody className={tableStyles.body}>
                 {filteredStudents.map(
                   (student) => (
                     <tr
                       key={student.id}
-                      className="hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                      className={tableStyles.row}
                     >
                       <td className="min-w-48 px-4 py-4 align-top">
                         <StudentIdentity
@@ -609,31 +585,31 @@ export function StudentsTable({
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <p className="break-words">
                           {student.phone || "—"}
                         </p>
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <AcademicLevel
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <StudentStatus
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <PlatformAccountStatus
                           student={student}
                         />
                       </td>
 
-                      <td className="px-4 py-4 align-top">
+                      <td className={tableStyles.cell}>
                         <Link
                           href={studentProfilePath(
                             student.id,
