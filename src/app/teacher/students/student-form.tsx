@@ -19,11 +19,6 @@ import {
   type StudentFormState,
 } from "./actions";
 
-import {
-  STATUS_LABELS,
-  STATUS_REASON_LABELS,
-} from "@/lib/students/student-status-domain";
-
 const initialState: StudentFormState = {
   success: false,
   message: "",
@@ -411,7 +406,7 @@ export function StudentForm({
                   id="academic-fields-heading"
                   className="text-base font-semibold"
                 >
-                  Academic information
+                  Learning profile
                 </h3>
 
                 <p className="text-sm text-neutral-500">
@@ -533,9 +528,7 @@ export function StudentForm({
                 </h3>
 
                 <p className="text-sm text-neutral-500">
-                  Optional contact information,
-                  particularly relevant for
-                  younger learners.
+                  Required for students under 18. If the date of birth is unknown, confirm it before determining guardian requirements.
                 </p>
               </div>
 
@@ -571,42 +564,6 @@ export function StudentForm({
           </>
         )}
       </fieldset>
-
-      {student && (
-        <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <p className="text-xs font-medium text-neutral-500">
-            Academic status
-          </p>
-
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-              student.status === "ACTIVE"
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                : student.status === "INACTIVE"
-                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-            }`}
-          >
-            {STATUS_LABELS[student.status]}
-          </span>
-
-          {student.statusReason && (
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {
-                STATUS_REASON_LABELS[
-                  student.statusReason
-                ]
-              }
-            </p>
-          )}
-
-          <p className="text-xs text-neutral-500">
-            Academic status is managed
-            separately from student profile
-            information.
-          </p>
-        </div>
-      )}
 
       {!isEditing && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">
