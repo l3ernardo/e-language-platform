@@ -1,25 +1,32 @@
 import Link from "next/link";
 
-const tabs = [
+export const studentProfileNavigationTabs = [
   { id: "overview", label: "Overview" },
   { id: "progress", label: "Progress" },
   { id: "attendance", label: "Attendance" },
   { id: "assessments", label: "Assessments" },
   { id: "learning-gps", label: "Learning GPS" },
   { id: "notes", label: "Notes" },
-  // Existing operational sections remain accessible during the transition.
-  { id: "classes", label: "Classes" },
-  { id: "academic-records", label: "Academic Records" },
-  { id: "details", label: "Details" },
 ] as const;
 
-export type StudentProfileTab = (typeof tabs)[number]["id"];
+// Keep legacy destinations routable for existing actions and saved links,
+// without exposing them as primary student-profile navigation.
+const supportedTabs = [
+  ...studentProfileNavigationTabs.map((tab) => tab.id),
+  "classes",
+  "academic-records",
+  "details",
+] as const;
+
+export type StudentProfileTab = (typeof supportedTabs)[number];
 
 export function resolveStudentProfileTab(value: string | string[] | undefined): StudentProfileTab {
   const requested = Array.isArray(value) ? value[0] : value;
   // Preserve existing deep links after Learning is renamed Progress.
   if (requested === "learning") return "progress";
-  return tabs.find((tab) => tab.id === requested)?.id ?? "overview";
+  return supportedTabs.includes(requested as StudentProfileTab)
+    ? (requested as StudentProfileTab)
+    : "overview";
 }
 
 export function StudentProfileTabs({ studentId, activeTab }: {
@@ -30,7 +37,7 @@ export function StudentProfileTabs({ studentId, activeTab }: {
   return (
     <nav aria-label="Student profile sections" className="border-b border-neutral-200 dark:border-neutral-800">
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
-        {tabs.map((tab) => (
+        {studentProfileNavigationTabs.map((tab) => (
           <li key={tab.id}>
             <Link
               href={tab.id === "overview" ? basePath : `${basePath}?tab=${tab.id}`}

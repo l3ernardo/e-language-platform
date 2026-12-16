@@ -240,16 +240,22 @@ export function StudentAcademicRecords({
       </div>
 
       <section className={cardClass}>
-        <h3 className="font-semibold">
-          Assessments and feedback
-        </h3>
-
-        <p className="text-sm text-neutral-500">
-          Formal assessments, published teacher
-          feedback and learning snapshots are
-          not yet supported by the academic
-          records module.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <h3 className="font-semibold">
+              Assessments and feedback
+            </h3>
+            <p className="text-sm text-neutral-500">
+              Review published class feedback and teacher assessment status.
+            </p>
+          </div>
+          <Link
+            href={`${basePath}?tab=assessments`}
+            className="text-sm font-medium underline"
+          >
+            View assessments
+          </Link>
+        </div>
       </section>
 
       <StudentStatusHistory
