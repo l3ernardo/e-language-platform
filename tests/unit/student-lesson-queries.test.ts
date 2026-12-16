@@ -609,6 +609,8 @@ describe("student lesson details authorization", () => {
   it("returns published feedback only for the authenticated student's own booking", async () => {
     mocks.lessonFindFirst.mockResolvedValue({
       ...lesson,
+      kind: "INDIVIDUAL",
+      endsAt: new Date(now.getTime() - 60_000),
       bookings: [{
         id: bookingId,
         status: "CONFIRMED",
@@ -652,6 +654,22 @@ describe("student lesson details authorization", () => {
   });
 
   it("does not query feedback when the student has no booking for the lesson", async () => {
+    await getStudentLessonDetails(lessonId);
+
+    expect(mocks.assessmentFindFirst).not.toHaveBeenCalled();
+  });
+
+  it("does not query feedback for a requested booking even after an individual lesson ends", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson,
+      kind: "INDIVIDUAL",
+      endsAt: new Date(now.getTime() - 60_000),
+      bookings: [{
+        ...booking,
+        status: "REQUESTED",
+      }],
+    });
+
     await getStudentLessonDetails(lessonId);
 
     expect(mocks.assessmentFindFirst).not.toHaveBeenCalled();
