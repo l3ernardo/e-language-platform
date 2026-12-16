@@ -49,7 +49,6 @@ import {
 
 import {
   StudentClasses,
-  StudentClassOverview,
 } from "../components/student-classes";
 
 import {
@@ -142,98 +141,6 @@ async function loadClasses(studentId: string) {
   } catch {
     return null;
   }
-}
-
-function ContactInformation({
-  student,
-}: {
-  student: Student;
-}) {
-  return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold">
-        Contact information
-      </h2>
-
-      <dl className="space-y-3 text-sm">
-        <div>
-          <dt className="text-neutral-500">
-            Email
-          </dt>
-
-          <dd className="break-all">
-            {student.email || "Not provided"}
-          </dd>
-        </div>
-
-        <div>
-          <dt className="text-neutral-500">
-            Phone
-          </dt>
-
-          <dd className="break-words">
-            {student.phone || "Not provided"}
-          </dd>
-        </div>
-
-        {student.timeZone && (
-          <div>
-            <dt className="text-neutral-500">
-              Time zone
-            </dt>
-
-            <dd className="break-words">
-              {student.timeZone}
-            </dd>
-          </div>
-        )}
-      </dl>
-
-      <Link
-        href={`${profilePath(student.id)}?tab=details#personal-information`}
-        className={secondaryLinkClass}
-      >
-        Edit contact information
-      </Link>
-    </section>
-  );
-}
-
-function LearningGoals({
-  student,
-}: {
-  student: Student;
-}) {
-  return (
-    <section className={cardClass}>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
-          Learning goals
-        </h2>
-
-        <Link
-          href={`${profilePath(student.id)}?tab=learning&edit=goals#learningGoals`}
-          className={secondaryLinkClass}
-        >
-          {student.learningGoals
-            ? "Edit goals"
-            : "Add goals"}
-        </Link>
-      </div>
-
-      {student.learningGoals ? (
-        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-          {student.learningGoals}
-        </p>
-      ) : (
-        <p className="text-sm text-neutral-500">
-          No learning goals recorded yet.
-          Add learning objectives to guide
-          future academic planning.
-        </p>
-      )}
-    </section>
-  );
 }
 
 function PortalAccess({ student }: { student: Student }) {
