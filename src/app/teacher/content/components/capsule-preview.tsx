@@ -29,6 +29,10 @@ import {
   externalResourceUrlSchema,
 } from "@/lib/validations/content.schema";
 
+import {
+  InteractiveContentPreview,
+} from "./interactive-content-preview";
+
 const tagClass =
   "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs dark:bg-neutral-800";
 
@@ -227,6 +231,8 @@ export function CapsulePreview({
         <h4 className="font-semibold">
           Learning resources
         </h4>
+
+        <InteractiveContentPreview />
 
         <ol className="space-y-4">
           {capsule.resources.map(
