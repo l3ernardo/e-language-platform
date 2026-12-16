@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const visibleTabs = [
+export const studentProfileNavigationTabs = [
   { id: "overview", label: "Overview" },
   { id: "progress", label: "Progress" },
   { id: "attendance", label: "Attendance" },
@@ -12,7 +12,7 @@ const visibleTabs = [
 // Keep legacy destinations routable for existing actions and saved links,
 // without exposing them as primary student-profile navigation.
 const supportedTabs = [
-  ...visibleTabs.map((tab) => tab.id),
+  ...studentProfileNavigationTabs.map((tab) => tab.id),
   "classes",
   "academic-records",
   "details",
@@ -37,7 +37,7 @@ export function StudentProfileTabs({ studentId, activeTab }: {
   return (
     <nav aria-label="Student profile sections" className="border-b border-neutral-200 dark:border-neutral-800">
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
-        {visibleTabs.map((tab) => (
+        {studentProfileNavigationTabs.map((tab) => (
           <li key={tab.id}>
             <Link
               href={tab.id === "overview" ? basePath : `${basePath}?tab=${tab.id}`}
