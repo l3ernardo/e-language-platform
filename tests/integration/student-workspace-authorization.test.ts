@@ -73,6 +73,10 @@ const activeStudent = {
   name: "Alex Student",
   email: "alex@example.test",
   phone: null,
+  preferredName: "Alex",
+  currentFocus: null,
+  timeZone: "America/Sao_Paulo",
+  teacherId: "teacher-1",
   status: "ACTIVE",
 };
 
@@ -101,6 +105,9 @@ describe("Student Workspace authorization", () => {
           email: true,
           name: true,
           phone: true,
+          preferredName: true,
+          currentFocus: true,
+          timeZone: true,
           status: true,
           teacherId: true,
         },
