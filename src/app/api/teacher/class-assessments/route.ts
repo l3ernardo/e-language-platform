@@ -1,6 +1,7 @@
 
 import {
   getTeacherClassAssessmentContext,
+  publishTeacherClassAssessment,
   saveTeacherClassAssessment,
 } from "@/lib/booking/teacher-class-assessment-service";
 
@@ -152,6 +153,41 @@ export async function PUT(
       },
       200,
     );
+  } catch (error) {
+    return assetErrorResponse(error);
+  }
+}
+
+
+export async function POST(request: Request): Promise<Response> {
+  try {
+    await authorizeAssetRequest();
+    assertSameOrigin(request);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      throw new ContentServiceError(
+        "INVALID_INPUT",
+        "A valid JSON request body is required.",
+      );
+    }
+
+    if (
+      !isRecord(body) ||
+      typeof body.lessonBookingId !== "string" ||
+      !body.lessonBookingId.trim() ||
+      body.lessonBookingId.length > 128
+    ) {
+      throw new ContentServiceError(
+        "INVALID_INPUT",
+        "A valid lesson booking ID is required.",
+      );
+    }
+
+    const assessment = await publishTeacherClassAssessment(body.lessonBookingId);
+    return assetJson({ success: true, data: assessment }, 200);
   } catch (error) {
     return assetErrorResponse(error);
   }
