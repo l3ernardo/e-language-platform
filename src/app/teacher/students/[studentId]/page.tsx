@@ -16,6 +16,7 @@ import {
 import {
   getStudentClasses,
 } from "@/lib/students/student-classes-service";
+import { getStudentClassAssessments } from "@/lib/booking/teacher-class-assessment-service";
 
 import {
   STATUS_LABELS,
@@ -50,6 +51,10 @@ import {
 import {
   StudentClasses,
 } from "../components/student-classes";
+
+import {
+  StudentClassAssessments,
+} from "../components/student-class-assessments";
 
 import {
   StudentAcademicRecords,
