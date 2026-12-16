@@ -19,3 +19,11 @@ Existing unit tests for sidebar preference parsing, cookie serialization and rou
 Use existing PR CI workflow (isolated PostgreSQL, migrations, typecheck, lint, unit/integration suites, production build) and record results for the exact head. Run npm run validate locally with isolated test configuration if needed.
 Manual checks: 1920/1440/1024 desktop both states; 768/390 drawer; long names, empty/populated dashboard, short-height navigation, focus/keyboard/escape, cookie reload, dark mode, reduced motion, no overflow or console warnings, published feedback and class access, cross-student isolation. Use fictional records.
 Merge only after validation and review; no claim of production readiness.
+
+## Approved follow-up architecture — 2026-12-16
+
+Owner approved a shared workspace shell architecture for Student Space, Teacher Space and Family Portal. Extract reusable branding, collapsible sidebar, navigation icons/configuration, preference management, mobile navigation drawer and responsive content area. Each workspace supplies its own identity, routes and theme; existing server-side authorization and role-specific domain behavior stay outside the shared presentation shell.
+
+Reuse compact 2C and expanded 2Connect marks, with workspace identity and icon only in expanded mode. Preserve accessible toggle, focus, keyboard interaction, active route detection and responsive behavior. Student Space is the first implementation; Teacher and Family integration are explicitly separate follow-up work.
+
+Proposed follow-up branch: `feature/enhancement-shared-workspace-navigation`, based on latest main after PR #113 is validated and merged. Stages: WN-01 extract shared infrastructure; WN-02 Teacher integration; WN-03 Family integration; WN-04 responsive consistency; WN-05 regression and accessibility validation; WN-06 documentation and PR. Workspace-specific subtitles other than Student Space's Learn & Grow and final palettes remain unapproved. No cross-workspace implementation authorized by this record alone.
