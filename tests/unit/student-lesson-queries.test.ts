@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   lessonFindMany: vi.fn(),
   lessonFindFirst: vi.fn(),
   bookingFindMany: vi.fn(),
+  assessmentFindFirst: vi.fn(),
 }));
 
 vi.mock("@/lib/students/student-workspace", () => ({
@@ -28,6 +29,9 @@ vi.mock("@/lib/prisma", () => ({
     },
     lessonBooking: {
       findMany: mocks.bookingFindMany,
+    },
+    teacherClassAssessment: {
+      findFirst: mocks.assessmentFindFirst,
     },
   },
 }));
@@ -130,6 +134,7 @@ beforeEach(() => {
   });
 
   mocks.bookingFindMany.mockResolvedValue([]);
+  mocks.assessmentFindFirst.mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -601,6 +606,57 @@ describe("student lesson details authorization", () => {
       await getStudentLessonDetails(lessonId),
     ).toBeNull();
   });
+  it("returns published feedback only for the authenticated student's own booking", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson,
+      bookings: [{
+        id: bookingId,
+        status: "CONFIRMED",
+        requestedAt: null,
+        confirmedAt: now,
+        declinedAt: null,
+        cancelledAt: null,
+      }],
+    });
+    mocks.assessmentFindFirst.mockResolvedValue({
+      observations: "Good participation",
+      strengths: "Clear communication",
+      areasForImprovement: null,
+      pronunciationNotes: null,
+      nextSteps: "Practice speaking",
+      publishedAt: now,
+    });
+
+    const result = await getStudentLessonDetails(lessonId);
+
+    expect(mocks.assessmentFindFirst).toHaveBeenCalledWith({
+      where: {
+        lessonBookingId: bookingId,
+        publishedAt: { not: null },
+      },
+      select: {
+        observations: true,
+        strengths: true,
+        areasForImprovement: true,
+        pronunciationNotes: true,
+        nextSteps: true,
+        publishedAt: true,
+      },
+    });
+    expect(result?.booking?.assessment).toMatchObject({
+      observations: "Good participation",
+      strengths: "Clear communication",
+      nextSteps: "Practice speaking",
+      publishedAt: now.toISOString(),
+    });
+  });
+
+  it("does not query feedback when the student has no booking for the lesson", async () => {
+    await getStudentLessonDetails(lessonId);
+
+    expect(mocks.assessmentFindFirst).not.toHaveBeenCalled();
+  });
+
 
   it("does not retrieve details when authorization fails", async () => {
     mocks.requireStudentWorkspaceAccess
