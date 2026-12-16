@@ -45,6 +45,7 @@ const studentSelect = {
       role: true,
       banned: true,
       banExpires: true,
+      invitation: { select: { expiresAt: true, consumedAt: true } },
 
       accounts: {
         where: {
