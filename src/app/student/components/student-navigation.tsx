@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { WorkspaceBrand } from "@/components/workspace/workspace-brand";
 import { useEffect, useRef, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
@@ -58,9 +59,7 @@ export function StudentNavigation({
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 border-r border-neutral-200 bg-white px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
-        <p className="px-3 text-sm font-semibold tracking-wide text-neutral-900 dark:text-neutral-100">
-          Student Workspace
-        </p>
+        <WorkspaceBrand workspace="student" />
 
         <nav
           aria-label="Student workspace navigation"
@@ -109,13 +108,9 @@ export function StudentNavigation({
         onClose={onDialogClose}
       >
         <div className="h-full overflow-y-auto bg-white px-4 py-5 dark:bg-neutral-950">
-          <div className="flex items-center justify-between gap-3">
-            <h2
-              className="text-sm font-semibold tracking-wide"
-              id="student-navigation-heading"
-            >
-              Student Workspace navigation
-            </h2>
+          <div className="flex items-start justify-between gap-3">
+            <h2 id="student-navigation-heading" className="sr-only">Student Space navigation</h2>
+            <div className="min-w-0 flex-1"><WorkspaceBrand workspace="student" /></div>
 
             <button
               autoFocus
