@@ -248,6 +248,23 @@ export async function getStudentLessonDetails(
 
   const booking = lesson.bookings[0] ?? null;
 
+  const publishedAssessment = booking
+    ? await prisma.teacherClassAssessment.findFirst({
+        where: {
+          lessonBookingId: booking.id,
+          publishedAt: { not: null },
+        },
+        select: {
+          observations: true,
+          strengths: true,
+          areasForImprovement: true,
+          pronunciationNotes: true,
+          nextSteps: true,
+          publishedAt: true,
+        },
+      })
+    : null;
+
   const remainingCapacity = Math.max(
     0,
     lesson.capacity - lesson._count.bookings,
@@ -308,6 +325,14 @@ export async function getStudentLessonDetails(
           cancelledAt:
             booking.cancelledAt?.toISOString() ??
             null,
+          assessment: publishedAssessment ? {
+            observations: publishedAssessment.observations,
+            strengths: publishedAssessment.strengths,
+            areasForImprovement: publishedAssessment.areasForImprovement,
+            pronunciationNotes: publishedAssessment.pronunciationNotes,
+            nextSteps: publishedAssessment.nextSteps,
+            publishedAt: publishedAssessment.publishedAt?.toISOString() ?? null,
+          } : null,
         }
       : null,
   };
