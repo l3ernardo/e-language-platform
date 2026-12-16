@@ -527,6 +527,10 @@ export function StudentsTable({
                 Inactive
               </option>
 
+              <option value="ARCHIVED">
+                Archived
+              </option>
+
               <option value="NOT_ACTIVE">
                 Inactive or archived
               </option>
