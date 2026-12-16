@@ -25,7 +25,15 @@ function toUtcDateKey(date: Date): string {
 export function deriveStudentLearningStatus(
   assignments: readonly LearningAssignmentEvidence[],
   today: Date = new Date(),
+  academicStatus: "ACTIVE" | "INACTIVE" | "ARCHIVED" = "ACTIVE",
 ): StudentLearningStatusResult {
+  if (academicStatus !== "ACTIVE") {
+    return {
+      status: "NO_ACTIVE_LEARNING",
+      detail: `Academic status: ${academicStatus.toLowerCase()}`,
+    };
+  }
+
   if (assignments.length === 0) {
     return {
       status: "NO_ACTIVE_LEARNING",
