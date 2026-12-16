@@ -740,6 +740,7 @@ describe("student lesson details isolation", () => {
         confirmedAt: null,
         declinedAt: null,
         cancelledAt: null,
+        assessment: null,
       },
     });
   });

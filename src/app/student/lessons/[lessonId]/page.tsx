@@ -153,6 +153,34 @@ async function StudentLessonDetailsContent({
         </dl>
       </section>
 
+      {lesson.booking?.assessment && (
+        <section
+          aria-labelledby="teacher-feedback-heading"
+          className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+        >
+          <div className="space-y-1">
+            <h3 id="teacher-feedback-heading" className="text-lg font-semibold">
+              Teacher feedback
+            </h3>
+            <p className="text-xs text-neutral-500">
+              Published {formatDateTime(lesson.booking.assessment.publishedAt!, lesson.timeZone)}
+            </p>
+          </div>
+          {([
+            ["Observations", lesson.booking.assessment.observations],
+            ["Strengths", lesson.booking.assessment.strengths],
+            ["Areas for improvement", lesson.booking.assessment.areasForImprovement],
+            ["Pronunciation notes", lesson.booking.assessment.pronunciationNotes],
+            ["Next steps", lesson.booking.assessment.nextSteps],
+          ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
+            <div key={label} className="space-y-1">
+              <h4 className="text-sm font-semibold">{label}</h4>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-neutral-700 dark:text-neutral-300">{value}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
       <section
         aria-labelledby="lesson-booking-heading"
         className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"

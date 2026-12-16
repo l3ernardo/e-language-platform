@@ -16,6 +16,7 @@ import {
 import {
   getStudentClasses,
 } from "@/lib/students/student-classes-service";
+import { getStudentClassAssessments } from "@/lib/booking/teacher-class-assessment-service";
 
 import {
   STATUS_LABELS,
@@ -50,6 +51,10 @@ import {
 import {
   StudentClasses,
 } from "../components/student-classes";
+
+import {
+  StudentClassAssessments,
+} from "../components/student-class-assessments";
 
 import {
   StudentAcademicRecords,
@@ -329,6 +334,16 @@ async function ClassesPanel({
   );
 }
 
+async function AssessmentsPanel({ studentId }: { studentId: string }) {
+  const entries = await getStudentClassAssessments(studentId).catch(() => null);
+
+  if (entries === null) {
+    return <LoadError message="Unable to load class feedback." />;
+  }
+
+  return <StudentClassAssessments entries={entries} />;
+}
+
 async function AcademicRecordsPanel({
   student,
 }: {
@@ -543,7 +558,7 @@ async function StudentProfileContent({
       )}
 
       {activeTab === "assessments" && (
-        <FutureProfilePanel title="Assessments" description="Formal assessments, teacher feedback and learning snapshots will be introduced in a future phase." />
+        <AssessmentsPanel studentId={student.id} />
       )}
 
       {activeTab === "learning-gps" && (

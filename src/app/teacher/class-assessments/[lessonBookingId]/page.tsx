@@ -47,12 +47,12 @@ async function TeacherClassAssessmentContent({
 
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">
-          Class assessment
+          Class feedback
         </h1>
 
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Record your observations and evaluate the student&apos;s
-          progress during this lesson.
+          Prepare feedback for the student based on your observations
+          from this lesson.
         </p>
       </header>
 
@@ -96,7 +96,10 @@ async function TeacherClassAssessmentContent({
           status: transcript.asset.status,
           createdAt: transcript.createdAt.toISOString(),
         }))}
-        assessment={context.assessment}
+        assessment={context.assessment ? {
+          ...context.assessment,
+          publishedAt: context.assessment.publishedAt?.toISOString() ?? null,
+        } : null}
       />
     </div>
   );

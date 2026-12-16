@@ -17,6 +17,7 @@ type Assessment = {
   areasForImprovement: string | null;
   pronunciationNotes: string | null;
   nextSteps: string | null;
+  publishedAt: string | null;
 } | null;
 
 type TranscriptFinding = {
@@ -85,6 +86,20 @@ export function TeacherClassAssessmentForm({
     assessment?.nextSteps ?? "",
   );
 
+  const currentSnapshot = JSON.stringify({
+    sourceTranscriptId,
+    observations,
+    strengths,
+    areasForImprovement,
+    pronunciationNotes,
+    nextSteps,
+  });
+  const [savedSnapshot, setSavedSnapshot] = useState(currentSnapshot);
+  const isDirty = currentSnapshot !== savedSnapshot;
+
+  const [publishedAt, setPublishedAt] = useState(assessment?.publishedAt ?? null);
+  const [hasSavedAssessment, setHasSavedAssessment] = useState(Boolean(assessment));
+  const [publishing, setPublishing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -205,6 +220,9 @@ export function TeacherClassAssessmentForm({
       }
 
       setSuccess(true);
+      setHasSavedAssessment(true);
+      setSavedSnapshot(currentSnapshot);
+      setPublishedAt(null);
     } catch (err) {
       setError(
         err instanceof Error
@@ -213,6 +231,37 @@ export function TeacherClassAssessmentForm({
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+
+
+  async function handlePublish() {
+    if (!hasSavedAssessment || publishing || publishedAt) return;
+
+    setPublishing(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/teacher/class-assessments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lessonBookingId }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.data?.publishedAt) {
+        throw new Error(
+          result.error?.message ?? result.message ?? "Unable to publish feedback.",
+        );
+      }
+
+      setPublishedAt(result.data.publishedAt);
+      setSuccess(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An unexpected publication error occurred.");
+    } finally {
+      setPublishing(false);
     }
   }
 
@@ -327,7 +376,7 @@ export function TeacherClassAssessmentForm({
       className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold">Assessment notes</h2>
+        <h2 className="text-lg font-semibold">Feedback notes</h2>
 
         <p className="text-sm text-neutral-500">
           Record your professional observations. These notes form
@@ -683,17 +732,37 @@ export function TeacherClassAssessmentForm({
 
       {success && (
         <p role="status" className="text-sm text-green-700 dark:text-green-400">
-          Assessment saved successfully.
+          Feedback saved successfully.
         </p>
       )}
 
-      <div className="flex justify-end">
+      {publishedAt ? (
+        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+          Feedback published to the student.
+        </p>
+      ) : (
+        <p className="text-xs text-neutral-500">
+          {hasSavedAssessment
+            ? "Save changes before publishing. Saving edits returns published feedback to draft."
+            : "Save the assessment before publishing it to the student."}
+        </p>
+      )}
+
+      <div className="flex flex-wrap justify-end gap-3">
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || publishing}
+          className="rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        >
+          {saving ? "Saving..." : "Save feedback"}
+        </button>
+        <button
+          type="button"
+          onClick={handlePublish}
+          disabled={!hasSavedAssessment || isDirty || publishing || saving || Boolean(publishedAt)}
           className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
-          {saving ? "Saving..." : "Save assessment"}
+          {publishing ? "Publishing..." : publishedAt ? "Published" : "Publish feedback"}
         </button>
       </div>
     </form>
