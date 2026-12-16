@@ -63,20 +63,20 @@ export function StudentNavigation({
 
   return (
     <>
-      <aside id="student-desktop-sidebar" className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-neutral-200 bg-white px-3 py-4 dark:border-neutral-800 dark:bg-neutral-950 lg:flex motion-safe:transition-[width] motion-safe:duration-[180ms] ${expanded ? "w-[248px]" : "w-[72px]"}`}>
+      <aside id="student-desktop-sidebar" className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r [@media(max-height:400px)]:overflow-y-auto border-neutral-200 bg-white px-3 py-4 dark:border-neutral-800 dark:bg-neutral-950 lg:flex motion-safe:transition-[width] motion-safe:duration-[180ms] ${expanded ? "w-[248px]" : "w-[72px]"}`}>
         <div className="min-w-0 overflow-hidden">
           <WorkspaceBrand workspace="student" collapsed={!expanded} />
         </div>
-        <nav aria-label="Student workspace navigation" className="mt-6 space-y-2">
+        <nav aria-label="Student workspace navigation" className="mt-6 min-h-0 space-y-2 [@media(max-height:480px)]:mt-2 [@media(max-height:480px)]:space-y-0">
           {navigationItems.map(item => {
             const active = isStudentNavigationActive(pathname, item.href);
             return (
               <Link key={item.href} ref={item.href === "/student" ? desktopOverviewLinkRef : undefined} href={item.href}
-                aria-current={active ? "page" : undefined} aria-label={item.label}
+                aria-current={active ? "page" : undefined} aria-label={item.label} title={!expanded ? item.label : undefined}
                 className={linkClass(active, !expanded)}>
                 <NavigationIcon name={item.icon} />
                 {expanded ? <span className="min-w-0 truncate">{item.label}</span> : (
-                  <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-3 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-neutral-100 dark:text-neutral-900">{item.label}</span>
+                  <span aria-hidden="true" className="pointer-events-none absolute left-full [@media(max-height:400px)]:hidden top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-3 py-2 text-xs text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-neutral-100 dark:text-neutral-900">{item.label}</span>
                 )}
               </Link>
             );
@@ -84,14 +84,14 @@ export function StudentNavigation({
         </nav>
         <button type="button" onClick={onToggle} aria-controls="student-desktop-sidebar" aria-expanded={expanded}
           aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
-          className={`mt-auto flex min-h-11 items-center gap-3 rounded-md border border-neutral-200 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800 ${expanded ? "px-3" : "justify-center"}`}>
+          className={`mt-auto flex min-h-11 shrink-0 items-center gap-3 rounded-md border border-neutral-200 text-sm font-medium text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800 ${expanded ? "px-3" : "justify-center"}`}>
           <NavigationIcon name={expanded ? "PanelLeftClose" : "PanelLeftOpen"} />
           {expanded && <span className="min-w-0 truncate">Collapse sidebar</span>}
         </button>
       </aside>
       <dialog ref={dialogRef} aria-labelledby="student-navigation-heading"
         className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[85vw] max-w-xs border-0 bg-transparent p-0 text-neutral-950 shadow-2xl backdrop:bg-black/50 dark:text-neutral-100 lg:hidden"
-        id="student-navigation-drawer" onCancel={onClose}
+        id="student-navigation-drawer" onCancel={event => { event.preventDefault(); onClose(); }}
         onClick={event => { if (event.target === event.currentTarget) onClose(); }}
         onClose={onDialogClose}>
         <div className="h-full overflow-y-auto bg-white px-4 py-5 dark:bg-neutral-950">
