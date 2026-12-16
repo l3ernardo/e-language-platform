@@ -132,6 +132,29 @@ try {
   console.log(`Expected suites: ${testFiles.length}`);
   console.log("Parallel database execution disabled.");
 
+  // Apply migrations only after the isolated local test URL has passed validation.
+  const prismaPackagePath = resolve(rootDir, "node_modules", "prisma", "package.json");
+  if (!existsSync(prismaPackagePath)) {
+    fail("Prisma CLI is not installed.");
+  }
+  const prismaPackage = JSON.parse(readFileSync(prismaPackagePath, "utf8"));
+  const prismaBin = typeof prismaPackage.bin === "string"
+    ? prismaPackage.bin
+    : prismaPackage.bin?.prisma;
+  if (typeof prismaBin !== "string") {
+    fail("Prisma CLI entrypoint is missing.");
+  }
+  const prismaPath = resolve(dirname(prismaPackagePath), prismaBin);
+  console.log("Applying pending migrations to isolated test database...");
+  const migration = spawnSync(
+    process.execPath,
+    [prismaPath, "migrate", "deploy"],
+    { cwd: rootDir, env: testEnvironment, stdio: "inherit", shell: false },
+  );
+  if (migration.error || migration.status !== 0) {
+    fail("Test database migration failed. Integration tests were not started.");
+  }
+
   const result = spawnSync(
     process.execPath,
     [

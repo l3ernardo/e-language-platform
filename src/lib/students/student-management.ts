@@ -25,6 +25,7 @@ const studentSelect = {
   learningLanguage: true,
   proficiencyLevel: true,
   learningGoals: true,
+  currentFocus: true,
 
   guardianName: true,
   guardianEmail: true,
@@ -44,6 +45,7 @@ const studentSelect = {
       role: true,
       banned: true,
       banExpires: true,
+      invitation: { select: { expiresAt: true, consumedAt: true } },
 
       accounts: {
         where: {
@@ -252,6 +254,10 @@ export async function updateStudent(
         select: {
           id: true,
           email: true,
+          dateOfBirth: true,
+          guardianName: true,
+          guardianEmail: true,
+          guardianPhone: true,
         },
       });
 
@@ -275,6 +281,21 @@ export async function updateStudent(
         message,
         fieldErrors: { email: message },
       };
+    }
+
+    const effectiveBirth = dateOfBirth === undefined
+      ? existing.dateOfBirth?.toISOString().slice(0, 10)
+      : dateOfBirth;
+    if (effectiveBirth) {
+      const today = new Date().toISOString().slice(0, 10);
+      const age = Number(today.slice(0, 4)) - Number(effectiveBirth.slice(0, 4)) - (today.slice(5) < effectiveBirth.slice(5) ? 1 : 0);
+      if (age < 18) {
+        const fieldErrors: Record<string, string> = {};
+        if (!(guardianName ?? existing.guardianName)?.trim()) fieldErrors.guardianName = "Guardian name is required for students under 18.";
+        if (!(guardianEmail ?? existing.guardianEmail)?.trim()) fieldErrors.guardianEmail = "Guardian email is required for students under 18.";
+        if (!(guardianPhone ?? existing.guardianPhone)?.trim()) fieldErrors.guardianPhone = "Guardian phone is required for students under 18.";
+        if (Object.keys(fieldErrors).length) return { success: false as const, message: "Complete the parent / guardian information.", fieldErrors };
+      }
     }
 
     const updated =
@@ -378,3 +399,19 @@ export async function updateStudent(
 
 export type ManagedStudent =
   Awaited<ReturnType<typeof getStudents>>[number];
+
+
+export async function updateStudentLearningText(studentId: string, field: "learningGoals" | "currentFocus", value: string) {
+  const teacher = await requireTeacher();
+  if (!studentId || (field !== "learningGoals" && field !== "currentFocus") || typeof value !== "string" || value.length > 5000) {
+    return { success: false as const, message: "Invalid learning information." };
+  }
+  try {
+    const data = field === "learningGoals" ? { learningGoals: value.trim() || null } : { currentFocus: value.trim() || null };
+    const result = await prisma.student.updateMany({ where: { id: studentId, teacherId: teacher.id }, data });
+    if (result.count !== 1) return { success: false as const, message: "Student not found." };
+    return { success: true as const, message: field === "learningGoals" ? "Learning goals saved successfully." : "Current focus saved successfully." };
+  } catch {
+    return { success: false as const, message: "Unable to save learning information. Please try again." };
+  }
+}

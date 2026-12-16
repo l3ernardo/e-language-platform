@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getSchedulingSettings } from "@/lib/scheduling/availability-service";
 import { getStudent } from "@/lib/students/student-management";
 
 import {
@@ -26,6 +27,8 @@ import {
   listStudentAssignments,
 } from "@/lib/assignments/list-student-assignments";
 
+import { StudentLearningEditor } from "../components/student-learning-editor";
+import { AssignedLearningFilter } from "../components/assigned-learning-filter";
 import { StudentForm } from "../student-form";
 import { StudentStatusForm } from "../student-status-form";
 import { ProvisionAccountButton } from "../provision-account-button";
@@ -34,10 +37,6 @@ import { StudentInvitationButton } from "../student-invitation-button";
 import {
   StudentAssignmentSummary,
 } from "../components/student-assignment-summary";
-
-import {
-  StudentAssignmentList,
-} from "../components/student-assignment-list";
 
 import {
   StudentStatusHistory,
@@ -68,6 +67,7 @@ type PageProps = {
 
   searchParams: Promise<{
     tab?: string | string[];
+    edit?: string | string[];
   }>;
 };
 
@@ -143,130 +143,6 @@ async function loadClasses(studentId: string) {
   }
 }
 
-function AcademicRecord({
-  student,
-}: {
-  student: Student;
-}) {
-  return (
-    <section className={cardClass}>
-      <h2 className="text-lg font-semibold">
-        Academic information
-      </h2>
-
-      <dl className="space-y-3 text-sm">
-        <div>
-          <dt className="text-neutral-500">
-            Academic status
-          </dt>
-
-          <dd className="font-medium">
-            {STATUS_LABELS[student.status]}
-          </dd>
-        </div>
-
-        {student.statusReason && (
-          <div>
-            <dt className="text-neutral-500">
-              Current reason
-            </dt>
-
-            <dd>
-              {
-                STATUS_REASON_LABELS[
-                  student.statusReason
-                ]
-              }
-            </dd>
-          </div>
-        )}
-
-        {student.learningLanguage && (
-          <div>
-            <dt className="text-neutral-500">
-              Learning language
-            </dt>
-
-            <dd className="break-words">
-              {student.learningLanguage}
-            </dd>
-          </div>
-        )}
-
-        {student.proficiencyLevel && (
-          <div>
-            <dt className="text-neutral-500">
-              Proficiency level
-            </dt>
-
-            <dd className="break-words">
-              {student.proficiencyLevel}
-            </dd>
-          </div>
-        )}
-
-        <div>
-          <dt className="text-neutral-500">
-            Registered
-          </dt>
-
-          <dd>
-            <time
-              dateTime={
-                student.createdAt.toISOString()
-              }
-            >
-              {formatDate(student.createdAt)}
-            </time>
-          </dd>
-        </div>
-
-        {student.statusChangedAt && (
-          <div>
-            <dt className="text-neutral-500">
-              Last status change
-            </dt>
-
-            <dd>
-              <time
-                dateTime={
-                  student.statusChangedAt.toISOString()
-                }
-              >
-                {formatDate(
-                  student.statusChangedAt,
-                )}
-              </time>
-            </dd>
-          </div>
-        )}
-
-        {student.expectedReturnDate && (
-          <div>
-            <dt className="text-neutral-500">
-              Expected return date
-            </dt>
-
-            <dd>
-              <time
-                dateTime={
-                  student.expectedReturnDate
-                    .toISOString()
-                    .slice(0, 10)
-                }
-              >
-                {formatDate(
-                  student.expectedReturnDate,
-                )}
-              </time>
-            </dd>
-          </div>
-        )}
-      </dl>
-    </section>
-  );
-}
-
 function ContactInformation({
   student,
 }: {
@@ -335,7 +211,7 @@ function LearningGoals({
         </h2>
 
         <Link
-          href={`${profilePath(student.id)}?tab=details#academic-fields-heading`}
+          href={`${profilePath(student.id)}?tab=learning&edit=goals#learningGoals`}
           className={secondaryLinkClass}
         >
           {student.learningGoals
@@ -359,94 +235,33 @@ function LearningGoals({
   );
 }
 
-function PlatformAccount({
-  student,
-}: {
-  student: Student;
-}) {
+function PortalAccess({ student }: { student: Student }) {
+  const user = student.user;
+  const linked = Boolean(student.userId && user && user.role === "STUDENT");
+  const configured = linked && Boolean(user?.accounts.length);
+  const invitation = user?.invitation;
+  const pending = !configured && Boolean(invitation && !invitation.consumedAt && invitation.expiresAt > new Date());
+  const suspended = Boolean(user?.banned && (!user.banExpires || user.banExpires >= new Date()));
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">
-        Platform account
-      </h2>
-
-      {!student.userId ? (
-        <div className="space-y-3">
-          <p className="text-sm text-neutral-500">
-            No platform account has been
-            configured.
-          </p>
-
-          {student.status !== "ACTIVE" ? (
-            <p className="text-xs text-neutral-500">
-              Only active students can receive
-              a platform account.
-            </p>
-          ) : !student.email ? (
-            <p className="text-xs text-amber-600">
-              Add and save a valid email
-              address first.
-            </p>
-          ) : (
-            <ProvisionAccountButton
-              studentId={student.id}
-            />
-          )}
-        </div>
-      ) : !student.user ||
-        student.user.role !== "STUDENT" ? (
-        <LoadError
-          message="Invalid account relationship. Contact an administrator."
-        />
-      ) : student.user.banned ? (
-        <p className="text-sm font-medium text-red-600">
-          Account suspended
-        </p>
-      ) : student.user.accounts.length > 0 ? (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-green-600 dark:text-green-400">
-            Account activated
-          </p>
-
-          <p className="text-xs text-neutral-500">
-            The student has configured their
-            login credentials.
-          </p>
-
-          {student.status !== "ACTIVE" && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">
-              Student workspace access is
-              restricted until active academic
-              status is restored.
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-sm font-medium text-amber-600">
-            Pending activation
-          </p>
-
-          {student.status === "ACTIVE" ? (
-            <StudentInvitationButton
-              studentId={student.id}
-            />
-          ) : (
-            <p className="text-xs text-neutral-500">
-              Restore active academic status
-              before generating an invitation.
-            </p>
-          )}
-        </div>
-      )}
+      <h2 className="text-lg font-semibold">Portal access</h2>
+      <p className="text-sm font-medium">{configured ? "Account linked" : pending ? "Invitation pending" : "Not invited"}</p>
+      <p className="text-sm text-neutral-500">{student.status !== "ACTIVE" ? "Portal access blocked until academic status returns to Active." : suspended ? "Portal access blocked: account suspended." : configured ? "Eligible for student portal access, subject to security checks." : "Portal access requires configured login credentials."}</p>
+      {student.userId && !linked ? <LoadError message="Invalid account relationship. Contact an administrator." /> : suspended ? <p className="text-sm text-red-600">Account suspended</p> : configured ? null : !linked ? (
+        student.status !== "ACTIVE" ? <p className="text-xs text-neutral-500">Restore Active status before configuring portal access.</p> : !student.email ? <p className="text-xs text-amber-600">Add and save a valid email address first.</p> : <ProvisionAccountButton studentId={student.id} />
+      ) : student.status === "ACTIVE" ? <StudentInvitationButton studentId={student.id} /> : <p className="text-xs text-neutral-500">Restore Active status before generating an invitation link.</p>}
+      {pending && invitation && <p className="text-xs text-neutral-500">Invitation expires: {formatDate(invitation.expiresAt)}. Generating a link does not send an email.</p>}
+      <p className="text-xs text-neutral-500">Academic status and portal account configuration are managed separately.</p>
     </section>
   );
 }
 
 async function LearningPanel({
   student,
+  editGoals,
 }: {
   student: Student;
+  editGoals: boolean;
 }) {
   const result =
     await listStudentAssignments({
@@ -457,11 +272,13 @@ async function LearningPanel({
     `${profilePath(student.id)}/assignments`;
 
   return (
-    <section className="space-y-4">
+    <div className="space-y-6">
+      <StudentLearningEditor key={`${student.id}:goals:${editGoals}`} studentId={student.id} field="learningGoals" value={student.learningGoals} initiallyEditing={editGoals} />
+      <section className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">
-            Learning Assignments
+            Assigned learning
           </h2>
 
           <p className="text-sm text-neutral-500">
@@ -483,7 +300,7 @@ async function LearningPanel({
               href={`${path}/new`}
               className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
             >
-              Assign Capsule
+              Assign content
             </Link>
           ) : (
             <span className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-500 dark:border-neutral-700">
@@ -499,7 +316,7 @@ async function LearningPanel({
             assignments={result.data}
           />
 
-          <StudentAssignmentList
+          <AssignedLearningFilter
             studentId={student.id}
             assignments={result.data}
           />
@@ -509,7 +326,10 @@ async function LearningPanel({
           message={`Unable to load assignments: ${result.message}`}
         />
       )}
+      <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Existing assessment results remain in Academic Records.</p>
     </section>
+    <StudentLearningEditor key={`${student.id}:focus`} studentId={student.id} field="currentFocus" value={student.currentFocus} />
+    </div>
   );
 }
 
@@ -525,7 +345,7 @@ async function PrivateNotesPanel({
     return (
       <section className={cardClass}>
         <h2 className="text-lg font-semibold">
-          Private teacher notes
+          Teacher’s Private Notes
         </h2>
 
         <LoadError
@@ -582,7 +402,7 @@ async function OverviewPanel({
       <section className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">
-            Learning overview
+            Assigned learning
           </h2>
 
           <Link
@@ -604,13 +424,7 @@ async function OverviewPanel({
         )}
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <AcademicRecord student={student} />
-
-        <ContactInformation
-          student={student}
-        />
-      </div>
+      <ContactInformation student={student} />
 
       <Suspense
         fallback={
@@ -683,8 +497,10 @@ async function DetailsPanel({
 }: {
   student: Student;
 }) {
-  const history =
-    await getStudentStatusHistory(student.id);
+  const [history, settings] = await Promise.all([
+    getStudentStatusHistory(student.id),
+    getSchedulingSettings(),
+  ]);
 
   const profileVersion =
     `${student.id}:${student.updatedAt.getTime()}`;
@@ -700,12 +516,15 @@ async function DetailsPanel({
         </h2>
 
         <StudentForm
-          key={`profile:${profileVersion}`}
+          key={student.id}
           student={student}
+          defaultTimeZone={settings?.timeZone ?? ""}
         />
       </section>
 
-      <AcademicRecord student={student} />
+      <p className="text-sm text-neutral-500">
+        Registered on: <time dateTime={student.createdAt.toISOString()}>{formatDate(student.createdAt)}</time>
+      </p>
 
       <section id="manage-academic-status">
         <StudentStatusForm
@@ -719,11 +538,15 @@ async function DetailsPanel({
         />
       </section>
 
-      <PlatformAccount student={student} />
+      <PortalAccess student={student} />
 
-      <StudentStatusHistory
-        entries={history}
-      />
+      {student.statusChangedAt && (
+        <p className="text-sm text-neutral-500">Last status change: {formatDate(student.statusChangedAt)}</p>
+      )}
+      {student.expectedReturnDate && (
+        <p className="text-sm text-neutral-500">Expected return date: {formatDate(student.expectedReturnDate)}</p>
+      )}
+      <StudentStatusHistory entries={history} />
     </div>
   );
 }
@@ -803,7 +626,7 @@ async function StudentProfileContent({
                 {STATUS_LABELS[student.status]}
               </span>
 
-              {student.statusReason && (
+              {student.status !== "ACTIVE" && student.statusReason && (
                 <p className="text-sm text-neutral-600 dark:text-neutral-400">
                   {
                     STATUS_REASON_LABELS[
@@ -845,7 +668,7 @@ async function StudentProfileContent({
       )}
 
       {activeTab === "learning" && (
-        <LearningPanel student={student} />
+        <LearningPanel student={student} editGoals={query.edit === "goals"} />
       )}
 
       {activeTab === "classes" && (

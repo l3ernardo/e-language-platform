@@ -1,0 +1,1 @@
+ALTER TABLE "Student" ADD COLUMN "currentFocus" VARCHAR(5000);

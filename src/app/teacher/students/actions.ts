@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import {
   createStudent,
   updateStudent,
+  updateStudentLearningText,
 } from "@/lib/students/student-management";
 
 import {
@@ -233,7 +234,7 @@ export async function changeStudentStatusAction(
       {
         status: formData.get("status"),
 
-        reason: formData.get("reason"),
+        reason: formData.get("reason") || undefined,
 
         observation:
           formData.get("observation") ??
@@ -274,4 +275,17 @@ export async function changeStudentStatusAction(
     success: true,
     message: result.message,
   };
+}
+
+
+export async function updateStudentLearningAction(_previous: StudentFormState, formData: FormData): Promise<StudentFormState> {
+  const studentId = formData.get("studentId");
+  const field = formData.get("field");
+  const value = formData.get("value");
+  if (typeof studentId !== "string" || (field !== "learningGoals" && field !== "currentFocus") || typeof value !== "string") {
+    return { success: false, message: "Invalid learning information." };
+  }
+  const result = await updateStudentLearningText(studentId, field, value);
+  if (result.success) revalidatePath(`/teacher/students/${studentId}`);
+  return result;
 }

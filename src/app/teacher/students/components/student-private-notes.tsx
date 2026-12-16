@@ -255,7 +255,7 @@ export function StudentPrivateNotes({
             id="private-notes-heading"
             className="text-lg font-semibold"
           >
-            Private teacher notes
+            Teacher’s Private Notes
           </h2>
 
           <p className="text-xs text-neutral-500">

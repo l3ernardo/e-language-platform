@@ -231,3 +231,17 @@ describe("Student status transition validation", () => {
     ).toBe(false);
   });
 });
+
+describe("Optional activation reason", () => {
+  it.each([undefined, "", null])("accepts activation without reason (%s)", reason => {
+    expect(studentStatusTransitionSchema.safeParse({ ...activationInput, reason }).success).toBe(true);
+  });
+  it("still requires activation confirmation", () => {
+    expect(studentStatusTransitionSchema.safeParse({ ...activationInput, reason: "", activationConfirmed: false }).success).toBe(false);
+  });
+  it("still requires a reason for Inactive and Archived", () => {
+    for (const status of ["INACTIVE", "ARCHIVED"]) {
+      expect(studentStatusTransitionSchema.safeParse({ ...archiveInput, status, reason: "", expectedReturnDate: null }).success).toBe(false);
+    }
+  });
+});

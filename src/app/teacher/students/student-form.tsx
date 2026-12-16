@@ -19,11 +19,6 @@ import {
   type StudentFormState,
 } from "./actions";
 
-import {
-  STATUS_LABELS,
-  STATUS_REASON_LABELS,
-} from "@/lib/students/student-status-domain";
-
 const initialState: StudentFormState = {
   success: false,
   message: "",
@@ -77,7 +72,6 @@ type FormValues = {
 
   learningLanguage: string;
   proficiencyLevel: string;
-  learningGoals: string;
 
   guardianName: string;
   guardianEmail: string;
@@ -86,6 +80,7 @@ type FormValues = {
 
 function getInitialValues(
   student?: ManagedStudent,
+  defaultTimeZone = "",
 ): FormValues {
   return {
     name: student?.name ?? "",
@@ -101,7 +96,7 @@ function getInitialValues(
         .slice(0, 10) ?? "",
 
     timeZone:
-      student?.timeZone ?? "",
+      student?.timeZone ?? defaultTimeZone,
 
     learningLanguage:
       student?.learningLanguage ?? "",
@@ -109,8 +104,6 @@ function getInitialValues(
     proficiencyLevel:
       student?.proficiencyLevel ?? "",
 
-    learningGoals:
-      student?.learningGoals ?? "",
 
     guardianName:
       student?.guardianName ?? "",
@@ -221,8 +214,10 @@ function ProfileField({
 
 export function StudentForm({
   student,
+  defaultTimeZone = "",
 }: {
   student?: ManagedStudent;
+  defaultTimeZone?: string;
 }) {
   const isEditing = Boolean(student);
 
@@ -231,7 +226,7 @@ export function StudentForm({
 
   const [values, setValues] =
     useState<FormValues>(
-      () => getInitialValues(student),
+      () => getInitialValues(student, defaultTimeZone),
     );
 
   const [state, formAction, pending] =
@@ -269,8 +264,9 @@ export function StudentForm({
     };
   }
 
-  const today =
-    new Date().toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const age = values.dateOfBirth ? Number(today.slice(0, 4)) - Number(values.dateOfBirth.slice(0, 4)) - (today.slice(5) < values.dateOfBirth.slice(5) ? 1 : 0) : null;
+  const requiresGuardian = age !== null && age < 18;
 
   return (
     <form
@@ -411,12 +407,11 @@ export function StudentForm({
                   id="academic-fields-heading"
                   className="text-base font-semibold"
                 >
-                  Academic information
+                  Learning profile
                 </h3>
 
                 <p className="text-sm text-neutral-500">
-                  Record the current learning
-                  language, level and goals.
+                  Record the current learning language and level. Learning goals are managed in the Learning tab.
                 </p>
               </div>
 
@@ -464,60 +459,6 @@ export function StudentForm({
                 </datalist>
               </div>
 
-              <div className="space-y-2">
-                <label
-                  htmlFor="learningGoals"
-                  className="block text-sm font-medium"
-                >
-                  Learning goals
-                </label>
-
-                <textarea
-                  id="learningGoals"
-                  name="learningGoals"
-                  value={values.learningGoals}
-                  rows={5}
-                  maxLength={5000}
-                  onChange={(event) =>
-                    updateField(
-                      "learningGoals",
-                      event.target.value,
-                    )
-                  }
-                  placeholder="Describe the learning objectives, priorities and expected outcomes."
-                  aria-invalid={Boolean(
-                    fieldErrors.learningGoals,
-                  )}
-                  aria-describedby={
-                    fieldErrors.learningGoals
-                      ? "learningGoals-help learningGoals-error"
-                      : "learningGoals-help"
-                  }
-                  className={`${inputClass} ${
-                    fieldErrors.learningGoals
-                      ? "border-red-500"
-                      : ""
-                  }`}
-                />
-
-                {fieldErrors.learningGoals && (
-                  <p
-                    id="learningGoals-error"
-                    role="alert"
-                    className="text-sm text-red-600 dark:text-red-400"
-                  >
-                    {fieldErrors.learningGoals}
-                  </p>
-                )}
-
-                <p
-                  id="learningGoals-help"
-                  className="text-xs text-neutral-500"
-                >
-                  {values.learningGoals.length}
-                  /5000 characters
-                </p>
-              </div>
             </section>
 
             <section
@@ -533,15 +474,14 @@ export function StudentForm({
                 </h3>
 
                 <p className="text-sm text-neutral-500">
-                  Optional contact information,
-                  particularly relevant for
-                  younger learners.
+                  Required for students under 18. If the date of birth is unknown, confirm it before determining guardian requirements.
                 </p>
               </div>
 
               <ProfileField
                 {...fieldProps("guardianName")}
                 label="Parent / Guardian name"
+                required={requiresGuardian}
                 maxLength={120}
                 placeholder="Full name"
               />
@@ -552,6 +492,7 @@ export function StudentForm({
                     "guardianEmail",
                   )}
                   label="Contact email"
+                  required={requiresGuardian}
                   type="email"
                   maxLength={254}
                   placeholder="guardian@example.com"
@@ -562,6 +503,7 @@ export function StudentForm({
                     "guardianPhone",
                   )}
                   label="Contact phone"
+                  required={requiresGuardian}
                   type="tel"
                   maxLength={40}
                   placeholder="+55..."
@@ -571,42 +513,6 @@ export function StudentForm({
           </>
         )}
       </fieldset>
-
-      {student && (
-        <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <p className="text-xs font-medium text-neutral-500">
-            Academic status
-          </p>
-
-          <span
-            className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
-              student.status === "ACTIVE"
-                ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
-                : student.status === "INACTIVE"
-                  ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
-            }`}
-          >
-            {STATUS_LABELS[student.status]}
-          </span>
-
-          {student.statusReason && (
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              {
-                STATUS_REASON_LABELS[
-                  student.statusReason
-                ]
-              }
-            </p>
-          )}
-
-          <p className="text-xs text-neutral-500">
-            Academic status is managed
-            separately from student profile
-            information.
-          </p>
-        </div>
-      )}
 
       {!isEditing && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30">

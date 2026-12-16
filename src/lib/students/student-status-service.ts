@@ -159,7 +159,7 @@ export async function changeStudentAcademicStatus(
         const currentReason =
           data.status === "ACTIVE"
             ? null
-            : data.reason;
+            : data.reason ?? null;
 
         const updated =
           await transaction.student.updateMany({
@@ -194,7 +194,7 @@ export async function changeStudentAcademicStatus(
               previousStatus: student.status,
               newStatus: data.status,
 
-              reason: data.reason,
+              reason: data.reason ?? null,
 
               observation:
                 data.observation || null,
