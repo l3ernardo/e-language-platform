@@ -42,7 +42,7 @@ export function StudentInvitationButton({
         action={formAction}
         onSubmit={(event) => {
           if (!window.confirm(
-            "Generate an invitation? Any previous invitation will become invalid.",
+            "Generate an invitation link? Any previous invitation will become invalid.",
           )) {
             event.preventDefault();
             return;
@@ -64,7 +64,7 @@ export function StudentInvitationButton({
         >
           {pending
             ? "Generating..."
-            : "Generate student invitation"}
+            : "Generate invitation link"}
         </button>
       </form>
 
