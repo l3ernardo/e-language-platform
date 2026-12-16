@@ -45,17 +45,8 @@ const statusClasses: Record<AcademicStatus, string> = {
     "bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
 };
 
-function getDefaultReason(
-  currentStatus: AcademicStatus,
-  nextStatus: AcademicStatus,
-): AcademicStatusReason {
-  if (nextStatus === "ACTIVE") {
-    return currentStatus === "ARCHIVED"
-      ? "REACTIVATED"
-      : "PAYMENT_CONFIRMED";
-  }
-
-  return getAllowedStatusReasons(nextStatus)[0];
+function getDefaultReason(nextStatus: AcademicStatus): AcademicStatusReason | "" {
+  return nextStatus === "ACTIVE" ? "" : getAllowedStatusReasons(nextStatus)[0];
 }
 
 export function StudentStatusForm({
@@ -75,8 +66,8 @@ export function StudentStatusForm({
     useState<AcademicStatus>(defaultStatus);
 
   const [reason, setReason] =
-    useState<AcademicStatusReason>(
-      getDefaultReason(currentStatus, defaultStatus),
+    useState<AcademicStatusReason | "">(
+      getDefaultReason(defaultStatus),
     );
 
   const [observation, setObservation] =
@@ -98,7 +89,7 @@ export function StudentStatusForm({
     getAllowedStatusReasons(status);
 
   const showReturnDate =
-    supportsExpectedReturnDate(status, reason);
+    reason !== "" && supportsExpectedReturnDate(status, reason);
 
   const requiresActivationConfirmation =
     status === "ACTIVE";
@@ -110,7 +101,7 @@ export function StudentStatusForm({
     !pending &&
     !hasConflict &&
     status !== currentStatus &&
-    allowedReasons.includes(reason) &&
+    (reason === "" ? status === "ACTIVE" : allowedReasons.includes(reason)) &&
     (
       !requiresActivationConfirmation ||
       activationConfirmed
@@ -122,7 +113,7 @@ export function StudentStatusForm({
     setStatus(nextStatus);
 
     setReason(
-      getDefaultReason(currentStatus, nextStatus),
+      getDefaultReason(nextStatus),
     );
 
     setExpectedReturnDate("");
@@ -130,15 +121,12 @@ export function StudentStatusForm({
   }
 
   function handleReasonChange(
-    nextReason: AcademicStatusReason,
+    nextReason: AcademicStatusReason | "",
   ) {
     setReason(nextReason);
 
     if (
-      !supportsExpectedReturnDate(
-        status,
-        nextReason,
-      )
+      !nextReason || !supportsExpectedReturnDate(status, nextReason)
     ) {
       setExpectedReturnDate("");
     }
@@ -309,21 +297,22 @@ export function StudentStatusForm({
                 htmlFor="academic-status-reason"
                 className="block text-sm font-medium"
               >
-                Reason *
+                {status === "ACTIVE" ? "Reason (optional)" : "Reason *"}
               </label>
 
               <select
                 id="academic-status-reason"
                 name="reason"
                 value={reason}
-                required
+                required={status !== "ACTIVE"}
                 onChange={(event) =>
                   handleReasonChange(
-                    event.target.value as AcademicStatusReason,
+                    event.target.value as AcademicStatusReason | "",
                   )
                 }
                 className={inputClass}
               >
+                {status === "ACTIVE" && <option value="">No reason selected</option>}
                 {allowedReasons.map((item) => (
                   <option
                     key={item}
@@ -433,7 +422,7 @@ export function StudentStatusForm({
                 <p className="text-xs text-neutral-500">
                   This confirmation is recorded by the
                   teacher. No automatic payment
-                  verification is performed.
+                  verification is performed. A portal account or accepted invitation is not required.
                 </p>
               </div>
             )}
@@ -455,8 +444,7 @@ export function StudentStatusForm({
 
             {status !== "ACTIVE" && (
               <p className="mt-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
-                Student access and eligibility for
-                academic activities may be restricted.
+                Student portal access will be blocked, including new operations from existing sessions.
                 Existing classes and assignments are
                 not automatically cancelled.
               </p>
@@ -465,8 +453,7 @@ export function StudentStatusForm({
             {status === "ACTIVE" && (
               <p className="mt-2 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
                 Activation does not automatically
-                create a platform account or send
-                an invitation.
+                create a portal account or send an invitation. An existing eligible account can regain access.
               </p>
             )}
           </div>
