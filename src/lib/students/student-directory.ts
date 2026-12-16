@@ -56,6 +56,8 @@ export async function getStudentDirectory() {
         resources: assignment.capsuleVersion.resources,
         completions: assignment.completions,
       })),
+      new Date(),
+      student.status,
     );
 
     return {
