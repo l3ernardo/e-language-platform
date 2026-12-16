@@ -869,6 +869,7 @@ describe("student lesson details booking controls", () => {
         confirmedAt: null,
         declinedAt: null,
         cancelledAt: null,
+        assessment: null,
       },
     });
   });
