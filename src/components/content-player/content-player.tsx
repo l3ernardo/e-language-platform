@@ -1,50 +1,19 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
 
-export type ContentEvent = {
-  namespace: "2connect.content";
-  apiVersion: 1;
-  type: "BLOCK_COMPLETED";
-  payload: {
-    progress: 100;
-  };
-};
+import type { ContentEvent } from "@/lib/content-runtime/content-events";
+
+import { isContentEvent } from "@/lib/content-runtime/content-event-validator";
+
+export type { ContentEvent } from "@/lib/content-runtime/content-events";
 
 type ContentPlayerProps = {
   src: string;
   title: string;
   onContentEvent?: (event: ContentEvent) => void;
 };
-
-function isContentEvent(
-  data: unknown
-): data is ContentEvent {
-  if (typeof data !== "object" || data === null) {
-    return false;
-  }
-
-  const event = data as Record<string, unknown>;
-
-  if (
-    event.namespace !== "2connect.content" ||
-    event.apiVersion !== 1 ||
-    event.type !== "BLOCK_COMPLETED"
-  ) {
-    return false;
-  }
-
-  if (
-    typeof event.payload !== "object" ||
-    event.payload === null
-  ) {
-    return false;
-  }
-
-  const payload = event.payload as Record<string, unknown>;
-
-  return payload.progress === 100;
-}
 
 export function ContentPlayer({
   src,
@@ -55,9 +24,13 @@ export function ContentPlayer({
 
   useEffect(() => {
     function handleMessage(event: MessageEvent) {
-      const iframeWindow = iframeRef.current?.contentWindow;
+      const iframeWindow =
+        iframeRef.current?.contentWindow;
 
-      if (!iframeWindow || event.source !== iframeWindow) {
+      if (
+        !iframeWindow ||
+        event.source !== iframeWindow
+      ) {
         return;
       }
 
@@ -72,10 +45,16 @@ export function ContentPlayer({
       onContentEvent?.(event.data);
     }
 
-    window.addEventListener("message", handleMessage);
+    window.addEventListener(
+      "message",
+      handleMessage
+    );
 
     return () => {
-      window.removeEventListener("message", handleMessage);
+      window.removeEventListener(
+        "message",
+        handleMessage
+      );
     };
   }, [onContentEvent]);
 
