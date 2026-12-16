@@ -33,7 +33,7 @@ export function DashboardSkeleton() {
             <SkeletonBlock className="h-4 w-40" />
           </div>
 
-          <SkeletonBlock className="h-10 w-28" />
+          <SkeletonBlock className="hidden h-10 w-28 sm:block" />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -94,6 +94,10 @@ export function DashboardSkeleton() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="flex justify-end sm:hidden">
+          <SkeletonBlock className="h-11 w-full" />
         </div>
       </div>
     </div>

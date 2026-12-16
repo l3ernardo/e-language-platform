@@ -45,23 +45,13 @@ async function AuthenticatedOverview() {
       : [];
 
   return (
-    <div className="min-w-0 space-y-6 sm:space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <DashboardGreeting
-            name={user.name}
-            timeZone={timeZone}
-            isTeacher={isTeacher}
-          />
-        </div>
-
-        {isTeacher && (
-          <QuickAdd
-            canScheduleClass={
-              Boolean(timeZone)
-            }
-          />
-        )}
+    <div className="relative min-w-0 space-y-6 sm:space-y-8">
+      <div className="min-w-0 sm:pr-40">
+        <DashboardGreeting
+          name={user.name}
+          timeZone={timeZone}
+          isTeacher={isTeacher}
+        />
       </div>
 
       {dashboard ? (
@@ -110,6 +100,16 @@ async function AuthenticatedOverview() {
             learning beyond the live lesson.
           </p>
         </section>
+      )}
+
+      {isTeacher && (
+        <div className="sm:absolute sm:right-0 sm:top-0">
+          <QuickAdd
+            canScheduleClass={
+              Boolean(timeZone)
+            }
+          />
+        </div>
       )}
     </div>
   );
