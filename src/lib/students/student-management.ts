@@ -25,6 +25,7 @@ const studentSelect = {
   learningLanguage: true,
   proficiencyLevel: true,
   learningGoals: true,
+  currentFocus: true,
 
   guardianName: true,
   guardianEmail: true,
@@ -397,3 +398,19 @@ export async function updateStudent(
 
 export type ManagedStudent =
   Awaited<ReturnType<typeof getStudents>>[number];
+
+
+export async function updateStudentLearningText(studentId: string, field: "learningGoals" | "currentFocus", value: string) {
+  const teacher = await requireTeacher();
+  if (!studentId || (field !== "learningGoals" && field !== "currentFocus") || typeof value !== "string" || value.length > 5000) {
+    return { success: false as const, message: "Invalid learning information." };
+  }
+  try {
+    const data = field === "learningGoals" ? { learningGoals: value.trim() || null } : { currentFocus: value.trim() || null };
+    const result = await prisma.student.updateMany({ where: { id: studentId, teacherId: teacher.id }, data });
+    if (result.count !== 1) return { success: false as const, message: "Student not found." };
+    return { success: true as const, message: field === "learningGoals" ? "Learning goals saved successfully." : "Current focus saved successfully." };
+  } catch {
+    return { success: false as const, message: "Unable to save learning information. Please try again." };
+  }
+}
