@@ -490,6 +490,4 @@ describe("teacher-class-assessment-service", () => {
       expect(mockTx.teacherClassAssessment.update).not.toHaveBeenCalled();
     });
   });
-
-  });
 });
