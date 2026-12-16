@@ -31,3 +31,21 @@ Show the reference categories as unavailable future capabilities. Do not create 
 - No assessment of group lessons; the current assessment workflow supports completed individual lessons only.
 - No AI-generated content is published automatically. Existing transcript analysis remains teacher-reviewed; publication is a separate teacher action.
 - No aggregate proficiency score or learning snapshot is inferred from class feedback.
+
+
+## Assessment overview presentation alignment
+
+- Keep the student Assessments tab as the student-scoped overview for class feedback.
+- Present each eligible completed individual lesson as a distinct feedback row with lesson title, lesson date, publication state, and a clear create/review destination.
+- Distinguish the three lifecycle states: Not started, Ready for review, and Published.
+- Keep Learning Snapshots visible as a future capability; do not create snapshot records or expose a generation action until its workflow is defined.
+- Keep Course Assessments & Reports visible as future capabilities: Progress Assessment, Progress Review, Final Assessment, and Learning Report.
+- Do not invent snapshot counts, progress values, assessment dates, or course-level statuses.
+
+## Student profile navigation
+
+- Primary visible tabs are Overview, Progress, Attendance, Assessments, Learning GPS, and Notes.
+- Classes, Academic Records, and Details are removed from the primary tab navigation.
+- Preserve legacy destinations for existing internal actions and saved links: Classes and Academic Records remain routable by their existing query values; Details remains the destination for Edit Profile and Manage Status actions.
+- Removing a primary tab does not delete the underlying class history, academic record, profile editing, or status-management functionality.
+- Assessment links in the Progress area should point to the Assessments tab, not the removed Academic Records tab.
