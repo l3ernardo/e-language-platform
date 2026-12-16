@@ -97,13 +97,13 @@ export function StudentWorkspaceShell({
                 <span className="h-0.5 w-5 rounded bg-current" />
               </span>
             </button>
-            <h1 className="min-w-0 text-xl font-semibold tracking-tight">
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">
               {pageTitle}
             </h1>
           </div>
 
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            <span className="max-w-56 break-words text-right text-sm text-neutral-700 dark:text-neutral-300">
+            <span className="min-w-0 max-w-56 break-words [overflow-wrap:anywhere] text-right text-sm text-neutral-700 dark:text-neutral-300">
               {displayName}
             </span>
             <LogoutButton />
