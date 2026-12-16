@@ -25,6 +25,7 @@ model Student {
   learningLanguage String?
   proficiencyLevel String?
   learningGoals    String? @db.VarChar(5000)
+  currentFocus     String? @db.VarChar(5000)
 
   statusReason       StudentStatusReason?
   statusChangedAt    DateTime?            @db.Timestamptz(3)
