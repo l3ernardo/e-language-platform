@@ -68,7 +68,7 @@ export function StudentWorkspaceShell({
         onDialogClose={restoreNavigationFocus}
       />
 
-      <div className="min-h-screen lg:pl-60">
+      <div className="min-h-screen min-w-0 lg:pl-60">
         <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -99,7 +99,7 @@ export function StudentWorkspaceShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1152px] px-5 py-8 sm:px-8 sm:py-10">
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
       </div>
