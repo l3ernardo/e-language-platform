@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { getSchedulingSettings } from "@/lib/scheduling/availability-service";
 import { getStudent } from "@/lib/students/student-management";
 
 import {
@@ -553,8 +554,10 @@ async function DetailsPanel({
 }: {
   student: Student;
 }) {
-  const history =
-    await getStudentStatusHistory(student.id);
+  const [history, settings] = await Promise.all([
+    getStudentStatusHistory(student.id),
+    getSchedulingSettings(),
+  ]);
 
   const profileVersion =
     `${student.id}:${student.updatedAt.getTime()}`;
@@ -570,8 +573,9 @@ async function DetailsPanel({
         </h2>
 
         <StudentForm
-          key={`profile:${profileVersion}`}
+          key={student.id}
           student={student}
+          defaultTimeZone={settings?.timeZone ?? ""}
         />
       </section>
 
@@ -593,9 +597,13 @@ async function DetailsPanel({
 
       <PlatformAccount student={student} />
 
-      <StudentStatusHistory
-        entries={history}
-      />
+      {student.statusChangedAt && (
+        <p className="text-sm text-neutral-500">Last status change: {formatDate(student.statusChangedAt)}</p>
+      )}
+      {student.expectedReturnDate && (
+        <p className="text-sm text-neutral-500">Expected return date: {formatDate(student.expectedReturnDate)}</p>
+      )}
+      <StudentStatusHistory entries={history} />
     </div>
   );
 }
