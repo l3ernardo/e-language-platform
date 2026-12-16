@@ -407,15 +407,6 @@ export function StudentsTable({
     },
 
     {
-      status: "INACTIVE",
-      label: "Inactive",
-      value: students.filter(
-        (student) =>
-          student.status === "INACTIVE",
-      ).length,
-    },
-
-    {
       status: "NOT_ACTIVE",
       label: "Inactive or archived",
       value: students.filter(
