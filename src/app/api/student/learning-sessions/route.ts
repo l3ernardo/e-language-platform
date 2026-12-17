@@ -26,7 +26,7 @@ export async function POST(request: Request): Promise<Response> {
     return assetJson({ success: true, data });
   } catch (error) {
     if (error instanceof AssignmentServiceError || error instanceof ContentServiceError) {
-      return assetJson({ success: false }, error.code === "FORBIDDEN" ? 403 : error.code === "INVALID_INPUT" ? 400 : 404);
+      return assetJson({ success: false }, error.code === "FORBIDDEN" ? 403 : error.code === "INVALID_INPUT" ? 400 : error.code === "INVALID_STATUS" ? 409 : 404);
     }
     return assetJson({ success: false }, 500);
   }

@@ -7,7 +7,7 @@ import { LEARNING_SESSION_TIMEOUT_MS, isLearningSessionExpired } from "./learnin
 
 const inputSchema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("start"), assignmentId: z.string().uuid(), resourceId: z.string().uuid(), sessionId: z.string().uuid() }).strict(),
-  z.object({ operation: z.enum(["heartbeat", "end"]), assignmentId: z.string().uuid(), resourceId: z.string().uuid(), sessionId: z.string().uuid() }).strict(),
+  z.object({ operation: z.enum(["heartbeat", "end", "complete"]), assignmentId: z.string().uuid(), resourceId: z.string().uuid(), sessionId: z.string().uuid() }).strict(),
 ]);
 
 export async function mutateLearningSession(input: unknown) {
@@ -46,6 +46,22 @@ export async function mutateLearningSession(input: unknown) {
       return { sessionId, active: true };
     }
     if (!existing) throw new AssignmentServiceError("NOT_FOUND", "Learning session is unavailable.");
+    if (operation === "complete") {
+      // A retry after a successful write is idempotent, even if the session has subsequently ended.
+      const retained = await tx.studentResourceCompletion.findUnique({
+        where: { assignmentId_resourceId: { assignmentId, resourceId } },
+        select: { completedAt: true },
+      });
+      if (retained) return { sessionId, active: existing.endedAt === null, completed: true };
+      if (existing.endedAt || isLearningSessionExpired(existing.lastSeenAt, now)) {
+        throw new AssignmentServiceError("INVALID_STATUS", "The learning session has expired. Reopen the activity.");
+      }
+      const completedAt = new Date(Math.max(now.getTime(), existing.lastSeenAt.getTime()));
+      // The student and assignment locks serialize concurrent completion requests.
+      await tx.studentResourceCompletion.create({ data: { ...scope, completedAt } });
+      await tx.studentLearningSession.update({ where: { id: sessionId }, data: { lastSeenAt: completedAt } });
+      return { sessionId, active: true, completed: true };
+    }
     if (existing.endedAt || isLearningSessionExpired(existing.lastSeenAt, now)) return { sessionId, active: false };
     const observedAt = new Date(Math.max(now.getTime(), existing.lastSeenAt.getTime()));
     await tx.studentLearningSession.update({ where: { id: sessionId }, data: operation === "end" ? { endedAt: observedAt, endReason: "LEFT" } : { lastSeenAt: observedAt } });

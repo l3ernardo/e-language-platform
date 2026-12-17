@@ -1,6 +1,6 @@
 import { LEARNING_SESSION_HEARTBEAT_MS } from "./learning-session-policy";
 
-type Operation = "start" | "heartbeat" | "end";
+type Operation = "start" | "heartbeat" | "end" | "complete";
 
 /** One session per player mount. Best-effort close; server timeout covers lost connections. */
 export function createLearningSessionClient(assignmentId: string, resourceId: string) {
@@ -17,8 +17,12 @@ export function createLearningSessionClient(assignmentId: string, resourceId: st
       body: JSON.stringify({ operation, assignmentId, resourceId, sessionId }), keepalive,
     });
     if (!response.ok) throw new Error("Unable to record the learning session.");
-    const result = await response.json() as { success?: boolean; data?: { active?: boolean } };
+    const result = await response.json() as { success?: boolean; data?: { active?: boolean; completed?: boolean } };
     if (!result.success || typeof result.data?.active !== "boolean") throw new Error("Invalid learning session response.");
+    if (operation === "complete") {
+      if (result.data.completed !== true) throw new Error("Completion was not confirmed by the server.");
+      return true;
+    }
     return result.data.active;
   }
 
@@ -59,5 +63,12 @@ export function createLearningSessionClient(assignmentId: string, resourceId: st
     window.addEventListener("pagehide", close);
   }
 
-  return { start, close };
+  async function complete() {
+    if (closed || !started) throw new Error("The learning session is unavailable.");
+    if (pending) await pending;
+    if (closed || !started) throw new Error("The learning session is unavailable.");
+    await send("complete");
+  }
+
+  return { start, close, complete };
 }
