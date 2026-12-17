@@ -3,7 +3,7 @@ import type { ListAssignableCapsulesRepository } from "@/modules/assignments/app
 import { isSupportedAssignmentResource } from "@/modules/assignments/domain/assignment-policy";
 
 export class ListAssignableCapsules {
-  constructor(private readonly repository: ListAssignableCapsulesRepository) {}
+  constructor(private readonly repository: ListAssignableCapsulesRepository, private readonly allowInteractiveHtml = false) {}
 
   async execute(teacherId: string): Promise<AssignableCapsuleDto[]> {
     const capsules = await this.repository.findTeacherCapsules(teacherId);
@@ -21,7 +21,7 @@ export class ListAssignableCapsules {
         rejectionReason = "NOT_PUBLISHED";
       } else if (latestPublished.resources.length === 0) {
         rejectionReason = "EMPTY";
-      } else if (!latestPublished.resources.every(isSupportedAssignmentResource)) {
+      } else if (!latestPublished.resources.every((resource) => isSupportedAssignmentResource(resource, { allowInteractiveHtml: this.allowInteractiveHtml, teacherId }))) {
         rejectionReason = "UNSUPPORTED_RESOURCE";
       } else {
         rejectionReason = "NONE";

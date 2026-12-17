@@ -15,7 +15,7 @@ export type CreateStudentAssignmentInput = {
 };
 
 export class CreateStudentAssignment {
-  constructor(private readonly repository: CreateStudentAssignmentRepository) {}
+  constructor(private readonly repository: CreateStudentAssignmentRepository, private readonly allowInteractiveHtml = false) {}
 
   async execute(teacherId: string, input: CreateStudentAssignmentInput): Promise<{ assignmentId: string }> {
     return this.repository.withTeacherTransaction(teacherId, async (transaction) => {
@@ -63,7 +63,7 @@ export class CreateStudentAssignment {
         throw new AssignmentServiceError("NOT_ASSIGNABLE", "Empty published capsules cannot be assigned.");
       }
 
-      if (!latestVersion.resources.every(isSupportedAssignmentResource)) {
+      if (!latestVersion.resources.every((resource) => isSupportedAssignmentResource(resource, { allowInteractiveHtml: this.allowInteractiveHtml, teacherId }))) {
         throw new AssignmentServiceError(
           "UNSUPPORTED_RESOURCE",
           "The latest published version contains unsupported resources.",
@@ -82,7 +82,7 @@ export class CreateStudentAssignment {
         latestPublishedVersionId: latestVersion.id,
         latestPublishedVersionStatus: latestVersion.status,
         resources: latestVersion.resources,
-      });
+      }, { allowInteractiveHtml: this.allowInteractiveHtml });
 
       if (!eligible) {
         throw new AssignmentServiceError("NOT_ASSIGNABLE", "The capsule is not eligible for assignment.");
