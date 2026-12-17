@@ -25,6 +25,7 @@ export const RESOURCE_TYPES = [
   "EXTERNAL_VIDEO",
   "EXTERNAL_ACTIVITY",
   "PRESENTATION",
+  "INTERACTIVE_HTML",
 ] as const;
 
 export type ResourceType =

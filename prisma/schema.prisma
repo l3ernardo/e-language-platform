@@ -444,6 +444,7 @@ enum ResourceType {
   EXTERNAL_VIDEO
   EXTERNAL_ACTIVITY
   PRESENTATION
+  INTERACTIVE_HTML
 }
 
 enum ResourceSource {

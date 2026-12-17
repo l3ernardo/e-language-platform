@@ -172,6 +172,7 @@ const fileResourceSchema = z
       "IMAGE",
       "AUDIO",
       "PRESENTATION",
+      "INTERACTIVE_HTML",
     ]),
 
     source: z.literal("FILE"),

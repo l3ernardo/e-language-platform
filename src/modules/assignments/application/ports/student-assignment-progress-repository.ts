@@ -1,6 +1,6 @@
 export type StudentProgressResourceSnapshot = {
   id: string;
-  type: "TEXT" | "DOCUMENT" | "IMAGE" | "AUDIO" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION";
+  type: "TEXT" | "DOCUMENT" | "IMAGE" | "AUDIO" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION" | "INTERACTIVE_HTML";
   source: "NATIVE" | "FILE" | "EXTERNAL";
   text: string | null;
   url: string | null;

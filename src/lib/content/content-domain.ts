@@ -25,6 +25,7 @@ const allowedResourceSources: Record<
   EXTERNAL_VIDEO: ["EXTERNAL"],
   EXTERNAL_ACTIVITY: ["EXTERNAL"],
   PRESENTATION: ["FILE", "EXTERNAL"],
+  INTERACTIVE_HTML: ["FILE"],
 };
 
 export function canTransitionContentStatus(

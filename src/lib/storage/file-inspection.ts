@@ -166,6 +166,18 @@ export function matchesFileSignature(
         bytes,
         [0x50, 0x4b, 0x03, 0x04],
       );
+    case "HTML": {
+      if (bytes.includes(0)) {
+        return false;
+      }
+
+      const header = new TextDecoder("utf-8")
+        .decode(bytes)
+        .trimStart();
+
+      return /^(?:<!doctype\s+html\s*>|<html(?:\s|>))/i
+        .test(header);
+    }  
 
     case "TEXT": {
       if (bytes.includes(0)) return false;

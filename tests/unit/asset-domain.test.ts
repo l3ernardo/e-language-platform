@@ -90,10 +90,11 @@ describe("managed asset lifecycle", () => {
 
 describe("managed asset resource types", () => {
   const supportedTypes = new Set([
-    "DOCUMENT",
-    "IMAGE",
-    "AUDIO",
-    "PRESENTATION",
+  "DOCUMENT",
+  "IMAGE",
+  "AUDIO",
+  "PRESENTATION",
+  "INTERACTIVE_HTML",
   ]);
 
   it.each(RESOURCE_TYPES)(

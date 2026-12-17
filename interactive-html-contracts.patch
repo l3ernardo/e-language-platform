@@ -1,0 +1,35 @@
+diff --git a/src/modules/assignments/domain/assignment-types.ts b/src/modules/assignments/domain/assignment-types.ts
+--- a/src/modules/assignments/domain/assignment-types.ts
++++ b/src/modules/assignments/domain/assignment-types.ts
+@@ -26,7 +26,8 @@
+     | "AUDIO"
+     | "EXTERNAL_VIDEO"
+     | "EXTERNAL_ACTIVITY"
+-    | "PRESENTATION";
++    | "PRESENTATION"
++    | "INTERACTIVE_HTML";
+   source: "NATIVE" | "FILE" | "EXTERNAL";
+   text: string | null;
+   url: string | null;
+diff --git a/src/modules/assignments/application/ports/student-assignment-progress-repository.ts b/src/modules/assignments/application/ports/student-assignment-progress-repository.ts
+--- a/src/modules/assignments/application/ports/student-assignment-progress-repository.ts
++++ b/src/modules/assignments/application/ports/student-assignment-progress-repository.ts
+@@ -1,6 +1,6 @@
+ export type StudentProgressResourceSnapshot = {
+   id: string;
+-  type: "TEXT" | "DOCUMENT" | "IMAGE" | "AUDIO" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION";
++  type: "TEXT" | "DOCUMENT" | "IMAGE" | "AUDIO" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION" | "INTERACTIVE_HTML";
+   source: "NATIVE" | "FILE" | "EXTERNAL";
+   text: string | null;
+   url: string | null;
+diff --git a/tests/unit/content-domain.test.ts b/tests/unit/content-domain.test.ts
+--- a/tests/unit/content-domain.test.ts
++++ b/tests/unit/content-domain.test.ts
+@@ -139,6 +139,7 @@
+     EXTERNAL_VIDEO: ["EXTERNAL"],
+     EXTERNAL_ACTIVITY: ["EXTERNAL"],
+     PRESENTATION: ["FILE", "EXTERNAL"],
++    INTERACTIVE_HTML: ["FILE"],
+   };
+ 
+   const resourceCases = RESOURCE_TYPES.flatMap(
