@@ -29,11 +29,15 @@ The application role set for the initial platform includes:
 - `TEACHER` — teacher workspace and teacher-authorized operations.
 - `STUDENT` — personal Student Workspace access.
 
-Permissions are explicit. `ADMIN` does not implicitly inherit `TEACHER`
-permissions; each workspace permission must be granted by the application's
-authorization policy. `ADMIN` and `TEACHER` may access the Teacher Workspace.
-Only `STUDENT` may access the personal Student Workspace. `ADMIN` has no
-student preview, impersonation, or cross-student access.
+Permissions are explicit and workspace-specific:
+- `ADMIN` may access the protected System Admin workspace only. It does not receive the Teacher Workspace, Student Learning Space, or Parent Learning Space permission.
+- `TEACHER` may access the Teacher Workspace and teacher-authorized operations.
+- `STUDENT` may access only the personal Student Workspace under the eligibility and ownership checks below.
+- `PARENT` access is governed by ADR-015 and requires an active guardian-student relationship.
+
+System Admin may manage approved platform account identity and access operations. The `ADMIN` role does not grant access to student academic profiles, learning records, assessments, attendance, private teacher notes, internal school records, teacher-owned scheduling data, student preview, impersonation, or cross-student access. Account identity metadata exposed to System Admin is limited by the approved Identity & Access projection; it is not a grant to read the linked student profile.
+
+Workspace access, operation capability, resource ownership/relationship, and field/data projection are separate server-side authorization requirements. A workspace permission must never be treated as a substitute for resource-scope or field-level authorization.
 
 The application owns role assignment and authorization decisions. Roles must be assigned and changed through trusted server-side application logic; they must not be accepted from client-controlled input.
 
