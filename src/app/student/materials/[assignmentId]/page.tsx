@@ -1,5 +1,7 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
+import { formatAssignmentDate } from "@/lib/assignments/format-assignment-date";
 import { notFound } from "next/navigation";
 
 import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
@@ -11,7 +13,7 @@ type PageProps = {
   params: Promise<{ assignmentId: string }>;
 };
 
-export default async function AssignmentDetailPage({
+async function AssignmentDetailContent({
   params,
 }: PageProps) {
   const { assignmentId } = await params;
@@ -90,7 +92,7 @@ export default async function AssignmentDetailPage({
           label="Resources"
           value={`${progress.completedResourceCount} of ${progress.requiredResourceCount}`}
         />
-        <DetailCard label="Assigned" value={formatDate(assignment.assignedAt)} />
+        <DetailCard label="Assigned" value={formatAssignmentDate(assignment.assignedAt)} />
       </section>
 
       <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
@@ -100,7 +102,7 @@ export default async function AssignmentDetailPage({
         </p>
         {assignment.dueDate ? (
           <p className="text-sm text-neutral-600 dark:text-neutral-400">
-            Informational due date: {formatDate(assignment.dueDate)}
+            Informational due date: {formatAssignmentDate(assignment.dueDate)}
           </p>
         ) : null}
       </section>
@@ -200,10 +202,10 @@ function DetailCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatDate(value: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(value));
+export default function AssignmentDetailPage(props: PageProps) {
+  return (
+    <Suspense fallback={<p aria-busy="true" role="status" className="text-sm text-neutral-500">Loading your assignment...</p>}>
+      <AssignmentDetailContent {...props} />
+    </Suspense>
+  );
 }

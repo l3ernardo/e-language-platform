@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
@@ -17,7 +18,7 @@ type PageProps = {
   }>;
 };
 
-export default async function ResourcePlayerPage({
+async function ResourcePlayerContent({
   params,
 }: PageProps) {
   const { assignmentId, resourceId } = await params;
@@ -326,5 +327,13 @@ export default async function ResourcePlayerPage({
         )}
       </div>
     </div>
+  );
+}
+
+export default function ResourcePlayerPage(props: PageProps) {
+  return (
+    <Suspense fallback={<p aria-busy="true" role="status" className="text-sm text-neutral-500">Loading your learning experience...</p>}>
+      <ResourcePlayerContent {...props} />
+    </Suspense>
   );
 }
