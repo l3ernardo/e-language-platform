@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { getCurrentUserState } from "@/lib/auth-authorization";
 import { prisma } from "@/lib/prisma";
+import { getPermittedProfileValue } from "@/lib/profile-field-permissions";
 
 // Check current academic eligibility on every protected invocation.
 export async function requireStudentWorkspaceAccess() {
@@ -44,5 +45,35 @@ export async function requireStudentWorkspaceAccess() {
     redirect("/unauthorized");
   }
 
-  return { user, student };
+  return {
+    user,
+    student: {
+      ...student,
+      learningLanguage: getPermittedProfileValue(
+        user.role,
+        "learning.language",
+        student.learningLanguage,
+      ),
+      proficiencyLevel: getPermittedProfileValue(
+        user.role,
+        "learning.proficiencyLevel",
+        student.proficiencyLevel,
+      ),
+      learningGoals: getPermittedProfileValue(
+        user.role,
+        "learning.goals",
+        student.learningGoals,
+      ),
+      currentFocus: getPermittedProfileValue(
+        user.role,
+        "learning.currentFocus",
+        student.currentFocus,
+      ),
+      status: getPermittedProfileValue(
+        user.role,
+        "enrollment.status",
+        student.status,
+      ),
+    },
+  };
 }
