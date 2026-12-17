@@ -22,9 +22,9 @@ async function AdminOverview() {
         </h2>
 
         <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
-          Your Admin Workspace is a central place
-          to manage platform accounts and authorized
-          access.
+          System Admin is the platform-level workspace
+          for managing account identities and approved
+          access operations.
         </p>
       </section>
 
@@ -39,16 +39,18 @@ async function AdminOverview() {
           className="block rounded-lg border border-neutral-200 bg-white p-5 hover:bg-neutral-50 focus-visible:outline-2 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-900"
         >
           <h3 className="font-semibold">
-            User Management
+            Users & Access
           </h3>
 
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-            View registered platform accounts,
-            their roles and access status.
+            View platform account identities and manage
+            approved account access operations. Student
+            learning records and teacher-private information
+            are not available in this workspace.
           </p>
 
           <span className="mt-4 inline-block text-sm font-medium underline">
-            View users
+            Open Users & Access
           </span>
         </Link>
       </section>
