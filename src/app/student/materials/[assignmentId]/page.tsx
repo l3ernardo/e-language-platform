@@ -186,7 +186,7 @@ function BackLink({ assignmentId }: { assignmentId: string | null }) {
   void assignmentId;
   return (
     <Link className="text-sm text-neutral-500 hover:underline" href="/student/materials">
-      ← Back to My Materials
+      ← Back to My Learning
     </Link>
   );
 }

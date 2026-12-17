@@ -1,3 +1,4 @@
+import { isAssignedHtmlResource } from "./is-assigned-html-resource";
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
 import type { AssignmentResourceDto } from "@/modules/assignments/application/dto/assignment-dto";
 import type { StudentAssignmentQueryRepository } from "@/modules/assignments/application/ports/student-assignment-query-repository";
@@ -12,7 +13,7 @@ function isSafeExternalUrl(value: string): boolean {
 }
 
 export class GetMyAuthorizedResource {
-  constructor(private readonly repository: StudentAssignmentQueryRepository) {}
+  constructor(private readonly repository: StudentAssignmentQueryRepository, private readonly allowInteractiveHtml = false) {}
 
   async execute(authenticatedUserId: string, assignmentId: string, resourceId: string): Promise<AssignmentResourceDto> {
     const assignment = await this.repository.findContentForCurrentStudent(authenticatedUserId, assignmentId);
@@ -32,6 +33,9 @@ export class GetMyAuthorizedResource {
       throw new AssignmentServiceError("NOT_FOUND", "The requested resource was not found.");
     }
     if (resource.source === "FILE") {
+      if (this.allowInteractiveHtml && isAssignedHtmlResource(assignment, resource)) {
+        return { id: resource.id, title: resource.title, description: resource.description, type: "INTERACTIVE_HTML", position: resource.position, text: null, url: null };
+      }
       throw new AssignmentServiceError("RESOURCE_UNAVAILABLE", "Managed file resources are unavailable.");
     }
 
