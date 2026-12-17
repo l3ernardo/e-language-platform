@@ -260,7 +260,7 @@ export function UsersTable({
                 {/* Role */}
                 <td className="px-5 py-4 align-top">
                   <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium dark:bg-neutral-800">
-                    {user.role}
+                    {ROLE_LABELS[user.role]}
                   </span>
                 </td>
 
@@ -315,9 +315,9 @@ export function UsersTable({
                       (user.role === "TEACHER" ||
                         user.role === "STUDENT") && (
                         <RoleManagementButton
-                          key={`${user.id}:${user.role}`}
+                          key={`${user.id}:${ROLE_LABELS[user.role]}`}
                           userId={user.id}
-                          currentRole={user.role}
+                          currentRole={ROLE_LABELS[user.role]}
                         />
                       )}
 
