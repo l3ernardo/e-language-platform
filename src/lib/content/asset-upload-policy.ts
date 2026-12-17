@@ -24,6 +24,23 @@ export function getDevelopmentUploadLimit(filename: string): number {
   return Math.min(format.maxSizeBytes, getDevelopmentAssetSizeLimit(format.resourceType));
 }
 
+export const MAX_INTERACTIVE_HTML_UPLOAD_BYTES =
+  50 * 1024 * 1024;
+
+export function getDevelopmentAssetSizeLimit(resourceType: string): number {
+  return resourceType === "INTERACTIVE_HTML"
+    ? MAX_INTERACTIVE_HTML_UPLOAD_BYTES
+    : MAX_DEVELOPMENT_UPLOAD_BYTES;
+}
+
+export function getDevelopmentUploadLimit(filename: string): number {
+  const format = getSupportedFileFormat(filename);
+  if (!format) {
+    throw new ContentServiceError("INVALID_INPUT", "Unsupported file format.");
+  }
+  return Math.min(format.maxSizeBytes, getDevelopmentAssetSizeLimit(format.resourceType));
+}
+
 export const MAX_TEACHER_STORAGE_BYTES =
   250 * 1024 * 1024;
 
