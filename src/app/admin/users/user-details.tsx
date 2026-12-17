@@ -7,6 +7,13 @@ import {
   ACCOUNT_STATUS_LABELS,
 } from "@/lib/admin/account-status";
 
+const ROLE_LABELS: Record<ManagedUser["role"], string> = {
+  ADMIN: "System Admin",
+  TEACHER: "Teacher",
+  STUDENT: "Student",
+  PARENT: "Parent",
+};
+
 export function UserDetails({
   user,
 }: {
