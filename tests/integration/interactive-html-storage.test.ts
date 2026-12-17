@@ -71,7 +71,7 @@ async function expectAssetError(response: Response, status: number, code: string
 
 const smallHtml = Buffer.from("<!DOCTYPE html><html></html>");
 
-function postAsset(overrides: Record<string, string | null> = {}, bytes: Uint8Array = smallHtml) {
+function postAsset(overrides: Record<string, string | null | undefined> = {}, bytes: Uint8Array = smallHtml) {
   const headers = new Headers({
     origin: "http://localhost:3000",
     "x-asset-filename": "lesson.html",
@@ -80,7 +80,7 @@ function postAsset(overrides: Record<string, string | null> = {}, bytes: Uint8Ar
   });
   for (const [name, value] of Object.entries(overrides)) {
     if (value === null) headers.delete(name);
-    else headers.set(name, value);
+    else if (value !== undefined) headers.set(name, value);
   }
   return POST(new Request(endpoint, {
     method: "POST",
@@ -161,7 +161,7 @@ describe.skipIf(!enabled)("Interactive HTML managed storage (PostgreSQL + filesy
   ])("rejects $label without creating asset metadata", async ({ headers, status, code }) => {
     const db = context.database!;
     const before = await db.managedAsset.count({ where: { ownerId: teacherA } });
-    await expectAssetError(await postAsset(headers as Record<string, string | null>), status, code);
+    await expectAssetError(await postAsset(headers), status, code);
     expect(await db.managedAsset.count({ where: { ownerId: teacherA } })).toBe(before);
   });
 
