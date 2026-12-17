@@ -91,6 +91,12 @@ const resourceOptions: ResourceOption[] = [
     source: "FILE",
   },
   {
+    id: "managed-interactive-html",
+    label: "Interactive HTML",
+    type: "INTERACTIVE_HTML",
+    source: "FILE",
+  },
+  {
     id: "managed-presentation",
     label: "Managed presentation",
     type: "PRESENTATION",
@@ -664,6 +670,16 @@ export function ResourceEditor({
                 <p className="text-sm text-neutral-500">
                   Managed file selection is not
                   enabled in this environment.
+                </p>
+              )}
+
+              {assetsEnabled && selectedOption.type === "INTERACTIVE_HTML" && (
+                <p className="text-sm text-neutral-500">
+                  Upload a trusted self-contained HTML file in{" "}
+                  <a href="/teacher/content/assets" target="_blank" rel="noopener noreferrer" className="font-medium underline">
+                    My Stuff (opens in a new tab)
+                  </a>
+                  , then refresh available files. Applying a resource changes the draft; save the Building Block to persist it.
                 </p>
               )}
 
