@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { summarizeLearningRecords } from "@/lib/assignments/summarize-learning-records";
 
 import type {
   ManagedStudent,
@@ -50,14 +51,8 @@ export function StudentAcademicRecords({
   const basePath =
     `/teacher/students/${encodeURIComponent(student.id)}`;
 
-  const completedAssignments =
-    assignments === null
-      ? null
-      : assignments.filter(
-          (assignment) =>
-            assignment.progress.state ===
-            "COMPLETED",
-        );
+  const learning = assignments === null ? null : summarizeLearningRecords(assignments);
+  const completedAssignments = learning?.completed ?? null;
 
   return (
     <div className="space-y-6">
@@ -138,6 +133,31 @@ export function StudentAcademicRecords({
         </p>
       </section>
 
+      <section className={cardClass}>
+        <h3 className="font-semibold">Learning progress</h3>
+        {learning === null ? (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">Unable to load learning records.</p>
+        ) : (
+          <>
+            <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {[
+                ["To do", learning.toDo],
+                ["In progress", learning.inProgress],
+                ["Completed (active)", learning.completedActive],
+                ["Revoked", learning.revoked],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
+                  <dt className="text-xs text-neutral-500">{label}</dt>
+                  <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="text-xs text-neutral-500">Progress is based on recorded resource completions, not a proficiency assessment. Historical completions remain available after revocation.</p>
+          </>
+        )}
+        <Link href={`${basePath}?tab=progress`} className="text-sm font-medium underline">View assigned learning</Link>
+      </section>
+
       <div className="grid gap-4 md:grid-cols-2">
         <section className={cardClass}>
           <h3 className="font-semibold">
@@ -179,7 +199,7 @@ export function StudentAcademicRecords({
                         </Link>
 
                         <p className="text-xs text-neutral-500">
-                          {assignment.progress.completedAt
+                          Version {assignment.capsuleVersionNumber} · {assignment.progress.completedAt
                             ? formatDate(
                                 assignment.progress
                                   .completedAt,
@@ -196,7 +216,7 @@ export function StudentAcademicRecords({
               )}
 
               <Link
-                href={`${basePath}?tab=learning`}
+                href={`${basePath}?tab=progress`}
                 className="text-sm font-medium underline"
               >
                 View learning history
