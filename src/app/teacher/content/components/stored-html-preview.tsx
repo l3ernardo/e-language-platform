@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { ContentPlayer } from "@/components/content-player/content-player";
 import { getAssetDownloadUrl } from "@/lib/content/asset-reference-policy";
-import { MAX_INTERACTIVE_HTML_UPLOAD_BYTES } from "@/lib/content/asset-upload-selection";
+import { readStoredHtmlResponse } from "@/lib/content-runtime/read-stored-html-response";
 
 export function StoredHtmlPreview({ assetId, title }: { assetId: string; title: string }) {
   const [src, setSrc] = useState<string | null>(null);
@@ -46,21 +46,13 @@ export function StoredHtmlPreview({ assetId, title }: { assetId: string; title: 
         redirect: "error",
         signal: controller.signal,
       });
-      if (!response.ok || response.headers.get("content-type") !== "application/octet-stream") {
-        throw new Error("The stored HTML is unavailable.");
-      }
-      const length = Number(response.headers.get("content-length"));
-      if (!Number.isSafeInteger(length) || length <= 0 || length > MAX_INTERACTIVE_HTML_UPLOAD_BYTES) {
-        throw new Error("The stored HTML size is invalid.");
-      }
-      const bytes = await response.arrayBuffer();
-      if (bytes.byteLength !== length) throw new Error("The stored HTML size is inconsistent.");
+      const blob = await readStoredHtmlResponse(response);
       if (controller.signal.aborted) return;
-      const url = URL.createObjectURL(new Blob([bytes], { type: "text/html;charset=utf-8" }));
+      const url = URL.createObjectURL(blob);
       urlRef.current = url;
       setSrc(url);
-    } catch {
-      if (!controller.signal.aborted) setError("Unable to load the stored HTML. Check that the asset is available and development file access is enabled.");
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "Unable to load the stored HTML.");
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
