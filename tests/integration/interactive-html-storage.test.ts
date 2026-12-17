@@ -6,6 +6,7 @@ import { config } from "dotenv";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { createContentTestDatabase } from "../helpers/content-test-database";
+import { createAssetStorageKey } from "@/lib/content/asset-domain";
 import { LocalStorageProvider } from "@/lib/storage/local-storage-provider";
 
 config({ path: ".env.test.local", override: false });
@@ -14,13 +15,14 @@ const context = vi.hoisted(() => ({
   database: null as PrismaClient | null,
   root: "",
   teacherId: "",
+  role: "TEACHER" as "TEACHER" | "STUDENT" | null,
 }));
 
 vi.mock("@/lib/prisma", () => ({
   get prisma() { return context.database; },
 }));
 vi.mock("@/lib/auth-authorization", () => ({
-  getCurrentUser: async () => ({ id: context.teacherId, role: "TEACHER" }),
+  getCurrentUser: async () => context.role === null ? null : ({ id: context.teacherId, role: context.role }),
 }));
 vi.mock("@/lib/storage/storage-factory", () => ({
   createConfiguredStorageProvider: () => new LocalStorageProvider(context.root),
@@ -39,6 +41,25 @@ const teacherA = `html-storage-a-${runId}`;
 const teacherB = `html-storage-b-${runId}`;
 const enabled = process.env.RUN_CONTENT_DB_TESTS === "true";
 const endpoint = "http://localhost:3000/api/teacher/content/assets";
+
+function getAsset(assetId: string) {
+  return GET(new Request(`${endpoint}/${assetId}`), {
+    params: Promise.resolve({ assetId }),
+  });
+}
+
+async function expectAssetError(response: Response, status: number, code: string) {
+  expect(response.status).toBe(status);
+  expect(response.headers.get("content-type")).toContain("application/json");
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  expect(response.headers.get("content-disposition")).toBeNull();
+  expect(await response.json()).toEqual({
+    success: false,
+    code,
+    message: expect.any(String),
+  });
+}
 
 function fixture() {
   return Buffer.from(
@@ -94,6 +115,10 @@ describe.skipIf(!enabled)("Interactive HTML managed storage (PostgreSQL + filesy
     expect(result.headers.get("content-disposition")).toContain("attachment;");
     expect(result.headers.get("cache-control")).toBe("private, no-store");
     expect(result.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(result.headers.get("content-security-policy")).toBe("default-src 'none'; sandbox");
+    expect(result.headers.get("cross-origin-resource-policy")).toBe("same-origin");
+    expect(result.headers.get("x-frame-options")).toBe("DENY");
+    expect(result.headers.get("content-length")).toBe(String(bytes.length));
     expect(createHash("sha256").update(Buffer.from(await result.arrayBuffer())).digest("hex")).toBe(checksum);
   }, 30000);
 
@@ -102,7 +127,48 @@ describe.skipIf(!enabled)("Interactive HTML managed storage (PostgreSQL + filesy
     context.teacherId = teacherB;
     try {
       await expect(retrieveManagedAsset(asset.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+      const response = await getAsset(asset.id);
+      await expectAssetError(response, 404, "NOT_FOUND");
     } finally { context.teacherId = teacherA; }
+  });
+
+  it.each(["STUDENT", null] as const)("rejects retrieval for identity role %s", async (role) => {
+    const asset = await uploadManagedAsset("restricted.html", "text/html", Buffer.from("<!DOCTYPE html><html></html>"));
+    context.role = role;
+    try {
+      await expectAssetError(await getAsset(asset.id), 403, "FORBIDDEN");
+    } finally {
+      context.role = "TEACHER";
+    }
+  });
+
+  it.each(["PENDING", "FAILED", "DELETING", "DELETED"] as const)(
+    "does not retrieve a %s asset",
+    async (status) => {
+      // Seed metadata directly: test the retrieval boundary independently of lifecycle transitions.
+      const id = randomUUID();
+      await context.database!.managedAsset.create({
+        data: {
+          id,
+          ownerType: "TEACHER",
+          ownerId: teacherA,
+          authorId: teacherA,
+          storageProvider: "local",
+          storageKey: createAssetStorageKey(id),
+          originalFilename: "unavailable.html",
+          resourceType: "INTERACTIVE_HTML",
+          contentType: "text/html",
+          sizeBytes: 1,
+          checksumSha256: "a".repeat(64),
+          status,
+        },
+      });
+      await expectAssetError(await getAsset(id), 404, "NOT_FOUND");
+    },
+  );
+
+  it.each(["invalid-id", randomUUID()])("rejects an invalid or missing asset %s", async (id) => {
+    await expectAssetError(await getAsset(id), 404, "NOT_FOUND");
   });
 
   it("rejects a stored object modified without changing its length", async () => {
@@ -113,5 +179,6 @@ describe.skipIf(!enabled)("Interactive HTML managed storage (PostgreSQL + filesy
     modified[modified.length - 8] ^= 1;
     await writeFile(path.join(context.root, ...stored.storageKey.split("/"), "object.bin"), modified);
     await expect(retrieveManagedAsset(asset.id)).rejects.toMatchObject({ code: "ASSET_NOT_READY" });
+    await expectAssetError(await getAsset(asset.id), 409, "ASSET_NOT_READY");
   });
 });
