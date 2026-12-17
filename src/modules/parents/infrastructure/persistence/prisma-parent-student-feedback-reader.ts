@@ -78,7 +78,16 @@ export class PrismaParentStudentFeedbackReader
 
     return links.map(({ student }) => ({
       id: student.id,
-      name: student.preferredName?.trim() || student.name,
+      name:
+        getPermittedProfileValue(
+          "PARENT",
+          "personal.preferredName",
+          student.preferredName,
+        )?.trim() || getPermittedProfileValue(
+          "PARENT",
+          "personal.name",
+          student.name,
+        ) || student.name,
       learningLanguage: getPermittedProfileValue(
         "PARENT",
         "learning.language",
@@ -121,7 +130,7 @@ export class PrismaParentStudentFeedbackReader
               },
             ]
           : [],
-      ),
+      ) ?? [],
     }));
   }
 }
