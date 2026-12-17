@@ -15,6 +15,13 @@ import { AccountManagementButton } from "./account-management-button";
 import { RoleManagementButton } from "./role-management-button";
 import { UserDetails } from "./user-details";
 
+const ROLE_LABELS: Record<ManagedUser["role"], string> = {
+  ADMIN: "System Admin",
+  TEACHER: "Teacher",
+  STUDENT: "Student",
+  PARENT: "Parent",
+};
+
 const STATUS_STYLES: Record<AccountStatus, string> = {
   ACTIVE:
     "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
@@ -332,7 +339,9 @@ export function UsersTable({
                   colSpan={6}
                   className="px-5 py-10 text-center text-neutral-500"
                 >
-                  No matching accounts.
+                  {users.length === 0
+                    ? "No platform accounts have been created yet."
+                    : "No accounts match the current search and filters."}
                 </td>
               </tr>
             )}
