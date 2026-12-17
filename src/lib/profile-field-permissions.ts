@@ -91,3 +91,11 @@ export function canAccessProfileField(
 
   return ROLE_FIELD_GRANTS[role][field]?.includes(action) ?? false;
 }
+
+export function getPermittedProfileValue<T>(
+  role: unknown,
+  field: ProfileField,
+  value: T,
+): T | null {
+  return canAccessProfileField(role, field) ? value : null;
+}
