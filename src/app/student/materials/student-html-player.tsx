@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ContentPlayer } from "@/components/content-player/content-player";
+import { createLearningSessionClient } from "@/lib/assignments/learning-session-client";
 import { readStoredHtmlResponse } from "@/lib/content-runtime/read-stored-html-response";
 
 export function StudentHtmlPlayer({ assignmentId, resourceId, title }: { assignmentId: string; resourceId: string; title: string }) {
@@ -14,6 +15,7 @@ export function StudentHtmlPlayer({ assignmentId, resourceId, title }: { assignm
   useEffect(() => {
     const controller = new AbortController();
     let objectUrl: string | null = null;
+    let stopSession: (() => void) | undefined;
     async function load() {
       try {
         const response = await fetch(`/api/student/assignments/${encodeURIComponent(assignmentId)}/resources/${encodeURIComponent(resourceId)}/html`, {
@@ -21,15 +23,21 @@ export function StudentHtmlPlayer({ assignmentId, resourceId, title }: { assignm
         });
         const blob = await readStoredHtmlResponse(response);
         if (controller.signal.aborted) return;
+        const session = createLearningSessionClient(assignmentId, resourceId);
+        stopSession = session.close;
+        await session.start();
+        if (controller.signal.aborted) { session.close(); return; }
         objectUrl = URL.createObjectURL(blob);
         setSrc(objectUrl);
       } catch (error) {
+        stopSession?.();
         if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "Unable to open this learning experience.");
       }
     }
     void load();
     return () => {
       controller.abort();
+      stopSession?.();
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [assignmentId, resourceId, attempt]);
@@ -61,7 +69,7 @@ export function StudentHtmlPlayer({ assignmentId, resourceId, title }: { assignm
       ) : (
         <p role="status" aria-busy="true" className="p-6 text-sm text-neutral-500">Loading your learning experience...</p>
       )}
-      <p className="text-xs text-neutral-500">Development only · HTML progress is not saved yet.</p>
+      <p className="text-xs text-neutral-500">Development only · Learning sessions are recorded; HTML completion is not saved yet.</p>
     </div>
   );
 }
