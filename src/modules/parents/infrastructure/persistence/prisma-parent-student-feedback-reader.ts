@@ -35,7 +35,11 @@ export class PrismaParentStudentFeedbackReader
                   },
                 },
                 assessment: {
-                  isNot: null,
+                  is: {
+                    publishedAt: {
+                      not: null,
+                    },
+                  },
                 },
               },
               select: {

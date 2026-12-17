@@ -12,6 +12,10 @@ describe("GetParentStudentFeedback", () => {
       {
         id: "student-1",
         name: "John",
+        learningLanguage: null,
+        proficiencyLevel: null,
+        learningGoals: null,
+        status: "ACTIVE",
         feedback: [],
       },
     ];

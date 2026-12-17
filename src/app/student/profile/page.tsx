@@ -80,7 +80,7 @@ async function StudentProfile() {
         className="max-w-2xl rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
       >
         <h3 id="academic-status-heading" className="font-semibold">
-          Academic status
+          academic status
         </h3>
         <p className="mt-3 text-sm">
           {statusLabels[student.status]}
