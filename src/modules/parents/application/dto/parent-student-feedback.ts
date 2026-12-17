@@ -1,3 +1,4 @@
+export type ParentVisibleStudentStatus = "ACTIVE" | "INACTIVE" | "ARCHIVED";
 
 export interface ParentStudentFeedbackItem {
   id: string;
@@ -14,5 +15,9 @@ export interface ParentStudentFeedbackItem {
 export interface ParentStudentFeedback {
   id: string;
   name: string;
+  learningLanguage: string | null;
+  proficiencyLevel: string | null;
+  learningGoals: string | null;
+  status: ParentVisibleStudentStatus;
   feedback: ParentStudentFeedbackItem[];
 }

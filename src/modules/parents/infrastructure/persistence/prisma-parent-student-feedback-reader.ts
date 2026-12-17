@@ -2,6 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 import type { ParentStudentFeedback } from "../../application/dto/parent-student-feedback";
 import type { ParentStudentFeedbackReader } from "../../application/ports/parent-student-feedback-reader";
+
 export class PrismaParentStudentFeedbackReader
   implements ParentStudentFeedbackReader
 {
@@ -21,6 +22,10 @@ export class PrismaParentStudentFeedbackReader
             id: true,
             name: true,
             preferredName: true,
+            learningLanguage: true,
+            proficiencyLevel: true,
+            learningGoals: true,
+            status: true,
             lessonBookings: {
               where: {
                 status: "CONFIRMED",
@@ -30,7 +35,11 @@ export class PrismaParentStudentFeedbackReader
                   },
                 },
                 assessment: {
-                  isNot: null,
+                  is: {
+                    publishedAt: {
+                      not: null,
+                    },
+                  },
                 },
               },
               select: {
@@ -69,6 +78,10 @@ export class PrismaParentStudentFeedbackReader
     return links.map(({ student }) => ({
       id: student.id,
       name: student.preferredName?.trim() || student.name,
+      learningLanguage: student.learningLanguage,
+      proficiencyLevel: student.proficiencyLevel,
+      learningGoals: student.learningGoals,
+      status: student.status,
       feedback: student.lessonBookings.flatMap((booking) =>
         booking.assessment
           ? [

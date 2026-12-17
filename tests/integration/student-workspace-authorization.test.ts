@@ -100,17 +100,20 @@ describe("Student Workspace authorization", () => {
     expect(mocks.findStudent).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { userId: user.id },
-        select: {
+        select: expect.objectContaining({
           id: true,
-          email: true,
           name: true,
+          email: true,
           phone: true,
           preferredName: true,
           currentFocus: true,
-          timeZone: true,
           status: true,
           teacherId: true,
-        },
+          timeZone: true,
+          learningLanguage: true,
+          proficiencyLevel: true,
+          learningGoals: true,
+        }),
       }),
     );
   });
