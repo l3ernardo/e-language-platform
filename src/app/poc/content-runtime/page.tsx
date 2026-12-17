@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   ContentPlayer,
@@ -11,6 +11,12 @@ import {
 export default function ContentRuntimePocPage() {
   const [events, setEvents] = useState<ContentEvent[]>([]);
   const [completed, setCompleted] = useState(false);
+  const [file, setFile] = useState<{ src: string; name: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => { if (file) URL.revokeObjectURL(file.src); };
+  }, [file]);
 
   const handleContentEvent = useCallback(
     (event: ContentEvent) => {
@@ -35,15 +41,32 @@ export default function ContentRuntimePocPage() {
         <p className="text-sm text-gray-500">
            POC — Real Building Block Integration
         </p>
+        <label className="mt-3 block text-sm">
+          Import runtime HTML
+          <input type="file" accept=".html,.htm,text/html" className="ml-2" onChange={(event) => {
+            const selected = event.target.files?.[0];
+            event.target.value = "";
+            if (!selected) return;
+            if (!/\\.html?$/i.test(selected.name) || selected.size === 0 || selected.size > 50 * 1024 * 1024) {
+              setError("Choose a non-empty HTML file up to 50 MiB.");
+              return;
+            }
+            setFile({ src: URL.createObjectURL(new Blob([selected], { type: "text/html" })), name: selected.name });
+            setEvents([]);
+            setCompleted(false);
+            setError(null);
+          }} />
+        </label>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
       </header>
 
       <div className="flex min-h-0 flex-1">
         <main className="min-w-0 flex-1">
-        <ContentPlayer
-          src="/poc/content/BB001/2Connect_BB001_Complete_v06_runtime.html"
-          title="BB001 — Greetings in Context"
-          onContentEvent={handleContentEvent}
-        />
+        {file ? (
+          <ContentPlayer key={file.src} src={file.src} title={file.name} onContentEvent={handleContentEvent} />
+        ) : (
+          <p className="p-6 text-sm text-gray-500">Import a local runtime HTML file to begin.</p>
+        )}
         </main>
 
         <aside className="w-80 shrink-0 overflow-y-auto border-l p-4">
@@ -63,7 +86,7 @@ export default function ContentRuntimePocPage() {
                   : "font-semibold text-blue-600"
               }
             >
-              {completed ? "Completed" : "In progress"}
+              {completed ? "Completed" : file ? "In progress" : "Not loaded"}
             </p>
           </div>
 

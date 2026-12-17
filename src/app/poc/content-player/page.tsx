@@ -13,18 +13,7 @@ type ContentItem = {
   version: string;
   src: string;
   size: number | null;
-  source: "static" | "imported";
-};
-
-const DEFAULT_CONTENT: ContentItem = {
-  id: "BB001-v06-static",
-  title: "Greetings in Context",
-  filename: "2Connect_BB001_Complete_v06.html",
-  buildingBlockCode: "BB001",
-  version: "06",
-  src: "/poc/content/BB001/2Connect_BB001_Complete_v06.html",
-  size: null,
-  source: "static",
+  source: "imported";
 };
 
 function extractMetadata(filename: string) {
@@ -42,12 +31,10 @@ function extractMetadata(filename: string) {
 }
 
 export default function ContentPlayerPocPage() {
-  const [contents, setContents] = useState<ContentItem[]>([
-    DEFAULT_CONTENT,
-  ]);
+  const [contents, setContents] = useState<ContentItem[]>([]);
 
   const [selectedContentId, setSelectedContentId] =
-    useState(DEFAULT_CONTENT.id);
+    useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +43,7 @@ export default function ContentPlayerPocPage() {
   const selectedContent =
     contents.find(
       (content) => content.id === selectedContentId
-    ) ?? DEFAULT_CONTENT;
+    ) ?? contents[0];
 
   useEffect(() => {
     const urls = objectUrls.current;
@@ -80,12 +67,13 @@ export default function ContentPlayerPocPage() {
     const invalidFile = files.find(
       (file) =>
         !/\.html?$/i.test(file.name) ||
-        file.size === 0
+        file.size === 0 ||
+        file.size > 50 * 1024 * 1024
     );
 
     if (invalidFile) {
       setError(
-        `Invalid or empty HTML file: ${invalidFile.name}`
+        `Invalid HTML file (maximum 50 MiB): ${invalidFile.name}`
       );
 
       event.target.value = "";
@@ -130,8 +118,6 @@ export default function ContentPlayerPocPage() {
   }
 
   function handleRemove(content: ContentItem) {
-    if (content.source === "static") return;
-
     const objectUrl = objectUrls.current.get(content.id);
 
     if (objectUrl) {
@@ -144,7 +130,7 @@ export default function ContentPlayerPocPage() {
     );
 
     if (selectedContentId === content.id) {
-      setSelectedContentId(DEFAULT_CONTENT.id);
+      setSelectedContentId(null);
     }
   }
 
@@ -199,7 +185,7 @@ export default function ContentPlayerPocPage() {
           <div className="space-y-3">
             {contents.map((content) => {
               const isSelected =
-                content.id === selectedContentId;
+                content.id === selectedContent?.id;
 
               return (
                 <div
@@ -233,9 +219,7 @@ export default function ContentPlayerPocPage() {
                     </p>
 
                     <p className="mt-2 text-xs text-gray-500">
-                      {content.source === "static"
-                        ? "Default content"
-                        : `${(
+                      {`${(
                             (content.size ?? 0) /
                             1024 /
                             1024
@@ -243,15 +227,13 @@ export default function ContentPlayerPocPage() {
                     </p>
                   </button>
 
-                  {content.source === "imported" && (
-                    <button
+                                      <button
                       type="button"
                       className="mt-3 text-xs text-red-600"
                       onClick={() => handleRemove(content)}
                     >
                       Remove
                     </button>
-                  )}
                 </div>
               );
             })}
@@ -259,6 +241,7 @@ export default function ContentPlayerPocPage() {
         </aside>
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {selectedContent ? (<>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <div>
               <p className="font-medium">
@@ -284,6 +267,9 @@ export default function ContentPlayerPocPage() {
               title={selectedContent.title}
             />
           </div>
+          </>) : (
+            <p className="p-6 text-sm text-gray-500">Import a local HTML file to begin.</p>
+          )}
         </main>
       </div>
     </div>
