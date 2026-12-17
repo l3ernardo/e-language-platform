@@ -521,10 +521,13 @@ describe.skipIf(!enabled)(
       });
       if (!saved.success) throw new Error(saved.message);
 
+      const originalVersionId = original.data.capsuleVersionId;
+      const replacementVersionId = opened.data.capsuleVersionId;
+
       async function verifyReferences() {
         for (const [versionId, assetId] of [
-          [original.data.capsuleVersionId, first.id],
-          [opened.data.capsuleVersionId, second.id],
+          [originalVersionId, first.id],
+          [replacementVersionId, second.id],
         ]) {
           const resources = await db.learningResource.findMany({
             where: { capsuleVersionId: versionId },
