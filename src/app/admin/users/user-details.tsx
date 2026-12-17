@@ -50,7 +50,7 @@ export function UserDetails({
             Account role
           </dt>
           <dd className="mt-1 font-medium">
-            {user.role}
+            {ROLE_LABELS[user.role]}
           </dd>
         </div>
 
