@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { createContentTestDatabase } from "../helpers/content-test-database";
 import { createAssetStorageKey } from "@/lib/content/asset-domain";
+import { MAX_TEACHER_ASSETS, MAX_TEACHER_STORAGE_BYTES, MAX_INTERACTIVE_HTML_UPLOAD_BYTES } from "@/lib/content/asset-upload-policy";
 import { LocalStorageProvider } from "@/lib/storage/local-storage-provider";
 
 config({ path: ".env.test.local", override: false });
@@ -16,6 +17,7 @@ const context = vi.hoisted(() => ({
   root: "",
   teacherId: "",
   role: "TEACHER" as "TEACHER" | "STUDENT" | null,
+  storageFailure: false,
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -25,7 +27,13 @@ vi.mock("@/lib/auth-authorization", () => ({
   getCurrentUser: async () => context.role === null ? null : ({ id: context.teacherId, role: context.role }),
 }));
 vi.mock("@/lib/storage/storage-factory", () => ({
-  createConfiguredStorageProvider: () => new LocalStorageProvider(context.root),
+  createConfiguredStorageProvider: () => {
+    const provider = new LocalStorageProvider(context.root);
+    if (context.storageFailure) {
+      provider.putObject = async () => { throw new Error("Injected storage failure"); };
+    }
+    return provider;
+  },
 }));
 vi.mock("@/lib/content/asset-upload-policy", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/content/asset-upload-policy")>();
@@ -59,6 +67,26 @@ async function expectAssetError(response: Response, status: number, code: string
     code,
     message: expect.any(String),
   });
+}
+
+const smallHtml = Buffer.from("<!DOCTYPE html><html></html>");
+
+function postAsset(overrides: Record<string, string | null> = {}, bytes: Uint8Array = smallHtml) {
+  const headers = new Headers({
+    origin: "http://localhost:3000",
+    "x-asset-filename": "lesson.html",
+    "content-type": "text/html",
+    "content-length": String(bytes.length),
+  });
+  for (const [name, value] of Object.entries(overrides)) {
+    if (value === null) headers.delete(name);
+    else headers.set(name, value);
+  }
+  return POST(new Request(endpoint, {
+    method: "POST",
+    headers,
+    body: Uint8Array.from(bytes),
+  }));
 }
 
 function fixture() {
@@ -121,6 +149,87 @@ describe.skipIf(!enabled)("Interactive HTML managed storage (PostgreSQL + filesy
     expect(result.headers.get("content-length")).toBe(String(bytes.length));
     expect(createHash("sha256").update(Buffer.from(await result.arrayBuffer())).digest("hex")).toBe(checksum);
   }, 30000);
+
+  it.each([
+    { label: "cross-origin", headers: { origin: "https://example.invalid" }, status: 403, code: "FORBIDDEN" },
+    { label: "missing origin", headers: { origin: null }, status: 403, code: "FORBIDDEN" },
+    { label: "unsafe filename", headers: { "x-asset-filename": "../lesson.html" }, status: 400, code: "INVALID_INPUT" },
+    { label: "malformed filename encoding", headers: { "x-asset-filename": "%ZZ" }, status: 400, code: "INVALID_INPUT" },
+    { label: "MIME mismatch", headers: { "content-type": "application/pdf" }, status: 400, code: "INVALID_INPUT" },
+    { label: "inconsistent length", headers: { "content-length": "1" }, status: 400, code: "INVALID_INPUT" },
+    { label: "oversized declared length", headers: { "content-length": String(MAX_INTERACTIVE_HTML_UPLOAD_BYTES + 1) }, status: 413, code: "LIMIT_EXCEEDED" },
+  ])("rejects $label without creating asset metadata", async ({ headers, status, code }) => {
+    const db = context.database!;
+    const before = await db.managedAsset.count({ where: { ownerId: teacherA } });
+    await expectAssetError(await postAsset(headers as Record<string, string | null>), status, code);
+    expect(await db.managedAsset.count({ where: { ownerId: teacherA } })).toBe(before);
+  });
+
+  it.each(["STUDENT", null] as const)("rejects upload for identity role %s", async (role) => {
+    const db = context.database!;
+    const before = await db.managedAsset.count({ where: { ownerId: teacherA } });
+    context.role = role;
+    try {
+      await expectAssetError(await postAsset(), 403, "FORBIDDEN");
+    } finally {
+      context.role = "TEACHER";
+    }
+    expect(await db.managedAsset.count({ where: { ownerId: teacherA } })).toBe(before);
+  });
+
+  it("rejects invalid UTF-8 after a valid header without creating metadata", async () => {
+    const db = context.database!;
+    const before = await db.managedAsset.count({ where: { ownerId: teacherA } });
+    const bytes = Buffer.concat([smallHtml, Buffer.alloc(128, 32), Buffer.from([0xff])]);
+    await expectAssetError(await postAsset({}, bytes), 400, "INVALID_INPUT");
+    expect(await db.managedAsset.count({ where: { ownerId: teacherA } })).toBe(before);
+  });
+
+  it("marks a failed storage write FAILED and never exposes its contents", async () => {
+    context.storageFailure = true;
+    try {
+      await expectAssetError(await postAsset({ "x-asset-filename": "failed-write.html" }), 500, "INTERNAL_ERROR");
+    } finally {
+      context.storageFailure = false;
+    }
+    const asset = await context.database!.managedAsset.findFirstOrThrow({
+      where: { ownerId: teacherA, originalFilename: "failed-write.html" },
+    });
+    expect(asset.status).toBe("FAILED");
+    await expectAssetError(await getAsset(asset.id), 404, "NOT_FOUND");
+  });
+
+  it.each(["count", "bytes"] as const)("enforces the teacher %s quota", async (quota) => {
+    const db = context.database!;
+    const count = quota === "count" ? MAX_TEACHER_ASSETS : 5;
+    const sizeBytes = quota === "count" ? 1 : MAX_TEACHER_STORAGE_BYTES / count;
+    const ids = Array.from({ length: count }, () => randomUUID());
+    await db.managedAsset.createMany({
+      data: ids.map((id) => ({
+        id,
+        ownerType: "TEACHER" as const,
+        ownerId: teacherB,
+        authorId: teacherB,
+        storageProvider: "local",
+        storageKey: createAssetStorageKey(id),
+        originalFilename: "quota.html",
+        resourceType: "INTERACTIVE_HTML" as const,
+        contentType: "text/html",
+        sizeBytes,
+        checksumSha256: "a".repeat(64),
+        status: "PENDING" as const,
+      })),
+    });
+    context.teacherId = teacherB;
+    try {
+      const before = await db.managedAsset.count({ where: { ownerId: teacherB } });
+      await expectAssetError(await postAsset(), 413, "LIMIT_EXCEEDED");
+      expect(await db.managedAsset.count({ where: { ownerId: teacherB } })).toBe(before);
+    } finally {
+      context.teacherId = teacherA;
+      await db.managedAsset.deleteMany({ where: { id: { in: ids }, ownerId: teacherB } });
+    }
+  });
 
   it("rejects retrieval by a different teacher", async () => {
     const asset = await uploadManagedAsset("owner.html", "text/html", Buffer.from("<!DOCTYPE html><html></html>"));
