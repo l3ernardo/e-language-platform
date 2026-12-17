@@ -837,7 +837,7 @@ describe("multi-student assignment transactions", () => {
 });
 
 describe("student booking cancellation", () => {
-  const input = { bookingId, reason: "The requested time is no longer available." };
+  const input = { bookingId };
 
   function expectNoBookingWrites() {
     expect(mocks.bookingCreate).not.toHaveBeenCalled();
@@ -1109,7 +1109,10 @@ describe("student booking cancellation", () => {
 });
 
 describe("teacher booking decline", () => {
-  const input = { bookingId };
+  const input = {
+    bookingId,
+    reason: "The requested time is no longer available.",
+  };
 
   it("allows a teacher to decline a pending booking request", async () => {
     bookingStatus = "REQUESTED";
@@ -1201,6 +1204,7 @@ describe("teacher booking decline", () => {
   it("rejects invalid booking identifiers", async () => {
     expect(
       await declineLessonBooking({
+        ...input,
         bookingId: "invalid-id",
       }),
     ).toMatchObject({
@@ -1209,6 +1213,18 @@ describe("teacher booking decline", () => {
     });
 
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing decline reason", async () => {
+    expect(
+      await declineLessonBooking({ bookingId }),
+    ).toMatchObject({
+      success: false,
+      reason: "VALIDATION",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
   });
 
   it("returns NOT_FOUND for a nonexistent booking", async () => {
