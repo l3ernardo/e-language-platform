@@ -71,7 +71,9 @@ const viewOnly = (fields: readonly ProfileField[]): FieldGrants =>
   Object.fromEntries(fields.map((field) => [field, ["VIEW"]]));
 
 const ROLE_FIELD_GRANTS: Record<UserRole, FieldGrants> = {
-  ADMIN: TEACHER_GRANTS,
+  // Platform administration is not student-profile access. Account identity
+  // metadata is exposed through the dedicated Identity & Access services.
+  ADMIN: {},
   TEACHER: TEACHER_GRANTS,
   STUDENT: viewOnly(STUDENT_VIEW_FIELDS),
   PARENT: viewOnly(PARENT_VIEW_FIELDS),
