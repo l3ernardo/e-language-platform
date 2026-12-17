@@ -702,6 +702,7 @@ describe("teacher calendar loading actions", () => {
         status: "PUBLISHED",
         capacity: 4,
         confirmedCount: 1,
+        requestedCount: 0,
         startsAt: "2027-02-08T13:00:00.000Z",
         endsAt: "2027-02-08T14:00:00.000Z",
         timeZone: "America/Sao_Paulo",
@@ -725,11 +726,14 @@ describe("teacher calendar loading actions", () => {
         availabilityEvent,
         expect.objectContaining({
           id: `lesson-${lessonId}`,
-          title:
-            "English conversation · Published · 1/4",
+          title: "English conversation",
           extendedProps: expect.objectContaining({
             eventType: "lesson",
             lessonId,
+            status: "PUBLISHED",
+            statusLabel: "Confirmed",
+            bookingSummary: "1/4",
+            kind: "GROUP",
           }),
         }),
       ]),

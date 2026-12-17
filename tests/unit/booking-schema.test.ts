@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createLessonSchema } from "@/lib/validations/booking.schema";
+import { createConfirmedLessonSchema, createLessonSchema } from "@/lib/validations/booking.schema";
 
 const validLesson = {
   title: "Conversation practice",
@@ -67,5 +67,52 @@ describe("createLessonSchema", () => {
         startsAt: "2026-03-02T09:00:00",
       }).success,
     ).toBe(false);
+  });
+});
+
+
+describe("confirmed lesson validation", () => {
+  const valid = {
+    title: "Conversation practice",
+    kind: "INDIVIDUAL",
+    capacity: 1,
+    startsAt: "2026-03-02T09:00:00Z",
+    durationMinutes: 45,
+    studentIds: ["550e8400-e29b-41d4-a716-446655440003"],
+    meetingUrl: "https://meet.google.com/abc-defg-hij",
+  };
+
+  it("accepts supported duration, one individual student and a valid Meet URL", () => {
+    expect(createConfirmedLessonSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it.each([10, 20, 90])("rejects unsupported duration %s", (durationMinutes) => {
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, durationMinutes }).success).toBe(false);
+  });
+
+  it("rejects invalid Google Meet hosts and malformed participant selections", () => {
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, meetingUrl: "https://example.com/abc" }).success).toBe(false);
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, studentIds: [] }).success).toBe(false);
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, studentIds: [valid.studentIds[0], valid.studentIds[0]] }).success).toBe(false);
+  });
+
+  it("rejects individual bookings with multiple students and group over-capacity", () => {
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, studentIds: [valid.studentIds[0], "550e8400-e29b-41d4-a716-446655440004"] }).success).toBe(false);
+    expect(createConfirmedLessonSchema.safeParse({ ...valid, kind: "GROUP", capacity: 1, studentIds: [valid.studentIds[0], "550e8400-e29b-41d4-a716-446655440004"] }).success).toBe(false);
+  });
+});
+
+
+describe("draft lesson duration validation", () => {
+  it.each([15, 30, 45, 60])("accepts %s-minute lessons", (duration) => {
+    const startsAt = new Date(validLesson.startsAt);
+    const endsAt = new Date(startsAt.getTime() + duration * 60_000).toISOString();
+    expect(createLessonSchema.safeParse({ ...validLesson, endsAt }).success).toBe(true);
+  });
+
+  it("rejects unsupported draft durations", () => {
+    const startsAt = new Date(validLesson.startsAt);
+    const endsAt = new Date(startsAt.getTime() + 20 * 60_000).toISOString();
+    expect(createLessonSchema.safeParse({ ...validLesson, endsAt }).success).toBe(false);
   });
 });

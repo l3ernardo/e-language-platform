@@ -7,6 +7,7 @@ import { Temporal } from "temporal-polyfill";
 import {
   assignLessonStudents,
   createLesson,
+  createConfirmedLesson,
   publishLesson,
   confirmLessonBooking,
   declineLessonBooking,
@@ -80,6 +81,16 @@ export async function loadTeachingCalendarRange(
       ...mapLessonsToCalendarEvents(lessons),
     ],
   };
+}
+
+export async function createTeacherConfirmedLesson(input: unknown) {
+  const result = await createConfirmedLesson(input);
+  if (result.success) {
+    revalidatePath("/student/lessons", "layout");
+    revalidatePath("/teacher/calendar", "layout");
+    revalidatePath(`/teacher/calendar/lessons/${result.data.lessonId}`);
+  }
+  return result;
 }
 
 export async function createTeacherLesson(

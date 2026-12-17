@@ -48,7 +48,7 @@ export function WorkspaceCalendar({
 }: WorkspaceCalendarProps) {
   return (
     <div
-      aria-label="Teaching calendar"
+      aria-label="Schedule Workspace"
       className={styles.calendar}
       role="region"
     >
