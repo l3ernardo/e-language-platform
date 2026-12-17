@@ -177,7 +177,7 @@ export function matchesFileSignature(
 
       return /^(?:<!doctype\s+html\s*>|<html(?:\s|>))/i
         .test(header);
-    }  
+    }
 
     case "TEXT": {
       if (bytes.includes(0)) return false;
@@ -188,6 +188,32 @@ export function matchesFileSignature(
         return false;
       }
     }
+  }
+}
+
+/**
+ * Validate the complete bounded HTML payload without retaining a decoded copy.
+ * This checks encoding only, not the safety of executable HTML.
+ */
+export function hasValidHtmlEncoding(bytes: Uint8Array): boolean {
+  if (bytes.length === 0 || bytes.includes(0)) {
+    return false;
+  }
+
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const chunkSize = 64 * 1024;
+
+  try {
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      decoder.decode(bytes.subarray(offset, offset + chunkSize), {
+        stream: true,
+      });
+    }
+
+    decoder.decode();
+    return true;
+  } catch {
+    return false;
   }
 }
 

@@ -196,8 +196,8 @@ async function MyStuffContent() {
 
             <p className="mx-auto max-w-sm text-sm leading-6 text-neutral-500">
               {enabled
-                ? "Upload your documents, images or audio files to start building your personal collection."
-                : "Your stored documents, images and audio files will appear here."}
+                ? "Upload documents, images, audio or interactive HTML to start building your personal collection."
+                : "Your stored learning files will appear here."}
             </p>
           </div>
         ) : (

@@ -9,11 +9,10 @@ import {
 
 import { useRouter } from "next/navigation";
 
-const MAX_UPLOAD_BYTES =
-  10 * 1024 * 1024;
+import { validateAssetUploadSelection } from "@/lib/content/asset-upload-selection";
 
 const acceptedExtensions =
-  ".pdf,.jpg,.jpeg,.png,.webp,.mp3,.wav";
+  ".pdf,.jpg,.jpeg,.png,.webp,.mp3,.wav,.html,.htm";
 
 export function AssetUploadForm() {
   const router = useRouter();
@@ -43,22 +42,9 @@ export function AssetUploadForm() {
     setError("");
     setNotice("");
 
-    if (
-      file.size <= 0 ||
-      file.size > MAX_UPLOAD_BYTES
-    ) {
-      setError(
-        "Select a non-empty file up to 10 MiB.",
-      );
-
-      return;
-    }
-
-    if (!file.type) {
-      setError(
-        "The browser could not identify the file type.",
-      );
-
+    const selection = validateAssetUploadSelection(file);
+    if (!selection.success) {
+      setError(selection.message);
       return;
     }
 
@@ -73,7 +59,7 @@ export function AssetUploadForm() {
           credentials: "same-origin",
 
           headers: {
-            "Content-Type": file.type,
+            "Content-Type": selection.contentType,
 
             "X-Asset-Filename":
               encodeURIComponent(file.name),
@@ -128,8 +114,8 @@ export function AssetUploadForm() {
         </h3>
 
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          PDF, JPEG, PNG, WebP, MP3 and WAV.
-          Maximum file size: 10 MiB.
+          PDF, JPEG, PNG, WebP, MP3 and WAV up to 10 MiB.
+          Interactive HTML (.html, .htm) up to 50 MiB.
         </p>
       </div>
 
@@ -159,7 +145,9 @@ export function AssetUploadForm() {
         <p className="break-all text-sm text-neutral-600 dark:text-neutral-400">
           {file.name}
           {" · "}
-          {(file.size / 1024).toFixed(1)} KiB
+          {file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(1)} MiB`
+            : `${(file.size / 1024).toFixed(1)} KiB`}
         </p>
       )}
 

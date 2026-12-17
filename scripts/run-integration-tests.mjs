@@ -74,6 +74,7 @@ const testFiles = [
   "tests/integration/assignment-progress.test.ts",
   "tests/integration/assignment-progress-concurrency.test.ts",
   "tests/integration/lesson-transcript-association.test.ts",
+  "tests/integration/interactive-html-storage.test.ts",
 ];
 
 let reportDirectory;

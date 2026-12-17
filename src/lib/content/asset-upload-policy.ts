@@ -6,23 +6,15 @@ import {
 
 import {
   inspectFileHeader,
+  hasValidHtmlEncoding,
 } from "@/lib/storage/file-inspection";
 
 import {
   ContentServiceError,
 } from "./content-service-errors";
 
-export const MAX_DEVELOPMENT_UPLOAD_BYTES =
-  10 * 1024 * 1024;
-
-export const MAX_INTERACTIVE_HTML_UPLOAD_BYTES =
-  50 * 1024 * 1024;
-
-export function getDevelopmentAssetSizeLimit(resourceType: string): number {
-  return resourceType === "INTERACTIVE_HTML"
-    ? MAX_INTERACTIVE_HTML_UPLOAD_BYTES
-    : MAX_DEVELOPMENT_UPLOAD_BYTES;
-}
+import { MAX_DEVELOPMENT_UPLOAD_BYTES, MAX_INTERACTIVE_HTML_UPLOAD_BYTES, getDevelopmentAssetSizeLimit } from "./asset-upload-selection";
+export { MAX_DEVELOPMENT_UPLOAD_BYTES, MAX_INTERACTIVE_HTML_UPLOAD_BYTES, getDevelopmentAssetSizeLimit } from "./asset-upload-selection";
 
 export function getDevelopmentUploadLimit(filename: string): number {
   const format = getSupportedFileFormat(filename);
@@ -106,6 +98,16 @@ export function validateDevelopmentUpload(
     throw new ContentServiceError(
       "INVALID_INPUT",
       inspection.message,
+    );
+  }
+
+  if (
+    policy.format.resourceType === "INTERACTIVE_HTML" &&
+    !hasValidHtmlEncoding(bytes)
+  ) {
+    throw new ContentServiceError(
+      "INVALID_INPUT",
+      "HTML files must contain valid UTF-8 without null bytes.",
     );
   }
 

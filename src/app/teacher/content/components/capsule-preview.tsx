@@ -32,6 +32,7 @@ import {
 import {
   InteractiveContentPreview,
 } from "./interactive-content-preview";
+import { StoredHtmlPreview } from "./stored-html-preview";
 
 const tagClass =
   "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs dark:bg-neutral-800";
@@ -232,7 +233,9 @@ export function CapsulePreview({
           Learning resources
         </h4>
 
-        <InteractiveContentPreview />
+        {!capsule.resources.some(({ resource }) => resource.source === "FILE" && resource.type === "INTERACTIVE_HTML") && (
+          <InteractiveContentPreview />
+        )}
 
         <ol className="space-y-4">
           {capsule.resources.map(
@@ -292,7 +295,11 @@ export function CapsulePreview({
                       </p>
                     )}
 
-                  {resource.source === "FILE" && (
+                  {resource.source === "FILE" && resource.type === "INTERACTIVE_HTML" && (
+                    <StoredHtmlPreview key={resource.assetId} assetId={resource.assetId} title={resource.title} />
+                  )}
+
+                  {resource.source === "FILE" && resource.type !== "INTERACTIVE_HTML" && (
                     <div className="space-y-3 rounded-md bg-neutral-50 p-4 dark:bg-neutral-950">
                       <p className="text-sm font-medium">
                         Private managed file
