@@ -2,6 +2,29 @@ import { Suspense } from "react";
 
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 
+const statusLabels = {
+  ACTIVE: "Active",
+  INACTIVE: "Inactive",
+  ARCHIVED: "Archived",
+} as const;
+
+function ProfileField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | null | undefined;
+}) {
+  return (
+    <div>
+      <dt className="text-neutral-500 dark:text-neutral-400">{label}</dt>
+      <dd className="mt-1 whitespace-pre-wrap font-medium">
+        {value?.trim() || "Not provided"}
+      </dd>
+    </div>
+  );
+}
+
 export default function StudentProfilePage() {
   return (
     <Suspense fallback={<p role="status">Loading your profile...</p>}>
@@ -18,7 +41,7 @@ async function StudentProfile() {
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">My Profile</h2>
         <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Your academic profile information.
+          Your personal information and learning profile.
         </p>
       </header>
 
@@ -29,26 +52,42 @@ async function StudentProfile() {
         <h3 id="personal-information-heading" className="font-semibold">
           Personal information
         </h3>
-        <dl className="mt-5 space-y-4 text-sm">
-          <div>
-            <dt className="text-neutral-500 dark:text-neutral-400">Name</dt>
-            <dd className="mt-1 font-medium">{student.name}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500 dark:text-neutral-400">Email</dt>
-            <dd className="mt-1">{student.email || "Not provided"}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500 dark:text-neutral-400">Phone</dt>
-            <dd className="mt-1">{student.phone || "Not provided"}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500 dark:text-neutral-400">
-              Academic status
-            </dt>
-            <dd className="mt-1">{student.status}</dd>
-          </div>
+        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+          <ProfileField label="Name" value={student.name} />
+          <ProfileField label="Preferred name" value={student.preferredName} />
+          <ProfileField label="Email" value={student.email} />
+          <ProfileField label="Phone" value={student.phone} />
         </dl>
+      </section>
+
+      <section
+        aria-labelledby="learning-profile-heading"
+        className="max-w-2xl rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
+      >
+        <h3 id="learning-profile-heading" className="font-semibold">
+          Learning profile
+        </h3>
+        <dl className="mt-5 space-y-4 text-sm">
+          <ProfileField label="Learning language" value={student.learningLanguage} />
+          <ProfileField label="Current level" value={student.proficiencyLevel} />
+          <ProfileField label="Learning goals" value={student.learningGoals} />
+          <ProfileField label="Current focus" value={student.currentFocus} />
+        </dl>
+      </section>
+
+      <section
+        aria-labelledby="academic-status-heading"
+        className="max-w-2xl rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
+      >
+        <h3 id="academic-status-heading" className="font-semibold">
+          Academic status
+        </h3>
+        <p className="mt-3 text-sm">
+          {statusLabels[student.status]}
+        </p>
+        <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+          Your status is managed by the school. Contact your teacher if you have questions or believe this information is incorrect.
+        </p>
       </section>
     </div>
   );
