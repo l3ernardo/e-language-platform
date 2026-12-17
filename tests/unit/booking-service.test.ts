@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   bookingCount: vi.fn(),
   bookingCreate: vi.fn(),
   bookingUpdateMany: vi.fn(),
+  lessonMeetingCreate: vi.fn(),
 }));
 
 vi.mock("@/lib/students/require-teacher", () => ({
@@ -48,6 +49,7 @@ import {
   confirmLessonBooking,
   declineLessonBooking,
   createLesson,
+  createConfirmedLesson,
   publishLesson,
   requestLessonBooking,
 } from "@/lib/booking/booking-service";
@@ -116,6 +118,9 @@ const transactionClient = {
     findFirst: mocks.lessonFindFirst,
     updateMany: mocks.lessonUpdateMany,
   },
+  lessonMeeting: {
+    create: mocks.lessonMeetingCreate,
+  },
   lessonBooking: {
     findUnique: mocks.bookingFindUnique,
     findFirst: mocks.bookingFindFirst,
@@ -163,6 +168,7 @@ beforeEach(() => {
   mocks.bookingFindFirst.mockResolvedValue(null);
   mocks.bookingCount.mockResolvedValue(0);
   mocks.bookingCreate.mockResolvedValue({ id: bookingId });
+  mocks.lessonMeetingCreate.mockResolvedValue({ id: "meeting-1" });
   mocks.bookingUpdateMany.mockResolvedValue({ count: 1 });
   mocks.queryRaw.mockImplementation(
     (strings: TemplateStringsArray, ...values: unknown[]) => {
@@ -226,6 +232,93 @@ beforeEach(() => {
       callback: (transaction: Prisma.TransactionClient) => Promise<unknown>,
     ) => callback(transactionClient),
   );
+});
+
+
+describe("teacher-confirmed lesson creation", () => {
+  const meetingUrl = "https://meet.google.com/abc-defg-hij";
+
+  function prepareLessonCreate() {
+    mocks.lessonCreate.mockImplementation(async ({ data }) => ({
+      id: lessonId,
+      teacherId: data.teacherId,
+      kind: data.kind,
+      status: "DRAFT",
+      capacity: data.capacity,
+      startsAt: data.startsAt,
+      endsAt: data.endsAt,
+      timeZone: data.timeZone,
+      revision: 0,
+    }));
+  }
+
+  it("creates the lesson, meeting and confirmed participant in one transaction", async () => {
+    prepareLessonCreate();
+
+    const result = await createConfirmedLesson({
+      title: "Conversation practice",
+      kind: "INDIVIDUAL",
+      capacity: 1,
+      startsAt: lessonStart.toISOString(),
+      durationMinutes: 45,
+      studentIds: [studentId],
+      meetingUrl,
+    });
+
+    expect(result).toEqual({
+      success: true,
+      data: { lessonId, revision: 1, bookingIds: [bookingId] },
+    });
+    expect(mocks.lessonMeetingCreate).toHaveBeenCalledWith({
+      data: { lessonId, meetingUrl },
+    });
+    expect(mocks.bookingCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          lessonId,
+          studentId,
+          status: "CONFIRMED",
+        }),
+      }),
+    );
+    expect(mocks.lessonUpdateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ status: "DRAFT" }),
+        data: expect.objectContaining({ status: "PUBLISHED" }),
+      }),
+    );
+  });
+
+  it("rejects a start time that is not on a ten-minute boundary", async () => {
+    const result = await createConfirmedLesson({
+      title: "Conversation practice",
+      kind: "INDIVIDUAL",
+      capacity: 1,
+      startsAt: new Date(lessonStart.getTime() + 5 * 60_000).toISOString(),
+      durationMinutes: 45,
+      studentIds: [studentId],
+      meetingUrl,
+    });
+
+    expect(result).toMatchObject({ success: false, reason: "VALIDATION" });
+    expect(mocks.lessonCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects lessons with less than thirty minutes of teacher notice", async () => {
+    const startsAt = new Date(Date.now() + 20 * 60_000);
+    const result = await createConfirmedLesson({
+      title: "Conversation practice",
+      kind: "INDIVIDUAL",
+      capacity: 1,
+      startsAt: startsAt.toISOString(),
+      durationMinutes: 30,
+      studentIds: [studentId],
+      meetingUrl,
+    });
+
+    expect(result).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expect(mocks.lessonCreate).not.toHaveBeenCalled();
+  });
 });
 
 describe("booking persistence and authorization", () => {
@@ -1016,7 +1109,10 @@ describe("student booking cancellation", () => {
 });
 
 describe("teacher booking decline", () => {
-  const input = { bookingId };
+  const input = {
+    bookingId,
+    reason: "The requested time is no longer available.",
+  };
 
   it("allows a teacher to decline a pending booking request", async () => {
     bookingStatus = "REQUESTED";
@@ -1041,6 +1137,7 @@ describe("teacher booking decline", () => {
       data: {
         status: "DECLINED",
         declinedAt: expect.any(Date),
+        declineReason: input.reason,
       },
     });
   });
@@ -1107,6 +1204,7 @@ describe("teacher booking decline", () => {
   it("rejects invalid booking identifiers", async () => {
     expect(
       await declineLessonBooking({
+        ...input,
         bookingId: "invalid-id",
       }),
     ).toMatchObject({
@@ -1115,6 +1213,18 @@ describe("teacher booking decline", () => {
     });
 
     expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing decline reason", async () => {
+    expect(
+      await declineLessonBooking({ bookingId }),
+    ).toMatchObject({
+      success: false,
+      reason: "VALIDATION",
+    });
+
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
   });
 
   it("returns NOT_FOUND for a nonexistent booking", async () => {

@@ -1,271 +1,147 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Temporal } from "temporal-polyfill";
 
-import { createTeacherLesson } from "@/app/teacher/calendar/lesson-actions";
+import {
+  createTeacherConfirmedLesson,
+  createTeacherLesson,
+} from "@/app/teacher/calendar/lesson-actions";
+import type { EligibleLessonStudent } from "@/lib/booking/lesson-queries";
 
 type LessonFormProps = {
   timeZone: string;
+  students: EligibleLessonStudent[];
 };
-
 type LessonKind = "INDIVIDUAL" | "GROUP";
+const inputClassName = "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900";
 
-const inputClassName =
-  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-neutral-700 dark:bg-neutral-900";
-
-export function LessonForm({ timeZone }: LessonFormProps) {
+export function LessonForm({ timeZone, students }: LessonFormProps) {
   const router = useRouter();
-
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<LessonKind>("INDIVIDUAL");
   const [date, setDate] = useState("");
   const [startTime, setStartTime] = useState("");
-  const [duration, setDuration] = useState(60);
+  const [duration, setDuration] = useState<15 | 30 | 45 | 60>(60);
   const [capacity, setCapacity] = useState(4);
-  const [pending, setPending] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [meetingUrl, setMeetingUrl] = useState("");
+  const [pending, setPending] = useState<"draft" | "confirm" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  function toggleStudent(id: string) {
+    setSelectedIds((current) => {
+      if (current.includes(id)) return current.filter((value) => value !== id);
+      const limit = kind === "INDIVIDUAL" ? 1 : capacity;
+      return current.length >= limit ? current : [...current, id];
+    });
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>, mode: "draft" | "confirm") {
     event.preventDefault();
-
-    if (pending) {
-      return;
-    }
-
+    if (pending) return;
     setError(null);
-    setPending(true);
-
+    setPending(mode);
     try {
-      const localStart = Temporal.PlainDateTime.from(
-        `${date}T${startTime}`,
-      );
+      const localStart = Temporal.PlainDateTime.from(`${date}T${startTime}`);
+      const zonedStart = localStart.toZonedDateTime(timeZone, { disambiguation: "reject" });
+      const startsAt = zonedStart.toInstant().toString();
+      const endsAt = zonedStart.toInstant().add({ minutes: duration }).toString();
 
-      const zonedStart = localStart.toZonedDateTime(
-        timeZone,
-        { disambiguation: "reject" },
-      );
-
-      const startsAt = zonedStart
-        .toInstant()
-        .toString();
-
-      const endsAt = zonedStart
-        .toInstant()
-        .add({ minutes: duration })
-        .toString();
-
-      const result = await createTeacherLesson({
-        title,
-        kind,
-        capacity: kind === "INDIVIDUAL" ? 1 : capacity,
-        startsAt,
-        endsAt,
-      });
+      const result = mode === "draft"
+        ? await createTeacherLesson({
+            title, kind, capacity: kind === "INDIVIDUAL" ? 1 : capacity, startsAt, endsAt,
+          })
+        : await createTeacherConfirmedLesson({
+            title, kind, capacity: kind === "INDIVIDUAL" ? 1 : capacity,
+            startsAt, durationMinutes: duration, studentIds: selectedIds, meetingUrl,
+          });
 
       if (!result.success) {
         setError(result.message);
         return;
       }
-
-      router.push(
-        `/teacher/calendar/lessons/${result.data.lessonId}`,
-      );
-
+      router.push(`/teacher/calendar/lessons/${result.data.lessonId}`);
       router.refresh();
-    } catch (error) {
-      if (error instanceof RangeError) {
-        setError(
-          "The selected date or time is invalid or ambiguous. Please choose another time.",
-        );
-      } else {
-        setError(
-          "Unable to create the lesson. Please try again.",
-        );
-      }
+    } catch (cause) {
+      setError(cause instanceof RangeError
+        ? "The selected date or time is invalid or ambiguous. Choose another time."
+        : "Unable to save the lesson. Please review the information and try again.");
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
+  const maxStudents = kind === "INDIVIDUAL" ? 1 : capacity;
+
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
-    >
-      {error && (
-        <div
-          role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
-        >
-          {error}
-        </div>
-      )}
-
-      <fieldset
-        disabled={pending}
-        className="space-y-6"
-      >
+    <form onSubmit={(event) => void submit(event, "confirm")} className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      {error && <div role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">{error}</div>}
+      <fieldset disabled={pending !== null} className="space-y-6">
         <div className="space-y-2">
-          <label
-            htmlFor="lesson-title"
-            className="block text-sm font-medium"
-          >
-            Lesson title
-          </label>
-
-          <input
-            id="lesson-title"
-            className={inputClassName}
-            value={title}
-            onChange={(event) =>
-              setTitle(event.target.value)
-            }
-            required
-          />
+          <label htmlFor="lesson-title" className="block text-sm font-medium">Lesson title</label>
+          <input id="lesson-title" className={inputClassName} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
         </div>
-
         <div className="space-y-2">
-          <label
-            htmlFor="lesson-kind"
-            className="block text-sm font-medium"
-          >
-            Lesson type
-          </label>
-
-          <select
-            id="lesson-kind"
-            className={inputClassName}
-            value={kind}
-            onChange={(event) =>
-              setKind(event.target.value as LessonKind)
-            }
-          >
-            <option value="INDIVIDUAL">
-              Individual lesson
-            </option>
-
-            <option value="GROUP">
-              Group lesson
-            </option>
+          <label htmlFor="lesson-kind" className="block text-sm font-medium">Lesson type</label>
+          <select id="lesson-kind" className={inputClassName} value={kind} onChange={(e) => { setKind(e.target.value as LessonKind); setSelectedIds([]); }}>
+            <option value="INDIVIDUAL">Individual lesson</option>
+            <option value="GROUP">Group lesson</option>
           </select>
         </div>
-
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <label
-              htmlFor="lesson-date"
-              className="block text-sm font-medium"
-            >
-              Date
-            </label>
-
-            <input
-              id="lesson-date"
-              type="date"
-              className={inputClassName}
-              value={date}
-              onChange={(event) =>
-                setDate(event.target.value)
-              }
-              required
-            />
+            <label htmlFor="lesson-date" className="block text-sm font-medium">Date</label>
+            <input id="lesson-date" type="date" className={inputClassName} value={date} onChange={(e) => setDate(e.target.value)} required />
           </div>
-
           <div className="space-y-2">
-            <label
-              htmlFor="lesson-start-time"
-              className="block text-sm font-medium"
-            >
-              Start time
-            </label>
-
-            <input
-              id="lesson-start-time"
-              type="time"
-              className={inputClassName}
-              value={startTime}
-              onChange={(event) =>
-                setStartTime(event.target.value)
-              }
-              required
-            />
+            <label htmlFor="lesson-start-time" className="block text-sm font-medium">Start time</label>
+            <input id="lesson-start-time" type="time" step={600} className={inputClassName} value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
+            <p className="text-xs text-neutral-500">Start times use 10-minute increments. Time zone: {timeZone}.</p>
           </div>
         </div>
-
         <div className="space-y-2">
-          <label
-            htmlFor="lesson-duration"
-            className="block text-sm font-medium"
-          >
-            Duration in minutes
-          </label>
-
-          <input
-            id="lesson-duration"
-            type="number"
-            min={1}
-            step={1}
-            className={inputClassName}
-            value={duration}
-            onChange={(event) =>
-              setDuration(Number(event.target.value))
-            }
-            required
-          />
+          <label htmlFor="lesson-duration" className="block text-sm font-medium">Class length</label>
+          <select id="lesson-duration" className={inputClassName} value={duration} onChange={(e) => setDuration(Number(e.target.value) as 15 | 30 | 45 | 60)}>
+            {[15, 30, 45, 60].map((minutes) => <option key={minutes} value={minutes}>{minutes} minutes</option>)}
+          </select>
         </div>
-
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          Time zone: {timeZone}
-        </p>
-
-        {kind === "GROUP" && (
-          <div className="space-y-2">
-            <label
-              htmlFor="lesson-capacity"
-              className="block text-sm font-medium"
-            >
-              Maximum participants
-            </label>
-
-            <input
-              id="lesson-capacity"
-              type="number"
-              min={1}
-              max={2147483647}
-              step={1}
-              className={inputClassName}
-              value={capacity}
-              onChange={(event) =>
-                setCapacity(Number(event.target.value))
-              }
-              required
-            />
+        {kind === "GROUP" && <div className="space-y-2">
+          <label htmlFor="lesson-capacity" className="block text-sm font-medium">Maximum participants</label>
+          <input id="lesson-capacity" type="number" min={1} max={2147483647} step={1} className={inputClassName} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} required />
+        </div>}
+        <section className="space-y-3">
+          <div>
+            <h3 className="text-sm font-semibold">Participants</h3>
+            <p className="text-xs text-neutral-500">Select students before confirming. {selectedIds.length}/{maxStudents} selected.</p>
           </div>
-        )}
-
+          <ul className="max-h-64 divide-y divide-neutral-200 overflow-y-auto rounded-md border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+            {students.map((student) => {
+              const selected = selectedIds.includes(student.id);
+              const disabled = !selected && selectedIds.length >= maxStudents;
+              return <li key={student.id}>
+                <label className={`flex items-center gap-3 p-3 ${disabled ? "opacity-50" : "cursor-pointer"}`}>
+                  <input type="checkbox" checked={selected} disabled={disabled} onChange={() => toggleStudent(student.id)} />
+                  <span className="text-sm">{student.name}{student.email ? <span className="block text-xs text-neutral-500">{student.email}</span> : null}</span>
+                </label>
+              </li>;
+            })}
+          </ul>
+          {students.length === 0 && <p className="text-sm text-neutral-500">No eligible students are available.</p>}
+        </section>
+        <div className="space-y-2">
+          <label htmlFor="lesson-meeting-url" className="block text-sm font-medium">Google Meet URL</label>
+          <input id="lesson-meeting-url" type="url" className={inputClassName} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://meet.google.com/xxx-yyyy-zzz" />
+        </div>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400">Confirm booking checks your availability and requires at least 30 minutes&apos; notice.</p>
         <div className="flex flex-wrap justify-end gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-          <button
-            type="button"
-            onClick={() =>
-              router.push("/teacher/calendar")
-            }
-            className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            disabled={pending}
-            className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
-          >
-            {pending ? "Saving..." : "Save draft"}
-          </button>
+          <button type="button" onClick={() => router.push("/teacher/calendar")} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700">Cancel</button>
+          <button type="button" disabled={pending !== null} onClick={(event) => {
+            const form = event.currentTarget.form;
+            if (form?.reportValidity()) void submit({ preventDefault() {} } as FormEvent<HTMLFormElement>, "draft");
+          }} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700">{pending === "draft" ? "Saving..." : "Save draft"}</button>
+          <button type="submit" disabled={pending !== null || selectedIds.length === 0 || selectedIds.length > maxStudents} className="rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900">{pending === "confirm" ? "Confirming..." : "Confirm booking"}</button>
         </div>
       </fieldset>
     </form>

@@ -56,6 +56,7 @@ const lesson = {
   endsAt: new Date("2027-02-08T14:00:00.000Z"),
   timeZone: "America/Sao_Paulo",
   revision: 1,
+  bookings: [],
   _count: {
     bookings: 2,
   },

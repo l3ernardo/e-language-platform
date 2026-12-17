@@ -4,9 +4,10 @@ import { Suspense } from "react";
 
 import { LessonForm } from "@/app/teacher/calendar/lessons/lesson-form";
 import { getSchedulingSettings } from "@/lib/scheduling/availability-service";
+import { getEligibleLessonStudents } from "@/lib/booking/lesson-queries";
 
 async function NewLessonContent() {
-  const settings = await getSchedulingSettings();
+  const [settings, students] = await Promise.all([getSchedulingSettings(), getEligibleLessonStudents()]);
 
   return (
     <div className="max-w-3xl space-y-6">
@@ -29,7 +30,7 @@ async function NewLessonContent() {
       </header>
 
       {settings.timeZone ? (
-        <LessonForm timeZone={settings.timeZone} />
+        <LessonForm timeZone={settings.timeZone} students={students} />
       ) : (
         <section className="space-y-4 rounded-lg border border-neutral-200 p-6 dark:border-neutral-800">
           <h3 className="font-semibold">

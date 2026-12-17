@@ -13,7 +13,7 @@ async function TeacherCalendarContent() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h2 className="text-2xl font-semibold tracking-tight">
-            Teaching calendar
+            Schedule Workspace
           </h2>
 
           <p className="max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
@@ -35,7 +35,7 @@ async function TeacherCalendarContent() {
               className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
               href="/teacher/calendar/lessons/new"
             >
-              New lesson
+              Book Live Class
             </Link>
           )}
         </div>

@@ -135,32 +135,13 @@ export function AvailabilityCalendar({
         )}
 
       <div
-        aria-label="Calendar legend"
+        aria-label="Lesson status legend"
         className="flex flex-wrap gap-4 text-xs text-neutral-600 dark:text-neutral-400"
       >
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 rounded-sm border border-gray-300 bg-gray-200"
-          />
-          Availability
-        </span>
-
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 rounded-sm bg-blue-600"
-          />
-          Lessons
-        </span>
-
-        <span className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="h-3 w-3 rounded-sm border border-red-300 bg-red-100"
-          />
-          Unavailable
-        </span>
+        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-blue-600" />Reserved</span>
+        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-green-600" />Confirmed</span>
+        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-red-600" />Cancelled</span>
+        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-gray-500" />Completed</span>
       </div>
 
       <WorkspaceCalendar
