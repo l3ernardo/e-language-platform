@@ -33,6 +33,10 @@ export class PrismaListAssignableCapsulesRepository implements ListAssignableCap
                 source: true,
                 text: true,
                 url: true,
+                assetId: true,
+                asset: {
+                  select: { id: true, ownerType: true, ownerId: true, status: true, resourceType: true, contentType: true, storageProvider: true },
+                },
               },
               orderBy: {
                 position: "asc",

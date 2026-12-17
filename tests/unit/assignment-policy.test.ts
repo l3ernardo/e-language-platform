@@ -134,3 +134,30 @@ describe("assignment eligibility policy", () => {
     ).toBe(false);
   });
 });
+
+describe("interactive HTML assignment eligibility", () => {
+  const teacherId = eligibilityBase.teacherId;
+  const asset = { id: "asset-1", ownerType: "TEACHER" as const, ownerId: teacherId, status: "READY", resourceType: "INTERACTIVE_HTML", contentType: "text/html", storageProvider: "local" };
+  const resource = { ...nativeResource, type: "INTERACTIVE_HTML" as const, source: "FILE" as const, text: null, assetId: asset.id, asset };
+  const policy = { allowInteractiveHtml: true, teacherId };
+  it("is disabled by default", () => expect(isSupportedAssignmentResource(resource)).toBe(false));
+  it("accepts a ready teacher-owned HTML asset when enabled", () => {
+    expect(isSupportedAssignmentResource(resource, policy)).toBe(true);
+    expect(isPublishedCapsuleAssignable({ ...eligibilityBase, resources: [resource] }, policy)).toBe(true);
+  });
+  it.each([
+    { status: "FAILED" },
+    { ownerId: "another-teacher" },
+    { ownerType: "SCHOOL" as const },
+    { resourceType: "DOCUMENT" },
+    { contentType: "application/pdf" },
+    { storageProvider: "remote" },
+    { id: "different-asset" },
+  ])("rejects incompatible asset metadata %o", (override) => {
+    expect(isSupportedAssignmentResource({ ...resource, asset: { ...asset, ...override } }, policy)).toBe(false);
+  });
+  it("rejects missing asset or reference", () => {
+    expect(isSupportedAssignmentResource({ ...resource, asset: null }, policy)).toBe(false);
+    expect(isSupportedAssignmentResource({ ...resource, assetId: null }, policy)).toBe(false);
+  });
+});

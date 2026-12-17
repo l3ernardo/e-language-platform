@@ -31,7 +31,7 @@ async function MyMaterialsContent() {
       <header className="space-y-2">
         <h2 className="text-2xl font-semibold tracking-tight">My Learning</h2>
         <p className="max-w-3xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
-          Assigned Building Blocks and your learning progress.
+          Choose a learning experience and learn at your own pace.
         </p>
       </header>
 

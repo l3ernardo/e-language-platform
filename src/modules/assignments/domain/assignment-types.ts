@@ -30,6 +30,8 @@ export type AssignmentResource = {
   source: "NATIVE" | "FILE" | "EXTERNAL";
   text: string | null;
   url: string | null;
+  assetId?: string | null;
+  asset?: { id: string; ownerType: "TEACHER" | "SCHOOL"; ownerId: string; status: string; resourceType: string; contentType: string; storageProvider: string } | null;
 };
 
 export type AssignmentEligibilityInput = {

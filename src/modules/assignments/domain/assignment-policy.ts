@@ -3,9 +3,24 @@ import type {
   AssignmentResource,
 } from "@/modules/assignments/domain/assignment-types";
 
+export type AssignmentResourcePolicy = { allowInteractiveHtml?: boolean; teacherId?: string };
+
 export function isSupportedAssignmentResource(
   resource: AssignmentResource,
+  policy: AssignmentResourcePolicy = {},
 ): boolean {
+  if (resource.source === "FILE" && resource.type === "INTERACTIVE_HTML") {
+    const asset = resource.asset;
+    return Boolean(
+      policy.allowInteractiveHtml && policy.teacherId &&
+      resource.text === null && resource.url === null &&
+      resource.assetId && asset && asset.id === resource.assetId &&
+      asset.ownerType === "TEACHER" && asset.ownerId === policy.teacherId &&
+      asset.status === "READY" && asset.resourceType === "INTERACTIVE_HTML" &&
+      asset.contentType === "text/html" && asset.storageProvider === "local",
+    );
+  }
+
   if (
     resource.source === "NATIVE" &&
     resource.type === "TEXT"
@@ -51,6 +66,7 @@ export function isSupportedAssignmentResource(
 
 export function isPublishedCapsuleAssignable(
   input: AssignmentEligibilityInput,
+  policy: AssignmentResourcePolicy = {},
 ): boolean {
   return (
     input.capsuleOwnerType === "TEACHER" &&
@@ -64,7 +80,7 @@ export function isPublishedCapsuleAssignable(
       input.capsuleRevision &&
     input.resources.length > 0 &&
     input.resources.every(
-      isSupportedAssignmentResource,
+      (resource) => isSupportedAssignmentResource(resource, { ...policy, teacherId: input.teacherId }),
     )
   );
 }
