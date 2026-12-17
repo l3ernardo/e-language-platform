@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 
 import type { ParentStudentFeedback } from "../../application/dto/parent-student-feedback";
+import { getPermittedProfileValue } from "@/lib/profile-field-permissions";
 import type { ParentStudentFeedbackReader } from "../../application/ports/parent-student-feedback-reader";
 
 export class PrismaParentStudentFeedbackReader
@@ -77,12 +78,41 @@ export class PrismaParentStudentFeedbackReader
 
     return links.map(({ student }) => ({
       id: student.id,
-      name: student.preferredName?.trim() || student.name,
-      learningLanguage: student.learningLanguage,
-      proficiencyLevel: student.proficiencyLevel,
-      learningGoals: student.learningGoals,
-      status: student.status,
-      feedback: student.lessonBookings.flatMap((booking) =>
+      name:
+        getPermittedProfileValue(
+          "PARENT",
+          "personal.preferredName",
+          student.preferredName,
+        )?.trim() || getPermittedProfileValue(
+          "PARENT",
+          "personal.name",
+          student.name,
+        ) || student.name,
+      learningLanguage: getPermittedProfileValue(
+        "PARENT",
+        "learning.language",
+        student.learningLanguage,
+      ),
+      proficiencyLevel: getPermittedProfileValue(
+        "PARENT",
+        "learning.proficiencyLevel",
+        student.proficiencyLevel,
+      ),
+      learningGoals: getPermittedProfileValue(
+        "PARENT",
+        "learning.goals",
+        student.learningGoals,
+      ),
+      status: getPermittedProfileValue(
+        "PARENT",
+        "enrollment.status",
+        student.status,
+      ) ?? student.status,
+      feedback: getPermittedProfileValue(
+        "PARENT",
+        "academic.publishedFeedback",
+        student.lessonBookings,
+      )?.flatMap((booking) =>
         booking.assessment
           ? [
               {
@@ -100,7 +130,7 @@ export class PrismaParentStudentFeedbackReader
               },
             ]
           : [],
-      ),
+      ) ?? [],
     }));
   }
 }
