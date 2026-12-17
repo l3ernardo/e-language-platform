@@ -1,3 +1,4 @@
+import { isStudentHtmlDevelopmentEnabled } from "@/lib/assignments/student-html-development";
 import { CreateStudentAssignment } from "@/modules/assignments/application/use-cases/create-student-assignment";
 import { UpdateAssignmentMetadata } from "@/modules/assignments/application/use-cases/update-assignment-metadata";
 import { RevokeAssignment } from "@/modules/assignments/application/use-cases/revoke-assignment";
@@ -20,6 +21,7 @@ import { PrismaStudentAssignmentQueryRepository } from "@/modules/assignments/in
 import { PrismaStudentAssignmentProgressRepository } from "@/modules/assignments/infrastructure/persistence/prisma-student-assignment-progress-repository";
 
 export function createAssignmentModule() {
+  const allowInteractiveHtml = isStudentHtmlDevelopmentEnabled();
   const teacherAssignmentQueryRepository = new PrismaTeacherAssignmentQueryRepository();
   const studentAssignmentQueryRepository = new PrismaStudentAssignmentQueryRepository();
   const studentAssignmentProgressRepository = new PrismaStudentAssignmentProgressRepository();
@@ -27,6 +29,7 @@ export function createAssignmentModule() {
   return {
     createStudentAssignment: new CreateStudentAssignment(
       new PrismaCreateStudentAssignmentRepository(),
+      allowInteractiveHtml,
     ),
     updateAssignmentMetadata: new UpdateAssignmentMetadata(
       new PrismaUpdateAssignmentRepository(),
@@ -36,6 +39,7 @@ export function createAssignmentModule() {
     ),
     listAssignableCapsules: new ListAssignableCapsules(
       new PrismaListAssignableCapsulesRepository(),
+      allowInteractiveHtml,
     ),
     listStudentAssignments: new ListStudentAssignments(
       teacherAssignmentQueryRepository,
@@ -47,8 +51,8 @@ export function createAssignmentModule() {
       studentAssignmentQueryRepository,
     ),
     getMyAssignment: new GetMyAssignment(studentAssignmentQueryRepository),
-    getMyAssignedCapsule: new GetMyAssignedCapsule(studentAssignmentQueryRepository),
-    getMyAuthorizedResource: new GetMyAuthorizedResource(studentAssignmentQueryRepository),
+    getMyAssignedCapsule: new GetMyAssignedCapsule(studentAssignmentQueryRepository, allowInteractiveHtml),
+    getMyAuthorizedResource: new GetMyAuthorizedResource(studentAssignmentQueryRepository, allowInteractiveHtml),
     startMyAssignment: new StartMyAssignment(studentAssignmentProgressRepository),
     completeMyResource: new CompleteMyResource(studentAssignmentProgressRepository),
   };

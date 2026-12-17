@@ -568,6 +568,7 @@ model LearningResource {
 
   asset       ManagedAsset?               @relation(fields: [assetId], references: [id], onDelete: Restrict)
   completions StudentResourceCompletion[] @relation("ResourceVersionCompletions")
+  learningSessions StudentLearningSession[] @relation("ResourceVersionSessions")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -637,6 +638,7 @@ model StudentCapsuleAssignment {
   assignedByTeacher User                        @relation("AssignedByTeacher", fields: [assignedByTeacherId], references: [id], onDelete: Restrict)
   capsuleVersion    CapsuleVersion              @relation(fields: [capsuleVersionId], references: [id], onDelete: Restrict)
   completions       StudentResourceCompletion[] @relation("AssignmentVersionCompletions")
+  learningSessions StudentLearningSession[] @relation("AssignmentVersionSessions")
 
   @@unique([id, capsuleVersionId])
   @@index([assignedByTeacherId, status])
@@ -681,4 +683,27 @@ model TeacherClassAssessment {
   teacher          User              @relation("TeacherClassAssessments", fields: [teacherId], references: [id], onDelete: Restrict)
 
   @@index([teacherId, updatedAt])
+}
+
+enum LearningSessionEndReason {
+  LEFT
+  EXPIRED
+}
+
+model StudentLearningSession {
+  id String @id @default(uuid())
+  assignmentId String
+  resourceId String
+  capsuleVersionId String
+  startedAt DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
+  endedAt DateTime? @db.Timestamptz(3)
+  endReason LearningSessionEndReason?
+
+  assignment StudentCapsuleAssignment @relation("AssignmentVersionSessions", fields: [assignmentId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict, map: "StudentLearningSession_assignment_version_fkey")
+  resource LearningResource @relation("ResourceVersionSessions", fields: [resourceId, capsuleVersionId], references: [id, capsuleVersionId], onDelete: Restrict, map: "StudentLearningSession_resource_version_fkey")
+
+  @@index([assignmentId, resourceId, endedAt])
+  @@index([capsuleVersionId])
+  @@index([resourceId])
 }

@@ -49,6 +49,8 @@ export type StudentAssignmentContentResourceSnapshot = {
 };
 
 export type StudentAssignmentContentSnapshot = {
+  assignedByTeacherId?: string;
+  capsuleOwner?: { ownerType: string; ownerId: string };
   status: "ACTIVE" | "REVOKED";
   startedAt: Date | null;
   capsuleVersion: {

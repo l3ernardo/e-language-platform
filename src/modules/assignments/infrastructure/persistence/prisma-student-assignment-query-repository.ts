@@ -263,6 +263,7 @@ export class PrismaStudentAssignmentQueryRepository implements StudentAssignment
             select: {
               id: true,
               capsuleId: true,
+              capsule: { select: { ownerType: true, ownerId: true } },
               status: true,
               versionNumber: true,
               title: true,
@@ -318,6 +319,8 @@ export class PrismaStudentAssignmentQueryRepository implements StudentAssignment
       }
 
       return {
+        assignedByTeacherId: assignment.assignedByTeacherId,
+        capsuleOwner: assignment.capsuleVersion.capsule,
         status: assignment.status,
         startedAt: assignment.startedAt,
         capsuleVersion: {

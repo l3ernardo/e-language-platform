@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { formatAssignmentDate } from "@/lib/assignments/format-assignment-date";
 import { useMemo, useState } from "react";
 import { filterLearningAssignments, learningFilters, learningActionLabel, learningStatusLabel, type LearningFilter } from "@/lib/assignments/my-learning-view";
 
@@ -109,7 +110,7 @@ export function MaterialList({
                     {assignment.resourceCount}{" "}
                     {assignment.resourceCount === 1 ? "resource" : "resources"}
                     {assignment.dueDate
-                      ? ` · Due ${formatDate(assignment.dueDate)}`
+                      ? ` · Due ${formatAssignmentDate(assignment.dueDate)}`
                       : ""}
                   </p>
                 </div>
@@ -150,12 +151,4 @@ function SummaryCard({ label, value }: { label: string; value: number }) {
       <p className="mt-2 text-3xl font-semibold">{value}</p>
     </div>
   );
-}
-
-function formatDate(value: Date): string {
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(new Date(value));
 }

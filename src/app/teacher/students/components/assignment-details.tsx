@@ -7,11 +7,10 @@ import type {
 } from "@/modules/assignments/application/dto/assignment-dto";
 
 import {
-  assignmentActionInitialState,
   revokeAssignmentAction,
   updateAssignmentAction,
-  type TeacherAssignmentActionState,
 } from "../assignment-actions";
+import { assignmentActionInitialState, type TeacherAssignmentActionState } from "../assignment-action-state";
 
 const inputClass =
   "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700";

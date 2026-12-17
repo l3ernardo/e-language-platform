@@ -1,10 +1,13 @@
 
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
 import { getMyAssignedCapsule } from "@/lib/assignments/get-my-assigned-capsule";
 import { getMyAuthorizedResource } from "@/lib/assignments/get-my-authorized-resource";
+
+import { StudentHtmlPlayer } from "../../../student-html-player";
 
 import { CompleteResourceButton } from "../../../learning-actions";
 
@@ -15,7 +18,7 @@ type PageProps = {
   }>;
 };
 
-export default async function ResourcePlayerPage({
+async function ResourcePlayerContent({
   params,
 }: PageProps) {
   const { assignmentId, resourceId } = await params;
@@ -164,7 +167,7 @@ export default async function ResourcePlayerPage({
     );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className={resource.type === "INTERACTIVE_HTML" ? "mx-auto w-full max-w-7xl space-y-4" : "mx-auto max-w-4xl space-y-6"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           className="text-sm text-neutral-500 hover:underline"
@@ -177,7 +180,7 @@ export default async function ResourcePlayerPage({
           className="text-sm text-neutral-500 hover:underline"
           href="/student/materials"
         >
-          My Materials
+          My Learning
         </Link>
       </div>
 
@@ -245,7 +248,9 @@ export default async function ResourcePlayerPage({
       ) : null}
 
       <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
-        {resource.type === "TEXT" ? (
+        {resource.type === "INTERACTIVE_HTML" ? (
+          <StudentHtmlPlayer key={`${assignmentId}:${resourceId}`} assignmentId={assignmentId} resourceId={resourceId} title={resource.title} />
+        ) : resource.type === "TEXT" ? (
           <div className="whitespace-pre-wrap break-words text-base leading-7 text-neutral-800 dark:text-neutral-200">
             {resource.text}
           </div>
@@ -301,11 +306,9 @@ export default async function ResourcePlayerPage({
           <span />
         )}
 
-        <CompleteResourceButton
-          assignmentId={assignmentId}
-          completed={completed}
-          resourceId={resourceId}
-        />
+        {resource.type !== "INTERACTIVE_HTML" && (
+          <CompleteResourceButton assignmentId={assignmentId} completed={completed} resourceId={resourceId} />
+        )}
 
         {next ? (
           <Link
@@ -324,5 +327,13 @@ export default async function ResourcePlayerPage({
         )}
       </div>
     </div>
+  );
+}
+
+export default function ResourcePlayerPage(props: PageProps) {
+  return (
+    <Suspense fallback={<p aria-busy="true" role="status" className="text-sm text-neutral-500">Loading your learning experience...</p>}>
+      <ResourcePlayerContent {...props} />
+    </Suspense>
   );
 }

@@ -1,3 +1,4 @@
+import { isAssignedHtmlResource } from "./is-assigned-html-resource";
 import { AssignmentServiceError } from "@/modules/assignments/application/assignment-errors";
 import type {
   AssignmentResourceDto,
@@ -15,7 +16,7 @@ function isSafeExternalUrl(value: string): boolean {
 }
 
 export class GetMyAssignedCapsule {
-  constructor(private readonly repository: StudentAssignmentQueryRepository) {}
+  constructor(private readonly repository: StudentAssignmentQueryRepository, private readonly allowInteractiveHtml = false) {}
 
   async execute(authenticatedUserId: string, assignmentId: string): Promise<StudentAssignedCapsuleDto> {
     const assignment = await this.repository.findContentForCurrentStudent(authenticatedUserId, assignmentId);
@@ -31,7 +32,12 @@ export class GetMyAssignedCapsule {
     const resources: AssignmentResourceDto[] = [];
 
     for (const resource of assignment.capsuleVersion.resources) {
-      if (resource.source === "FILE") continue;
+      if (resource.source === "FILE") {
+        if (this.allowInteractiveHtml && isAssignedHtmlResource(assignment, resource)) {
+          resources.push({ id: resource.id, title: resource.title, description: resource.description, type: "INTERACTIVE_HTML", position: resource.position, text: null, url: null });
+        }
+        continue;
+      }
 
       if (resource.source === "NATIVE" && resource.type === "TEXT" && resource.text && resource.assetId === null) {
         resources.push({

@@ -16,7 +16,7 @@ export type AssignmentResourceDto = {
   id: string;
   title: string;
   description: string | null;
-  type: "TEXT" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION";
+  type: "TEXT" | "EXTERNAL_VIDEO" | "EXTERNAL_ACTIVITY" | "PRESENTATION" | "INTERACTIVE_HTML";
   position: number;
   text: string | null;
   url: string | null;

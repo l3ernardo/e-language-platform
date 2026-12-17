@@ -207,6 +207,7 @@ async function LearningPanel({
           >
             View all assignments
           </Link>
+          <Link href={`${profilePath(student.id)}?tab=academic-records`} className={secondaryLinkClass}>Academic Records</Link>
 
           {student.status === "ACTIVE" ? (
             <Link

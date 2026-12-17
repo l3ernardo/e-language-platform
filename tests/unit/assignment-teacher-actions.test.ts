@@ -37,10 +37,16 @@ import {
   createAssignmentAction,
   revokeAssignmentAction,
   updateAssignmentAction,
-  assignmentActionInitialState,
 } from "@/app/teacher/students/assignment-actions";
+import { assignmentActionInitialState } from "@/app/teacher/students/assignment-action-state";
+import * as serverActions from "@/app/teacher/students/assignment-actions";
 
 describe("teacher assignment actions", () => {
+  it("exports only asynchronous server actions at runtime", () => {
+    expect(Object.keys(serverActions).sort()).toEqual(["createAssignmentAction", "revokeAssignmentAction", "updateAssignmentAction"]);
+    for (const action of Object.values(serverActions)) expect(typeof action).toBe("function");
+  });
+
   beforeEach(() => {
     assignmentCalls.create.mockReset();
     assignmentCalls.update.mockReset();

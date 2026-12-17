@@ -11,13 +11,7 @@ import {
   studentAssignmentListingSchema,
 } from "@/lib/validations/assignment.schema";
 
-export type TeacherAssignmentActionState = {
-  success: boolean;
-  code?: string;
-  message: string;
-};
-
-const initialMessage = "";
+import type { TeacherAssignmentActionState } from "./assignment-action-state";
 
 function revalidateStudentAssignments(
   studentId: string,
@@ -341,8 +335,3 @@ export async function revokeAssignmentAction(
   };
 }
 
-export const assignmentActionInitialState:
-  TeacherAssignmentActionState = {
-  success: false,
-  message: initialMessage,
-};
