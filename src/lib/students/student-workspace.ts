@@ -49,6 +49,26 @@ export async function requireStudentWorkspaceAccess() {
     user,
     student: {
       ...student,
+      name: getPermittedProfileValue(
+        user.role,
+        "personal.name",
+        student.name,
+      ) ?? student.name,
+      preferredName: getPermittedProfileValue(
+        user.role,
+        "personal.preferredName",
+        student.preferredName,
+      ),
+      email: getPermittedProfileValue(
+        user.role,
+        "personal.email",
+        student.email,
+      ),
+      phone: getPermittedProfileValue(
+        user.role,
+        "personal.phone",
+        student.phone,
+      ),
       learningLanguage: getPermittedProfileValue(
         user.role,
         "learning.language",
@@ -73,7 +93,7 @@ export async function requireStudentWorkspaceAccess() {
         user.role,
         "enrollment.status",
         student.status,
-      ),
+      ) ?? student.status,
     },
   };
 }
