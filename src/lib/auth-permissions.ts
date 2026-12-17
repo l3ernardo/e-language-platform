@@ -14,10 +14,7 @@ import {
   export type Permission = (typeof PERMISSIONS)[number];
   
   const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
-    ADMIN: [
-      "teacher-workspace",
-      "administrative-functions",
-    ],
+    ADMIN: ["administrative-functions"],
     TEACHER: [
       "teacher-workspace",
     ],
