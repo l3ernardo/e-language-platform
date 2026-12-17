@@ -15,7 +15,8 @@ export type FileSignature =
   | "OGG"
   | "M4A"
   | "ZIP"
-  | "TEXT";
+  | "TEXT"
+  | "HTML";
 
 export type SupportedFileFormat = {
   extension: string;
@@ -138,6 +139,22 @@ export const SUPPORTED_FILE_FORMATS:
       maxSizeBytes: 30 * MIB,
       signature: "ZIP",
       requiresContainerInspection: true,
+    },
+    {
+      extension: "html",
+      resourceType: "INTERACTIVE_HTML",
+      contentType: "text/html",
+      maxSizeBytes: 50 * MIB,
+      signature: "HTML",
+      requiresContainerInspection: false,
+    },
+    {
+      extension: "htm",
+      resourceType: "INTERACTIVE_HTML",
+      contentType: "text/html",
+      maxSizeBytes: 50 * MIB,
+      signature: "HTML",
+      requiresContainerInspection: false,
     },
   ];
 

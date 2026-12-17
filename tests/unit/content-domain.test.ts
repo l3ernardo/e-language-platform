@@ -140,6 +140,7 @@ describe("learning resource source compatibility", () => {
     EXTERNAL_VIDEO: ["EXTERNAL"],
     EXTERNAL_ACTIVITY: ["EXTERNAL"],
     PRESENTATION: ["FILE", "EXTERNAL"],
+    INTERACTIVE_HTML: ["FILE"],
   };
 
   const resourceCases = RESOURCE_TYPES.flatMap(

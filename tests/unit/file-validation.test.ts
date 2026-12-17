@@ -172,7 +172,6 @@ describe("supported file extensions", () => {
     "exe",
     "zip",
     "svg",
-    "html",
     "js",
     "doc",
     "ppt",

@@ -119,6 +119,7 @@ export const RESOURCE_TYPE_LABELS: Record<
   EXTERNAL_VIDEO: "External video",
   EXTERNAL_ACTIVITY: "External activity",
   PRESENTATION: "Presentation",
+  INTERACTIVE_HTML: "Interactive HTML",
 };
 
 export function createEmptyCatalogFilters():

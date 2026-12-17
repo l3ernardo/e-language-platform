@@ -5,7 +5,7 @@ import {
 
 import {
   readBoundedUpload,
-  MAX_DEVELOPMENT_UPLOAD_BYTES,
+  getDevelopmentUploadLimit,
 } from "@/lib/content/asset-upload-policy";
 
 import {
@@ -57,6 +57,8 @@ export async function POST(
       );
     }
 
+    const maximumBytes = getDevelopmentUploadLimit(filename);
+
     const contentLength =
       request.headers.get("content-length");
 
@@ -75,7 +77,7 @@ export async function POST(
       if (
         !Number.isSafeInteger(declaredSize) ||
         declaredSize <= 0 ||
-        declaredSize > MAX_DEVELOPMENT_UPLOAD_BYTES
+        declaredSize > maximumBytes
       ) {
         throw new ContentServiceError(
           "LIMIT_EXCEEDED",
@@ -86,6 +88,7 @@ export async function POST(
 
     const bytes = await readBoundedUpload(
       request.body,
+      maximumBytes,
     );
 
     if (

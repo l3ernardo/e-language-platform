@@ -25,7 +25,8 @@ export type AssignmentResource = {
     | "AUDIO"
     | "EXTERNAL_VIDEO"
     | "EXTERNAL_ACTIVITY"
-    | "PRESENTATION";
+    | "PRESENTATION"
+    | "INTERACTIVE_HTML";
   source: "NATIVE" | "FILE" | "EXTERNAL";
   text: string | null;
   url: string | null;

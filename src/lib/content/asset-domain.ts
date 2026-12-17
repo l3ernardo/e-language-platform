@@ -22,6 +22,7 @@ export const MANAGED_ASSET_RESOURCE_TYPES = [
   "IMAGE",
   "AUDIO",
   "PRESENTATION",
+  "INTERACTIVE_HTML",
 ] as const;
 
 export type ManagedAssetResourceType =
