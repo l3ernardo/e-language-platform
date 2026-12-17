@@ -6,6 +6,7 @@ import {
 
 import {
   inspectFileHeader,
+  hasValidHtmlEncoding,
 } from "@/lib/storage/file-inspection";
 
 import {
@@ -106,6 +107,16 @@ export function validateDevelopmentUpload(
     throw new ContentServiceError(
       "INVALID_INPUT",
       inspection.message,
+    );
+  }
+
+  if (
+    policy.format.resourceType === "INTERACTIVE_HTML" &&
+    !hasValidHtmlEncoding(bytes)
+  ) {
+    throw new ContentServiceError(
+      "INVALID_INPUT",
+      "HTML files must contain valid UTF-8 without null bytes.",
     );
   }
 

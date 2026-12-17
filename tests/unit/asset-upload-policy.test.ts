@@ -151,6 +151,59 @@ describe("development HTML limits", () => {
   });
 });
 
+describe("development HTML encoding validation", () => {
+  const prefix = Buffer.from("<!DOCTYPE html><html>" + " ".repeat(128));
+
+  it.each(["lesson.html", "lesson.htm"])(
+    "preserves valid executable UTF-8 content for %s",
+    (filename) => {
+      const bytes = Buffer.from(
+        '<!DOCTYPE html><html><meta charset="utf-8"><script>const greeting = "Olá 🌍";</script></html>',
+      );
+      const original = Buffer.from(bytes);
+      expect(validateDevelopmentUpload(filename, "text/html", bytes).format.resourceType)
+        .toBe("INTERACTIVE_HTML");
+      expect(bytes.equals(original)).toBe(true);
+    },
+  );
+
+  it("accepts UTF-8 BOM and leading whitespace", () => {
+    const bytes = Buffer.from("\uFEFF \n<!DOCTYPE html><html></html>");
+    expect(validateDevelopmentUpload("lesson.html", "text/html", bytes).format.resourceType)
+      .toBe("INTERACTIVE_HTML");
+  });
+
+  it("accepts a multibyte character crossing a decoder chunk boundary", () => {
+    const start = "<!DOCTYPE html><html>";
+    const bytes = Buffer.from(start + " ".repeat(65535 - start.length) + "🌍</html>");
+    expect(validateDevelopmentUpload("lesson.html", "text/html", bytes).format.resourceType)
+      .toBe("INTERACTIVE_HTML");
+  });
+
+  it.each([
+    ["invalid UTF-8", [0xff]],
+    ["null byte", [0]],
+    ["truncated UTF-8", [0xe2, 0x82]],
+    ["overlong UTF-8", [0xc0, 0xaf]],
+  ] as const)("rejects %s beyond the header", (_label, suffix) => {
+    const bytes = Buffer.concat([prefix, Buffer.from(suffix)]);
+    expect(() => validateDevelopmentUpload("lesson.html", "text/html", bytes))
+      .toThrow("HTML files must contain valid UTF-8 without null bytes.");
+  });
+
+  it("rejects UTF-16 HTML", () => {
+    expect(() => validateDevelopmentUpload(
+      "lesson.html", "text/html", Buffer.from("<!DOCTYPE html><html>", "utf16le"),
+    )).toThrow();
+  });
+
+  it("rejects HTML fragments without a supported document header", () => {
+    expect(() => validateDevelopmentUpload(
+      "lesson.html", "text/html", Buffer.from("<div>Lesson</div>"),
+    )).toThrow();
+  });
+});
+
 describe("development file validation", () => {
   it("accepts a matching PDF signature", () => {
     const result = validateDevelopmentUpload(
