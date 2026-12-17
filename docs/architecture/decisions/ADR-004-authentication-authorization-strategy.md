@@ -79,11 +79,11 @@ Out of Scope
 The following are not part of this decision or the initial MVP unless separately approved:
 - Google sign-in or other social identity providers.
 - Public self-registration.
-- Guardian or parent accounts.
+- Guardian or parent accounts (superseded by ADR-015, which defines the approved parent identity and guardian-student authorization model).
 - Multiple teacher organizations, complex organization membership, or advanced permission hierarchies.
 - Google Drive, Google Calendar, or other third-party API access.
 Revisit This Decision When
-Revisit this ADR if the product requires social login, guardian access, multiple teachers with differentiated access, organization-level tenancy, or materially different account-provisioning needs.
+Revisit this ADR if the product requires social login, multiple teachers with differentiated access, organization-level tenancy, materially different account-provisioning needs, or a material change to the parent/guardian access model defined in ADR-015.
 Implementation Notes
 Implementation must follow this ADR and the related accepted architecture decisions. Before implementation, the coding agent may inspect the repository and report compatibility concerns, but must not independently change the selected authentication framework, login method, provisioning policy, or authorization model.
 
