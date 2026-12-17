@@ -827,7 +827,7 @@ export function CapsuleEditor({
         </div>
 
         <div hidden={section !== "preview"}>
-          <CapsulePreview capsule={state} />
+          {section === "preview" && <CapsulePreview capsule={state} />}
         </div>
 
         <div hidden={section !== "versions"}>
