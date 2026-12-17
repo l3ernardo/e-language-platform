@@ -1,19 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
-
 export default function AdminError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    // The framework error boundary owns reporting; do not expose error details.
-    void error;
-  }, [error]);
-
   return (
     <main className="mx-auto w-full max-w-2xl space-y-4 px-5 py-12">
       <h2 className="text-xl font-semibold">System Admin is temporarily unavailable</h2>
