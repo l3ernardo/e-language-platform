@@ -11,6 +11,9 @@ import {
   readBoundedUpload,
   createAttachmentDisposition,
   MAX_DEVELOPMENT_UPLOAD_BYTES,
+  MAX_INTERACTIVE_HTML_UPLOAD_BYTES,
+  getDevelopmentUploadLimit,
+  getDevelopmentAssetSizeLimit,
 } from "@/lib/content/asset-upload-policy";
 
 const pdf = Buffer.from(
@@ -106,6 +109,45 @@ describe("development asset access", () => {
         CONTENT_STORAGE_PROVIDER: undefined,
       }),
     ).toBe(false);
+  });
+});
+
+describe("development HTML limits", () => {
+  it.each(["lesson.html", "lesson.HTM"])(
+    "allows 50 MiB for %s", (filename) => {
+      expect(getDevelopmentUploadLimit(filename)).toBe(MAX_INTERACTIVE_HTML_UPLOAD_BYTES);
+    },
+  );
+
+  it.each(["lesson.pdf", "lesson.mp3", "lesson.png"])(
+    "preserves the 10 MiB cap for %s", (filename) => {
+      expect(getDevelopmentUploadLimit(filename)).toBe(MAX_DEVELOPMENT_UPLOAD_BYTES);
+    },
+  );
+
+  it("rejects unsupported filenames before reading a body", () => {
+    expect(() => getDevelopmentUploadLimit("lesson.exe")).toThrow();
+    expect(() => getDevelopmentUploadLimit("../lesson.html")).toThrow();
+  });
+
+  it("uses the same type-specific cap for retrieval", () => {
+    expect(getDevelopmentAssetSizeLimit("INTERACTIVE_HTML")).toBe(MAX_INTERACTIVE_HTML_UPLOAD_BYTES);
+    expect(getDevelopmentAssetSizeLimit("DOCUMENT")).toBe(MAX_DEVELOPMENT_UPLOAD_BYTES);
+  });
+
+  it("accepts HTML larger than the original limit", () => {
+    const bytes = Buffer.alloc(MAX_DEVELOPMENT_UPLOAD_BYTES + 1, 32);
+    bytes.write("<!DOCTYPE html><html>");
+    expect(validateDevelopmentUpload("lesson.html", "text/html", bytes).format.resourceType).toBe("INTERACTIVE_HTML");
+  });
+
+  it("rejects HTML beyond its size limit", () => {
+    expect(() => validateDevelopmentUpload("lesson.html", "text/html", new Uint8Array(MAX_INTERACTIVE_HTML_UPLOAD_BYTES + 1))).toThrow();
+  });
+
+  it("rejects a mismatched MIME type or header", () => {
+    expect(() => validateDevelopmentUpload("lesson.html", "application/pdf", pdf)).toThrow();
+    expect(() => validateDevelopmentUpload("lesson.html", "text/html", pdf)).toThrow();
   });
 });
 
@@ -359,15 +401,21 @@ describe("bounded binary upload reading", () => {
     });
   });
 
-  it("rejects limits above the development maximum", async () => {
+  it("rejects limits above the absolute development maximum", async () => {
     await expect(
       readBoundedUpload(
         createStream([]),
-        MAX_DEVELOPMENT_UPLOAD_BYTES + 1,
+        MAX_INTERACTIVE_HTML_UPLOAD_BYTES + 1,
       ),
     ).rejects.toMatchObject({
       code: "INVALID_INPUT",
     });
+  });
+
+  it("accepts a bounded HTML stream above the original limit", async () => {
+    const bytes = new Uint8Array(MAX_DEVELOPMENT_UPLOAD_BYTES + 1);
+    const result = await readBoundedUpload(createStream([bytes]), MAX_INTERACTIVE_HTML_UPLOAD_BYTES);
+    expect(result.byteLength).toBe(bytes.byteLength);
   });
 
   it("cancels an oversized upload stream", async () => {

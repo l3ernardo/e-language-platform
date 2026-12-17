@@ -15,6 +15,23 @@ import {
 export const MAX_DEVELOPMENT_UPLOAD_BYTES =
   10 * 1024 * 1024;
 
+export const MAX_INTERACTIVE_HTML_UPLOAD_BYTES =
+  50 * 1024 * 1024;
+
+export function getDevelopmentAssetSizeLimit(resourceType: string): number {
+  return resourceType === "INTERACTIVE_HTML"
+    ? MAX_INTERACTIVE_HTML_UPLOAD_BYTES
+    : MAX_DEVELOPMENT_UPLOAD_BYTES;
+}
+
+export function getDevelopmentUploadLimit(filename: string): number {
+  const format = getSupportedFileFormat(filename);
+  if (!format) {
+    throw new ContentServiceError("INVALID_INPUT", "Unsupported file format.");
+  }
+  return Math.min(format.maxSizeBytes, getDevelopmentAssetSizeLimit(format.resourceType));
+}
+
 export const MAX_TEACHER_STORAGE_BYTES =
   250 * 1024 * 1024;
 
@@ -46,13 +63,14 @@ export function validateDevelopmentUpload(
   contentType: string,
   bytes: Uint8Array,
 ) {
+  const maximumBytes = getDevelopmentUploadLimit(filename);
   if (
     bytes.byteLength === 0 ||
-    bytes.byteLength > MAX_DEVELOPMENT_UPLOAD_BYTES
+    bytes.byteLength > maximumBytes
   ) {
     throw new ContentServiceError(
       "LIMIT_EXCEEDED",
-      "Files must be between 1 byte and 10 MiB.",
+      "The file exceeds the allowed upload size or is empty.",
     );
   }
 
@@ -111,7 +129,7 @@ export async function readBoundedUpload(
   if (
     !Number.isSafeInteger(maximumBytes) ||
     maximumBytes <= 0 ||
-    maximumBytes > MAX_DEVELOPMENT_UPLOAD_BYTES
+    maximumBytes > MAX_INTERACTIVE_HTML_UPLOAD_BYTES
   ) {
     throw new ContentServiceError(
       "INVALID_INPUT",

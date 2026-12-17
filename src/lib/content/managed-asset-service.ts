@@ -29,7 +29,7 @@ import {
 import {
   assertDevelopmentAssetAccess,
   validateDevelopmentUpload,
-  MAX_DEVELOPMENT_UPLOAD_BYTES,
+  getDevelopmentAssetSizeLimit,
   MAX_TEACHER_STORAGE_BYTES,
   MAX_TEACHER_ASSETS,
 } from "./asset-upload-policy";
@@ -413,12 +413,14 @@ export async function retrieveManagedAsset(
   }
 
   const provider = getAssetStorageProvider();
+  const maximumBytes = getDevelopmentAssetSizeLimit(asset.resourceType);
 
   if (
     provider.name !== asset.storageProvider ||
     asset.storageKey !==
       createAssetStorageKey(asset.id) ||
-    asset.sizeBytes > MAX_DEVELOPMENT_UPLOAD_BYTES
+    asset.sizeBytes <= 0 ||
+    asset.sizeBytes > maximumBytes
   ) {
     throw new ContentServiceError(
       "ASSET_NOT_READY",
@@ -470,7 +472,7 @@ export async function retrieveManagedAsset(
 
     if (
       received > asset.sizeBytes ||
-      received > MAX_DEVELOPMENT_UPLOAD_BYTES
+      received > maximumBytes
     ) {
       throw new ContentServiceError(
         "ASSET_NOT_READY",
