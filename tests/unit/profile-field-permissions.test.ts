@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   canAccessProfileField,
+  getPermittedProfileValue,
   PROFILE_FIELDS,
-  type ProfileField,
 } from "@/lib/profile-field-permissions";
 
 describe("canAccessProfileField", () => {
@@ -109,9 +109,23 @@ describe("canAccessProfileField", () => {
     },
   );
 
-  it("does not grant access to fields outside the declared profile policy", () => {
+  it("returns null instead of a restricted field value", () => {
     expect(
-      canAccessProfileField("PARENT", "academic.privateNotes" as ProfileField),
-    ).toBe(false);
+      getPermittedProfileValue(
+        "PARENT",
+        "academic.privateNotes",
+        "confidential teacher note",
+      ),
+    ).toBeNull();
+  });
+
+  it("returns a permitted field value unchanged", () => {
+    expect(
+      getPermittedProfileValue(
+        "PARENT",
+        "academic.publishedFeedback",
+        "published feedback",
+      ),
+    ).toBe("published feedback");
   });
 });
