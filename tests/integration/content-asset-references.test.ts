@@ -458,6 +458,99 @@ describe.skipIf(!enabled)(
       });
     });
 
+    it("retains distinct interactive HTML assets across published versions", async () => {
+      context.teacherId = teacherA;
+      const db = context.database;
+
+      async function createHtmlAsset(filename: string) {
+        const id = randomUUID();
+        return db.managedAsset.create({
+          data: {
+            id,
+            ownerType: "TEACHER",
+            ownerId: teacherA,
+            authorId: teacherA,
+            storageProvider: "local",
+            storageKey: createAssetStorageKey(id),
+            originalFilename: filename,
+            resourceType: "INTERACTIVE_HTML",
+            contentType: "text/html",
+            sizeBytes: 1024,
+            checksumSha256: "a".repeat(64),
+            status: "READY",
+          },
+        });
+      }
+
+      function htmlDraft(assetId: string) {
+        const draft = assetDraft(assetId);
+        draft.resources[0].type = "INTERACTIVE_HTML";
+        draft.resources[0].title = "Interactive lesson";
+        return draft;
+      }
+
+      const first = await createHtmlAsset("lesson-v01.html");
+      const second = await createHtmlAsset("lesson-v02.html");
+      const original = await createCapsuleDraft(htmlDraft(first.id));
+      if (!original.success) throw new Error(original.message);
+      const published = await publishCapsuleVersion({
+        capsuleId: original.data.capsuleId,
+        capsuleVersionId: original.data.capsuleVersionId,
+        revision: original.data.revision,
+      });
+      if (!published.success) throw new Error(published.message);
+
+      const opened = await openNewCapsuleVersion({
+        capsuleId: original.data.capsuleId,
+        sourceVersionId: original.data.capsuleVersionId,
+        revision: published.data.revision,
+      });
+      if (!opened.success) throw new Error(opened.message);
+
+      const cloned = await db.learningResource.findMany({
+        where: { capsuleVersionId: opened.data.capsuleVersionId },
+      });
+      expect(cloned).toHaveLength(1);
+      expect(cloned[0]).toMatchObject({ assetId: first.id, type: "INTERACTIVE_HTML" });
+
+      const saved = await saveCapsuleDraft({
+        ...htmlDraft(second.id),
+        capsuleId: opened.data.capsuleId,
+        capsuleVersionId: opened.data.capsuleVersionId,
+        revision: opened.data.revision,
+      });
+      if (!saved.success) throw new Error(saved.message);
+
+      async function verifyReferences() {
+        for (const [versionId, assetId] of [
+          [original.data.capsuleVersionId, first.id],
+          [opened.data.capsuleVersionId, second.id],
+        ]) {
+          const resources = await db.learningResource.findMany({
+            where: { capsuleVersionId: versionId },
+          });
+          expect(resources).toHaveLength(1);
+          expect(resources[0]).toMatchObject({ assetId, type: "INTERACTIVE_HTML", source: "FILE" });
+        }
+      }
+
+      await verifyReferences();
+      const republished = await publishCapsuleVersion({
+        capsuleId: opened.data.capsuleId,
+        capsuleVersionId: opened.data.capsuleVersionId,
+        revision: saved.data.revision,
+      });
+      if (!republished.success) throw new Error(republished.message);
+      await verifyReferences();
+
+      for (const asset of [first, second]) {
+        await expect(deleteManagedAsset({ assetId: asset.id, revision: asset.revision }))
+          .rejects.toMatchObject({ code: "INVALID_STATUS" });
+        expect(await db.managedAsset.findUniqueOrThrow({ where: { id: asset.id } }))
+          .toMatchObject({ status: "READY" });
+      }
+    });
+
     it("deletes an unreferenced asset", async () => {
       context.teacherId = teacherA;
 
