@@ -46,3 +46,5 @@ next-env.d.ts
 /.local-storage/
 
 .vscode/settings.json
+# Local teaching content
+/local-content/
