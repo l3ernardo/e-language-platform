@@ -30,10 +30,14 @@ type FieldGrants = Partial<
   Record<ProfileField, readonly ProfileFieldAction[]>
 >;
 
-const TEACHER_GRANTS: Record<ProfileField, readonly ProfileFieldAction[]> =
-  Object.fromEntries(
-    PROFILE_FIELDS.map((field) => [field, ["VIEW", "EDIT", "MANAGE"]]),
-  ) as Record<ProfileField, readonly ProfileFieldAction[]>;
+// Every key is generated from PROFILE_FIELDS; the assertion bridges the
+// limitation that Object.fromEntries cannot preserve the tuple's key union.
+const TEACHER_GRANTS = Object.fromEntries(
+  PROFILE_FIELDS.map((field) => [
+    field,
+    ["VIEW", "EDIT", "MANAGE"] as const,
+  ]),
+) as unknown as Record<ProfileField, readonly ProfileFieldAction[]>;
 
 const STUDENT_VIEW_FIELDS: readonly ProfileField[] = [
   "personal.name",
