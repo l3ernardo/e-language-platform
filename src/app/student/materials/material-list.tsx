@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { filterLearningAssignments, learningFilters, learningActionLabel, learningStatusLabel, type LearningFilter } from "@/lib/assignments/my-learning-view";
 
 type MaterialAssignment = {
   id: string;
@@ -30,21 +31,8 @@ export function MaterialList({
 }: {
   assignments: MaterialAssignment[];
 }) {
-  const [filter, setFilter] = useState<
-    "ALL" | "EXPLORE" | "CONNECT" | "REFLECT" | "PRACTISE"
-  >("ALL");
-
-  const filtered = useMemo(
-    () =>
-      filter === "ALL"
-        ? assignments
-        : assignments.filter(
-            (assignment) =>
-              assignment.status === "ACTIVE" &&
-              assignment.learningCycleStages.includes(filter),
-          ),
-    [assignments, filter],
-  );
+  const [filter, setFilter] = useState<LearningFilter>("ALL");
+  const filtered = useMemo(() => filterLearningAssignments(assignments, filter), [assignments, filter]);
 
   const active = assignments.filter((assignment) => assignment.status === "ACTIVE");
   const completed = active.filter((assignment) => assignment.progress.state === "COMPLETED");
@@ -53,7 +41,7 @@ export function MaterialList({
   return (
     <div className="space-y-8">
       <section aria-label="Material summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <SummaryCard label="Active" value={active.length} />
+        <SummaryCard label="To do" value={active.length - completed.length - inProgress.length} />
         <SummaryCard label="In progress" value={inProgress.length} />
         <SummaryCard label="Completed" value={completed.length} />
         <SummaryCard
@@ -62,8 +50,8 @@ export function MaterialList({
         />
       </section>
 
-      <section aria-label="Learning Cycle filters" className="flex flex-wrap gap-2">
-        {(["ALL", "EXPLORE", "CONNECT", "REFLECT", "PRACTISE"] as const).map((value) => (
+      <section aria-label="Learning status filters" className="flex flex-wrap gap-2">
+        {learningFilters.map(({ value, label }) => (
           <button
             aria-pressed={filter === value}
             className={`min-h-10 rounded-md border px-3 py-2 text-sm font-medium ${
@@ -75,14 +63,14 @@ export function MaterialList({
             onClick={() => setFilter(value)}
             type="button"
           >
-            {value === "ALL" ? "All" : stageLabels[value]}
+            {label}
           </button>
         ))}
       </section>
 
       {filtered.length === 0 ? (
         <p className="rounded-lg border border-neutral-200 bg-white p-5 text-sm text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
-          No materials match this Learning Cycle filter.
+          No learning experiences match this filter.
         </p>
       ) : (
         <ul className="grid gap-4">
@@ -126,19 +114,23 @@ export function MaterialList({
                   </p>
                 </div>
                 {assignment.status === "ACTIVE" ? (
-                  <div className="min-w-36 space-y-3 sm:text-right">
-                    <p className="text-sm font-semibold">
-                      {assignment.progress.completionPercentage}% complete
-                    </p>
+                  <div className="min-w-36 space-y-3 sm:w-56 sm:shrink-0">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className={assignment.progress.state === "COMPLETED" ? "font-medium text-emerald-700 dark:text-emerald-300" : "text-neutral-600 dark:text-neutral-300"}>
+                          {learningStatusLabel(assignment.progress.state)}
+                        </span>
+                        <span className="font-semibold">{assignment.progress.completionPercentage}%</span>
+                      </div>
+                      <div role="progressbar" aria-label={`${assignment.capsuleTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={assignment.progress.completionPercentage} className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                        <div className={`h-full rounded-full ${assignment.progress.state === "COMPLETED" ? "bg-emerald-600" : "bg-neutral-950 dark:bg-neutral-100"}`} style={{ width: `${assignment.progress.completionPercentage}%` }} />
+                      </div>
+                    </div>
                     <Link
-                      className="inline-flex min-h-10 items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                      className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-950 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
                       href={`/student/materials/${encodeURIComponent(assignment.id)}`}
                     >
-                      {assignment.progress.state === "NOT_STARTED"
-                        ? "Start learning"
-                        : assignment.progress.state === "COMPLETED"
-                          ? "Review completed materials"
-                          : "Continue learning"}
+                      {learningActionLabel(assignment.progress.state)}
                     </Link>
                   </div>
                 ) : null}
