@@ -7,16 +7,23 @@ import {
 } from "@/lib/profile-field-permissions";
 
 describe("canAccessProfileField", () => {
-  it.each(["ADMIN", "TEACHER"] as const)(
-    "%s can view, edit, and manage every profile field",
-    (role) => {
+  it("allows TEACHER to view, edit, and manage every profile field",
+    () => {
       for (const field of PROFILE_FIELDS) {
-        expect(canAccessProfileField(role, field, "VIEW")).toBe(true);
-        expect(canAccessProfileField(role, field, "EDIT")).toBe(true);
-        expect(canAccessProfileField(role, field, "MANAGE")).toBe(true);
+        expect(canAccessProfileField("TEACHER", field, "VIEW")).toBe(true);
+        expect(canAccessProfileField("TEACHER", field, "EDIT")).toBe(true);
+        expect(canAccessProfileField("TEACHER", field, "MANAGE")).toBe(true);
       }
     },
   );
+
+  it("denies ADMIN all student profile fields and actions", () => {
+    for (const field of PROFILE_FIELDS) {
+      expect(canAccessProfileField("ADMIN", field, "VIEW")).toBe(false);
+      expect(canAccessProfileField("ADMIN", field, "EDIT")).toBe(false);
+      expect(canAccessProfileField("ADMIN", field, "MANAGE")).toBe(false);
+    }
+  });
 
   it.each([
     "personal.name",

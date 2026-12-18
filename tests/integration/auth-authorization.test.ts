@@ -50,8 +50,6 @@ import {
   getCurrentUserState,
 } from "@/lib/auth-authorization";
 
-import type { UserRole } from "@/lib/auth-roles";
-
 // Shared authenticated user fixture
 function mockAuthenticatedUser(role: string) {
   const user = {
@@ -178,7 +176,6 @@ describe("auth-authorization", () => {
 
   describe("requirePermission", () => {
     it.each([
-      ["ADMIN", "teacher-workspace"],
       ["ADMIN", "administrative-functions"],
       ["TEACHER", "teacher-workspace"],
       ["STUDENT", "student-learning-space"],
@@ -196,6 +193,7 @@ describe("auth-authorization", () => {
     );
 
     it.each([
+      ["ADMIN", "teacher-workspace"],
       ["ADMIN", "student-learning-space"],
       ["TEACHER", "student-learning-space"],
       ["TEACHER", "administrative-functions"],
@@ -230,28 +228,29 @@ describe("auth-authorization", () => {
 
 describe("Workspace authorization", () => {
   it.each([
-    ["ADMIN", "TEACHER"],
-    ["ADMIN", "STUDENT"],
     ["ADMIN", "ADMIN"],
     ["TEACHER", "TEACHER"],
     ["STUDENT", "STUDENT"],
   ] as const)(
-    "allows role %s to access the %s workspace",
+    "allows role %s to access its own workspace",
     async (userRole, requiredRole) => {
       const user = mockAuthenticatedUser(userRole);
 
-      const allowedRoles: UserRole[] =
-        userRole === "ADMIN"
-          ? ["ADMIN", requiredRole]
-          : [requiredRole];
-
       await expect(
-        requireRole(allowedRoles),
+        requireRole(requiredRole),
       ).resolves.toEqual(user);
 
       expect(redirectMock).not.toHaveBeenCalled();
     },
   );
+
+  it("does not allow ADMIN to enter the Teacher Workspace by role", async () => {
+    mockAuthenticatedUser("ADMIN");
+
+    await expect(
+      requireRole("TEACHER"),
+    ).rejects.toThrow("NEXT_REDIRECT:/unauthorized");
+  });
 });
 
 describe("Database-backed authorization", () => {

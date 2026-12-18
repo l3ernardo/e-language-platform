@@ -13,12 +13,13 @@ async function UsersContent() {
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight">
-            User Management
+            Users & Access
           </h2>
 
           <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-            Manage registered platform accounts,
-            roles and access permissions.
+            Manage platform account identities and approved
+            access operations. Academic profiles and private
+            teacher records are not available here.
           </p>
         </div>
 

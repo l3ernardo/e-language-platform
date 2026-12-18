@@ -29,11 +29,15 @@ The application role set for the initial platform includes:
 - `TEACHER` — teacher workspace and teacher-authorized operations.
 - `STUDENT` — personal Student Workspace access.
 
-Permissions are explicit. `ADMIN` does not implicitly inherit `TEACHER`
-permissions; each workspace permission must be granted by the application's
-authorization policy. `ADMIN` and `TEACHER` may access the Teacher Workspace.
-Only `STUDENT` may access the personal Student Workspace. `ADMIN` has no
-student preview, impersonation, or cross-student access.
+Permissions are explicit and workspace-specific:
+- `ADMIN` may access the protected System Admin workspace only. It does not receive the Teacher Workspace, Student Learning Space, or Parent Learning Space permission.
+- `TEACHER` may access the Teacher Workspace and teacher-authorized operations.
+- `STUDENT` may access only the personal Student Workspace under the eligibility and ownership checks below.
+- `PARENT` access is governed by ADR-015 and requires an active guardian-student relationship.
+
+System Admin may manage approved platform account identity and access operations. The `ADMIN` role does not grant access to student academic profiles, learning records, assessments, attendance, private teacher notes, internal school records, teacher-owned scheduling data, student preview, impersonation, or cross-student access. Account identity metadata exposed to System Admin is limited by the approved Identity & Access projection; it is not a grant to read the linked student profile.
+
+Workspace access, operation capability, resource ownership/relationship, and field/data projection are separate server-side authorization requirements. A workspace permission must never be treated as a substitute for resource-scope or field-level authorization.
 
 The application owns role assignment and authorization decisions. Roles must be assigned and changed through trusted server-side application logic; they must not be accepted from client-controlled input.
 
@@ -75,11 +79,11 @@ Out of Scope
 The following are not part of this decision or the initial MVP unless separately approved:
 - Google sign-in or other social identity providers.
 - Public self-registration.
-- Guardian or parent accounts.
+- Guardian or parent accounts (superseded by ADR-015, which defines the approved parent identity and guardian-student authorization model).
 - Multiple teacher organizations, complex organization membership, or advanced permission hierarchies.
 - Google Drive, Google Calendar, or other third-party API access.
 Revisit This Decision When
-Revisit this ADR if the product requires social login, guardian access, multiple teachers with differentiated access, organization-level tenancy, or materially different account-provisioning needs.
+Revisit this ADR if the product requires social login, multiple teachers with differentiated access, organization-level tenancy, materially different account-provisioning needs, or a material change to the parent/guardian access model defined in ADR-015.
 Implementation Notes
 Implementation must follow this ADR and the related accepted architecture decisions. Before implementation, the coding agent may inspect the repository and report compatibility concerns, but must not independently change the selected authentication framework, login method, provisioning policy, or authorization model.
 

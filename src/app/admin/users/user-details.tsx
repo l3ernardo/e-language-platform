@@ -7,6 +7,13 @@ import {
   ACCOUNT_STATUS_LABELS,
 } from "@/lib/admin/account-status";
 
+const ROLE_LABELS: Record<ManagedUser["role"], string> = {
+  ADMIN: "System Admin",
+  TEACHER: "Teacher",
+  STUDENT: "Student",
+  PARENT: "Parent",
+};
+
 export function UserDetails({
   user,
 }: {
@@ -43,7 +50,7 @@ export function UserDetails({
             Account role
           </dt>
           <dd className="mt-1 font-medium">
-            {user.role}
+            {ROLE_LABELS[user.role]}
           </dd>
         </div>
 

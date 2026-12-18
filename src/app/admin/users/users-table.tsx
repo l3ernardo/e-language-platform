@@ -15,6 +15,13 @@ import { AccountManagementButton } from "./account-management-button";
 import { RoleManagementButton } from "./role-management-button";
 import { UserDetails } from "./user-details";
 
+const ROLE_LABELS: Record<ManagedUser["role"], string> = {
+  ADMIN: "System Admin",
+  TEACHER: "Teacher",
+  STUDENT: "Student",
+  PARENT: "Parent",
+};
+
 const STATUS_STYLES: Record<AccountStatus, string> = {
   ACTIVE:
     "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
@@ -153,9 +160,10 @@ export function UsersTable({
               className={inputClass}
             >
               <option value="ALL">All roles</option>
-              <option value="ADMIN">Administrator</option>
+              <option value="ADMIN">System Admin</option>
               <option value="TEACHER">Teacher</option>
               <option value="STUDENT">Student</option>
+              <option value="PARENT">Parent</option>
             </select>
           </div>
 
@@ -210,10 +218,11 @@ export function UsersTable({
           <thead className="border-b border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950">
             <tr>
               {[
-                "User",
+                "Account",
                 "Role",
                 "Status",
                 "Created",
+                "Credential",
                 "Actions",
               ].map((heading) => (
                 <th
@@ -251,7 +260,7 @@ export function UsersTable({
                 {/* Role */}
                 <td className="px-5 py-4 align-top">
                   <span className="rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium dark:bg-neutral-800">
-                    {user.role}
+                    {ROLE_LABELS[user.role]}
                   </span>
                 </td>
 
@@ -275,6 +284,11 @@ export function UsersTable({
                   })}
                 </td>
 
+                {/* Credential activation presence */}
+                <td className="px-5 py-4 align-top text-sm text-neutral-600 dark:text-neutral-400">
+                  {user.hasCredential ? "Configured" : "Not configured"}
+                </td>
+
                 {/* Account actions */}
                 <td className="px-5 py-4 align-top">
                   <div className="space-y-3">
@@ -283,13 +297,7 @@ export function UsersTable({
                     {user.role === "TEACHER" &&
                     user.status === "PENDING_ACTIVATION" ? (
                       <InvitationButton userId={user.id} />
-                    ) : (
-                      <span className="text-xs text-neutral-500">
-                        {user.hasCredential
-                          ? "Credential configured"
-                          : "No credential configured"}
-                      </span>
-                    )}
+                    ) : null}
 
                     {/* Suspension and reactivation */}
                     {(user.role === "TEACHER" ||
@@ -307,7 +315,7 @@ export function UsersTable({
                       (user.role === "TEACHER" ||
                         user.role === "STUDENT") && (
                         <RoleManagementButton
-                          key={`${user.id}:${user.role}`}
+                          key={`${user.id}:${ROLE_LABELS[user.role]}`}
                           userId={user.id}
                           currentRole={user.role}
                         />
@@ -328,10 +336,12 @@ export function UsersTable({
             {filteredUsers.length === 0 && (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={6}
                   className="px-5 py-10 text-center text-neutral-500"
                 >
-                  No matching accounts.
+                  {users.length === 0
+                    ? "No platform accounts have been created yet."
+                    : "No accounts match the current search and filters."}
                 </td>
               </tr>
             )}

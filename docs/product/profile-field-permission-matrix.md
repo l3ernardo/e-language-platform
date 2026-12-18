@@ -3,7 +3,7 @@
 Status: Initial implementation baseline  
 Scope: Teacher, student, and parent/guardian views of a student profile.
 
-This matrix defines field capabilities independently from workspace access. It does not replace authentication, record ownership, teacher scope, or guardian relationship checks.
+This matrix defines field capabilities independently from workspace access. It does not replace authentication, record ownership, teacher scope, or guardian relationship checks. Admin is denied all student-profile fields; its separate account-management projection is defined by Identity & Access and is limited to approved account identity metadata.
 
 ## Actions
 
@@ -15,21 +15,21 @@ This matrix defines field capabilities independently from workspace access. It d
 
 | Profile field | Admin | Teacher | Student (own profile) | Parent (linked student) |
 |---|---|---|---|---|
-| Name / preferred name | View, Edit, Manage | View, Edit, Manage | View | View |
-| Email / phone | View, Edit, Manage | View, Edit, Manage | View | Restricted |
-| Date of birth | View, Edit, Manage | View, Edit, Manage | Restricted | Restricted |
-| Guardian contact details | View, Edit, Manage | View, Edit, Manage | Restricted | Restricted |
-| Learning language / proficiency | View, Edit, Manage | View, Edit, Manage | View | View |
-| Learning goals | View, Edit, Manage | View, Edit, Manage | View | View |
-| Current learning focus | View, Edit, Manage | View, Edit, Manage | View | Restricted |
-| Enrollment status | View, Edit, Manage | View, Edit, Manage | View | View |
-| Status reason / history / expected return | View, Edit, Manage | View, Edit, Manage | Restricted | Restricted |
-| Progress | View, Edit, Manage | View, Edit, Manage | View | View |
-| Attendance | View, Edit, Manage | View, Edit, Manage | View | View |
-| Assessments | View, Edit, Manage | View, Edit, Manage | View | Restricted |
-| Published teacher feedback | View, Edit, Manage | View, Edit, Manage | View | View |
-| Private teacher notes | View, Edit, Manage | View, Edit, Manage | Restricted | Restricted |
-| Internal school records | View, Edit, Manage | View, Edit, Manage | Restricted | Restricted |
+| Name / preferred name | Denied | View, Edit, Manage | View | View |
+| Email / phone | Denied | View, Edit, Manage | View | Restricted |
+| Date of birth | Denied | View, Edit, Manage | Restricted | Restricted |
+| Guardian contact details | Denied | View, Edit, Manage | Restricted | Restricted |
+| Learning language / proficiency | Denied | View, Edit, Manage | View | View |
+| Learning goals | Denied | View, Edit, Manage | View | View |
+| Current learning focus | Denied | View, Edit, Manage | View | Restricted |
+| Enrollment status | Denied | View, Edit, Manage | View | View |
+| Status reason / history / expected return | Denied | View, Edit, Manage | Restricted | Restricted |
+| Progress | Denied | View, Edit, Manage | View | View |
+| Attendance | Denied | View, Edit, Manage | View | View |
+| Assessments | Denied | View, Edit, Manage | View | Restricted |
+| Published teacher feedback | Denied | View, Edit, Manage | View | View |
+| Private teacher notes | Denied | View, Edit, Manage | Restricted | Restricted |
+| Internal school records | Denied | View, Edit, Manage | Restricted | Restricted |
 
 ## Enforcement requirements
 
@@ -47,4 +47,4 @@ The executable policy lives in `src/lib/profile-field-permissions.ts`; unit cove
 
 The existing student workspace and parent feedback readers already use explicit server-side field projections. Those projections remain important data-minimization boundaries. This policy centralizes the capability decision for future and existing access paths, but each data-access path must call or otherwise enforce it before exposing or mutating a field.
 
-Teacher profile operations continue to require their existing workspace and student-scope authorization. Admin receives the same profile field capabilities as Teacher; this does not grant Admin student impersonation or access to the student's personal workspace.
+Teacher profile operations continue to require their existing workspace and student-scope authorization. Admin receives no student-profile field capabilities. System Admin account identity metadata is not sourced from or authorized through this profile-field policy.

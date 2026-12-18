@@ -8,7 +8,7 @@ import { LogoutButton } from "@/app/dashboard/logout-button";
 
 const navigation = [
   { label: "Overview", href: "/admin" },
-  { label: "Users", href: "/admin/users" },
+  { label: "Users & Access", href: "/admin/users" },
 ];
 
 export function AdminWorkspaceShell({
@@ -24,7 +24,7 @@ const pageTitle =
   pathname === "/admin/users/create"
     ? "Create Teacher"
     : pathname.startsWith("/admin/users")
-      ? "Users"
+      ? "Users & Access"
       : "Overview";
 
   return (
@@ -34,7 +34,7 @@ const pageTitle =
       <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-neutral-200 bg-white px-4 py-6 dark:border-neutral-800 dark:bg-neutral-950 lg:block">
 
         <p className="px-3 text-sm font-semibold tracking-wide">
-          Admin Workspace
+          System Admin
         </p>
 
         <nav
