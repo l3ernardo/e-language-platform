@@ -50,8 +50,6 @@ import {
   getCurrentUserState,
 } from "@/lib/auth-authorization";
 
-import type { UserRole } from "@/lib/auth-roles";
-
 // Shared authenticated user fixture
 function mockAuthenticatedUser(role: string) {
   const user = {
