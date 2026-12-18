@@ -94,15 +94,16 @@ function checkStorage(
       checkedAt,
     };
   } catch (error) {
-    const summary =
-      error instanceof StorageConfigurationError
-        ? "File-storage configuration is incomplete or invalid."
-        : "File-storage configuration could not be evaluated.";
+    const configurationError =
+      error instanceof StorageConfigurationError;
+    const summary = configurationError
+      ? "File-storage configuration is incomplete or invalid."
+      : "File-storage configuration could not be evaluated.";
 
     return {
       id: "storage",
       title: "File storage",
-      state: "degraded",
+      state: configurationError ? "degraded" : "unknown",
       summary,
       checkedAt,
     };
