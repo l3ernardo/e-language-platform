@@ -317,7 +317,7 @@ export function UsersTable({
                         <RoleManagementButton
                           key={`${user.id}:${ROLE_LABELS[user.role]}`}
                           userId={user.id}
-                          currentRole={ROLE_LABELS[user.role]}
+                          currentRole={user.role}
                         />
                       )}
 
