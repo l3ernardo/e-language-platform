@@ -1,9 +1,8 @@
-
 import { prisma } from "@/lib/prisma";
 import { requireTeacher } from "@/lib/students/require-teacher";
 import { retrieveManagedAsset } from "@/lib/content/managed-asset-service";
 
-import { OllamaProvider } from "@/lib/ai/providers/ollama/ollama-provider";
+import { createAIProvider } from "@/lib/ai/providers/ai-provider-factory";
 import {
   analyzeTranscript,
   type AnalyzeTranscriptResult,
@@ -89,7 +88,7 @@ export async function analyzeLessonTranscript(
     );
   }
 
-  const provider = new OllamaProvider();
+  const provider = createAIProvider();
 
   return analyzeTranscript(
     {
