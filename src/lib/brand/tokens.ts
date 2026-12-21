@@ -3,111 +3,125 @@ import type { BrandValueStatus } from "./types";
 export const brandColors = [
   {
     name: "Deep Navy",
-    token: "color.brand.primary",
+    token: "colors.navy",
     hex: "#030B28",
-    proposedUse: "Previously labeled primary brand color",
-    status: "provisional",
-    evidence: "Asserted in the previous foundation test; no primary approval source is recorded.",
+    usage: "Brand base; use navy text as the base for light interfaces.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8. Operational interface reference; logo gradients are in the official artwork.",
   },
   {
     name: "Violet",
-    token: "color.brand.accent.violet",
+    token: "colors.violet",
     hex: "#665AF1",
-    proposedUse: "Previously labeled accent",
-    status: "provisional",
-    evidence: "Asserted in the previous foundation test; no primary approval source is recorded.",
+    usage: "Accent color.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
   },
   {
     name: "Turquoise",
-    token: "color.brand.accent.turquoise",
+    token: "colors.turquoise",
     hex: "#06C9D0",
-    proposedUse: "Previously labeled accent",
-    status: "provisional",
-    evidence: "Asserted in the previous foundation test; no primary approval source is recorded.",
+    usage: "Accent color; not suitable for small text on white.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
+  },
+  {
+    name: "White",
+    token: "colors.white",
+    hex: "#FFFFFF",
+    usage: "Breathing room.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
+  },
+  {
+    name: "Surface",
+    token: "colors.surface",
+    hex: "#F6F7FB",
+    usage: "Light interface surface.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
+  },
+  {
+    name: "Text",
+    token: "colors.text",
+    hex: "#10172F",
+    usage: "Interface text.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
+  },
+  {
+    name: "Border",
+    token: "colors.border",
+    hex: "#DCE0E9",
+    usage: "Interface borders.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
+  },
+  {
+    name: "Muted Text",
+    token: "colors.textMuted",
+    hex: "#5A6075",
+    usage: "Muted interface text.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 8.",
   },
 ] as const satisfies readonly {
   name: string;
   token: string;
   hex: string;
-  proposedUse: string;
+  usage: string;
   status: BrandValueStatus;
   evidence: string;
-}[];
-
-export const unavailableBrandColors = [
-  {
-    name: "Primary background",
-    previousToken: "color.background.primary",
-    status: "unavailable",
-    note: "No approved hex value is recorded.",
-  },
-  {
-    name: "Surface background",
-    previousToken: "color.background.surface",
-    status: "unavailable",
-    note: "No approved hex value is recorded.",
-  },
-  {
-    name: "Primary text",
-    previousToken: "color.text.primary",
-    status: "unavailable",
-    note: "No approved hex value is recorded.",
-  },
-  {
-    name: "Border",
-    previousToken: "color.border.default",
-    status: "unavailable",
-    note: "No approved hex value is recorded.",
-  },
-  {
-    name: "Secondary text",
-    previousToken: "color.text.secondary",
-    status: "unavailable",
-    note: "No approved hex value is recorded.",
-  },
-] as const satisfies readonly {
-  name: string;
-  previousToken: string;
-  status: BrandValueStatus;
-  note: string;
 }[];
 
 export const brandTypography = [
   {
     application: "Primary typeface",
     value: "Poppins",
-    status: "provisional",
-    evidence: "Named in the previous foundation draft; no approved type source or font package is recorded.",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 9; Poppins font files and OFL license are listed in Brand Assets v0.3.",
+  },
+  {
+    application: "Regular weight",
+    value: "400",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 9.",
+  },
+  {
+    application: "Bold weight",
+    value: "700",
+    status: "approved",
+    evidence: "Brand Guidelines v0.5, p. 9.",
   },
   {
     application: "Page title",
     value: "32 px / 700",
-    status: "provisional",
-    evidence: "Implementation value from the previous draft; no approved type scale is recorded.",
+    status: "approved",
+    evidence: "Initial reference scale; adjust for context, readability, and responsiveness.",
   },
   {
     application: "Section title",
     value: "24 px / 700",
-    status: "provisional",
-    evidence: "Implementation value from the previous draft; no approved type scale is recorded.",
+    status: "approved",
+    evidence: "Initial reference scale; adjust for context, readability, and responsiveness.",
   },
   {
     application: "Body text",
     value: "16 px / 400",
-    status: "provisional",
-    evidence: "Implementation value from the previous draft; no approved type scale is recorded.",
+    status: "approved",
+    evidence: "Initial reference scale; adjust for context, readability, and responsiveness.",
   },
   {
-    application: "Buttons/actions",
+    application: "Buttons and actions",
     value: "14 px / 700",
-    status: "provisional",
-    evidence: "Implementation value from the previous draft; no approved type scale is recorded.",
+    status: "approved",
+    evidence: "Initial reference scale; adjust for context, readability, and responsiveness.",
   },
   {
     application: "Secondary information",
     value: "12 px / 400",
-    status: "provisional",
-    evidence: "Implementation value from the previous draft; no approved type scale is recorded.",
+    status: "approved",
+    evidence: "Initial reference scale; adjust for context, readability, and responsiveness.",
   },
 ] as const satisfies readonly {
   application: string;
@@ -116,15 +130,9 @@ export const brandTypography = [
   evidence: string;
 }[];
 
-export const brandSpacing = [
-  { name: "Compact", value: "8 px", token: "space.1", status: "provisional" },
-  { name: "Base", value: "16 px", token: "space.2", status: "provisional" },
-  { name: "Comfortable", value: "24 px", token: "space.3", status: "provisional" },
-  { name: "Section", value: "32 px", token: "space.4", status: "provisional" },
-  { name: "Page", value: "48 px", token: "space.6", status: "provisional" },
-] as const satisfies readonly {
-  name: string;
-  value: string;
-  token: string;
-  status: BrandValueStatus;
-}[];
+export const brandLogoMinimumWidths = [
+  { signature: "2WE", withoutTagline: "160 px", withTagline: "440 px" },
+  { signature: "2WE Hub", withoutTagline: "200 px", withTagline: "540 px" },
+  { signature: "2WE Learning", withoutTagline: "240 px", withTagline: "640 px" },
+  { signature: "Symbol", withoutTagline: "32 px", withTagline: "Not applicable" },
+] as const;

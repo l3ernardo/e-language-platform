@@ -4,18 +4,24 @@ import { useState } from "react";
 
 import type { BrandValueStatus } from "@/lib/brand/types";
 
+const statusClassNames: Record<BrandValueStatus, string> = {
+  approved: "text-emerald-800",
+  provisional: "text-amber-800",
+  unavailable: "text-slate-700",
+};
+
 export function ColorSwatch({
   name,
   token,
   hex,
-  proposedUse,
+  usage,
   status,
   evidence,
 }: {
   name: string;
   token: string;
   hex: string;
-  proposedUse: string;
+  usage: string;
   status: BrandValueStatus;
   evidence: string;
 }) {
@@ -40,9 +46,11 @@ export function ColorSwatch({
       />
       <div className="space-y-2 p-4">
         <h3 className="font-bold text-slate-900">{name}</h3>
-        <p className="text-xs text-slate-600">{proposedUse}</p>
+        <p className="text-xs text-slate-600">{usage}</p>
         <p className="break-all font-mono text-xs text-slate-900">{token}</p>
-        <p className="text-xs font-semibold text-amber-800">Status: {status}</p>
+        <p className={`text-xs font-semibold ${statusClassNames[status]}`}>
+          Status: {status}
+        </p>
         <p className="text-xs leading-5 text-slate-600">{evidence}</p>
         <button
           aria-label={`Copy ${name} hex value ${hex}`}

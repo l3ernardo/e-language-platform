@@ -25,7 +25,9 @@ export default function BrandGuidelinesLayout({
           >
             2WE Guidelines
           </Link>
-          <p className="mt-1 text-xs text-slate-600">Brand system · review draft</p>
+          <p className="mt-1 text-xs text-slate-600">
+            Based on Brand Guidelines v0.5
+          </p>
           <details className="mt-4 lg:hidden">
             <summary className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800">
               Browse sections

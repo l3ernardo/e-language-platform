@@ -25,6 +25,9 @@ export function BrandDocumentGroups({
               {group.summary}
             </p>
           )}
+          {group.source && (
+            <p className="mt-2 text-xs text-slate-500">Source: {group.source}</p>
+          )}
           <dl className="mt-3 divide-y divide-slate-100">
             {group.entries.map((entry) => (
               <div

@@ -4,174 +4,181 @@ export const brandStrategy = [
   {
     id: "target-audiences",
     title: "Target audiences",
-    summary: "The audience descriptions below follow the existing exploration and current brief; they are not research-backed segments.",
+    summary: "These audience descriptions come from the approved brand manual; they are not research-backed segments.",
+    source: "Brand Guidelines v0.5, pp. 2, 6.",
     entries: [
       {
         id: "ecosystem-audience",
         label: "2WE ecosystem",
-        status: "provisional",
-        content: "People who teach and people who learn.",
+        status: "approved",
+        content: "Teachers and learners.",
       },
       {
         id: "hub-audience",
         label: "2WE Hub",
-        status: "provisional",
-        content: "Independent teachers, as identified in the current brief.",
+        status: "approved",
+        content: "Independent teachers.",
       },
       {
         id: "learning-audience",
         label: "2WE Learning",
-        status: "provisional",
+        status: "approved",
         content:
-          "People engaging with its education and language-learning offering. More specific audience segments are not established in the available material.",
+          "Learners. The first product is online English for adults; this does not limit the 2WE brand.",
       },
       {
         id: "audience-evidence",
         label: "Audience evidence",
         status: "unavailable",
         content:
-          "Validated personas, audience research, segment sizes, and detailed audience needs are not included in the available exploration.",
+          "Validated personas, segment sizes, and detailed audience research are not included in the brand materials.",
       },
     ],
   },
   {
     id: "value-proposition",
     title: "Value proposition",
-    summary: "These working statements describe intended roles without adding unverified features or outcomes.",
+    summary: "These are the approved descriptions in the manual, not additional feature or outcome claims.",
+    source: "Brand Guidelines v0.5, p. 6.",
     entries: [
       {
         id: "parent-value",
         label: "2WE",
-        status: "provisional",
+        status: "approved",
         content:
-          "A shared ecosystem connecting technology and education for people who teach and learn.",
+          "An ecosystem connecting teachers, learners, education, and technology, expanding the possibilities of teaching and learning.",
       },
       {
         id: "hub-value",
         label: "2WE Hub",
-        status: "provisional",
+        status: "approved",
         content:
-          "A technology platform for independent teachers. Specific features and measurable benefits are not defined here.",
+          "A workspace for teachers seeking more autonomy to organize, create, and lead learning experiences, with technology serving their pedagogical choices.",
+        note:
+          "The manual cautions against presenting capabilities that are not yet available.",
       },
       {
         id: "learning-value",
         label: "2WE Learning",
-        status: "provisional",
+        status: "approved",
         content:
-          "An education and language-learning business. Specific programs, outcomes, and proof points are not defined here.",
+          "Learning experiences that connect knowledge, culture, curiosity, and real life.",
       },
     ],
   },
   {
     id: "personality",
-    title: "Brand personality",
-    summary: "The current exploration names these attributes; their interpretation and use remain to be approved.",
+    title: "Brand personality and voice",
+    summary: "The manual records the personality attributes and tone-of-voice contrasts below.",
+    source: "Brand Guidelines v0.5, pp. 4-5.",
     entries: [
       {
         id: "personality-attributes",
-        label: "Existing draft attributes",
-        status: "provisional",
-        content: "Curious · Human · Intelligent · Bold · Contemporary · Collaborative",
-        note: "These terms appear in the existing exploration; no approval source is recorded.",
+        label: "Personality",
+        status: "approved",
+        content:
+          "Curious: explores and connects ideas. Human: puts people first. Intelligent: values knowledge and depth. Bold: questions established models. Contemporary: engages with culture and innovation. Collaborative: believes in collective creation.",
       },
       {
         id: "personality-direction",
         label: "Technology and human connection",
-        status: "provisional",
+        status: "approved",
         content:
-          "The intended personality is described as balancing a contemporary technology direction with human connection.",
-        note: "This is a working interpretation, not a confirmed personality framework.",
+          "Education takes ownership of technology to expand its possibilities; technology is not the brand's end in itself.",
+      },
+      {
+        id: "tone-of-voice",
+        label: "Tone of voice",
+        status: "approved",
+        content:
+          "Intelligent, not pretentious; welcoming, not infantilizing; innovative, not dazzled by technology; bold, not arrogant; inspiring, not generically motivational; professional, not impersonal; relaxed, not superficial; sophisticated, not elitist.",
       },
     ],
   },
   {
     id: "principles",
-    title: "Brand principles",
-    summary: "Provisional lenses for decisions across the brand, communication, and product experience.",
+    title: "Brand beliefs and principles",
+    summary: "These beliefs are documented as guidance for products and communication.",
+    source: "Brand Guidelines v0.5, p. 4.",
     entries: [
       {
         id: "connected-ecosystem",
-        label: "One connected ecosystem",
-        status: "provisional",
-        content:
-          "Present 2WE Hub and 2WE Learning as related offerings under the 2WE parent brand.",
+        label: "Teaching is authorship",
+        status: "approved",
+        content: "Teaching is also an act of authorship.",
+      },
+      {
+        id: "learning-beyond-knowledge",
+        label: "Learning is more than acquisition",
+        status: "approved",
+        content: "Learning goes beyond acquiring knowledge.",
       },
       {
         id: "technology-in-service",
-        label: "Technology in service of people",
-        status: "provisional",
-        content:
-          "Keep human connection central when describing or designing the role of technology.",
+        label: "Technology expands human possibilities",
+        status: "approved",
+        content: "Technology should expand human possibilities, not replace them.",
       },
       {
-        id: "digital-first",
-        label: "Digital-first",
-        status: "provisional",
-        content:
-          "The existing overview draft identifies a digital-first direction; its implications need to be defined.",
+        id: "curiosity",
+        label: "Curiosity matters",
+        status: "approved",
+        content: "Curiosity is an essential part of learning.",
       },
       {
-        id: "simplicity",
-        label: "Simplicity",
-        status: "provisional",
-        content:
-          "Treat simplicity as a desired experience quality, not as an approved rule or measurable standard.",
+        id: "teacher-autonomy",
+        label: "Teacher autonomy",
+        status: "approved",
+        content: "Teachers need autonomy, not only tools.",
       },
       {
-        id: "accessibility",
-        label: "Accessibility",
-        status: "provisional",
-        content:
-          "Keep accessibility in the discussion of brand and product experiences; specific criteria are not recorded.",
-      },
-      {
-        id: "empowerment",
-        label: "Empowerment",
-        status: "provisional",
-        content:
-          "Describe the intended role of the ecosystem as supporting teachers and learners without claiming unverified outcomes.",
+        id: "learning-connections",
+        label: "Learning through connection",
+        status: "approved",
+        content: "We learn better when we make connections.",
       },
     ],
   },
   {
     id: "differentiation",
     title: "Brand differentiation",
-    summary: "The current material supports a working thesis, not a competitive claim.",
+    summary: "The approved material describes the brand's intended position, not a validated competitive advantage.",
+    source: "Brand Guidelines v0.5, pp. 2-3, 6.",
     entries: [
       {
         id: "differentiation-thesis",
-        label: "Working thesis",
-        status: "provisional",
+        label: "Documented distinction",
+        status: "approved",
         content:
-          "2WE brings a technology platform for independent teachers and an education and language-learning business together under one parent, with human connection as a shared direction.",
+          "One 2WE ecosystem connects a teacher-focused technology front with an education front. The distinction is functional, not visual.",
       },
       {
         id: "competitive-evidence",
         label: "Competitive evidence",
         status: "unavailable",
         content:
-          "No competitor analysis, market research, or substantiated comparative claim is present in the available exploration.",
+          "No competitor analysis or substantiated comparative claim is present in the brand materials.",
       },
     ],
   },
   {
     id: "brand-promise",
     title: "Brand promise",
-    summary: "Separate the existing draft idea from any proposed promise statement.",
+    summary: "The tagline is documented; a separate promise statement is not.",
+    source: "Brand Guidelines v0.5, pp. 3, 6.",
     entries: [
       {
         id: "approved-promise",
-        label: "Approved promise",
+        label: "Separate promise statement",
         status: "unavailable",
-        content: "No approved brand promise is recorded in the available exploration.",
+        content:
+          "The manual does not define a separate brand promise. Do not treat the tagline as a promise statement.",
       },
       {
-        id: "working-promise",
-        label: "Draft promise for review",
-        status: "provisional",
-        content:
-          "Bring technology and human connection together to support people who teach and learn.",
-        note: "This is a proposed synthesis of the existing brand idea and current brief, not an approved commitment.",
+        id: "tagline",
+        label: "Approved tagline",
+        status: "approved",
+        content: "A space to teach. A world to learn.",
       },
     ],
   },

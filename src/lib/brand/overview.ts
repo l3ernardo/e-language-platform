@@ -1,171 +1,188 @@
 import type { BrandDocumentGroup } from "./types";
 
+export const brandArchitecture = [
+  {
+    id: "architecture",
+    title: "Brand architecture",
+    summary: "One parent brand connects two complementary fronts; their distinction is functional, not visual.",
+    source: "Brand Guidelines v0.5, p. 2.",
+    entries: [
+      {
+        id: "parent-brand",
+        label: "2WE",
+        status: "approved",
+        content:
+          "The teaching and learning ecosystem and the parent identity connecting both fronts.",
+      },
+      {
+        id: "hub",
+        label: "2WE Hub",
+        status: "approved",
+        content:
+          "The technology front: an integrated workspace for independent teachers, with organization, content, lessons, academic management, and AI-supported tracking as described in the manual.",
+        note:
+          "The manual says to communicate the vision without announcing capabilities that are not yet available.",
+      },
+      {
+        id: "learning",
+        label: "2WE Learning",
+        status: "approved",
+        content:
+          "The education front: an online English school and creator of educational solutions. Adult English is its first product, not the limit of the parent brand.",
+      },
+      {
+        id: "relationship",
+        label: "How they relate",
+        status: "approved",
+        content:
+          "Hub and Learning are complementary fronts of one 2WE ecosystem, not unrelated visual identities or businesses.",
+      },
+    ],
+  },
+] as const satisfies readonly BrandDocumentGroup[];
+
 export const brandOverview = [
   {
     id: "introduction",
     title: "Brand introduction",
-    summary: "The current exploration offers a starting point, not an approved brand platform.",
+    summary: "The following statements are documented in the current brand manual.",
+    source: "Brand Guidelines v0.5, pp. 2-3, 6, 13.",
     entries: [
       {
         id: "represents",
         label: "What 2WE represents",
-        status: "provisional",
+        status: "approved",
         content:
-          "The existing draft describes 2WE as a digital-first ecosystem spanning documentation, product experiences, marketing, and education. It speaks to people who teach and people who learn.",
-        note: "This is draft language; the brand owner has not confirmed it as the definitive description of 2WE.",
+          "An ecosystem that connects teachers, learners, education, and technology, expanding the possibilities of teaching and learning.",
       },
       {
         id: "purpose",
         label: "Purpose",
-        status: "unavailable",
-        content: "No approved brand purpose statement is recorded in the available exploration.",
-        note: "A brand-owner decision is needed.",
+        status: "approved",
+        content: "Expand the possibilities of those who teach and those who learn.",
+        note: "English rendering of the approved Portuguese statement.",
       },
       {
         id: "vision",
         label: "Vision",
-        status: "unavailable",
-        content: "No approved vision statement is recorded in the available exploration.",
-        note: "A brand-owner decision is needed.",
+        status: "approved",
+        content:
+          "Build an educational ecosystem that supports autonomy, collaboration, and meaningful learning experiences.",
+        note: "English rendering of the approved Portuguese statement.",
       },
       {
         id: "mission",
         label: "Mission",
         status: "unavailable",
-        content: "No approved mission statement is recorded in the available exploration.",
-        note: "A brand-owner decision is needed.",
+        content:
+          "The current manual states a purpose and vision, but does not define a separate mission statement.",
       },
       {
         id: "central-idea",
-        label: "Central brand idea",
-        status: "provisional",
-        content:
-          "“Connection transforms learning. 2WE expands what is possible for those who teach and those who learn.”",
-        note: "This wording is present in the existing draft; formal approval is not recorded.",
+        label: "Brand essence",
+        status: "approved",
+        content: "Connection transforms learning.",
+        note: "English rendering of the approved phrase: \"A conexão transforma a aprendizagem.\"",
+      },
+      {
+        id: "tagline",
+        label: "Tagline",
+        status: "approved",
+        content: "A space to teach. A world to learn.",
       },
     ],
   },
   {
     id: "essence",
     title: "Brand essence",
-    summary: "The shared direction connects technology with human learning; its expression needs brand-owner confirmation.",
+    summary: "The manual centers connection and human possibility, with education guiding the use of technology.",
+    source: "Brand Guidelines v0.5, pp. 3-5.",
     entries: [
       {
         id: "technology-and-connection",
         label: "Technology and human connection",
-        status: "provisional",
+        status: "approved",
         content:
-          "The existing direction brings technology and human connection together in service of people who teach and learn.",
+          "Technology should expand human possibilities, not replace people. The manual frames 2WE as education appropriating technology to expand what is possible.",
       },
       {
         id: "simplicity",
         label: "Simplicity",
-        status: "provisional",
+        status: "unavailable",
         content:
-          "Simplicity is an intended quality of the experience. Specific simplicity principles or product criteria have not been approved.",
+          "The manual does not define an approved simplicity principle or specific simplicity criteria.",
       },
       {
         id: "accessibility",
         label: "Accessibility",
-        status: "provisional",
+        status: "unavailable",
         content:
-          "Accessibility is an intended experience priority. No brand-specific accessibility criteria are recorded here.",
+          "No brand-specific accessibility standard is defined in the current manual.",
       },
       {
         id: "empowerment",
-        label: "Empowerment",
-        status: "provisional",
+        label: "Autonomy and possibility",
+        status: "approved",
         content:
-          "The draft idea of expanding what is possible points toward empowering teachers and learners; specific outcomes are not documented.",
+          "The purpose and vision emphasize expanding possibilities, teacher autonomy, collaboration, and meaningful learning.",
       },
       {
         id: "intended-experience",
         label: "Intended experience",
-        status: "provisional",
+        status: "approved",
         content:
-          "A coherent learning experience in which technology supports human connection and helps people teach and learn.",
-        note: "This is a synthesis of the existing direction, not a confirmed experience standard.",
+          "Experiences that support autonomy, collaboration, and meaningful learning, with technology serving human connections.",
       },
     ],
   },
-  {
-    id: "architecture",
-    title: "Brand architecture",
-    summary: "The working architecture describes two related offerings under one 2WE parent brand.",
-    entries: [
-      {
-        id: "parent-brand",
-        label: "2WE",
-        status: "provisional",
-        content:
-          "The parent brand for the shared ecosystem and the identity that connects its offerings.",
-      },
-      {
-        id: "hub",
-        label: "2WE Hub",
-        status: "provisional",
-        content:
-          "A technology platform for independent teachers, as described in the current brief.",
-      },
-      {
-        id: "learning",
-        label: "2WE Learning",
-        status: "provisional",
-        content:
-          "An education and language-learning business, as described in the current brief.",
-      },
-      {
-        id: "relationship",
-        label: "How they relate",
-        status: "provisional",
-        content:
-          "Hub and Learning are distinct parts of one 2WE ecosystem, not unrelated businesses. The shared parent expresses their relationship while each offering serves its own role.",
-        note: "The relationship is stated in the brief and existing draft; formal architecture approval is not recorded.",
-      },
-    ],
-  },
+  ...brandArchitecture,
   {
     id: "positioning",
     title: "Brand positioning",
-    summary: "The available material suggests a direction but does not include validated market or customer research.",
+    summary: "The manual defines the ecosystem's intended position, but does not claim competitive uniqueness.",
+    source: "Brand Guidelines v0.5, pp. 3, 6.",
     entries: [
       {
         id: "audience",
         label: "Who 2WE serves",
-        status: "provisional",
+        status: "approved",
         content:
-          "The existing language names people who teach and people who learn. The brief identifies independent teachers for Hub and education and language learning for Learning.",
+          "Teachers and learners across the ecosystem; Hub is for independent teachers, and Learning serves learners through its education offerings.",
       },
       {
         id: "working-challenge",
-        label: "Working challenge",
-        status: "provisional",
+        label: "Documented positioning",
+        status: "approved",
         content:
-          "The current brand idea points to helping people who teach and learn connect and expand what is possible for them.",
-        note: "This is not a validated customer problem statement.",
+          "An ecosystem connecting teachers, students, education, and technology. The Hub's reference positioning is \"The Teaching Workspace.\"",
       },
       {
         id: "validated-problems",
         label: "Validated customer problems",
         status: "unavailable",
         content:
-          "Specific customer pain points and supporting research are not documented in the available exploration.",
+          "The manual does not include customer research or validation of specific customer pain points.",
       },
       {
         id: "value-proposition",
-        label: "Working value proposition",
-        status: "provisional",
+        label: "Value proposition",
+        status: "approved",
         content:
-          "2WE brings technology and education offerings together to support people who teach and learn, with human connection as the shared direction.",
-        note: "This is a provisional synthesis, not an approved promise or evidence-backed outcome.",
+          "Connect teachers, learners, education, and technology to expand the possibilities of teaching and learning.",
       },
       {
         id: "differentiation",
-        label: "Intended differentiation",
-        status: "provisional",
+        label: "Documented distinction",
+        status: "approved",
         content:
-          "A possible distinction is the combination of a teacher-focused technology platform and an education and language-learning business under one parent brand.",
-        note: "No competitor comparison or market evidence is available; this is not a claim of uniqueness.",
+          "The manual describes complementary technology and education fronts under one parent identity. This is brand architecture, not a claim of market uniqueness.",
+      },
+      {
+        id: "competitive-evidence",
+        label: "Competitive evidence",
+        status: "unavailable",
+        content:
+          "No competitor comparison or market evidence is included in the current brand materials.",
       },
     ],
   },

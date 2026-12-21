@@ -15,5 +15,6 @@ export type BrandDocumentGroup = {
   id: string;
   title: string;
   summary?: string;
+  source?: string;
   entries: readonly BrandDocumentEntry[];
 };

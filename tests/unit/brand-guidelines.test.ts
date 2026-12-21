@@ -5,13 +5,21 @@ import {
   brandSections,
   isBrandSectionId,
 } from "@/lib/brand/content";
-import { brandOverview } from "@/lib/brand/overview";
+import {
+  brandApplications,
+  brandDesignSystem,
+  brandImagery,
+  brandLogoUsage,
+  brandSocialMedia,
+  brandVisualIdentity,
+  brandVoice,
+} from "@/lib/brand/guidance";
+import { brandArchitecture, brandOverview } from "@/lib/brand/overview";
 import { brandStrategy } from "@/lib/brand/strategy";
 import {
   brandColors,
-  brandSpacing,
+  brandLogoMinimumWidths,
   brandTypography,
-  unavailableBrandColors,
 } from "@/lib/brand/tokens";
 import type { BrandDocumentGroup } from "@/lib/brand/types";
 
@@ -47,80 +55,106 @@ describe("2WE brand guidelines module", () => {
     expect(isBrandSectionId("unknown")).toBe(false);
   });
 
-  it("keeps unverified color values explicitly provisional", () => {
+  it("records the approved operational color references and their qualification", () => {
+    expect(brandColors).toHaveLength(8);
     expect(brandColors).toContainEqual(
       expect.objectContaining({
         name: "Deep Navy",
         hex: "#030B28",
-        status: "provisional",
+        status: "approved",
       }),
     );
     expect(brandColors).toContainEqual(
       expect.objectContaining({
-        name: "Violet",
-        hex: "#665AF1",
-        status: "provisional",
+        name: "Surface",
+        hex: "#F6F7FB",
+        status: "approved",
       }),
     );
     expect(brandColors).toContainEqual(
       expect.objectContaining({
         name: "Turquoise",
-        hex: "#06C9D0",
-        status: "provisional",
+        usage: expect.stringContaining("small text on white"),
       }),
     );
-    expect(brandColors.every((color) => color.status === "provisional")).toBe(true);
+    expect(brandColors.every((color) => color.evidence.includes("Brand Guidelines v0.5"))).toBe(true);
   });
 
-  it("does not treat proposed type or spacing values as approved tokens", () => {
+  it("records approved typography references and qualified logo recommendations", () => {
+    expect(brandTypography).toContainEqual(
+      expect.objectContaining({
+        application: "Primary typeface",
+        value: "Poppins",
+        status: "approved",
+      }),
+    );
     expect(brandTypography).toContainEqual(
       expect.objectContaining({
         application: "Page title",
         value: "32 px / 700",
-        status: "provisional",
+        status: "approved",
       }),
     );
-    expect(brandTypography.every((item) => item.status === "provisional")).toBe(true);
-    expect(brandSpacing.every((item) => item.status === "provisional")).toBe(true);
-    expect(brandTypography.every((item) => !("style" in item))).toBe(true);
+    expect(brandLogoMinimumWidths).toContainEqual({
+      signature: "2WE Learning",
+      withoutTagline: "240 px",
+      withTagline: "640 px",
+    });
   });
 
-  it("records missing neutral values and official brand assets as unavailable", () => {
-    expect(unavailableBrandColors.length).toBeGreaterThan(0);
-    expect(unavailableBrandColors.every((color) => color.status === "unavailable")).toBe(true);
-    expect(unavailableBrandColors.every((color) => !("hex" in color))).toBe(true);
-    expect(brandAssets.every((asset) => asset.status === "unavailable")).toBe(true);
-    expect(brandSections.find((section) => section.id === "logo")?.status).toBe("unavailable");
-  });
-
-  it("provides the overview topics and marks missing statements unavailable", () => {
-    expect(brandOverview.map((group) => group.title)).toEqual([
-      "Brand introduction",
-      "Brand essence",
-      "Brand architecture",
-      "Brand positioning",
-    ]);
-    expect(findEntry(brandOverview, "purpose")?.status).toBe("unavailable");
-    expect(findEntry(brandOverview, "vision")?.status).toBe("unavailable");
+  it("marks documented overview statements approved and keeps missing statements explicit", () => {
+    expect(findEntry(brandOverview, "purpose")?.status).toBe("approved");
+    expect(findEntry(brandOverview, "vision")?.status).toBe("approved");
     expect(findEntry(brandOverview, "mission")?.status).toBe("unavailable");
-    expect(findEntry(brandOverview, "central-idea")?.status).toBe("provisional");
+    expect(findEntry(brandOverview, "central-idea")?.content).toBe(
+      "Connection transforms learning.",
+    );
+    expect(findEntry(brandOverview, "tagline")?.status).toBe("approved");
     expect(findEntry(brandOverview, "validated-problems")?.status).toBe("unavailable");
+    expect(brandArchitecture[0].source).toContain("Brand Guidelines v0.5");
   });
 
-  it("provides strategy topics and keeps audience and promise claims qualified", () => {
-    expect(brandStrategy.map((group) => group.title)).toEqual([
-      "Target audiences",
-      "Value proposition",
-      "Brand personality",
-      "Brand principles",
-      "Brand differentiation",
-      "Brand promise",
-    ]);
-    expect(findEntry(brandStrategy, "hub-audience")?.content).toContain(
-      "Independent teachers",
-    );
+  it("uses documented strategy while keeping research and a separate promise unavailable", () => {
+    expect(findEntry(brandStrategy, "hub-audience")?.status).toBe("approved");
+    expect(findEntry(brandStrategy, "personality-attributes")?.status).toBe("approved");
+    expect(findEntry(brandStrategy, "technology-in-service")?.status).toBe("approved");
     expect(findEntry(brandStrategy, "competitive-evidence")?.status).toBe("unavailable");
     expect(findEntry(brandStrategy, "approved-promise")?.status).toBe("unavailable");
-    expect(findEntry(brandStrategy, "working-promise")?.status).toBe("provisional");
+    expect(findEntry(brandStrategy, "tagline")?.status).toBe("approved");
+  });
+
+  it("keeps qualified guidance for identity, imagery, voice, social, and applications", () => {
+    const documentedGroups = [
+      ...brandVisualIdentity,
+      ...brandLogoUsage,
+      ...brandImagery,
+      ...brandVoice,
+      ...brandApplications,
+      ...brandSocialMedia,
+    ];
+
+    expect(documentedGroups.every((group) => group.source)).toBe(true);
+    expect(findEntry(brandImagery, "chewie-boundaries")?.content).toContain(
+      "virtual assistant",
+    );
+    expect(findEntry(brandSocialMedia, "social-strategy")?.status).toBe("unavailable");
+    expect(findEntry(brandApplications, "capability-claims")?.content).toContain(
+      "not yet available",
+    );
+  });
+
+  it("does not present spacing or component specifications as approved", () => {
+    expect(findEntry(brandDesignSystem, "design-spacing")?.status).toBe("unavailable");
+    expect(findEntry(brandDesignSystem, "design-components")?.status).toBe("unavailable");
+  });
+
+  it("distinguishes official assets from editorial concepts still pending", () => {
+    expect(brandAssets.find((asset) => asset.category === "Logo")?.status).toBe("approved");
+    expect(brandAssets.find((asset) => asset.category === "Editorial")?.status).toBe(
+      "provisional",
+    );
+    expect(brandSections.find((section) => section.id === "assets")?.status).toBe(
+      "approved",
+    );
   });
 });
