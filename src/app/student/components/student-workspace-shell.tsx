@@ -69,7 +69,7 @@ export function StudentWorkspaceShell({
             : "Dashboard";
 
   return (
-    <div className="min-h-screen bg-neutral-50 font-sans text-neutral-950 dark:bg-neutral-950 dark:text-neutral-100">
+    <div className="min-h-screen bg-brand-surface font-sans text-brand-text dark:bg-neutral-950 dark:text-neutral-100">
       <StudentNavigation
         desktopOverviewLinkRef={desktopOverviewLinkRef}
         expanded={expanded}
@@ -80,14 +80,14 @@ export function StudentWorkspaceShell({
       />
 
       <div className={`min-h-screen min-w-0 motion-safe:transition-[padding-left] motion-safe:duration-[180ms] ${expanded ? "lg:pl-[248px]" : "lg:pl-[72px]"}`}>
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-brand-border bg-white/95 px-4 py-3 backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95 sm:px-6 lg:flex-nowrap lg:px-8 lg:py-0">
           <div className="flex min-w-0 items-center gap-3">
             <button
               ref={menuButtonRef}
               aria-controls="student-navigation-drawer"
               aria-expanded={isNavigationOpen}
               aria-label="Open navigation menu"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-neutral-300 text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100 lg:hidden"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-brand-border text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800 lg:hidden"
               onClick={() => setIsNavigationOpen(true)}
               type="button"
             >
@@ -97,13 +97,13 @@ export function StudentWorkspaceShell({
                 <span className="h-0.5 w-5 rounded bg-current" />
               </span>
             </button>
-            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">
+            <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
               {pageTitle}
             </h1>
           </div>
 
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            <span className="min-w-0 max-w-56 break-words [overflow-wrap:anywhere] text-right text-sm text-neutral-700 dark:text-neutral-300">
+            <span className="min-w-0 max-w-56 break-words [overflow-wrap:anywhere] text-right text-sm text-brand-muted dark:text-neutral-300">
               {displayName}
             </span>
             <LogoutButton />
