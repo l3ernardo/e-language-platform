@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
+import { BrandDocumentGroups } from "@/components/brand/brand-document-groups";
+import { BrandStatusBadge } from "@/components/brand/brand-status-badge";
 import { ColorSwatch } from "@/components/brand/color-swatch";
 import { GuidelineSection } from "@/components/brand/guideline-section";
 import {
@@ -8,6 +10,8 @@ import {
   isBrandSectionId,
   type BrandSection,
 } from "@/lib/brand/content";
+import { brandOverview } from "@/lib/brand/overview";
+import { brandStrategy } from "@/lib/brand/strategy";
 import {
   brandColors,
   brandSpacing,
@@ -44,9 +48,7 @@ export default async function BrandSectionPage({
           {section.summary}
         </p>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="rounded-full bg-slate-200 px-3 py-1 font-bold capitalize text-slate-800">
-            {section.status}
-          </span>
+          <BrandStatusBadge status={section.status} />
           <p className="text-slate-600">{statusDescription(section.status)}</p>
         </div>
       </header>
@@ -88,6 +90,10 @@ function statusDescription(status: BrandValueStatus) {
 
 function SectionDetail({ section }: { section: BrandSection }) {
   switch (section.id) {
+    case "overview":
+      return <BrandDocumentGroups groups={brandOverview} />;
+    case "strategy":
+      return <BrandDocumentGroups groups={brandStrategy} />;
     case "colors":
       return (
         <>

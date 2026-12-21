@@ -29,17 +29,17 @@ export const brandSections: readonly BrandSection[] = [
   {
     id: "overview",
     title: "Overview",
-    summary: "The 2WE brand is a digital-first source of truth for documentation, product experiences, marketing, and education.",
-    principles: ["One ecosystem", "Digital-first", "Evolving source of truth", "Understand and apply consistently"],
-    keywords: ["brand", "2WE", "ecosystem", "guidelines", "version"],
+    summary: "The existing exploration frames 2WE as a digital-first ecosystem for people who teach and learn. Its strategic statements remain provisional or unavailable.",
+    principles: [],
+    keywords: ["brand", "2WE", "ecosystem", "guidelines", "purpose", "vision", "mission", "positioning", "Hub", "Learning"],
     status: "provisional",
   },
   {
     id: "strategy",
     title: "Brand Strategy",
-    summary: "Connection transforms learning. 2WE expands what is possible for those who teach and those who learn.",
-    principles: ["Curious", "Human", "Intelligent", "Bold", "Contemporary", "Collaborative"],
-    keywords: ["essence", "purpose", "vision", "mission", "positioning", "personality", "beliefs"],
+    summary: "The current exploration points to technology and human connection as a shared direction for people who teach and learn. Strategy statements remain provisional or unavailable.",
+    principles: [],
+    keywords: ["essence", "audiences", "value proposition", "personality", "principles", "differentiation", "promise", "teachers", "learners"],
     status: "provisional",
   },
   {

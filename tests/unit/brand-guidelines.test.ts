@@ -5,12 +5,22 @@ import {
   brandSections,
   isBrandSectionId,
 } from "@/lib/brand/content";
+import { brandOverview } from "@/lib/brand/overview";
+import { brandStrategy } from "@/lib/brand/strategy";
 import {
   brandColors,
   brandSpacing,
   brandTypography,
   unavailableBrandColors,
 } from "@/lib/brand/tokens";
+import type { BrandDocumentGroup } from "@/lib/brand/types";
+
+function findEntry(
+  groups: readonly BrandDocumentGroup[],
+  id: string,
+) {
+  return groups.flatMap((group) => group.entries).find((entry) => entry.id === id);
+}
 
 describe("2WE brand guidelines module", () => {
   it("provides the documented navigation sections", () => {
@@ -83,4 +93,34 @@ describe("2WE brand guidelines module", () => {
     expect(brandSections.find((section) => section.id === "logo")?.status).toBe("unavailable");
   });
 
+  it("provides the overview topics and marks missing statements unavailable", () => {
+    expect(brandOverview.map((group) => group.title)).toEqual([
+      "Brand introduction",
+      "Brand essence",
+      "Brand architecture",
+      "Brand positioning",
+    ]);
+    expect(findEntry(brandOverview, "purpose")?.status).toBe("unavailable");
+    expect(findEntry(brandOverview, "vision")?.status).toBe("unavailable");
+    expect(findEntry(brandOverview, "mission")?.status).toBe("unavailable");
+    expect(findEntry(brandOverview, "central-idea")?.status).toBe("provisional");
+    expect(findEntry(brandOverview, "validated-problems")?.status).toBe("unavailable");
+  });
+
+  it("provides strategy topics and keeps audience and promise claims qualified", () => {
+    expect(brandStrategy.map((group) => group.title)).toEqual([
+      "Target audiences",
+      "Value proposition",
+      "Brand personality",
+      "Brand principles",
+      "Brand differentiation",
+      "Brand promise",
+    ]);
+    expect(findEntry(brandStrategy, "hub-audience")?.content).toContain(
+      "Independent teachers",
+    );
+    expect(findEntry(brandStrategy, "competitive-evidence")?.status).toBe("unavailable");
+    expect(findEntry(brandStrategy, "approved-promise")?.status).toBe("unavailable");
+    expect(findEntry(brandStrategy, "working-promise")?.status).toBe("provisional");
+  });
 });
