@@ -106,7 +106,7 @@ export function AvailabilityCalendar({
     <div className="space-y-4">
       {isLoading && (
         <p
-          className="text-sm text-neutral-600 dark:text-neutral-400"
+          className="text-sm text-brand-muted dark:text-neutral-400"
           role="status"
         >
           Loading calendar...
@@ -115,7 +115,7 @@ export function AvailabilityCalendar({
 
       {errorMessage && (
         <p
-          className="text-sm text-red-700 dark:text-red-300"
+          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
           role="alert"
         >
           {errorMessage}
@@ -126,7 +126,7 @@ export function AvailabilityCalendar({
         !errorMessage &&
         events.length === 0 && (
           <p
-            className="text-sm text-neutral-600 dark:text-neutral-400"
+            className="text-sm text-brand-muted dark:text-neutral-400"
             role="status"
           >
             No availability or lessons for the
@@ -136,7 +136,7 @@ export function AvailabilityCalendar({
 
       <div
         aria-label="Lesson status legend"
-        className="flex flex-wrap gap-4 text-xs text-neutral-600 dark:text-neutral-400"
+        className="flex flex-wrap gap-4 text-xs text-brand-muted dark:text-neutral-400"
       >
         <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-blue-600" />Reserved</span>
         <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-green-600" />Confirmed</span>

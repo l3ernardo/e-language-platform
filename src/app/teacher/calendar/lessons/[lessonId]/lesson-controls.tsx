@@ -56,13 +56,13 @@ export function LessonControls({
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="space-y-4 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="space-y-2">
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Publish lesson
         </h3>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Publishing reserves this lesson time.
           Availability and scheduling conflicts will
           be checked before publication.
@@ -72,7 +72,7 @@ export function LessonControls({
       {error && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
         >
           {error}
         </p>
@@ -82,7 +82,7 @@ export function LessonControls({
         type="button"
         onClick={handlePublish}
         disabled={pending}
-        className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+        className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
       >
         {pending ? "Publishing..." : "Publish lesson"}
       </button>

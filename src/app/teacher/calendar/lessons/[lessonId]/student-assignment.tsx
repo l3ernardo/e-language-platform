@@ -115,22 +115,22 @@ export function StudentAssignment({
   return (
     <section
       aria-labelledby="assignment-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
         <h3
           id="assignment-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Add students
         </h3>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Select students to confirm their
           participation in this lesson.
         </p>
 
-        <p className="text-sm font-medium">
+        <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
           {remainingCapacity} available{" "}
           {remainingCapacity === 1
             ? "place"
@@ -139,12 +139,12 @@ export function StudentAssignment({
       </div>
 
       {remainingCapacity === 0 ? (
-        <p className="rounded-md bg-neutral-100 p-3 text-sm dark:bg-neutral-800">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
           This lesson has reached its maximum
           capacity.
         </p>
       ) : students.length === 0 ? (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           No eligible students are available
           for assignment.
         </p>
@@ -156,7 +156,7 @@ export function StudentAssignment({
           <div className="space-y-2">
             <label
               htmlFor="student-assignment-search"
-              className="block text-sm font-medium"
+              className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
             >
               Search students
             </label>
@@ -169,19 +169,19 @@ export function StudentAssignment({
               onChange={(event) =>
                 setSearch(event.target.value)
               }
-              className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
+              className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
             />
           </div>
 
           {filteredStudents.length === 0 ? (
             <p
               role="status"
-              className="text-sm text-neutral-500"
+              className="text-sm text-brand-muted dark:text-neutral-400"
             >
               No matching students.
             </p>
           ) : (
-            <ul className="max-h-72 divide-y divide-neutral-200 overflow-y-auto rounded-md border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+            <ul className="max-h-72 divide-y divide-brand-border overflow-y-auto rounded-xl border border-brand-border dark:divide-neutral-800 dark:border-neutral-800">
               {filteredStudents.map((student) => {
                 const selected =
                   selectedIds.includes(student.id);
@@ -197,7 +197,7 @@ export function StudentAssignment({
                       className={`flex items-center gap-3 p-3 ${
                         disabled
                           ? "opacity-50"
-                          : "cursor-pointer hover:bg-neutral-50 dark:hover:bg-neutral-800"
+                          : "cursor-pointer hover:bg-brand-surface focus-within:bg-brand-surface dark:hover:bg-neutral-800 dark:focus-within:bg-neutral-800"
                       }`}
                     >
                       <input
@@ -207,16 +207,16 @@ export function StudentAssignment({
                         onChange={() =>
                           toggleStudent(student.id)
                         }
-                        className="h-4 w-4"
+                        className="h-4 w-4 accent-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                       />
 
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium">
+                        <span className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                           {student.name}
                         </span>
 
                         {student.email && (
-                          <span className="block break-all text-xs text-neutral-500">
+                          <span className="block break-all text-xs text-brand-muted dark:text-neutral-400">
                             {student.email}
                           </span>
                         )}
@@ -231,16 +231,16 @@ export function StudentAssignment({
           {error && (
             <p
               role="alert"
-              className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+              className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
             >
               {error}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-border pt-4 dark:border-neutral-800">
             <p
               aria-live="polite"
-              className="text-sm text-neutral-600 dark:text-neutral-400"
+              className="text-sm text-brand-muted dark:text-neutral-400"
             >
               {selectedIds.length} selected
             </p>
@@ -254,7 +254,7 @@ export function StudentAssignment({
                   selectionLimit
               }
               onClick={handleAssignment}
-              className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+              className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
             >
               {pending
                 ? "Confirming..."
