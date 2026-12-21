@@ -2,7 +2,7 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../src/generated/better-auth-prisma"
+  output   = "../app/generated/prisma"
 }
 
 datasource db {
