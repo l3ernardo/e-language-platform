@@ -53,7 +53,13 @@ export function StudentAssignmentList({
                 </p>
               </div>
 
-              <span className="rounded-md border border-brand-border bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  assignment.status === "ACTIVE"
+                    ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
+                    : "bg-brand-surface text-brand-muted dark:bg-neutral-800 dark:text-neutral-300"
+                }`}
+              >
                 {assignment.status === "ACTIVE" ? "Active" : "Revoked"}
               </span>
             </div>

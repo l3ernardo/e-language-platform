@@ -14,7 +14,17 @@ type PageProps = {
 
 export default function NewAssignmentPage(props: PageProps) {
   return (
-    <Suspense fallback={<p role="status" aria-busy="true">Loading assignment form...</p>}>
+    <Suspense
+      fallback={
+        <p
+          role="status"
+          aria-busy="true"
+          className="text-sm text-brand-muted dark:text-neutral-400"
+        >
+          Loading assignment form...
+        </p>
+      }
+    >
       <NewAssignmentPageContent {...props} />
     </Suspense>
   );
@@ -40,11 +50,11 @@ async function NewAssignmentPageContent({
       <div className="space-y-4">
         <Link
           href={`/teacher/students/${encodeURIComponent(studentId)}/assignments`}
-          className="text-sm text-neutral-500 hover:underline"
+          className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
         >
           ← Back to assignments
         </Link>
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
           {result.message}
         </p>
       </div>
@@ -55,16 +65,16 @@ async function NewAssignmentPageContent({
     <div className="max-w-3xl space-y-6">
       <Link
         href={`/teacher/students/${encodeURIComponent(studentId)}/assignments`}
-        className="text-sm text-neutral-500 hover:underline"
+        className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
       >
         ← Back to assignments
       </Link>
 
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
           Assign Building Block
         </h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Student: {student.name}
         </p>
       </header>
