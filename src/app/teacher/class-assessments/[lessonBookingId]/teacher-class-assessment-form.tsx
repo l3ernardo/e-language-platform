@@ -373,12 +373,14 @@ export function TeacherClassAssessmentForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-6 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
-        <h2 className="text-lg font-semibold">Feedback notes</h2>
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
+          Feedback notes
+        </h2>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Record your professional observations. These notes form
           the teacher-reviewed assessment for this lesson.
         </p>
@@ -387,7 +389,7 @@ export function TeacherClassAssessmentForm({
       <div className="space-y-2">
         <label
           htmlFor="sourceTranscriptId"
-          className="block text-sm font-medium"
+          className="block text-sm font-medium text-brand-text dark:text-neutral-200"
         >
           Reference transcript
         </label>
@@ -406,7 +408,7 @@ export function TeacherClassAssessmentForm({
             setEditedFindings({});
             setEditingFindings({});
           }}
-          className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm disabled:opacity-50 dark:border-neutral-700"
+          className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
         >
           <option value="">No transcript selected</option>
 
@@ -422,20 +424,20 @@ export function TeacherClassAssessmentForm({
             ))}
         </select>
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           The transcript is supporting reference material.
           Your assessment remains your professional judgment.
         </p>
       </div>
 
       {sourceTranscriptId && (
-        <section className="space-y-3 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-900 dark:bg-blue-950/30">
+        <section className="space-y-3 rounded-xl border border-brand-violet/25 bg-brand-surface p-4 dark:border-violet-900 dark:bg-neutral-900">
           <div>
-            <h3 className="text-sm font-semibold">
+            <h3 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
               AI-assisted transcript analysis
             </h3>
 
-            <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+            <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">
               Generate suggestions from the selected transcript.
               Review all findings before using them in your assessment.
             </p>
@@ -445,7 +447,7 @@ export function TeacherClassAssessmentForm({
             type="button"
             onClick={handleAnalyzeTranscript}
             disabled={analyzing}
-            className="rounded-md bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-brand-violet px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50"
           >
             {analyzing
               ? "Analyzing transcript..."
@@ -457,34 +459,34 @@ export function TeacherClassAssessmentForm({
           {analyzing && (
             <p
               role="status"
-              className="text-sm text-neutral-600 dark:text-neutral-400"
+              className="text-sm text-brand-muted dark:text-neutral-400"
             >
               The AI is reviewing the transcript. This may take a moment.
             </p>
           )}
 
           {analysisError && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
               {analysisError}
             </p>
           )}
 
           {analysis && (
-            <div className="space-y-4 border-t border-blue-200 pt-4 dark:border-blue-900">
+            <div className="space-y-4 border-t border-brand-border pt-4 dark:border-neutral-700">
               <div>
-                <h4 className="text-sm font-semibold">
+                <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                   Analysis suggestions
                 </h4>
 
                 {analysisModel && (
-                  <p className="mt-1 text-xs text-neutral-500">
+                  <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">
                     Generated using {analysisModel}
                   </p>
                 )}
               </div>
 
               {analysis.observations.length === 0 ? (
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   No sufficiently supported observations were identified.
                 </p>
               ) : (
@@ -498,14 +500,14 @@ export function TeacherClassAssessmentForm({
                     return (
                       <article
                         key={index}
-                        className="rounded-md border border-neutral-200 bg-white p-3 dark:border-neutral-700 dark:bg-neutral-900"
+                        className="rounded-xl border border-brand-border bg-white p-3 text-brand-text dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
                       >
                         <div className="flex flex-wrap gap-2 text-xs">
-                          <span className="rounded bg-neutral-100 px-2 py-1 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                          <span className="rounded-md bg-brand-surface px-2 py-1 text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
                             {finding.kind.replace("_", " ")}
                           </span>
 
-                          <span className="rounded bg-neutral-100 px-2 py-1 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                          <span className="rounded-md bg-brand-surface px-2 py-1 text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
                             {finding.area.replace("_", " ")}
                           </span>
                         </div>
@@ -521,14 +523,16 @@ export function TeacherClassAssessmentForm({
                             }
                             maxLength={5000}
                             rows={3}
-                            className="mt-3 w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
+                            className="mt-3 w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
                           />
                         ) : (
-                          <p className="mt-2 text-sm">{findingText}</p>
+                          <p className="mt-2 text-sm text-brand-text dark:text-neutral-200">
+                            {findingText}
+                          </p>
                         )}
 
                         {finding.evidenceQuote && (
-                          <blockquote className="mt-2 border-l-2 border-blue-400 pl-3 text-sm italic text-neutral-600 dark:text-neutral-400">
+                          <blockquote className="mt-2 border-l-2 border-brand-violet pl-3 text-sm italic text-brand-muted dark:text-neutral-400">
                             &ldquo;{finding.evidenceQuote}&rdquo;
                           </blockquote>
                         )}
@@ -541,7 +545,11 @@ export function TeacherClassAssessmentForm({
                         )}
 
                         {reviewStatus ? (
-                          <p className="mt-3 text-xs font-medium text-neutral-500">
+                          <p className={`mt-3 text-xs font-medium ${
+                            reviewStatus === "accepted"
+                              ? "text-emerald-700 dark:text-emerald-300"
+                              : "text-brand-muted dark:text-neutral-400"
+                          }`}>
                             {reviewStatus === "accepted"
                               ? "Accepted into teacher assessment"
                               : "Discarded"}
@@ -558,7 +566,7 @@ export function TeacherClassAssessmentForm({
                                       [index]: false,
                                     }))
                                   }
-                                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+                                  className="rounded-md border border-brand-border px-3 py-1.5 text-xs text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                                 >
                                   Done editing
                                 </button>
@@ -571,7 +579,7 @@ export function TeacherClassAssessmentForm({
                                       [index]: finding.observation,
                                     }))
                                   }
-                                  className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+                                  className="rounded-md border border-brand-border px-3 py-1.5 text-xs text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                                 >
                                   Reset text
                                 </button>
@@ -585,7 +593,7 @@ export function TeacherClassAssessmentForm({
                                     [index]: true,
                                   }))
                                 }
-                                className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs dark:border-neutral-700"
+                                className="rounded-md border border-brand-border px-3 py-1.5 text-xs text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                               >
                                 Edit
                               </button>
@@ -599,7 +607,7 @@ export function TeacherClassAssessmentForm({
                                 isEditing ||
                                 !findingText.trim()
                               }
-                              className="rounded-md bg-green-700 px-3 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              className="rounded-md bg-green-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Accept
                             </button>
@@ -607,7 +615,7 @@ export function TeacherClassAssessmentForm({
                             <button
                               type="button"
                               onClick={() => discardFinding(index)}
-                              className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 dark:border-red-900 dark:text-red-400"
+                              className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
                             >
                               Discard
                             </button>
@@ -621,7 +629,7 @@ export function TeacherClassAssessmentForm({
 
               {analysis.suggestedNextSteps.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-sm font-semibold">
+                  <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                     Suggested next steps
                   </h4>
 
@@ -632,12 +640,12 @@ export function TeacherClassAssessmentForm({
                       return (
                         <li
                           key={index}
-                          className="rounded-md border border-neutral-200 bg-white p-3 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+                          className="rounded-xl border border-brand-border bg-white p-3 text-sm text-brand-text dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200"
                         >
                           <p>{step.suggestion}</p>
 
                           {step.basedOnFindingIndexes.length > 0 && (
-                            <p className="mt-1 text-xs text-neutral-500">
+                            <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">
                               Based on findings:{" "}
                               {step.basedOnFindingIndexes
                                 .map((findingIndex) => findingIndex + 1)
@@ -646,7 +654,11 @@ export function TeacherClassAssessmentForm({
                           )}
 
                           {reviewStatus ? (
-                            <p className="mt-2 text-xs font-medium text-neutral-500">
+                            <p className={`mt-2 text-xs font-medium ${
+                              reviewStatus === "accepted"
+                                ? "text-emerald-700 dark:text-emerald-300"
+                                : "text-brand-muted dark:text-neutral-400"
+                            }`}>
                               {reviewStatus === "accepted"
                                 ? "Accepted into teacher assessment"
                                 : "Discarded"}
@@ -658,7 +670,7 @@ export function TeacherClassAssessmentForm({
                                 onClick={() =>
                                   acceptNextStep(index, step.suggestion)
                                 }
-                                className="rounded-md bg-green-700 px-3 py-1.5 text-xs font-medium text-white"
+                                className="rounded-md bg-green-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                               >
                                 Accept
                               </button>
@@ -666,7 +678,7 @@ export function TeacherClassAssessmentForm({
                               <button
                                 type="button"
                                 onClick={() => discardNextStep(index)}
-                                className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 dark:border-red-900 dark:text-red-400"
+                                className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 transition-colors hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
                               >
                                 Discard
                               </button>
@@ -681,11 +693,11 @@ export function TeacherClassAssessmentForm({
 
               {analysis.limitations.length > 0 && (
                 <div className="space-y-2">
-                  <h4 className="text-sm font-semibold">
+                  <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                     Analysis limitations
                   </h4>
 
-                  <ul className="list-disc space-y-1 pl-5 text-xs text-neutral-600 dark:text-neutral-400">
+                  <ul className="list-disc space-y-1 pl-5 text-xs text-brand-muted dark:text-neutral-400">
                     {analysis.limitations.map((limitation, index) => (
                       <li key={index}>{limitation}</li>
                     ))}
@@ -693,7 +705,7 @@ export function TeacherClassAssessmentForm({
                 </div>
               )}
 
-              <p className="border-t border-blue-200 pt-3 text-xs text-neutral-600 dark:border-blue-900 dark:text-neutral-400">
+              <p className="border-t border-brand-border pt-3 text-xs text-brand-muted dark:border-neutral-700 dark:text-neutral-400">
                 These are AI-generated suggestions, not official
                 assessment results. Only accepted suggestions are
                 copied into your assessment. Your professional
@@ -706,11 +718,11 @@ export function TeacherClassAssessmentForm({
 
       {fields.map((field) => (
         <div key={field.label} className="space-y-2">
-          <label className="block text-sm font-medium">
+          <label className="block text-sm font-medium text-brand-text dark:text-neutral-200">
             {field.label}
           </label>
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">
             {field.description}
           </p>
 
@@ -719,13 +731,16 @@ export function TeacherClassAssessmentForm({
             onChange={(event) => field.setter(event.target.value)}
             maxLength={10000}
             rows={4}
-            className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400 dark:border-neutral-700"
+            className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
         </div>
       ))}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p
+          role="alert"
+          className="text-sm text-red-600 dark:text-red-400"
+        >
           {error}
         </p>
       )}
@@ -741,7 +756,7 @@ export function TeacherClassAssessmentForm({
           Feedback published to the student.
         </p>
       ) : (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           {hasSavedAssessment
             ? "Save changes before publishing. Saving edits returns published feedback to draft."
             : "Save the assessment before publishing it to the student."}
@@ -752,7 +767,7 @@ export function TeacherClassAssessmentForm({
         <button
           type="submit"
           disabled={saving || publishing}
-          className="rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className="rounded-md border border-brand-border px-5 py-2.5 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
         >
           {saving ? "Saving..." : "Save feedback"}
         </button>
@@ -760,7 +775,7 @@ export function TeacherClassAssessmentForm({
           type="button"
           onClick={handlePublish}
           disabled={!hasSavedAssessment || isDirty || publishing || saving || Boolean(publishedAt)}
-          className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          className="rounded-md bg-brand-violet px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50"
         >
           {publishing ? "Publishing..." : publishedAt ? "Published" : "Publish feedback"}
         </button>
