@@ -71,23 +71,23 @@ async function StudentLessonDetailsContent({
     <div className="max-w-4xl space-y-8">
       <Link
         href="/student/lessons"
-        className="inline-flex text-sm font-medium text-neutral-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-400"
+        className="inline-flex text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
       >
         &larr; Back to My Classes
       </Link>
 
       <header className="space-y-2">
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           {lesson.kind === "INDIVIDUAL"
             ? "Individual lesson"
             : "Group lesson"}
         </p>
 
-        <h2 className="text-3xl font-semibold tracking-tight">
+        <h2 className="text-3xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           {lesson.title}
         </h2>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           View your lesson information and
           booking status.
         </p>
@@ -95,22 +95,22 @@ async function StudentLessonDetailsContent({
 
       <section
         aria-labelledby="lesson-schedule-heading"
-        className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+        className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <h3
           id="lesson-schedule-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Lesson schedule
         </h3>
 
         <dl className="grid gap-6 sm:grid-cols-2">
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
+            <dt className="text-sm text-brand-muted dark:text-neutral-400">
               Starts
             </dt>
 
-            <dd className="text-sm font-medium">
+            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {formatDateTime(
                 lesson.startsAt,
                 lesson.timeZone,
@@ -119,11 +119,11 @@ async function StudentLessonDetailsContent({
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
+            <dt className="text-sm text-brand-muted dark:text-neutral-400">
               Ends
             </dt>
 
-            <dd className="text-sm font-medium">
+            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {formatDateTime(
                 lesson.endsAt,
                 lesson.timeZone,
@@ -132,21 +132,21 @@ async function StudentLessonDetailsContent({
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
+            <dt className="text-sm text-brand-muted dark:text-neutral-400">
               Duration
             </dt>
 
-            <dd className="text-sm font-medium">
+            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {duration} minutes
             </dd>
           </div>
 
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
+            <dt className="text-sm text-brand-muted dark:text-neutral-400">
               Time zone
             </dt>
 
-            <dd className="text-sm font-medium">
+            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {lesson.timeZone}
             </dd>
           </div>
@@ -156,13 +156,16 @@ async function StudentLessonDetailsContent({
       {lesson.booking?.assessment && (
         <section
           aria-labelledby="teacher-feedback-heading"
-          className="space-y-4 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+          className="space-y-4 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
         >
           <div className="space-y-1">
-            <h3 id="teacher-feedback-heading" className="text-lg font-semibold">
+            <h3
+              id="teacher-feedback-heading"
+              className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+            >
               Teacher feedback
             </h3>
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-brand-muted dark:text-neutral-400">
               Published {formatDateTime(lesson.booking.assessment.publishedAt!, lesson.timeZone)}
             </p>
           </div>
@@ -174,8 +177,12 @@ async function StudentLessonDetailsContent({
             ["Next steps", lesson.booking.assessment.nextSteps],
           ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
             <div key={label} className="space-y-1">
-              <h4 className="text-sm font-semibold">{label}</h4>
-              <p className="whitespace-pre-wrap text-sm leading-6 text-neutral-700 dark:text-neutral-300">{value}</p>
+              <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
+                {label}
+              </h4>
+              <p className="whitespace-pre-wrap text-sm leading-6 text-brand-text dark:text-neutral-300">
+                {value}
+              </p>
             </div>
           ))}
         </section>
@@ -183,11 +190,11 @@ async function StudentLessonDetailsContent({
 
       <section
         aria-labelledby="lesson-booking-heading"
-        className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+        className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <h3
           id="lesson-booking-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Your booking
         </h3>
@@ -199,22 +206,22 @@ async function StudentLessonDetailsContent({
 
         <dl className="space-y-4">
           <div className="space-y-1">
-            <dt className="text-sm text-neutral-500">
+            <dt className="text-sm text-brand-muted dark:text-neutral-400">
               Status
             </dt>
 
-            <dd className="text-sm font-semibold">
+            <dd className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
               {displayStatus}
             </dd>
           </div>
 
           {lesson.booking?.requestedAt && (
             <div className="space-y-1">
-              <dt className="text-sm text-neutral-500">
+              <dt className="text-sm text-brand-muted dark:text-neutral-400">
                 Requested on
               </dt>
 
-              <dd className="text-sm">
+              <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.requestedAt,
                   lesson.timeZone,
@@ -225,11 +232,11 @@ async function StudentLessonDetailsContent({
 
           {lesson.booking?.confirmedAt && (
             <div className="space-y-1">
-              <dt className="text-sm text-neutral-500">
+              <dt className="text-sm text-brand-muted dark:text-neutral-400">
                 Confirmed on
               </dt>
 
-              <dd className="text-sm">
+              <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.confirmedAt,
                   lesson.timeZone,
@@ -240,11 +247,11 @@ async function StudentLessonDetailsContent({
 
           {lesson.booking?.declinedAt && (
             <div className="space-y-1">
-              <dt className="text-sm text-neutral-500">
+              <dt className="text-sm text-brand-muted dark:text-neutral-400">
                 Declined on
               </dt>
 
-              <dd className="text-sm">
+              <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.declinedAt,
                   lesson.timeZone,
@@ -255,11 +262,11 @@ async function StudentLessonDetailsContent({
 
           {lesson.booking?.cancelledAt && (
             <div className="space-y-1">
-              <dt className="text-sm text-neutral-500">
+              <dt className="text-sm text-brand-muted dark:text-neutral-400">
                 Cancelled on
               </dt>
 
-              <dd className="text-sm">
+              <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.cancelledAt,
                   lesson.timeZone,
@@ -271,11 +278,11 @@ async function StudentLessonDetailsContent({
           {!lesson.booking &&
             lesson.status === "PUBLISHED" && (
               <div className="space-y-1">
-                <dt className="text-sm text-neutral-500">
+                <dt className="text-sm text-brand-muted dark:text-neutral-400">
                   Available places
                 </dt>
 
-                <dd className="text-sm font-medium">
+                <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                   {lesson.remainingCapacity}
                 </dd>
               </div>
@@ -283,12 +290,12 @@ async function StudentLessonDetailsContent({
         </dl>
 
         {lesson.canRequestBooking && (
-          <div className="max-w-sm space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+          <div className="max-w-sm space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
             <RequestBookingButton
               lessonId={lesson.id}
             />
 
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-brand-muted dark:text-neutral-400">
               Your booking is subject to
               teacher confirmation.
             </p>
@@ -305,12 +312,12 @@ async function StudentLessonDetailsContent({
 
         {lesson.canCancelBooking &&
           lesson.booking && (
-            <div className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-              <h4 className="text-sm font-semibold">
+            <div className="space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
+              <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                 Manage booking
               </h4>
 
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              <p className="text-sm text-brand-muted dark:text-neutral-400">
                 You may cancel your booking before
                 the lesson begins.
               </p>
@@ -324,7 +331,7 @@ async function StudentLessonDetailsContent({
           )}
 
         {lesson.booking?.status === "CANCELLED" && (
-          <p className="rounded-md bg-neutral-100 p-3 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+          <p className="rounded-md bg-brand-surface p-3 text-sm text-brand-text dark:bg-neutral-800 dark:text-neutral-300">
             This booking has been cancelled.
             The record remains in your lesson history.
           </p>
@@ -342,7 +349,7 @@ export default function StudentLessonDetailsPage({
       fallback={
         <p
           role="status"
-          className="p-6 text-sm text-neutral-500"
+          className="p-6 text-sm text-brand-muted dark:text-neutral-400"
         >
           Loading lesson details...
         </p>
