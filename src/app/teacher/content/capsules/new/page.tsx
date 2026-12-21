@@ -69,7 +69,7 @@ export default function NewCapsulePage({
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading capsule editor...
         </p>
       }

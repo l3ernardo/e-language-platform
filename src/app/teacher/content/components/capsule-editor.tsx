@@ -80,13 +80,13 @@ const sections: {
 ];
 
 const fieldClass =
-  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700";
+  "rounded-md border border-brand-border px-4 py-2.5 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 const primaryButtonClass =
-  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900";
+  "rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40";
 
 export function CapsuleEditor({
   initialState,
@@ -510,20 +510,20 @@ export function CapsuleEditor({
             router.push("/teacher/content/capsules");
           }
         }}
-        className="text-sm font-medium text-neutral-600 hover:underline dark:text-neutral-400"
+        className="text-sm font-medium text-brand-deep-navy underline-offset-4 hover:text-brand-violet hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-300"
       >
         ← Back to Building Blocks
       </button>
 
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
-          <h2 className="break-words text-2xl font-semibold tracking-tight">
+          <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
             {isNew
               ? "New Building Block"
               : state.title || "Untitled Building Block"}
           </h2>
 
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Version {versionNumber}
             {" · "}
             {CONTENT_STATUS_LABELS[versionStatus]}
@@ -621,7 +621,7 @@ export function CapsuleEditor({
       </header>
 
       {readOnly && (
-        <p className="rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">
+        <p className="rounded-xl border border-brand-border bg-brand-surface/50 p-4 text-sm text-brand-muted dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400">
           This version is read-only.
           Published content is preserved in version history.
         </p>
@@ -649,7 +649,7 @@ export function CapsuleEditor({
 
       <nav
         aria-label="Building Block editor sections"
-        className="flex flex-wrap gap-2 border-b border-neutral-200 dark:border-neutral-800"
+        className="flex flex-wrap gap-2 border-b border-brand-border dark:border-neutral-800"
       >
         {sections.map((item) => (
           <button
@@ -659,10 +659,10 @@ export function CapsuleEditor({
             aria-pressed={section === item.key}
             onClick={() => setSection(item.key)}
             className={[
-              "border-b-2 px-3 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2",
+              "border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50",
               section === item.key
-                ? "border-neutral-900 dark:border-neutral-100"
-                : "border-transparent text-neutral-500",
+                ? "border-brand-violet text-brand-violet"
+                : "border-transparent text-brand-muted hover:text-brand-deep-navy dark:text-neutral-400 dark:hover:text-neutral-100",
             ].join(" ")}
           >
             {item.label}
@@ -672,16 +672,16 @@ export function CapsuleEditor({
 
       <fieldset
         disabled={busy}
-        className="min-w-0 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+        className="min-w-0 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
       >
         <div hidden={section !== "overview"}>
           <section className="space-y-4">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
               Building Block overview
             </h3>
 
             <label className="block space-y-2">
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
                 Title
               </span>
 
@@ -697,7 +697,7 @@ export function CapsuleEditor({
             </label>
 
             <label className="block space-y-2">
-              <span className="text-sm font-medium">
+              <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
                 Description
               </span>
 
@@ -765,11 +765,11 @@ export function CapsuleEditor({
 
         <div hidden={section !== "organization"}>
           <section className="space-y-4">
-            <h3 className="text-lg font-semibold">
+            <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
               Learning Sequence membership
             </h3>
 
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               Building Blocks can belong to multiple
               Learning Sequences.
               Membership applies to the Building Block,
@@ -777,7 +777,7 @@ export function CapsuleEditor({
             </p>
 
             {contentPacks.length === 0 && (
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-brand-muted dark:text-neutral-400">
                 No Learning Sequences available.
               </p>
             )}
@@ -796,10 +796,11 @@ export function CapsuleEditor({
               return (
                 <label
                   key={pack.id}
-                  className="flex items-center gap-3 rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800"
+                  className="flex items-center gap-3 rounded-lg border border-brand-border p-3 text-sm text-brand-text dark:border-neutral-800 dark:text-neutral-200"
                 >
                   <input
                     type="checkbox"
+                    className="accent-brand-violet"
                     disabled={disabled}
                     checked={selected}
                     onChange={() =>
@@ -816,7 +817,7 @@ export function CapsuleEditor({
                   {pack.title}
 
                   {pack.status === "ARCHIVED" && (
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-brand-muted dark:text-neutral-400">
                       Archived
                     </span>
                   )}

@@ -40,7 +40,7 @@ export default function ContentLibraryPage() {
       fallback={
         <p
           role="status"
-          className="text-sm text-neutral-500"
+          className="text-sm text-brand-muted dark:text-neutral-400"
         >
           Loading Content Library...
         </p>

@@ -35,7 +35,7 @@ import {
 import { StoredHtmlPreview } from "./stored-html-preview";
 
 const tagClass =
-  "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs dark:bg-neutral-800";
+  "max-w-full break-words rounded-md bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300";
 
 function MetadataGroup({
   label,
@@ -53,7 +53,7 @@ function MetadataGroup({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-medium text-neutral-500">
+      <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
         {label}
       </p>
 
@@ -115,7 +115,7 @@ export function CapsulePreview({
   return (
     <section className="min-w-0 space-y-6">
       <header className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+        <p className="text-xs font-semibold uppercase tracking-wide text-brand-violet">
           Building Block preview
         </p>
 
@@ -131,20 +131,20 @@ export function CapsulePreview({
           )}
         </div>
 
-        <h3 className="break-words text-2xl font-semibold">
+        <h3 className="break-words text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
           {capsule.title.trim() ||
             "Untitled Building Block"}
         </h3>
 
         {capsule.description && (
-          <p className="whitespace-pre-wrap break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="whitespace-pre-wrap break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
             {capsule.description}
           </p>
         )}
       </header>
 
-      <section className="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-        <h4 className="font-semibold">
+      <section className="space-y-4 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Pedagogical information
         </h4>
 
@@ -184,7 +184,7 @@ export function CapsulePreview({
 
           {metadata.languageCode && (
             <div className="space-y-1">
-              <p className="text-xs font-medium text-neutral-500">
+              <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                 Language
               </p>
 
@@ -196,7 +196,7 @@ export function CapsulePreview({
 
           {metadata.estimatedDurationMinutes !== null && (
             <div className="space-y-1">
-              <p className="text-xs font-medium text-neutral-500">
+              <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                 Duration
               </p>
 
@@ -210,8 +210,8 @@ export function CapsulePreview({
       </section>
 
       {outcomes.length > 0 && (
-        <section className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-          <h4 className="font-semibold">
+        <section className="space-y-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+            <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Learning outcomes
           </h4>
 
@@ -250,9 +250,9 @@ export function CapsulePreview({
               return (
                 <li
                   key={id}
-                  className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                  className="space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
                 >
-                  <p className="text-xs font-medium text-neutral-500">
+                  <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                     {
                       RESOURCE_TYPE_LABELS[
                         resource.type
@@ -260,12 +260,12 @@ export function CapsulePreview({
                     }
                   </p>
 
-                  <h4 className="break-words font-semibold">
+                  <h4 className="break-words font-semibold text-brand-deep-navy dark:text-neutral-100">
                     {index + 1}. {resource.title}
                   </h4>
 
                   {resource.description && (
-                    <p className="whitespace-pre-wrap break-words text-sm text-neutral-600 dark:text-neutral-400">
+                    <p className="whitespace-pre-wrap break-words text-sm text-brand-muted dark:text-neutral-400">
                       {resource.description}
                     </p>
                   )}
@@ -282,7 +282,7 @@ export function CapsulePreview({
                         href={externalUrl.data}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                        className="inline-flex rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
                         Open external resource ↗
                       </a>
@@ -300,12 +300,12 @@ export function CapsulePreview({
                   )}
 
                   {resource.source === "FILE" && resource.type !== "INTERACTIVE_HTML" && (
-                    <div className="space-y-3 rounded-md bg-neutral-50 p-4 dark:bg-neutral-950">
-                      <p className="text-sm font-medium">
+                    <div className="space-y-3 rounded-lg bg-brand-surface p-4 dark:bg-neutral-950">
+                      <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                         Private managed file
                       </p>
 
-                      <p className="text-xs leading-5 text-neutral-500">
+                      <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
                         Available through authenticated
                         development file retrieval.
                         Inline rendering is not enabled.
@@ -316,12 +316,12 @@ export function CapsulePreview({
                           resource.assetId,
                         )}
                         download
-                        className="inline-flex rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700"
+                        className="inline-flex rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
                         Download teacher copy
                       </a>
 
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-brand-muted dark:text-neutral-400">
                         {resource.allowDownload
                           ? "Future student download permitted."
                           : "Future student download restricted."}
@@ -335,15 +335,15 @@ export function CapsulePreview({
         </ol>
 
         {capsule.resources.length === 0 && (
-          <p className="rounded-lg border border-dashed border-neutral-300 p-6 text-center text-sm text-neutral-500 dark:border-neutral-700">
+          <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-6 text-center text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
             Add learning resources to complete
             this material.
           </p>
         )}
       </section>
 
-      <section className="space-y-2 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-        <h4 className="font-semibold">
+      <section className="space-y-2 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+        <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Structural publication checklist
         </h4>
 
@@ -372,7 +372,7 @@ export function CapsulePreview({
           </p>
         )}
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           Save your draft before publishing.
           The server performs the final
           publication checks.

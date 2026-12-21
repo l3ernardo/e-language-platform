@@ -11,7 +11,7 @@ type SortOption<Value extends string> = {
 };
 
 const buttonClass =
-  "inline-flex min-h-10 min-w-10 items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2";
+  "inline-flex min-h-10 min-w-10 items-center justify-center gap-2 px-3 py-2 text-sm font-medium transition-colors focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet";
 
 export function CatalogViewControls<
   SortValue extends string,
@@ -33,15 +33,15 @@ export function CatalogViewControls<
   ) {
     return `${buttonClass} ${
       view === value
-        ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900"
-        : "bg-white text-neutral-600 hover:bg-neutral-100 dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800"
+        ? "bg-brand-violet text-white"
+        : "bg-white text-brand-deep-navy hover:bg-brand-surface dark:bg-neutral-950 dark:text-neutral-300 dark:hover:bg-neutral-800"
     }`;
   }
 
   return (
     <div className="flex flex-wrap items-end gap-3">
       <label className="min-w-0 space-y-1">
-        <span className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">
+        <span className="block text-xs font-medium text-brand-muted dark:text-neutral-400">
           Sort by
         </span>
 
@@ -52,7 +52,7 @@ export function CatalogViewControls<
               event.target.value as SortValue,
             )
           }
-          className="min-h-10 max-w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950"
+          className="min-h-10 max-w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
         >
           {sortOptions.map((option) => (
             <option
@@ -66,14 +66,14 @@ export function CatalogViewControls<
       </label>
 
       <div className="space-y-1">
-        <span className="block text-xs font-medium text-neutral-600 dark:text-neutral-400">
+        <span className="block text-xs font-medium text-brand-muted dark:text-neutral-400">
           View
         </span>
 
         <div
           role="group"
           aria-label="Catalog presentation"
-          className="inline-flex rounded-md border border-neutral-300 dark:border-neutral-700"
+          className="inline-flex rounded-md border border-brand-border dark:border-neutral-700"
         >
           <button
             type="button"

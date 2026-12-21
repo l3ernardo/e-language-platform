@@ -92,7 +92,7 @@ export default function CapsuleDetailsPage(
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading Building Block...
         </p>
       }

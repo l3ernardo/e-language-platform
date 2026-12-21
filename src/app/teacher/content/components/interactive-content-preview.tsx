@@ -115,13 +115,13 @@ export function InteractiveContentPreview() {
   );
 
   return (
-    <section className="min-w-0 space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
+    <section className="min-w-0 space-y-4 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
       <header className="space-y-1">
-        <h4 className="font-semibold">
+        <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Interactive content
         </h4>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Preview a self-contained HTML learning
           experience inside this Building Block.
         </p>
@@ -137,12 +137,12 @@ export function InteractiveContentPreview() {
       />
 
       {!content && (
-        <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 p-8 text-center dark:border-neutral-700">
-          <p className="font-medium">
+        <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <p className="font-medium text-brand-deep-navy dark:text-neutral-100">
             Import HTML for preview
           </p>
 
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Select a self-contained HTML file
             from your computer.
           </p>
@@ -152,7 +152,7 @@ export function InteractiveContentPreview() {
             onClick={() =>
               fileInputRef.current?.click()
             }
-            className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             Choose HTML file
           </button>
@@ -170,13 +170,13 @@ export function InteractiveContentPreview() {
 
       {content && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-neutral-50 p-3 dark:bg-neutral-900">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-brand-surface p-3 dark:bg-neutral-800">
             <div className="min-w-0">
               <p className="break-all text-sm font-medium">
                 {content.filename}
               </p>
 
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-brand-muted dark:text-neutral-400">
                 {(content.size / 1024 / 1024).toFixed(2)}
                 {" MiB · Local preview"}
               </p>
@@ -188,7 +188,7 @@ export function InteractiveContentPreview() {
                 onClick={() =>
                   fileInputRef.current?.click()
                 }
-                className="rounded-md border px-3 py-2 text-sm"
+                className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
               >
                 Replace file
               </button>
@@ -196,14 +196,14 @@ export function InteractiveContentPreview() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-md border px-3 py-2 text-sm"
+                className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
               >
                 Close preview
               </button>
             </div>
           </div>
 
-          <div className="h-[75dvh] min-h-[400px] overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
+          <div className="h-[75dvh] min-h-[400px] overflow-hidden rounded-xl border border-brand-border dark:border-neutral-800">
             <ContentPlayer
               key={content.src}
               src={content.src}
@@ -223,7 +223,7 @@ export function InteractiveContentPreview() {
         </>
       )}
 
-      <p className="text-xs text-neutral-500">
+      <p       className="text-xs text-brand-muted dark:text-neutral-400">
         Preview only. The HTML file is not uploaded,
         saved, or published. Preview activity does
         not affect student learning records.

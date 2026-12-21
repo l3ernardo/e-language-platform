@@ -21,7 +21,7 @@ import {
 } from "@/lib/content/content-taxonomy";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const listFields = [
   {
@@ -68,7 +68,7 @@ function MetadataSelect({
 }) {
   return (
     <label className="block space-y-2">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
         {label}
       </span>
 
@@ -112,11 +112,11 @@ function MetadataListField({
 }) {
   return (
     <label className="block space-y-2">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
         {label}
       </span>
 
-      <span className="block text-xs text-neutral-500">
+      <span className="block text-xs text-brand-muted dark:text-neutral-400">
         {description}
       </span>
 
@@ -156,10 +156,10 @@ function ClassificationOption({
   return (
     <label
       className={[
-        "flex items-center gap-3 rounded-md border p-3 text-sm",
+        "flex items-center gap-3 rounded-lg border p-3 text-sm text-brand-text transition-colors dark:text-neutral-200",
         checked
-          ? "border-neutral-500 bg-neutral-100 dark:border-neutral-500 dark:bg-neutral-800"
-          : "border-neutral-200 dark:border-neutral-800",
+          ? "border-brand-violet bg-brand-surface dark:border-violet-400 dark:bg-neutral-800"
+          : "border-brand-border hover:bg-brand-surface/60 dark:border-neutral-800 dark:hover:bg-neutral-800",
       ].join(" ")}
     >
       <input
@@ -305,11 +305,11 @@ export function MetadataEditor({
   return (
     <section className="space-y-6">
       <header>
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Pedagogical metadata
         </h3>
 
-        <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
           Classify this material for discovery,
           reuse and future learning pathways.
         </p>
@@ -317,11 +317,11 @@ export function MetadataEditor({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <p className="text-sm font-medium">
+          <p className="text-sm font-medium text-brand-text dark:text-neutral-200">
             Category
           </p>
 
-          <p className={`${fieldClass} bg-neutral-50 dark:bg-neutral-900`}>
+          <p className={`${fieldClass} bg-brand-surface dark:bg-neutral-900`}>
             Building Block
           </p>
         </div>
@@ -373,7 +373,7 @@ export function MetadataEditor({
             }
           />
 
-          <p className="text-xs leading-5 text-neutral-500">
+          <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
             Material originally produced for
             real-world communication rather than
             language instruction. Independent of
@@ -436,7 +436,7 @@ export function MetadataEditor({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">
+        <legend className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
           Skills
         </legend>
 
@@ -460,11 +460,11 @@ export function MetadataEditor({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">
+        <legend className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
           Resource types
         </legend>
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           Select the pedagogical resource types
           represented in this material.
         </p>
@@ -498,7 +498,7 @@ export function MetadataEditor({
       </fieldset>
 
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">
+        <legend className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
           Level
         </legend>
 
@@ -509,7 +509,7 @@ export function MetadataEditor({
               className="grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]"
             >
               <label className="space-y-1">
-                <span className="block text-xs">
+                <span className="block text-xs text-brand-muted dark:text-neutral-400">
                   Framework
                 </span>
 
@@ -574,7 +574,7 @@ export function MetadataEditor({
                       ),
                     )
                   }
-                  className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
+                  className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Remove
                 </button>
@@ -598,7 +598,7 @@ export function MetadataEditor({
                 },
               ])
             }
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm disabled:opacity-40 dark:border-neutral-700"
+            className="rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             + Add level
           </button>
