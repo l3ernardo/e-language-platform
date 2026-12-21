@@ -86,7 +86,7 @@ export function WorkspaceShortcuts() {
     >
       <h2
         id="workspace-shortcuts-heading"
-        className="text-lg font-semibold"
+        className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
       >
         Your workspace
       </h2>
@@ -96,10 +96,10 @@ export function WorkspaceShortcuts() {
           <Link
             key={shortcut.href}
             href={shortcut.href}
-            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600"
+            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-brand-border bg-white p-5 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900"
           >
             <div className="flex items-center justify-between gap-3">
-              <div className="rounded-lg bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+              <div className="rounded-lg bg-brand-surface p-3 text-brand-violet dark:bg-neutral-800 dark:text-neutral-200">
                 <WorkspaceIcon
                   name={shortcut.icon}
                 />
@@ -107,18 +107,18 @@ export function WorkspaceShortcuts() {
 
               <span
                 aria-hidden="true"
-                className="text-neutral-500 transition-transform motion-safe:group-hover:translate-x-1"
+                className="text-brand-muted transition-transform motion-safe:group-hover:translate-x-1 dark:text-neutral-400"
               >
                 →
               </span>
             </div>
 
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold">
+              <h3 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {shortcut.title}
               </h3>
 
-              <p className="text-xs leading-5 text-neutral-500">
+              <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
                 {shortcut.description}
               </p>
             </div>
