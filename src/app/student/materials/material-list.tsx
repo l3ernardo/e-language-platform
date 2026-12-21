@@ -55,10 +55,10 @@ export function MaterialList({
         {learningFilters.map(({ value, label }) => (
           <button
             aria-pressed={filter === value}
-            className={`min-h-10 rounded-md border px-3 py-2 text-sm font-medium ${
+            className={`min-h-10 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet ${
               filter === value
-                ? "border-neutral-950 bg-neutral-950 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950"
-                : "border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                ? "border-brand-deep-navy bg-brand-deep-navy text-white"
+                : "border-brand-border bg-white text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
             }`}
             key={value}
             onClick={() => setFilter(value)}
@@ -70,43 +70,45 @@ export function MaterialList({
       </section>
 
       {filtered.length === 0 ? (
-        <p className="rounded-lg border border-neutral-200 bg-white p-5 text-sm text-neutral-600 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-300">
+        <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
           No learning experiences match this filter.
         </p>
       ) : (
         <ul className="grid gap-4">
           {filtered.map((assignment) => (
             <li
-              className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950"
+              className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
               key={assignment.id}
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="max-w-3xl space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold">{assignment.capsuleTitle}</h3>
+                    <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+                      {assignment.capsuleTitle}
+                    </h3>
                     {assignment.status === "REVOKED" ? (
-                      <span className="rounded-full bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+                      <span className="rounded-full bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
                         Revoked
                       </span>
                     ) : null}
                   </div>
                   {assignment.capsuleDescription ? (
-                    <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+                    <p className="text-sm leading-6 text-brand-muted dark:text-neutral-300">
                       {assignment.capsuleDescription}
                     </p>
                   ) : null}
                   {assignment.learningCycleStages.length > 0 ? (
-                    <p className="text-xs font-medium text-neutral-500">
+                    <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                       {assignment.learningCycleStages.map((stage) => stageLabels[stage]).join(" · ")}
                     </p>
                   ) : null}
                   {assignment.instructions ? (
-                    <p className="text-sm text-neutral-700 dark:text-neutral-300">
-                      <span className="font-medium">Teacher instructions:</span>{" "}
+                    <p className="text-sm text-brand-text dark:text-neutral-300">
+                      <span className="font-medium text-brand-deep-navy dark:text-neutral-100">Teacher instructions:</span>{" "}
                       {assignment.instructions}
                     </p>
                   ) : null}
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-brand-muted dark:text-neutral-400">
                     {assignment.resourceCount}{" "}
                     {assignment.resourceCount === 1 ? "resource" : "resources"}
                     {assignment.dueDate
@@ -118,17 +120,17 @@ export function MaterialList({
                   <div className="min-w-36 space-y-3 sm:w-56 sm:shrink-0">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-3 text-sm">
-                        <span className={assignment.progress.state === "COMPLETED" ? "font-medium text-emerald-700 dark:text-emerald-300" : "text-neutral-600 dark:text-neutral-300"}>
+                        <span className={assignment.progress.state === "COMPLETED" ? "font-medium text-emerald-700 dark:text-emerald-300" : "text-brand-muted dark:text-neutral-300"}>
                           {learningStatusLabel(assignment.progress.state)}
                         </span>
-                        <span className="font-semibold">{assignment.progress.completionPercentage}%</span>
+                        <span className="font-semibold text-brand-deep-navy dark:text-neutral-100">{assignment.progress.completionPercentage}%</span>
                       </div>
-                      <div role="progressbar" aria-label={`${assignment.capsuleTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={assignment.progress.completionPercentage} className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-                        <div className={`h-full rounded-full ${assignment.progress.state === "COMPLETED" ? "bg-emerald-600" : "bg-neutral-950 dark:bg-neutral-100"}`} style={{ width: `${assignment.progress.completionPercentage}%` }} />
+                      <div role="progressbar" aria-label={`${assignment.capsuleTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={assignment.progress.completionPercentage} className="h-2 overflow-hidden rounded-full bg-brand-border dark:bg-neutral-800">
+                        <div className={`h-full rounded-full ${assignment.progress.state === "COMPLETED" ? "bg-emerald-600" : "bg-brand-violet"}`} style={{ width: `${assignment.progress.completionPercentage}%` }} />
                       </div>
                     </div>
                     <Link
-                      className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-950 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
+                      className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                       href={`/student/materials/${encodeURIComponent(assignment.id)}`}
                     >
                       {learningActionLabel(assignment.progress.state)}
@@ -146,9 +148,9 @@ export function MaterialList({
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
-      <p className="text-sm font-medium text-neutral-500">{label}</p>
-      <p className="mt-2 text-3xl font-semibold">{value}</p>
+    <div className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">{label}</p>
+      <p className="mt-2 text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">{value}</p>
     </div>
   );
 }

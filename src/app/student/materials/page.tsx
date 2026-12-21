@@ -14,7 +14,9 @@ async function MyMaterialsContent() {
     return (
       <div className="space-y-4">
         <header className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight">My Learning</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+            My Learning
+          </h2>
         </header>
         <p
           role="alert"
@@ -29,16 +31,20 @@ async function MyMaterialsContent() {
   return (
     <div className="max-w-6xl space-y-8">
       <header className="space-y-2">
-        <h2 className="text-2xl font-semibold tracking-tight">My Learning</h2>
-        <p className="max-w-3xl text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+          My Learning
+        </h2>
+        <p className="max-w-3xl text-sm leading-6 text-brand-muted dark:text-neutral-400">
           Choose a learning experience and learn at your own pace.
         </p>
       </header>
 
       {result.data.length === 0 ? (
-        <section className="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
-          <h3 className="font-semibold">No assigned materials yet</h3>
-          <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+        <section className="rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+            No assigned materials yet
+          </h3>
+          <p className="mt-2 text-sm leading-6 text-brand-muted dark:text-neutral-300">
             When your teacher assigns Building Blocks, they will appear here.
           </p>
         </section>
@@ -53,7 +59,7 @@ export default function StudentMaterialsPage() {
   return (
     <Suspense
       fallback={
-        <p aria-busy="true" role="status" className="text-sm text-neutral-500">
+        <p aria-busy="true" role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading your materials...
         </p>
       }

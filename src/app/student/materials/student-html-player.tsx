@@ -82,24 +82,24 @@ export function StudentHtmlPlayer({ assignmentId, resourceId, title }: { assignm
       {error ? (
         <div className="space-y-3">
           <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>
-          <button type="button" onClick={retry} className="rounded-md border px-4 py-2 text-sm font-medium">Try again</button>
+          <button type="button" onClick={retry} className="rounded-md border border-brand-border bg-white px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800">Try again</button>
         </div>
       ) : src ? (
         <>
           <div className="flex justify-end">
-            <button type="button" onClick={() => { void frameContainer.current?.requestFullscreen?.().catch(() => undefined); }} className="rounded-md border px-3 py-2 text-sm">Full screen</button>
+            <button type="button" onClick={() => { void frameContainer.current?.requestFullscreen?.().catch(() => undefined); }} className="rounded-md border border-brand-border bg-white px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800">Full screen</button>
           </div>
-          <div ref={frameContainer} className="h-[75dvh] min-h-[400px] overflow-hidden rounded-lg border bg-white fullscreen:h-screen fullscreen:rounded-none">
+          <div ref={frameContainer} className="h-[75dvh] min-h-[400px] overflow-hidden rounded-xl border border-brand-border bg-white fullscreen:h-screen fullscreen:rounded-none">
             <ContentPlayer src={src} title={title} onContentEvent={event => { if (event.type === "BLOCK_COMPLETED") void saveCompletion(); }} />
           </div>
-          {savingCompletion && <p role="status" className="text-sm text-neutral-500">Saving completion...</p>}
+          {savingCompletion && <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">Saving completion...</p>}
           {completed && <p role="status" className="text-sm font-medium text-emerald-700 dark:text-emerald-300">Activity completed. Your progress has been saved.</p>}
-          {completionError && <div className="space-y-2"><p role="alert" className="text-sm text-red-700 dark:text-red-300">{completionError}</p><button type="button" onClick={() => void saveCompletion()} disabled={savingCompletion} className="rounded-md border px-3 py-2 text-sm">Retry saving completion</button></div>}
+          {completionError && <div className="space-y-2"><p role="alert" className="text-sm text-red-700 dark:text-red-300">{completionError}</p><button type="button" onClick={() => void saveCompletion()} disabled={savingCompletion} className="rounded-md border border-brand-border bg-white px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800">Retry saving completion</button></div>}
         </>
       ) : (
-        <p role="status" aria-busy="true" className="p-6 text-sm text-neutral-500">Loading your learning experience...</p>
+        <p role="status" aria-busy="true" className="p-6 text-sm text-brand-muted dark:text-neutral-400">Loading your learning experience...</p>
       )}
-      <p className="text-xs text-neutral-500">Development only · Completion is saved when this activity sends its completion event.</p>
+      <p className="text-xs text-brand-muted dark:text-neutral-400">Development only · Completion is saved when this activity sends its completion event.</p>
     </div>
   );
 }
