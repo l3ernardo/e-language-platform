@@ -2,17 +2,20 @@ import { SignInForm } from "@/app/sign-in/sign-in-form";
 
 export default function HomePage() {
   return (
-    <main className="grid min-h-screen grid-cols-1 md:grid-cols-2">
+    <main className="grid min-h-screen grid-cols-1 bg-white text-brand-text md:grid-cols-2">
       <section
         aria-labelledby="welcome-heading"
-        className="flex min-h-[70vh] items-center justify-center px-6 py-12 md:min-h-screen md:px-10"
+        className="flex min-h-[70vh] items-center justify-center bg-white px-6 py-12 md:min-h-screen md:px-10"
       >
         <div className="w-full max-w-xs space-y-6">
           <header className="space-y-2">
-            <h1 id="welcome-heading" className="text-2xl font-semibold">
+            <h1
+              id="welcome-heading"
+              className="text-2xl font-semibold text-brand-deep-navy"
+            >
               Welcome back
             </h1>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-brand-muted">
               Sign in to access your learning space.
             </p>
           </header>
@@ -21,15 +24,15 @@ export default function HomePage() {
 
           <section
             aria-labelledby="account-access-heading"
-            className="space-y-2 border-t border-neutral-200 pt-5"
+            className="space-y-2 border-t border-brand-border pt-5"
           >
             <h2
               id="account-access-heading"
-              className="text-sm font-medium"
+              className="text-sm font-medium text-brand-deep-navy"
             >
               New to the platform?
             </h2>
-            <p className="text-sm text-neutral-600">
+            <p className="text-sm text-brand-muted">
               Student accounts are created by invitation. Ask your teacher
               to send you an invitation to get started.
             </p>
@@ -39,39 +42,21 @@ export default function HomePage() {
 
       <section
         aria-labelledby="institution-heading"
-        className="flex min-h-[30vh] items-center justify-center border-t border-neutral-200 bg-neutral-50 px-6 py-12 md:min-h-screen md:border-l md:border-t-0"
+        className="flex min-h-[30vh] items-center justify-center bg-brand-deep-navy px-6 py-12 text-white md:min-h-screen md:border-l md:border-t-0 md:px-10"
       >
-        <div className="w-full max-w-sm space-y-5 text-center">
-          <div
-            aria-label="Company logo placeholder"
-            className="mx-auto flex size-16 items-center justify-center border border-dashed border-neutral-400 text-xs text-neutral-500"
+        <div className="w-full max-w-sm space-y-6">
+          <p className="text-sm font-semibold tracking-wide">
+            2WE | Teaching &amp; Learning Ecosystem
+          </p>
+          <div className="h-1 w-12 rounded-full bg-brand-violet" />
+          <h2
+            id="institution-heading"
+            className="text-3xl font-semibold leading-tight sm:text-4xl"
           >
-            LOGO
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-xs uppercase tracking-wider text-neutral-500">
-              Language learning
-            </p>
-            <h2 id="institution-heading" className="text-xl font-semibold">
-              Company name
-            </h2>
-            <p className="text-sm text-neutral-600">
-              Institutional message or tagline — to be defined.
-            </p>
-          </div>
-
-          <div className="space-y-1 border-t border-neutral-200 pt-5">
-            <span
-              aria-disabled="true"
-              className="text-sm font-medium underline underline-offset-4"
-            >
-              Institutional website
-            </span>
-            <p className="text-xs text-neutral-500">
-              Destination to be defined
-            </p>
-          </div>
+            A space to teach.
+            <br />
+            A world to learn.
+          </h2>
         </div>
       </section>
     </main>
