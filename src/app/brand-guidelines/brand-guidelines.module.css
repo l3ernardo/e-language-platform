@@ -1,0 +1,19 @@
+.brandGuide :where(h1, h2, h3, button, strong) {
+  text-wrap: balance;
+}
+
+@media print {
+  .brandGuide {
+    background: white;
+  }
+
+  .brandGuide aside {
+    display: none;
+  }
+
+  .brandGuide main {
+    margin: 0;
+    max-width: none;
+    padding: 0;
+  }
+}
