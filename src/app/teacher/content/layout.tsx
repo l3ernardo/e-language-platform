@@ -54,7 +54,7 @@ export default function ContentLayout({
       fallback={
         <p
           role="status"
-          className="p-6 text-sm text-neutral-500"
+          className="p-6 text-sm text-brand-muted dark:text-neutral-400"
         >
           Loading Content Library...
         </p>
