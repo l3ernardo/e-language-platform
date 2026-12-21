@@ -59,10 +59,10 @@ import {
 } from "./content-pack-card";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+  "rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 type PackFilterKey =
   Exclude<keyof PackPresentationFilters, "sort">;
@@ -115,7 +115,7 @@ function PackFilterSelect({
 }) {
   return (
     <label className="block min-w-0 space-y-2">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
         {label}
       </span>
 
@@ -385,9 +385,9 @@ export function ContentPackCatalog({
 
   return (
     <div className="space-y-6">
-      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <section className="space-y-5 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Find Learning Sequences
           </h3>
 
@@ -402,7 +402,7 @@ export function ContentPackCatalog({
         </div>
 
         <label className="block space-y-2">
-          <span className="text-sm font-medium">
+          <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
             Search
           </span>
 
@@ -414,7 +414,7 @@ export function ContentPackCatalog({
               stroke="currentColor"
               strokeWidth="1.7"
               strokeLinecap="round"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-muted"
             >
               <circle cx="11" cy="11" r="7" />
               <path d="m16 16 4 4" />
@@ -492,7 +492,7 @@ export function ContentPackCatalog({
           onClear={clearFilters}
         />
 
-        <p className="text-xs leading-5 text-neutral-500">
+        <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
           Pedagogical filters match Learning Sequences
           containing at least one Building Block that
           satisfies all selected pedagogical criteria.
@@ -502,7 +502,7 @@ export function ContentPackCatalog({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="font-semibold">
+            <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
               {hasFilters
                 ? "Search results"
                 : "Sequences Catalog"}
@@ -511,7 +511,7 @@ export function ContentPackCatalog({
             <p
               role="status"
               aria-live="polite"
-              className="text-sm text-neutral-500"
+              className="text-sm text-brand-muted dark:text-neutral-400"
             >
               {visiblePacks.length}{" "}
               {visiblePacks.length === 1
@@ -551,14 +551,14 @@ export function ContentPackCatalog({
             ))}
           </div>
         ) : (
-          <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <h4 className="font-semibold">
+          <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
               {packs.length === 0
                 ? "No Learning Sequences yet"
                 : "No matching Learning Sequences"}
             </h4>
 
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               {packs.length === 0
                 ? "Create your first sequence to organize teaching content."
                 : "Try a different search or clear your filters."}
@@ -592,7 +592,7 @@ export function ContentPackCatalog({
               Previous
             </button>
 
-            <span className="text-sm">
+            <span className="text-sm text-brand-muted dark:text-neutral-400">
               Page {currentPage} of {pageCount}
             </span>
 
