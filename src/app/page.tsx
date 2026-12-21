@@ -1,5 +1,7 @@
 import { SignInForm } from "@/app/sign-in/sign-in-form";
 
+import { BrandIdentityPanel } from "@/components/brand/brand-identity-panel";
+
 export default function HomePage() {
   return (
     <main className="grid min-h-screen grid-cols-1 bg-white text-brand-text md:grid-cols-2">
@@ -40,25 +42,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section
-        aria-labelledby="institution-heading"
-        className="flex min-h-[30vh] items-center justify-center bg-brand-deep-navy px-6 py-12 text-white md:min-h-screen md:border-l md:border-t-0 md:px-10"
-      >
-        <div className="w-full max-w-sm space-y-6">
-          <p className="text-sm font-semibold tracking-wide">
-            2WE | Teaching &amp; Learning Ecosystem
-          </p>
-          <div className="h-1 w-12 rounded-full bg-brand-violet" />
-          <h2
-            id="institution-heading"
-            className="text-3xl font-semibold leading-tight sm:text-4xl"
-          >
-            A space to teach.
-            <br />
-            A world to learn.
-          </h2>
-        </div>
-      </section>
+<BrandIdentityPanel
+  className="min-h-[30vh] md:min-h-screen"
+/>
     </main>
   );
 }
