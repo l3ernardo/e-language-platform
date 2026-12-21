@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 
+import { brandAssetGroups, brandAssetReferences } from "@/lib/brand/assets";
 import {
-  brandAssets,
   brandSections,
   isBrandSectionId,
 } from "@/lib/brand/content";
@@ -148,13 +150,60 @@ describe("2WE brand guidelines module", () => {
     expect(findEntry(brandDesignSystem, "design-components")?.status).toBe("unavailable");
   });
 
-  it("distinguishes official assets from editorial concepts still pending", () => {
-    expect(brandAssets.find((asset) => asset.category === "Logo")?.status).toBe("approved");
-    expect(brandAssets.find((asset) => asset.category === "Editorial")?.status).toBe(
-      "provisional",
+  it("catalogs the source package without treating it as cleared for web publication", () => {
+    expect(brandAssetGroups).toHaveLength(8);
+    expect(
+      brandAssetGroups.reduce((total, group) => total + group.files.length, 0),
+    ).toBe(63);
+    expect(brandAssetGroups.every((group) => group.sourceStatus === "approved")).toBe(
+      true,
     );
+    expect(
+      brandAssetGroups.every(
+        (group) => group.publicationStatus === "pending-review",
+      ),
+    ).toBe(true);
+    expect(
+      brandAssetGroups.find((group) => group.id === "typography")?.files,
+    ).toContain("OFL.txt");
+    expect(brandAssetGroups.find((group) => group.id === "favicon")?.files).toEqual([
+      "favicon.ico",
+    ]);
+  });
+
+  it("references files that exist in the source documentation", () => {
+    for (const group of brandAssetGroups) {
+      for (const file of group.files) {
+        expect(
+          existsSync(
+            join(process.cwd(), "docs", "brand", group.sourcePath, file),
+          ),
+          `${group.sourcePath}/${file}`,
+        ).toBe(true);
+      }
+    }
+
+    for (const reference of brandAssetReferences) {
+      for (const sourcePath of reference.sourcePaths) {
+        expect(
+          existsSync(join(process.cwd(), "docs", "brand", sourcePath)),
+          sourcePath,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("keeps reference-only and pending materials distinct from production assets", () => {
+    expect(
+      brandAssetReferences.find((reference) => reference.id === "chewie")?.note,
+    ).toContain("not a set of separate transparent production assets");
+    expect(
+      brandAssetReferences.find(
+        (reference) => reference.id === "editorial-signatures",
+      )?.sourceStatus,
+    ).toBe("provisional");
     expect(brandSections.find((section) => section.id === "assets")?.status).toBe(
-      "approved",
+      "provisional",
     );
   });
 });

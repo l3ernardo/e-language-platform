@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 
+import { BrandAssetCatalog } from "@/components/brand/brand-asset-catalog";
 import { BrandDocumentGroups } from "@/components/brand/brand-document-groups";
 import { BrandStatusBadge } from "@/components/brand/brand-status-badge";
 import { ColorSwatch } from "@/components/brand/color-swatch";
 import { GuidelineSection } from "@/components/brand/guideline-section";
 import {
-  brandAssets,
   brandSections,
   isBrandSectionId,
   type BrandSection,
@@ -207,36 +207,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
     case "design-system":
       return <BrandDocumentGroups groups={brandDesignSystem} />;
     case "assets":
-      return (
-        <GuidelineSection
-          eyebrow="Approved source package"
-          title="Official assets"
-          description="The handoff identifies these approved source assets. This page does not embed previews or serve downloads. Legal and digital availability still require verification; confirm RGB-to-CMYK conversion with the printer before print use."
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-600">
-                  <th className="py-3 pr-4">Asset or specification</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Status and details</th>
-                </tr>
-              </thead>
-              <tbody>
-                {brandAssets.map((asset) => (
-                  <tr className="border-b border-slate-200" key={asset.name}>
-                    <td className="py-4 pr-4 text-sm font-bold text-slate-900">{asset.name}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{asset.category}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">
-                      <span className="capitalize">{asset.status}</span>: {asset.note}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </GuidelineSection>
-      );
+      return <BrandAssetCatalog />;
     case "governance":
       return (
         <GuidelineSection

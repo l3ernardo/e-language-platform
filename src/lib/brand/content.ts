@@ -125,10 +125,10 @@ export const brandSections: readonly BrandSection[] = [
   {
     id: "assets",
     title: "Asset Library",
-    summary: "The official handoff describes approved SVG, PNG, vector PDF, font, and token assets; this page does not serve downloads.",
+    summary: "Inventory of the official handoff files; web previews and downloads await publication-rights verification.",
     principles: [],
     keywords: ["asset", "download", "logo", "SVG", "PNG", "PDF", "font", "approval"],
-    status: "approved",
+    status: "provisional",
   },
   {
     id: "governance",
@@ -139,68 +139,6 @@ export const brandSections: readonly BrandSection[] = [
     status: "unavailable",
   },
 ] as const;
-
-export const brandAssets = [
-  {
-    name: "2WE, 2WE Hub, and 2WE Learning logo artwork",
-    category: "Logo",
-    status: "approved",
-    note: "The Brand Assets v0.3 handoff identifies approved color SVG, PNG, and vector PDF artwork. This page does not serve the files as downloads.",
-  },
-  {
-    name: "Dark and monochrome logo variants",
-    category: "Logo",
-    status: "approved",
-    note: "Use the supplied dark-background, navy monochrome, or white monochrome artwork for the corresponding context; do not alter the artwork.",
-  },
-  {
-    name: "Official symbol and favicon",
-    category: "Logo",
-    status: "approved",
-    note: "The official symbol is the compact mark; the handoff identifies favicon.ico for navigation.",
-  },
-  {
-    name: "Logo size and clear-space recommendations",
-    category: "Logo guidance",
-    status: "approved",
-    note: "Initial digital recommendations are documented in Brand Guidelines v0.5; they are not a certification of legibility.",
-  },
-  {
-    name: "Poppins Regular 400 and Bold 700",
-    category: "Typography",
-    status: "approved",
-    note: "Font files and the OFL license are included in the Brand Assets v0.3 handoff.",
-  },
-  {
-    name: "2WE interface token reference",
-    category: "Design tokens",
-    status: "approved",
-    note: "The JSON reference contains operational color values; it does not define a complete spacing or component system.",
-  },
-  {
-    name: "Approved Chewie character collection",
-    category: "Character",
-    status: "approved",
-    note: "Six approved poses are described in the character guide. The contact sheet is not a set of transparent cutout files.",
-  },
-  {
-    name: "Approved social profile reference",
-    category: "Social media",
-    status: "approved",
-    note: "The approved parent-brand profile image and name/bio guidance are documented; broader social strategy is separate.",
-  },
-  {
-    name: "Editorial signatures",
-    category: "Editorial",
-    status: "provisional",
-    note: "Selected concepts are still pending finalization; do not use the comparison board as production assets.",
-  },
-] as const satisfies readonly {
-  name: string;
-  category: string;
-  status: BrandValueStatus;
-  note: string;
-}[];
 
 export function isBrandSectionId(value: string): value is BrandSectionId {
   return brandSections.some((section) => section.id === value);
