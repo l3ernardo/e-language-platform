@@ -19,9 +19,11 @@ import {
 import { brandArchitecture, brandOverview } from "@/lib/brand/overview";
 import { brandStrategy } from "@/lib/brand/strategy";
 import {
+  brandColorGroups,
   brandColors,
   brandLogoMinimumWidths,
   brandTypography,
+  brandTypographyScale,
 } from "@/lib/brand/tokens";
 import type { BrandDocumentGroup } from "@/lib/brand/types";
 
@@ -59,6 +61,14 @@ describe("2WE brand guidelines module", () => {
 
   it("records the approved operational color references and their qualification", () => {
     expect(brandColors).toHaveLength(8);
+    expect(brandColorGroups.map((group) => group.id)).toEqual([
+      "brand-palette",
+      "interface-neutrals",
+    ]);
+    expect(brandColorGroups.map((group) => group.colors.length)).toEqual([4, 4]);
+    expect(brandColorGroups.every((group) => group.source.includes("p. 8"))).toBe(
+      true,
+    );
     expect(brandColors).toContainEqual(
       expect.objectContaining({
         name: "Deep Navy",
@@ -85,22 +95,39 @@ describe("2WE brand guidelines module", () => {
   it("records approved typography references and qualified logo recommendations", () => {
     expect(brandTypography).toContainEqual(
       expect.objectContaining({
-        application: "Primary typeface",
-        value: "Poppins",
+        weight: "Regular 400",
+        usage: expect.stringContaining("tagline"),
         status: "approved",
       }),
     );
     expect(brandTypography).toContainEqual(
+      expect.objectContaining({
+        weight: "Bold 700",
+        usage: expect.stringContaining("Titles"),
+        status: "approved",
+      }),
+    );
+    expect(brandTypographyScale).toContainEqual(
       expect.objectContaining({
         application: "Page title",
         value: "32 px / 700",
         status: "approved",
       }),
     );
+    expect(
+      brandTypographyScale.every((item) =>
+        item.evidence.includes("Initial reference"),
+      ),
+    ).toBe(true);
     expect(brandLogoMinimumWidths).toContainEqual({
       signature: "2WE Learning",
       withoutTagline: "240 px",
       withTagline: "640 px",
+    });
+    expect(brandLogoMinimumWidths).toContainEqual({
+      signature: "Symbol",
+      withoutTagline: "32 px",
+      withTagline: "--",
     });
   });
 
@@ -143,6 +170,24 @@ describe("2WE brand guidelines module", () => {
     expect(findEntry(brandApplications, "capability-claims")?.content).toContain(
       "not yet available",
     );
+  });
+
+  it("documents the source-defined logo variants without adding new rules", () => {
+    expect(findEntry(brandVisualIdentity, "variant-color")?.content).toContain(
+      "light backgrounds",
+    );
+    expect(
+      findEntry(brandVisualIdentity, "variant-dark-background")?.content,
+    ).toContain("lettering and tagline are white");
+    expect(
+      findEntry(brandVisualIdentity, "variant-monochrome-navy")?.content,
+    ).toContain("one dark color");
+    expect(
+      findEntry(brandVisualIdentity, "variant-monochrome-white")?.content,
+    ).toContain("one light color");
+    expect(
+      brandVisualIdentity.find((group) => group.id === "logo-variants")?.source,
+    ).toContain("p. 10");
   });
 
   it("does not present spacing or component specifications as approved", () => {

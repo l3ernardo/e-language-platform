@@ -22,9 +22,10 @@ import {
 import { brandArchitecture, brandOverview } from "@/lib/brand/overview";
 import { brandStrategy } from "@/lib/brand/strategy";
 import {
-  brandColors,
+  brandColorGroups,
   brandLogoMinimumWidths,
   brandTypography,
+  brandTypographyScale,
 } from "@/lib/brand/tokens";
 import type { BrandValueStatus } from "@/lib/brand/types";
 
@@ -121,50 +122,124 @@ function SectionDetail({ section }: { section: BrandSection }) {
           title="2WE color system"
           description="Use these operational interface references. Check contrast in each actual context; turquoise is not suitable for small text on white. Logo gradients are defined in the official artwork."
         >
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {brandColors.map((color) => (
-              <ColorSwatch key={color.token} {...color} />
+          <div className="space-y-7">
+            {brandColorGroups.map((group) => (
+              <section aria-labelledby={`${group.id}-title`} key={group.id}>
+                <div className="mb-4 space-y-1">
+                  <h3
+                    className="text-xl font-bold text-slate-900"
+                    id={`${group.id}-title`}
+                  >
+                    {group.title}
+                  </h3>
+                  <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                    {group.description}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Source: {group.source}
+                  </p>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {group.colors.map((color) => (
+                    <ColorSwatch
+                      key={color.token}
+                      name={color.name}
+                      token={color.token}
+                      hex={color.hex}
+                      usage={color.usage}
+                      status={color.status}
+                      evidence={color.evidence}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </GuidelineSection>
       );
     case "typography":
       return (
-        <GuidelineSection
-          eyebrow="Approved type references"
-          title="Typography"
-          description="Poppins Regular 400 and Bold 700 are the documented type family and weights. The initial size scale is a reference; adjust it for context, readability, and responsiveness."
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-600">
-                  <th className="py-3 pr-4">Application</th>
-                  <th className="px-4 py-3">Reference value</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Source and qualification</th>
-                </tr>
-              </thead>
-              <tbody>
-                {brandTypography.map((item) => (
-                  <tr className="border-b border-slate-200" key={item.application}>
-                    <td className="py-4 pr-4 text-sm text-slate-900">{item.application}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{item.value}</td>
-                    <td className="px-4 py-4 text-sm capitalize text-slate-600">{item.status}</td>
-                    <td className="px-4 py-4 text-sm text-slate-600">{item.evidence}</td>
+        <>
+          <GuidelineSection
+            eyebrow="Approved type family"
+            title="Poppins: one family, two weights"
+            description="The manual specifies Poppins Regular 400 and Bold 700, with different documented uses."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-600">
+                    <th className="py-3 pr-4">Weight</th>
+                    <th className="px-4 py-3">Documented use</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Source</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </GuidelineSection>
+                </thead>
+                <tbody>
+                  {brandTypography.map((item) => (
+                    <tr className="border-b border-slate-200" key={item.weight}>
+                      <td className="py-4 pr-4 text-sm font-semibold text-slate-900">
+                        {item.weight}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        {item.usage}
+                      </td>
+                      <td className="px-4 py-4">
+                        <BrandStatusBadge status={item.status} />
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        {item.evidence}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </GuidelineSection>
+          <GuidelineSection
+            eyebrow="Initial reference scale"
+            title="Type-size references"
+            description="These are starting references for interfaces and materials. Adjust them for context, readability, and responsiveness."
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-600">
+                    <th className="py-3 pr-4">Application</th>
+                    <th className="px-4 py-3">Reference value</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Source and qualification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {brandTypographyScale.map((item) => (
+                    <tr className="border-b border-slate-200" key={item.application}>
+                      <td className="py-4 pr-4 text-sm text-slate-900">
+                        {item.application}
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        {item.value}
+                      </td>
+                      <td className="px-4 py-4">
+                        <BrandStatusBadge status={item.status} />
+                      </td>
+                      <td className="px-4 py-4 text-sm text-slate-600">
+                        {item.evidence}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </GuidelineSection>
+        </>
       );
     case "logo":
       return (
         <>
           <GuidelineSection
             eyebrow="Approved digital recommendations"
-            title="Minimum width and clear space"
+            title="Minimum width recommendations"
             description="These are starting recommendations tested visually for digital use, not certification of legibility. Validate every application."
           >
             <div className="overflow-x-auto">
@@ -193,12 +268,23 @@ function SectionDetail({ section }: { section: BrandSection }) {
                 </tbody>
               </table>
             </div>
+            <p className="mt-3 text-xs text-slate-500">
+              Source: Brand Guidelines v0.5, p. 11.
+            </p>
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+              In smaller spaces, omit the tagline or use the official symbol.
+              The 16 px favicon is a navigation exception.
+            </p>
+          </GuidelineSection>
+          <GuidelineSection
+            eyebrow="Brand Guidelines v0.5, p. 11"
+            title="Clear space"
+            description="Keep at least half the approximate diameter of a symbol head between visible artwork and nearby elements. Account for the SVG's internal margins."
+          >
             <p className="max-w-3xl text-sm leading-6 text-slate-600">
-              Clear space: keep at least half the approximate diameter of a
-              symbol head from the visible artwork to nearby elements. Account
-              for the SVG&apos;s internal margins. At smaller sizes, omit the
-              tagline or use the official symbol; the 16 px favicon is a
-              navigation exception.
+              This is an initial recommendation. Preserve the clear space
+              around the visible artwork when selecting an official logo
+              variant.
             </p>
           </GuidelineSection>
           <BrandDocumentGroups groups={brandLogoUsage} />

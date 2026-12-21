@@ -3,17 +3,24 @@ import type { BrandDocumentGroup } from "./types";
 export const brandVisualIdentity: readonly BrandDocumentGroup[] = [
   {
     id: "visual-identity",
-    title: "Visual identity",
+    title: "Approved logo construction",
     summary:
       "Use the approved symbol and lettering as supplied; Hub and Learning are extensions of one visual identity.",
-    source: "Brand Guidelines v0.5, pp. 2, 7, 10-11.",
+    source: "Brand Guidelines v0.5, pp. 2, 7.",
     entries: [
       {
-        id: "fixed-artwork",
-        label: "Fixed artwork",
+        id: "symbol",
+        label: "Symbol",
         status: "approved",
         content:
-          "Use the original symbol and lettering in their supplied proportions. Do not recreate the lettering by typing \"2WE\" in Poppins.",
+          "Two people form a W. The gradient communicates encounter and collaboration. Use the supplied drawing in its original proportions.",
+      },
+      {
+        id: "lettering-and-tagline",
+        label: "Lettering and tagline",
+        status: "approved",
+        content:
+          "The lettering is custom; do not recreate \"2WE\" in Poppins. The tagline is centered below the 2WE lettering and does not extend under the symbol or Hub/Learning complement.",
       },
       {
         id: "sub-brand-signatures",
@@ -22,12 +29,45 @@ export const brandVisualIdentity: readonly BrandDocumentGroup[] = [
         content:
           "Hub and Learning are extensions in Poppins Regular, not separate logo designs. Their distinction is functional, not visual.",
       },
+    ],
+  },
+  {
+    id: "logo-variants",
+    title: "Application variants",
+    summary:
+      "Choose the supplied version for the background or color treatment. The drawing and proportions remain constant.",
+    source: "Brand Guidelines v0.5, p. 10.",
+    entries: [
       {
-        id: "approved-variants",
-        label: "Application variants",
+        id: "variant-color",
+        label: "Color",
+        status: "approved",
+        content: "The primary version for light backgrounds.",
+      },
+      {
+        id: "variant-dark-background",
+        label: "Dark background",
+        status: "approved",
+        content: "The symbol remains colored; the lettering and tagline are white.",
+      },
+      {
+        id: "variant-monochrome-navy",
+        label: "Monochrome navy",
+        status: "approved",
+        content: "Use when the application requires one dark color.",
+      },
+      {
+        id: "variant-monochrome-white",
+        label: "Monochrome white",
+        status: "approved",
+        content: "Use when the application requires one light color.",
+      },
+      {
+        id: "variant-sub-brands",
+        label: "Hub and Learning",
         status: "approved",
         content:
-          "Choose the color, dark-background, navy monochrome, or white monochrome artwork for the context. Keep the drawing, gradients, and proportions unchanged.",
+          "The same versions are available for 2WE Hub and 2WE Learning. Do not alter the gradients or colors in the supplied files.",
       },
     ],
   },
@@ -36,9 +76,9 @@ export const brandVisualIdentity: readonly BrandDocumentGroup[] = [
 export const brandLogoUsage: readonly BrandDocumentGroup[] = [
   {
     id: "logo-usage",
-    title: "Logo use",
+    title: "Artwork integrity",
     summary:
-      "The manual provides initial digital recommendations. Validate each use in its actual context.",
+      "Use the supplied master artwork without redrawing or altering its proportions, gradients, or colors.",
     source: "Brand Guidelines v0.5, pp. 7, 10-11.",
     entries: [
       {
@@ -47,27 +87,6 @@ export const brandLogoUsage: readonly BrandDocumentGroup[] = [
         status: "approved",
         content:
           "Use the official SVG artwork for interfaces, websites, and future exports. Do not redraw, retype, distort, or change logo gradients and colors.",
-      },
-      {
-        id: "logo-clear-space",
-        label: "Clear space",
-        status: "approved",
-        content:
-          "Keep at least half the approximate diameter of a symbol head between visible artwork and other elements. Account for the SVG's existing margins.",
-      },
-      {
-        id: "logo-small-use",
-        label: "Small applications",
-        status: "approved",
-        content:
-          "When the signature does not fit, omit the tagline or use the official symbol. The 16 px favicon is a navigation exception.",
-      },
-      {
-        id: "logo-legibility",
-        label: "Legibility qualification",
-        status: "approved",
-        content:
-          "Minimum widths are starting recommendations tested visually for digital use, not certification of legibility. Validate each application.",
       },
     ],
   },
