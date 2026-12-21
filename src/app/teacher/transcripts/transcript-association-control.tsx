@@ -75,7 +75,7 @@ export function TranscriptAssociationControl({
 
   if (eligibleLessons.length === 0) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-brand-muted dark:text-neutral-400">
         No eligible lessons available for association.
       </p>
     );
@@ -87,7 +87,7 @@ export function TranscriptAssociationControl({
         value={lessonBookingId}
         onChange={(event) => setLessonBookingId(event.target.value)}
         disabled={pending}
-        className="max-w-xs rounded-md border border-neutral-300 bg-white p-2 text-sm dark:border-neutral-700 dark:bg-neutral-900"
+        className="max-w-xs rounded-md border border-brand-border bg-white p-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
         aria-label="Select lesson to associate"
       >
         <option value="">Select a lesson</option>
@@ -104,7 +104,7 @@ export function TranscriptAssociationControl({
         type="button"
         onClick={handleAssociate}
         disabled={!lessonBookingId || pending}
-        className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-50 disabled:opacity-40 dark:border-neutral-700 dark:hover:bg-neutral-800"
+        className="rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
       >
         {pending ? "Associating..." : "Associate with lesson"}
       </button>
