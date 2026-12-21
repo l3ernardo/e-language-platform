@@ -29,7 +29,7 @@ export function BrandAssetCatalog() {
           </p>
         </aside>
 
-        <div className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+        <div className="divide-y divide-brand-border rounded-lg border border-brand-border">
           {brandAssetGroups.map((group) => (
             <section
               aria-labelledby={`${group.id}-title`}
@@ -38,7 +38,7 @@ export function BrandAssetCatalog() {
             >
               <div className="flex flex-wrap items-center gap-2">
                 <h3
-                  className="font-semibold text-slate-900"
+                  className="font-semibold text-brand-text"
                   id={`${group.id}-title`}
                 >
                   {group.title}
@@ -52,28 +52,28 @@ export function BrandAssetCatalog() {
                 </span>
               </div>
               <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-[minmax(8rem,0.3fr)_minmax(0,1fr)]">
-                <dt className="font-medium text-slate-600">Format</dt>
-                <dd className="text-slate-800">{group.format}</dd>
-                <dt className="font-medium text-slate-600">Source folder</dt>
-                <dd className="break-all font-mono text-xs text-slate-700">
+                <dt className="font-medium text-brand-muted">Format</dt>
+                <dd className="text-brand-text">{group.format}</dd>
+                <dt className="font-medium text-brand-muted">Source folder</dt>
+                <dd className="break-all font-mono text-xs text-brand-text">
                   docs/brand/{group.sourcePath}
                 </dd>
-                <dt className="font-medium text-slate-600">Files</dt>
-                <dd className="text-slate-800">{group.files.length}</dd>
+                <dt className="font-medium text-brand-muted">Files</dt>
+                <dd className="text-brand-text">{group.files.length}</dd>
               </dl>
               {group.note && (
-                <p className="mt-3 text-sm leading-6 text-slate-600">
+                <p className="mt-3 text-sm leading-6 text-brand-muted">
                   {group.note}
                 </p>
               )}
               <details className="mt-3 text-sm">
-                <summary className="w-fit cursor-pointer font-medium text-indigo-800 underline decoration-indigo-300 underline-offset-4">
+                <summary className="w-fit cursor-pointer font-medium text-brand-deep-navy underline decoration-brand-violet underline-offset-4">
                   View source filenames ({group.files.length})
                 </summary>
                 <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                   {group.files.map((file) => (
                     <li className="break-all" key={file}>
-                      <code className="text-xs text-slate-700">{file}</code>
+                      <code className="text-xs text-brand-text">{file}</code>
                     </li>
                   ))}
                 </ul>
@@ -88,18 +88,18 @@ export function BrandAssetCatalog() {
         title="Related visual references"
         description="These files are part of the wider handoff but are not all production-ready assets."
       >
-        <dl className="divide-y divide-slate-200 rounded-lg border border-slate-200 px-4 sm:px-5">
+        <dl className="divide-y divide-brand-border rounded-lg border border-brand-border px-4 sm:px-5">
           {brandAssetReferences.map((reference) => (
             <div className="grid gap-2 py-4 sm:grid-cols-[minmax(11rem,0.35fr)_minmax(0,1fr)] sm:gap-6" key={reference.id}>
-              <dt className="flex flex-wrap items-center gap-2 self-start font-semibold text-slate-800">
+              <dt className="flex flex-wrap items-center gap-2 self-start font-semibold text-brand-text">
                 <span>{reference.title}</span>
                 <BrandStatusBadge status={reference.sourceStatus} />
               </dt>
-              <dd className="text-sm leading-6 text-slate-700">
+              <dd className="text-sm leading-6 text-brand-text">
                 <p>{reference.note}</p>
                 <ul className="mt-2 space-y-1">
                   {reference.sourcePaths.map((sourcePath) => (
-                    <li className="break-all font-mono text-xs text-slate-600" key={sourcePath}>
+                    <li className="break-all font-mono text-xs text-brand-muted" key={sourcePath}>
                       docs/brand/{sourcePath}
                     </li>
                   ))}

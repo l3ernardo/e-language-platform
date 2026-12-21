@@ -47,18 +47,18 @@ export default async function BrandSectionPage({
   return (
     <article className="space-y-6">
       <header className="space-y-3">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-700">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-violet">
           2WE Brand System
         </p>
-        <h1 className="max-w-3xl text-3xl font-bold leading-tight text-slate-900 sm:text-[32px]">
+        <h1 className="max-w-3xl text-3xl font-bold leading-tight text-brand-text sm:text-[32px]">
           {section.title}
         </h1>
-        <p className="max-w-3xl text-base leading-7 text-slate-600">
+        <p className="max-w-3xl text-base leading-7 text-brand-muted">
           {section.summary}
         </p>
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <BrandStatusBadge status={section.status} />
-          <p className="text-slate-600">{statusDescription(section.status)}</p>
+          <p className="text-brand-muted">{statusDescription(section.status)}</p>
         </div>
       </header>
 
@@ -71,7 +71,7 @@ export default async function BrandSectionPage({
           <ul className="grid gap-3 sm:grid-cols-2">
             {section.principles.map((principle) => (
               <li
-                className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-800"
+                className="rounded-lg border border-brand-border bg-brand-surface px-4 py-3 text-sm font-bold text-brand-text"
                 key={principle}
               >
                 {principle}
@@ -127,15 +127,15 @@ function SectionDetail({ section }: { section: BrandSection }) {
               <section aria-labelledby={`${group.id}-title`} key={group.id}>
                 <div className="mb-4 space-y-1">
                   <h3
-                    className="text-xl font-bold text-slate-900"
+                    className="text-xl font-bold text-brand-text"
                     id={`${group.id}-title`}
                   >
                     {group.title}
                   </h3>
-                  <p className="max-w-3xl text-sm leading-6 text-slate-600">
+                  <p className="max-w-3xl text-sm leading-6 text-brand-muted">
                     {group.description}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-brand-muted">
                     Source: {group.source}
                   </p>
                 </div>
@@ -168,7 +168,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-600">
+                  <tr className="border-b border-brand-border text-xs text-brand-muted">
                     <th className="py-3 pr-4">Weight</th>
                     <th className="px-4 py-3">Documented use</th>
                     <th className="px-4 py-3">Status</th>
@@ -177,17 +177,17 @@ function SectionDetail({ section }: { section: BrandSection }) {
                 </thead>
                 <tbody>
                   {brandTypography.map((item) => (
-                    <tr className="border-b border-slate-200" key={item.weight}>
-                      <td className="py-4 pr-4 text-sm font-semibold text-slate-900">
+                    <tr className="border-b border-brand-border" key={item.weight}>
+                      <td className="py-4 pr-4 text-sm font-semibold text-brand-text">
                         {item.weight}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-600">
+                      <td className="px-4 py-4 text-sm text-brand-muted">
                         {item.usage}
                       </td>
                       <td className="px-4 py-4">
                         <BrandStatusBadge status={item.status} />
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-600">
+                      <td className="px-4 py-4 text-sm text-brand-muted">
                         {item.evidence}
                       </td>
                     </tr>
@@ -204,7 +204,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[560px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-600">
+                  <tr className="border-b border-brand-border text-xs text-brand-muted">
                     <th className="py-3 pr-4">Application</th>
                     <th className="px-4 py-3">Reference value</th>
                     <th className="px-4 py-3">Status</th>
@@ -213,17 +213,17 @@ function SectionDetail({ section }: { section: BrandSection }) {
                 </thead>
                 <tbody>
                   {brandTypographyScale.map((item) => (
-                    <tr className="border-b border-slate-200" key={item.application}>
-                      <td className="py-4 pr-4 text-sm text-slate-900">
+                    <tr className="border-b border-brand-border" key={item.application}>
+                      <td className="py-4 pr-4 text-sm text-brand-text">
                         {item.application}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-600">
+                      <td className="px-4 py-4 text-sm text-brand-muted">
                         {item.value}
                       </td>
                       <td className="px-4 py-4">
                         <BrandStatusBadge status={item.status} />
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-600">
+                      <td className="px-4 py-4 text-sm text-brand-muted">
                         {item.evidence}
                       </td>
                     </tr>
@@ -245,7 +245,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[480px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs text-slate-600">
+                  <tr className="border-b border-brand-border text-xs text-brand-muted">
                     <th className="py-3 pr-4">Signature</th>
                     <th className="px-4 py-3">Without tagline</th>
                     <th className="px-4 py-3">With tagline</th>
@@ -253,14 +253,14 @@ function SectionDetail({ section }: { section: BrandSection }) {
                 </thead>
                 <tbody>
                   {brandLogoMinimumWidths.map((item) => (
-                    <tr className="border-b border-slate-200" key={item.signature}>
-                      <td className="py-4 pr-4 text-sm font-bold text-slate-900">
+                    <tr className="border-b border-brand-border" key={item.signature}>
+                      <td className="py-4 pr-4 text-sm font-bold text-brand-text">
                         {item.signature}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700">
+                      <td className="px-4 py-4 text-sm text-brand-text">
                         {item.withoutTagline}
                       </td>
-                      <td className="px-4 py-4 text-sm text-slate-700">
+                      <td className="px-4 py-4 text-sm text-brand-text">
                         {item.withTagline}
                       </td>
                     </tr>
@@ -268,10 +268,10 @@ function SectionDetail({ section }: { section: BrandSection }) {
                 </tbody>
               </table>
             </div>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-brand-muted">
               Source: Brand Guidelines v0.5, p. 11.
             </p>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-brand-muted">
               In smaller spaces, omit the tagline or use the official symbol.
               The 16 px favicon is a navigation exception.
             </p>
@@ -281,7 +281,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
             title="Clear space"
             description="Keep at least half the approximate diameter of a symbol head between visible artwork and nearby elements. Account for the SVG's internal margins."
           >
-            <p className="max-w-3xl text-sm leading-6 text-slate-600">
+            <p className="max-w-3xl text-sm leading-6 text-brand-muted">
               This is an initial recommendation. Preserve the clear space
               around the visible artwork when selecting an official logo
               variant.
@@ -301,7 +301,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
           title="Governance policy is not documented"
           description="The current brand materials do not record an approved owner, review process, or versioning policy."
         >
-          <p className="text-sm leading-6 text-slate-600">
+          <p className="text-sm leading-6 text-brand-muted">
             Add governance guidance only after the responsible owner confirms it.
           </p>
         </GuidelineSection>
@@ -313,7 +313,7 @@ function SectionDetail({ section }: { section: BrandSection }) {
           title="No approved guidance recorded"
           description="This section has no content from an approved source."
         >
-          <p className="text-sm leading-6 text-slate-600">
+          <p className="text-sm leading-6 text-brand-muted">
             Add content only after its source and approval status are verified.
           </p>
         </GuidelineSection>

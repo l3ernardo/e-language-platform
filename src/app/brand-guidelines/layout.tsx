@@ -16,20 +16,20 @@ export default function BrandGuidelinesLayout({
   children: ReactNode;
 }) {
   return (
-    <div className={`${styles.brandGuide} min-h-screen bg-slate-50 text-slate-900`}>
-      <aside className="border-b border-slate-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 lg:border-b-0 lg:border-r">
+    <div className={`${styles.brandGuide} min-h-screen bg-brand-surface text-brand-text`}>
+      <aside className="border-b border-brand-border bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-72 lg:border-b-0 lg:border-r">
         <div className="px-5 py-5 lg:h-dvh lg:overflow-y-auto">
           <Link
-            className="inline-block rounded-sm text-xl font-bold outline-offset-4 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="inline-block rounded-sm text-xl font-bold outline-offset-4 focus-visible:outline-2 focus-visible:outline-brand-violet"
             href="/brand-guidelines/overview"
           >
             2WE Guidelines
           </Link>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-brand-muted">
             Based on Brand Guidelines v0.5
           </p>
           <details className="mt-4 lg:hidden">
-            <summary className="cursor-pointer rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-800">
+            <summary className="cursor-pointer rounded-md border border-brand-border px-3 py-2 text-sm font-semibold text-brand-text">
               Browse sections
             </summary>
             <div className="mt-4">

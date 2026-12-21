@@ -3,7 +3,7 @@ import type { BrandValueStatus } from "@/lib/brand/types";
 const statusClassNames: Record<BrandValueStatus, string> = {
   approved: "bg-emerald-50 text-emerald-800",
   provisional: "bg-amber-50 text-amber-800",
-  unavailable: "bg-slate-100 text-slate-700",
+  unavailable: "bg-brand-surface text-brand-muted",
 };
 
 export function BrandStatusBadge({ status }: { status: BrandValueStatus }) {
