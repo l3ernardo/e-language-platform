@@ -22,8 +22,8 @@ import {
 } from "./student-status-history";
 
 const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
+  "min-w-0 space-y-4 rounded-xl border " +
+  "border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -57,11 +57,11 @@ export function StudentAcademicRecords({
   return (
     <div className="space-y-6">
       <header className="space-y-1">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Academic Records
         </h2>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Registered academic information and
           recorded learning history.
         </p>
@@ -69,13 +69,13 @@ export function StudentAcademicRecords({
 
       <section className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Current academic information
           </h3>
 
           <Link
             href={`${basePath}?tab=details#academic-fields-heading`}
-            className="text-sm font-medium underline"
+            className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             Edit academic information
           </Link>
@@ -83,29 +83,29 @@ export function StudentAcademicRecords({
 
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-neutral-500">
+            <dt className="text-brand-muted dark:text-neutral-400">
               Learning language
             </dt>
 
-            <dd className="mt-1 font-medium">
+            <dd className="mt-1 font-medium text-brand-deep-navy dark:text-neutral-100">
               {student.learningLanguage ||
                 "Not recorded"}
             </dd>
           </div>
 
           <div>
-            <dt className="text-neutral-500">
+            <dt className="text-brand-muted dark:text-neutral-400">
               Registered proficiency level
             </dt>
 
-            <dd className="mt-1 font-medium">
+            <dd className="mt-1 font-medium text-brand-deep-navy dark:text-neutral-100">
               {student.proficiencyLevel ||
                 "Not recorded"}
             </dd>
           </div>
 
           <div>
-            <dt className="text-neutral-500">
+            <dt className="text-brand-muted dark:text-neutral-400">
               Registered since
             </dt>
 
@@ -115,18 +115,18 @@ export function StudentAcademicRecords({
           </div>
         </dl>
 
-        <div className="space-y-2 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-          <h4 className="text-sm font-medium">
+        <div className="space-y-2 border-t border-brand-border pt-4 dark:border-neutral-800">
+          <h4 className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             Learning goals
           </h4>
 
-          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-brand-muted dark:text-neutral-400">
             {student.learningGoals ||
               "No learning goals recorded yet."}
           </p>
         </div>
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           The registered level is a teacher-entered
           profile value, not a verified assessment
           result.
@@ -134,7 +134,7 @@ export function StudentAcademicRecords({
       </section>
 
       <section className={cardClass}>
-        <h3 className="font-semibold">Learning progress</h3>
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Learning progress</h3>
         {learning === null ? (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">Unable to load learning records.</p>
         ) : (
@@ -146,21 +146,21 @@ export function StudentAcademicRecords({
                 ["Completed (active)", learning.completedActive],
                 ["Revoked", learning.revoked],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-                  <dt className="text-xs text-neutral-500">{label}</dt>
-                  <dd className="mt-1 text-2xl font-semibold">{value}</dd>
+                <div key={label} className="rounded-lg border border-brand-border bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900">
+                  <dt className="text-xs text-brand-muted dark:text-neutral-400">{label}</dt>
+                  <dd className="mt-1 text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="text-xs text-neutral-500">Progress is based on recorded resource completions, not a proficiency assessment. Historical completions remain available after revocation.</p>
+            <p className="text-xs text-brand-muted dark:text-neutral-400">Progress is based on recorded resource completions, not a proficiency assessment. Historical completions remain available after revocation.</p>
           </>
         )}
-        <Link href={`${basePath}?tab=progress`} className="text-sm font-medium underline">View assigned learning</Link>
+        <Link href={`${basePath}?tab=progress`} className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">View assigned learning</Link>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
         <section className={cardClass}>
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Completed learning assignments
           </h3>
 
@@ -173,12 +173,12 @@ export function StudentAcademicRecords({
             </p>
           ) : (
             <>
-              <p className="text-3xl font-semibold">
+              <p className="text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {completedAssignments.length}
               </p>
 
               {completedAssignments.length === 0 ? (
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   No completed assignments
                   recorded yet.
                 </p>
@@ -193,12 +193,12 @@ export function StudentAcademicRecords({
                       >
                         <Link
                           href={`${basePath}/assignments/${encodeURIComponent(assignment.id)}`}
-                          className="break-words text-sm font-medium hover:underline"
+                          className="break-words text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
                         >
                           {assignment.capsuleTitle}
                         </Link>
 
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-brand-muted dark:text-neutral-400">
                           Version {assignment.capsuleVersionNumber} · {assignment.progress.completedAt
                             ? formatDate(
                                 assignment.progress
@@ -217,7 +217,7 @@ export function StudentAcademicRecords({
 
               <Link
                 href={`${basePath}?tab=progress`}
-                className="text-sm font-medium underline"
+                className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
               >
                 View learning history
               </Link>
@@ -226,7 +226,7 @@ export function StudentAcademicRecords({
         </section>
 
         <section className={cardClass}>
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Completed classes
           </h3>
 
@@ -239,18 +239,18 @@ export function StudentAcademicRecords({
             </p>
           ) : (
             <>
-              <p className="text-3xl font-semibold">
+              <p className="text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {classes.counts.completed}
               </p>
 
-              <p className="text-sm text-neutral-500">
+              <p className="text-sm text-brand-muted dark:text-neutral-400">
                 Classes recorded as completed
                 with confirmed bookings.
               </p>
 
               <Link
                 href={`${basePath}?tab=classes`}
-                className="text-sm font-medium underline"
+                className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
               >
                 View class history
               </Link>
@@ -262,16 +262,16 @@ export function StudentAcademicRecords({
       <section className={cardClass}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <h3 className="font-semibold">
+            <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
               Assessments and feedback
             </h3>
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               Review published class feedback and teacher assessment status.
             </p>
           </div>
           <Link
             href={`${basePath}?tab=assessments`}
-            className="text-sm font-medium underline"
+            className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             View assessments
           </Link>

@@ -44,7 +44,7 @@ export function ProvisionAccountButton({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Creating account..."
@@ -57,8 +57,8 @@ export function ProvisionAccountButton({
           role={state.success ? "status" : "alert"}
           className={`text-sm ${
             state.success
-              ? "text-green-600"
-              : "text-red-600"
+              ? "text-green-600 dark:text-green-400"
+              : "text-red-600 dark:text-red-400"
           }`}
         >
           {state.message}

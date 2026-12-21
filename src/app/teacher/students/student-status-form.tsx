@@ -30,9 +30,10 @@ const initialState: StudentStatusFormState = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
+  "w-full rounded-md border border-brand-border " +
+  "bg-white px-3 py-2.5 text-sm text-brand-text " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
+  "dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const statusClasses: Record<AcademicStatus, string> = {
   ACTIVE:
@@ -156,13 +157,13 @@ export function StudentStatusForm({
   return (
     <section
       aria-labelledby="academic-status-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h2
             id="academic-status-heading"
-            className="text-lg font-semibold"
+            className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
           >
             Academic status
           </h2>
@@ -174,7 +175,7 @@ export function StudentStatusForm({
           </span>
 
           {currentReason && (
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               {STATUS_REASON_LABELS[currentReason]}
             </p>
           )}
@@ -188,7 +189,7 @@ export function StudentStatusForm({
                 onClick={() => openForm("ACTIVE")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+                className="min-h-11 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
               >
                 {currentStatus === "ARCHIVED"
                   ? "Reactivate student"
@@ -201,7 +202,7 @@ export function StudentStatusForm({
               onClick={() => openForm(defaultStatus)}
               aria-controls="academic-status-form"
               aria-expanded={false}
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+              className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Change status
             </button>
@@ -212,7 +213,7 @@ export function StudentStatusForm({
                 onClick={() => openForm("ARCHIVED")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+                className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
               >
                 Archive student
               </button>
@@ -222,7 +223,7 @@ export function StudentStatusForm({
       </div>
 
       {!isOpen && (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Manage the student&apos;s academic relationship.
           All status changes are recorded in the
           academic history.
@@ -233,7 +234,7 @@ export function StudentStatusForm({
         <form
           id="academic-status-form"
           action={formAction}
-          className="space-y-5 border-t border-neutral-200 pt-5 dark:border-neutral-800"
+          className="space-y-5 border-t border-brand-border pt-5 dark:border-neutral-800"
         >
           <input
             type="hidden"
@@ -260,7 +261,7 @@ export function StudentStatusForm({
             <div className="space-y-2">
               <label
                 htmlFor="academic-next-status"
-                className="block text-sm font-medium"
+                className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
               >
                 New academic status *
               </label>
@@ -295,7 +296,7 @@ export function StudentStatusForm({
             <div className="space-y-2">
               <label
                 htmlFor="academic-status-reason"
-                className="block text-sm font-medium"
+                className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
               >
                 {status === "ACTIVE" ? "Reason (optional)" : "Reason *"}
               </label>
@@ -328,7 +329,7 @@ export function StudentStatusForm({
               <div className="space-y-2">
                 <label
                   htmlFor="academic-return-date"
-                  className="block text-sm font-medium"
+                  className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
                 >
                   Expected return date (optional)
                 </label>
@@ -349,7 +350,7 @@ export function StudentStatusForm({
 
                 <p
                   id="academic-return-date-help"
-                  className="text-xs text-neutral-500"
+                  className="text-xs text-brand-muted dark:text-neutral-400"
                 >
                   This date is for academic planning
                   only. It does not automatically
@@ -361,7 +362,7 @@ export function StudentStatusForm({
             <div className="space-y-2">
               <label
                 htmlFor="academic-status-observation"
-                className="block text-sm font-medium"
+                className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
               >
                 Observation (optional)
               </label>
@@ -382,7 +383,7 @@ export function StudentStatusForm({
 
               <p
                 id="academic-observation-help"
-                className="text-xs text-neutral-500"
+                className="text-xs text-brand-muted dark:text-neutral-400"
               >
                 {observation.length}/2000 characters.
                 This observation will be included in
@@ -391,8 +392,8 @@ export function StudentStatusForm({
             </div>
 
             {requiresActivationConfirmation && (
-              <div className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
-                <p className="text-sm font-medium">
+              <div className="space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900">
+                <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                   Activation requirements
                 </p>
 
@@ -419,7 +420,7 @@ export function StudentStatusForm({
                   </span>
                 </label>
 
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-brand-muted dark:text-neutral-400">
                   This confirmation is recorded by the
                   teacher. No automatic payment
                   verification is performed. A portal account or accepted invitation is not required.
@@ -475,17 +476,17 @@ export function StudentStatusForm({
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium dark:border-neutral-700"
+              className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Refresh student profile
             </button>
           )}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+          <div className="flex flex-wrap items-center gap-3 border-t border-brand-border pt-5 dark:border-neutral-800">
             <button
               type="submit"
               disabled={!canSubmit}
-              className="min-h-11 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+              className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
             >
               {pending
                 ? "Updating..."
@@ -496,7 +497,7 @@ export function StudentStatusForm({
               type="button"
               disabled={pending}
               onClick={closeForm}
-              className="min-h-11 rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium disabled:opacity-50 dark:border-neutral-700"
+              className="min-h-11 rounded-md border border-brand-border px-5 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>

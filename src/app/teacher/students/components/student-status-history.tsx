@@ -59,29 +59,29 @@ export function StudentStatusHistory({
   return (
     <section
       aria-labelledby="academic-history-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-1">
         <h2
           id="academic-history-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Academic status history
         </h2>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           A chronological record of registration
           and academic status changes.
         </p>
       </div>
 
       {entries.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-neutral-300 p-5 dark:border-neutral-700">
-          <p className="text-sm font-medium">
+        <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 dark:border-neutral-700 dark:bg-neutral-900">
+          <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             No recorded status changes
           </p>
 
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">
             Academic status changes will appear
             here as they are recorded. Historical
             changes made before status tracking
@@ -90,7 +90,7 @@ export function StudentStatusHistory({
         </div>
       ) : (
         <>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">
             {entries.length}{" "}
             {entries.length === 1
               ? "record"
@@ -98,7 +98,7 @@ export function StudentStatusHistory({
             {" · Most recent first · Times in UTC"}
           </p>
 
-          <ol className="space-y-5 border-l border-neutral-200 pl-5 dark:border-neutral-700">
+          <ol className="space-y-5 border-l border-brand-border pl-5 dark:border-neutral-700">
             {entries.map((entry) => (
               <li
                 key={entry.id}
@@ -106,13 +106,13 @@ export function StudentStatusHistory({
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[25px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-neutral-400 dark:border-neutral-900 dark:bg-neutral-500"
+                  className="absolute -left-[25px] top-2 h-2.5 w-2.5 rounded-full border-2 border-white bg-brand-violet dark:border-neutral-900"
                 />
 
                 <div className="space-y-2">
                   {entry.previousStatus === null ? (
                     <>
-                      <p className="text-sm font-medium">
+                      <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                         Student registered
                       </p>
 
@@ -128,7 +128,7 @@ export function StudentStatusHistory({
 
                       <span
                         aria-hidden="true"
-                        className="text-neutral-400"
+                        className="text-brand-muted dark:text-neutral-400"
                       >
                         →
                       </span>
@@ -143,7 +143,7 @@ export function StudentStatusHistory({
                     </div>
                   )}
 
-                  <p className="text-sm font-medium">
+                  <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                     {entry.reason
                       ? STATUS_REASON_LABELS[
                           entry.reason
@@ -152,7 +152,7 @@ export function StudentStatusHistory({
                   </p>
                 </div>
 
-                <div className="space-y-1 text-xs text-neutral-500">
+                <div className="space-y-1 text-xs text-brand-muted dark:text-neutral-400">
                   <p>
                     <time
                       dateTime={
@@ -168,15 +168,15 @@ export function StudentStatusHistory({
 
                   <p>
                     Recorded by{" "}
-                    <span className="font-medium text-neutral-700 dark:text-neutral-300">
+                    <span className="font-medium text-brand-deep-navy dark:text-neutral-100">
                       {entry.changedBy.name}
                     </span>
                   </p>
                 </div>
 
                 {entry.expectedReturnDate && (
-                  <div className="rounded-md bg-neutral-50 p-3 text-sm dark:bg-neutral-800">
-                    <p className="text-xs font-medium text-neutral-500">
+                  <div className="rounded-md bg-brand-surface p-3 text-sm text-brand-text dark:bg-neutral-800 dark:text-neutral-200">
+                    <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                       Expected return date
                     </p>
 
@@ -195,12 +195,12 @@ export function StudentStatusHistory({
                 )}
 
                 {entry.observation && (
-                  <div className="rounded-md bg-neutral-50 p-3 dark:bg-neutral-800">
-                    <p className="text-xs font-medium text-neutral-500">
+                  <div className="rounded-md bg-brand-surface p-3 dark:bg-neutral-800">
+                    <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                       Observation
                     </p>
 
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm">
+                    <p className="mt-1 whitespace-pre-wrap break-words text-sm text-brand-text dark:text-neutral-200">
                       {entry.observation}
                     </p>
                   </div>

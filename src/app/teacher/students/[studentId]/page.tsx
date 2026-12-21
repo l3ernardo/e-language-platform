@@ -92,15 +92,15 @@ const statusClasses: Record<AcademicStatus, string> = {
 };
 
 const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
+  "min-w-0 space-y-4 rounded-xl border " +
+  "border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
 const secondaryLinkClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+  "rounded-md border border-brand-border px-4 py-2 " +
+  "text-sm font-medium text-brand-deep-navy hover:bg-brand-surface " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
+  "dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -157,14 +157,14 @@ function PortalAccess({ student }: { student: Student }) {
   const suspended = Boolean(user?.banned && (!user.banExpires || user.banExpires >= new Date()));
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Portal access</h2>
-      <p className="text-sm font-medium">{configured ? "Account linked" : pending ? "Invitation pending" : "Not invited"}</p>
-      <p className="text-sm text-neutral-500">{student.status !== "ACTIVE" ? "Portal access blocked until academic status returns to Active." : suspended ? "Portal access blocked: account suspended." : configured ? "Eligible for student portal access, subject to security checks." : "Portal access requires configured login credentials."}</p>
-      {student.userId && !linked ? <LoadError message="Invalid account relationship. Contact an administrator." /> : suspended ? <p className="text-sm text-red-600">Account suspended</p> : configured ? null : !linked ? (
-        student.status !== "ACTIVE" ? <p className="text-xs text-neutral-500">Restore Active status before configuring portal access.</p> : !student.email ? <p className="text-xs text-amber-600">Add and save a valid email address first.</p> : <ProvisionAccountButton studentId={student.id} />
-      ) : student.status === "ACTIVE" ? <StudentInvitationButton studentId={student.id} /> : <p className="text-xs text-neutral-500">Restore Active status before generating an invitation link.</p>}
-      {pending && invitation && <p className="text-xs text-neutral-500">Invitation expires: {formatDate(invitation.expiresAt)}. Generating a link does not send an email.</p>}
-      <p className="text-xs text-neutral-500">Academic status and portal account configuration are managed separately.</p>
+      <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Portal access</h2>
+      <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">{configured ? "Account linked" : pending ? "Invitation pending" : "Not invited"}</p>
+      <p className="text-sm text-brand-muted dark:text-neutral-400">{student.status !== "ACTIVE" ? "Portal access blocked until academic status returns to Active." : suspended ? "Portal access blocked: account suspended." : configured ? "Eligible for student portal access, subject to security checks." : "Portal access requires configured login credentials."}</p>
+      {student.userId && !linked ? <LoadError message="Invalid account relationship. Contact an administrator." /> : suspended ? <p className="text-sm text-red-600 dark:text-red-400">Account suspended</p> : configured ? null : !linked ? (
+        student.status !== "ACTIVE" ? <p className="text-xs text-brand-muted dark:text-neutral-400">Restore Active status before configuring portal access.</p> : !student.email ? <p className="text-xs text-amber-600 dark:text-amber-400">Add and save a valid email address first.</p> : <ProvisionAccountButton studentId={student.id} />
+      ) : student.status === "ACTIVE" ? <StudentInvitationButton studentId={student.id} /> : <p className="text-xs text-brand-muted dark:text-neutral-400">Restore Active status before generating an invitation link.</p>}
+      {pending && invitation && <p className="text-xs text-brand-muted dark:text-neutral-400">Invitation expires: {formatDate(invitation.expiresAt)}. Generating a link does not send an email.</p>}
+      <p className="text-xs text-brand-muted dark:text-neutral-400">Academic status and portal account configuration are managed separately.</p>
     </section>
   );
 }
@@ -186,62 +186,77 @@ async function LearningPanel({
 
   return (
     <div className="space-y-6">
-      <StudentLearningEditor key={`${student.id}:goals:${editGoals}`} studentId={student.id} field="learningGoals" value={student.learningGoals} initiallyEditing={editGoals} />
+      <StudentLearningEditor
+        key={`${student.id}:goals:${editGoals}`}
+        studentId={student.id}
+        field="learningGoals"
+        value={student.learningGoals}
+        initiallyEditing={editGoals}
+      />
+
       <section className={cardClass}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="text-lg font-semibold">
-            Assigned learning
-          </h2>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
+              Assigned learning
+            </h2>
 
-          <p className="text-sm text-neutral-500">
-            Assigned materials and recorded
-            learning progress.
-          </p>
-        </div>
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
+              Assigned materials and recorded
+              learning progress.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={path}
-            className={secondaryLinkClass}
-          >
-            View all assignments
-          </Link>
-          <Link href={`${profilePath(student.id)}?tab=academic-records`} className={secondaryLinkClass}>Academic Records</Link>
-
-          {student.status === "ACTIVE" ? (
+          <div className="flex flex-wrap gap-2">
             <Link
-              href={`${path}/new`}
-              className="inline-flex min-h-10 items-center justify-center rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+              href={path}
+              className={secondaryLinkClass}
             >
-              Assign content
+              View all assignments
             </Link>
-          ) : (
-            <span className="rounded-md border border-neutral-300 px-3 py-2 text-sm text-neutral-500 dark:border-neutral-700">
-              Restore active status to assign
-            </span>
-          )}
+            <Link
+              href={`${profilePath(student.id)}?tab=academic-records`}
+              className={secondaryLinkClass}
+            >
+              Academic Records
+            </Link>
+
+            {student.status === "ACTIVE" ? (
+              <Link
+                href={`${path}/new`}
+                className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+              >
+                Assign content
+              </Link>
+            ) : (
+              <span className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-muted dark:border-neutral-700 dark:text-neutral-400">
+                Restore active status to assign
+              </span>
+            )}
+          </div>
         </div>
-      </div>
 
-      {result.success ? (
-        <>
-          <StudentAssignmentSummary
-            assignments={result.data}
-          />
+        {result.success ? (
+          <>
+            <StudentAssignmentSummary
+              assignments={result.data}
+            />
 
-          <AssignedLearningFilter
-            studentId={student.id}
-            assignments={result.data}
+            <AssignedLearningFilter
+              studentId={student.id}
+              assignments={result.data}
+            />
+          </>
+        ) : (
+          <LoadError
+            message={`Unable to load assignments: ${result.message}`}
           />
-        </>
-      ) : (
-        <LoadError
-          message={`Unable to load assignments: ${result.message}`}
-        />
-      )}
-      <p className="text-xs text-neutral-500">Assessment task assignment is not available yet. Published class feedback is available in Assessments.</p>
-    </section>
+        )}
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
+          Assessment task assignment is not available yet. Published class
+          feedback is available in Assessments.
+        </p>
+      </section>
     </div>
   );
 }
@@ -257,7 +272,7 @@ async function PrivateNotesPanel({
   if (notes === null) {
     return (
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Teacher’s Private Notes
         </h2>
 
@@ -307,9 +322,9 @@ function FutureProfilePanel({
 }) {
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="text-sm text-neutral-600 dark:text-neutral-400">{description}</p>
-      <p className="text-sm text-neutral-500">This section will become available in a future platform update.</p>
+      <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">{title}</h2>
+      <p className="text-sm text-brand-muted dark:text-neutral-400">{description}</p>
+      <p className="text-sm text-brand-muted dark:text-neutral-400">This section will become available in a future platform update.</p>
     </section>
   );
 }
@@ -394,7 +409,7 @@ async function DetailsPanel({
         id="personal-information"
         className="space-y-4"
       >
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Personal and academic information
         </h2>
 
@@ -405,7 +420,7 @@ async function DetailsPanel({
         />
       </section>
 
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-brand-muted dark:text-neutral-400">
         Registered on: <time dateTime={student.createdAt.toISOString()}>{formatDate(student.createdAt)}</time>
       </p>
 
@@ -424,10 +439,10 @@ async function DetailsPanel({
       <PortalAccess student={student} />
 
       {student.statusChangedAt && (
-        <p className="text-sm text-neutral-500">Last status change: {formatDate(student.statusChangedAt)}</p>
+        <p className="text-sm text-brand-muted dark:text-neutral-400">Last status change: {formatDate(student.statusChangedAt)}</p>
       )}
       {student.expectedReturnDate && (
-        <p className="text-sm text-neutral-500">Expected return date: {formatDate(student.expectedReturnDate)}</p>
+        <p className="text-sm text-brand-muted dark:text-neutral-400">Expected return date: {formatDate(student.expectedReturnDate)}</p>
       )}
       <StudentStatusHistory entries={history} />
     </div>
@@ -468,37 +483,37 @@ async function StudentProfileContent({
     <div className="min-w-0 space-y-6">
       <Link
         href="/teacher/students"
-        className="text-sm text-neutral-500 hover:underline"
+        className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
       >
         ← Back to students
       </Link>
 
-      <header className="space-y-4 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800">
+      <header className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <div
               aria-hidden="true"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-lg font-semibold dark:bg-neutral-800"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-surface text-lg font-semibold text-brand-violet dark:bg-neutral-800 dark:text-neutral-200"
             >
               {initials(student.name)}
             </div>
 
             <div className="min-w-0 space-y-1">
-              <h1 className="break-words text-2xl font-semibold">
+              <h1 className="break-words text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {student.name}
               </h1>
 
               {student.preferredName &&
                 student.preferredName !==
                   student.name && (
-                  <p className="break-words text-sm text-neutral-500">
+                  <p className="break-words text-sm text-brand-muted dark:text-neutral-400">
                     Preferred name:{" "}
                     {student.preferredName}
                   </p>
                 )}
 
               {academicDescription && (
-                <p className="break-words text-sm text-neutral-600 dark:text-neutral-400">
+                <p className="break-words text-sm text-brand-muted dark:text-neutral-400">
                   {academicDescription}
                 </p>
               )}
@@ -510,7 +525,7 @@ async function StudentProfileContent({
               </span>
 
               {student.status !== "ACTIVE" && student.statusReason && (
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   {
                     STATUS_REASON_LABELS[
                       student.statusReason
@@ -573,7 +588,7 @@ async function StudentProfileContent({
       {activeTab === "notes" && (
         <Suspense
           fallback={
-            <p role="status" aria-busy="true">
+            <p role="status" aria-busy="true" className="text-sm text-brand-muted dark:text-neutral-400">
               Loading private notes...
             </p>
           }
@@ -602,6 +617,7 @@ export default function StudentProfilePage(
         <p
           role="status"
           aria-busy="true"
+          className="text-sm text-brand-muted dark:text-neutral-400"
         >
           Loading student profile...
         </p>
