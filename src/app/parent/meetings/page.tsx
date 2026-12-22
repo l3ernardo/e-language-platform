@@ -1,31 +1,34 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { FamilyPage, FamilySection, FamilyEmpty, familyFocus } from "../family-page-ui";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
+const action = "/parent/meetings";
 
 export default async function ParentMeetingsPage({ searchParams }: PageProps) {
   const parent = await requireParentWorkspaceAccess();
   const params = await searchParams;
   const learners = await getParentLearners(parent.id);
   const student = selectParentLearner(learners, params.student);
-
-  if (!student) return <p className="rounded-xl border border-brand-border bg-white p-5 text-sm text-brand-muted dark:border-neutral-800 dark:bg-neutral-900">No student profiles are currently linked to your account.</p>;
+  if (!student) return <FamilyPage title="Family Meetings" learner={null} learners={learners} action={action} />;
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal · Follow & Support</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Family Meetings</h2>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">Meetings between {student.name}&apos;s guardian and teacher.</p>
-      </header>
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/meetings" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/meetings" />
-      <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Meeting requests</h3>
-        <p className="mt-2 text-sm leading-6 text-brand-muted dark:text-neutral-300">Family meeting scheduling is not connected yet. The current booking model represents live learning sessions only, so this portal will not use it to create a family meeting or affect lesson attendance and academic records.</p>
-        <p className="mt-3 text-xs text-brand-muted dark:text-neutral-400">Meeting requests will be enabled after a separate guardian–teacher meeting workflow and confirmation lifecycle are implemented.</p>
-      </section>
-    </div>
+    <FamilyPage title="Family Meetings" description="Connect with the teacher about your learner’s learning journey." learner={student} learners={learners} action={action}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <FamilySection title="Upcoming meetings">
+          <FamilyEmpty title="Meeting schedule unavailable" description="Family meeting scheduling is not connected yet." />
+        </FamilySection>
+        <FamilySection title="Meeting requests">
+          <FamilyEmpty title="Requests unavailable" description="Contact your teacher directly if you need to arrange a meeting." />
+        </FamilySection>
+      </div>
+      <FamilySection title="Meeting history">
+        <FamilyEmpty title="Meeting records unavailable" description="Meeting history will appear when the family meeting feature is available." />
+      </FamilySection>
+      <div className={familyFocus}>
+        <h2 className="text-sm font-bold">Family meetings are separate from live classes</h2>
+        <p className="mt-1 text-sm leading-6">A guardian–teacher meeting does not count as a lesson or affect academic attendance.</p>
+      </div>
+    </FamilyPage>
   );
 }

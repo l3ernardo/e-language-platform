@@ -1,28 +1,35 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "./parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "./parent-learner-selector";
+import { ParentLearnerSelector } from "./parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
-const feedbackFields = [
-  ["observations", "Teacher observations"],
-  ["strengths", "Strengths"],
-  ["areasForImprovement", "Areas for improvement"],
-  ["pronunciationNotes", "Pronunciation notes"],
-  ["nextSteps", "Next steps"],
-] as const;
+const cardClass = "rounded-xl border border-[#e5e3e8] bg-white px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900";
+const mutedClass = "text-xs leading-5 text-[#646173] dark:text-neutral-400";
+const headingClass = "text-lg font-bold tracking-tight";
 
-const statusLabels = { ACTIVE: "Active", INACTIVE: "Inactive", ARCHIVED: "Archived" } as const;
-
-function ProfileField({ label, value }: { label: string; value: string | null }) {
-  if (!value?.trim()) return null;
+function DashboardCard({ title, description, href, action }: { title: string; description: ReactNode; href: string; action: string }) {
   return (
-    <div>
-      <dt className="text-xs text-brand-muted dark:text-neutral-400">{label}</dt>
-      <dd className="mt-1 whitespace-pre-wrap text-sm font-medium text-brand-deep-navy dark:text-neutral-100">{value}</dd>
-    </div>
+    <article className={cardClass + " flex min-h-[76px] flex-wrap items-center justify-between gap-x-4 gap-y-2"}>
+      <div className="min-w-0 flex-1 basis-40">
+        <h3 className="text-sm font-bold">{title}</h3>
+        <div className={"mt-1 " + mutedClass}>{description}</div>
+      </div>
+      <Link href={href} className="shrink-0 rounded px-1 py-2 text-xs font-bold text-[#644797] hover:underline focus-visible:outline-2 focus-visible:outline-brand-violet dark:text-[#e5d7ff]">{action} <span aria-hidden="true">›</span></Link>
+    </article>
+  );
+}
+
+function AttendanceCard({ title, description, positive = false }: { title: string; description: string; positive?: boolean }) {
+  return (
+    <article className={cardClass}>
+      <p className={mutedClass}>{title}</p>
+      <p className={"my-1 text-3xl font-bold tabular-nums " + (positive ? "text-[#26735d] dark:text-emerald-300" : "")}><span aria-label="Not yet recorded">—</span></p>
+      <p className={mutedClass}>{description}</p>
+    </article>
   );
 }
 
@@ -31,73 +38,70 @@ export default async function ParentOverviewPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const learners = await getParentLearners(parent.id);
   const student = selectParentLearner(learners, params.student);
+  const firstName = parent.name.trim().split(/\s+/)[0] || parent.name;
+
+  if (!student) {
+    return (
+      <div className="space-y-4">
+        <header><h1 className="text-3xl font-bold tracking-tight">Welcome, {firstName}!</h1></header>
+        <p className={cardClass + " text-sm text-brand-muted dark:text-neutral-300"}>No student profiles are currently linked to your account. Please contact your teacher to request access.</p>
+      </div>
+    );
+  }
+
+  const query = "?student=" + encodeURIComponent(student.id);
+  const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join("") || "L";
+  const learnerDetails = [student.learningLanguage, student.proficiencyLevel, student.teacherName ? "Teacher: " + student.teacherName : null, student.status === "ACTIVE" ? null : student.status === "INACTIVE" ? "Inactive" : "Archived"].filter(Boolean).join(" / ");
+  const latest = student.feedback[0];
 
   return (
-    <div className="space-y-7">
-      <section className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal · Follow & Support</p>
-        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">Welcome, {parent.name}</h2>
-        <p className="max-w-3xl leading-7 text-brand-muted dark:text-neutral-300">Follow your learner&apos;s progress and the learning information their teacher has shared with you.</p>
+    <div className="space-y-4">
+      <header>
+        <h1 className="text-[28px] leading-tight font-bold tracking-tight sm:text-[32px]">Welcome, {firstName}!</h1>
+        <p className="mt-1 text-sm text-[#646173] dark:text-neutral-400">Stay connected to {student.name.trim().split(/\s+/)[0]}&apos;s learning journey.</p>
+      </header>
+
+      <section aria-label="Selected learner" className={cardClass + " flex flex-wrap items-center justify-between gap-3"}>
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#eae5f5] text-sm font-bold text-[#644797] dark:bg-[#382c50] dark:text-[#e5d7ff]">{initials}</span>
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-bold">{student.name}</h2>
+            <p className={mutedClass}>{learnerDetails || "Learning profile not set"}</p>
+          </div>
+        </div>
+        <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent" />
       </section>
 
-      {learners.length === 0 ? (
-        <p className="rounded-xl border border-brand-border bg-white p-5 text-brand-muted dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300">No student profiles are currently linked to your account. Please contact your teacher to request access.</p>
-      ) : student ? (
-        <>
-          <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent" />
-          <ParentSectionLinks selectedStudentId={student.id} current="/parent" />
+      <section aria-label="Attendance overview" className="grid gap-3 sm:grid-cols-2">
+        <AttendanceCard title="Classes attended" description="Attendance not yet recorded" positive />
+        <AttendanceCard title="Excused absence" description="Absences not yet recorded" />
+      </section>
 
-          <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 className="text-xl font-semibold text-brand-deep-navy dark:text-neutral-100">{student.name}</h3>
-                <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">{student.learningLanguage || "Learning language not set"}{student.proficiencyLevel ? " · " + student.proficiencyLevel : ""}</p>
-              </div>
-              <span className="rounded-full border border-brand-border bg-brand-surface px-3 py-1 text-xs font-medium text-brand-deep-navy dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100">{statusLabels[student.status]}</span>
-            </div>
-            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-              <ProfileField label="Teacher" value={student.teacherName ?? null} />
-              <ProfileField label="Learning goals" value={student.learningGoals} />
-              <ProfileField label="Current focus" value={student.currentFocus ?? null} />
-            </dl>
-          </section>
+      <section className="rounded-lg bg-[#ece7f6] px-4 py-4 text-[#644797] dark:bg-[#382c50] dark:text-[#e5d7ff]">
+        <h2 className="text-sm font-bold">Current Focus / Learning GPS</h2>
+        <p className="mt-1 whitespace-pre-wrap text-sm leading-6">{student.currentFocus || "No current focus has been shared yet."}</p>
+      </section>
 
-          <section className="grid gap-4 sm:grid-cols-2">
-            <article className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-              <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming live class</h3>
-              {student.upcomingClass ? <><p className="mt-3 text-sm font-medium text-brand-text dark:text-neutral-100">{student.upcomingClass.title}</p><p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">{student.upcomingClass.startsAt.toLocaleString()}</p></> : <p className="mt-3 text-sm text-brand-muted dark:text-neutral-400">No confirmed upcoming class is scheduled.</p>}
-            </article>
-            <article className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-              <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Published class feedback</h3>
-              <p className="mt-3 text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">{student.feedback.length}</p>
-              <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">Teacher-reviewed feedback records available to you.</p>
-              <Link href={"/parent/feedback?student=" + encodeURIComponent(student.id)} className="mt-3 inline-flex text-sm font-semibold text-brand-deep-navy underline underline-offset-4 dark:text-neutral-100">View feedback</Link>
-            </article>
-          </section>
+      <section aria-labelledby="latest-feedback" className="space-y-2">
+        <h2 id="latest-feedback" className={headingClass}>Latest Feedback &amp; Reports</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DashboardCard title={latest ? latest.lessonTitle : "Class Feedback"} description={latest ? "Published / " + latest.lessonDate.toLocaleDateString() : "No published feedback yet"} href={"/parent/feedback" + query} action="View feedback" />
+          <DashboardCard title="Learning Snapshot" description="No published snapshot yet" href={"/parent/feedback" + query + "#learning-documents"} action="View reports" />
+        </div>
+      </section>
 
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Latest class feedback</h3>
-              <Link href={"/parent/feedback?student=" + encodeURIComponent(student.id)} className="text-sm font-semibold text-brand-deep-navy underline underline-offset-4 dark:text-neutral-100">View all</Link>
-            </div>
-            {student.feedback[0] ? (
-              <article className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-                <header className="space-y-1 border-b border-brand-border pb-3 dark:border-neutral-800">
-                  <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">{student.feedback[0].lessonTitle}</h4>
-                  <p className="text-sm text-brand-muted dark:text-neutral-400">{student.feedback[0].lessonDate.toLocaleDateString()}</p>
-                </header>
-                <dl className="space-y-4">
-                  {feedbackFields.map(([field, label]) => {
-                    const value = student.feedback[0][field];
-                    return value ? <div key={field} className="space-y-1"><dt className="text-sm font-medium text-brand-muted dark:text-neutral-300">{label}</dt><dd className="whitespace-pre-wrap text-sm leading-6 text-brand-text dark:text-neutral-100">{value}</dd></div> : null;
-                  })}
-                </dl>
-              </article>
-            ) : <p className="rounded-lg border border-brand-border bg-brand-surface p-4 text-sm text-brand-muted dark:border-neutral-800 dark:bg-neutral-800 dark:text-neutral-300">No published class feedback is available yet.</p>}
-          </section>
-        </>
-      ) : null}
-      <p className="border-t border-brand-border pt-5 text-xs text-brand-muted dark:border-neutral-800 dark:text-neutral-400">Only information shared through an active guardian relationship is displayed. Private teacher notes, unpublished feedback and internal records are not available in this portal.</p>
+      <section aria-labelledby="home-learning" className="space-y-2">
+        <h2 id="home-learning" className={headingClass}>Learning at Home</h2>
+        <DashboardCard title="Small moments, meaningful learning" description="No teacher-validated suggestions available yet." href={"/parent/learning-at-home" + query} action="View suggestions" />
+      </section>
+
+      <section aria-labelledby="upcoming" className="space-y-2">
+        <h2 id="upcoming" className={headingClass}>Upcoming</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <DashboardCard title="Next live class" description={student.upcomingClass ? student.upcomingClass.title + " / " + student.upcomingClass.startsAt.toLocaleString() + " / Confirmed" : "No confirmed upcoming class"} href={"/parent/attendance" + query} action="View class" />
+          <DashboardCard title="Family meetings" description="Meeting scheduling is not connected yet" href={"/parent/meetings" + query} action="View meetings" />
+        </div>
+      </section>
     </div>
   );
 }
