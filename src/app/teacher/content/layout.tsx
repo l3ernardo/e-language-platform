@@ -33,8 +33,11 @@ async function AuthorizedContentLayout({
 
   return (
     <CatalogStateProvider>
-      <div className="space-y-6">
-        <ContentNavigation />
+      <div className="@container min-w-0 space-y-5">
+        <header className="min-w-0 space-y-4 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-5">
+          <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Content Library</h1>
+          <ContentNavigation />
+        </header>
 
         <CatalogReturnNavigation />
 

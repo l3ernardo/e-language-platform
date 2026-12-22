@@ -66,13 +66,13 @@ export function StoredHtmlPreview({ assetId, title }: { assetId: string; title: 
       <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Interactive content</h4>
       <p className="text-sm text-brand-muted dark:text-neutral-400">Stored HTML · Teacher preview only. Use trusted development content.</p>
       {src ? (
-        <button type="button" onClick={close} className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">Close preview</button>
+        <button type="button" onClick={close} className="rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">Close preview</button>
       ) : (
-        <button type="button" disabled={pending} onClick={() => void load()} className="rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-100 dark:hover:bg-neutral-800">
+        <button type="button" disabled={pending} onClick={() => void load()} className="rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-100 dark:hover:bg-neutral-800">
           {pending ? "Loading stored HTML..." : "Play stored HTML"}
         </button>
       )}
-      {pending && <button type="button" onClick={close} className="ml-2 rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">Cancel loading</button>}
+      {pending && <button type="button" onClick={close} className="ml-2 rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">Cancel loading</button>}
       {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {src && (
         <div className="h-[75dvh] min-h-[400px] overflow-hidden rounded-xl border border-brand-border dark:border-neutral-800">

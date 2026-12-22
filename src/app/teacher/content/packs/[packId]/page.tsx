@@ -94,15 +94,15 @@ async function ContentPackDetails({
     pack.status === "ARCHIVED";
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+    <div className="min-w-0 space-y-5">
+      <header className="space-y-5 rounded-xl border border-brand-border bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-brand-violet">
               Learning Sequence
             </p>
 
-            <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+            <h2 className="break-words text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
               {pack.title}
             </h2>
 
@@ -113,16 +113,16 @@ async function ContentPackDetails({
             )}
           </div>
 
-          <span className={`rounded-md px-3 py-1.5 text-xs font-medium ${statusStyles[pack.status]}`}>
+          <span className={`rounded-full px-3 py-1.5 text-xs font-medium ${statusStyles[pack.status]}`}>
             {CONTENT_STATUS_LABELS[pack.status]}
           </span>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 border-t border-brand-border pt-5 dark:border-neutral-800 md:grid-cols-3 xl:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-3 border-t border-brand-border pt-5 dark:border-neutral-800 @min-[36rem]:grid-cols-3 @min-[62rem]:grid-cols-5">
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className="min-w-0 rounded-lg bg-brand-surface p-3 dark:bg-neutral-950"
+              className="min-w-0 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-950"
             >
               <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 {metric.label}

@@ -59,10 +59,10 @@ import {
 } from "./content-pack-card";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "min-h-11 w-full min-w-0 rounded-lg border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
+  "min-h-10 rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 type PackFilterKey =
   Exclude<keyof PackPresentationFilters, "sort">;
@@ -384,10 +384,10 @@ export function ContentPackCatalog({
     filters.sort !== "DEFAULT";
 
   return (
-    <div className="space-y-6">
+    <div className="@container min-w-0 space-y-5">
       <section className="space-y-5 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+          <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Find Learning Sequences
           </h3>
 
@@ -436,7 +436,7 @@ export function ContentPackCatalog({
           </div>
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 @min-[32rem]:grid-cols-2 @min-[60rem]:grid-cols-4">
           <PackFilterSelect
             label="Level"
             value={filters.level}
@@ -502,7 +502,7 @@ export function ContentPackCatalog({
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
-            <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+            <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
               {hasFilters
                 ? "Search results"
                 : "Sequences Catalog"}
@@ -551,8 +551,8 @@ export function ContentPackCatalog({
             ))}
           </div>
         ) : (
-          <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+          <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <h4 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
               {packs.length === 0
                 ? "No Learning Sequences yet"
                 : "No matching Learning Sequences"}

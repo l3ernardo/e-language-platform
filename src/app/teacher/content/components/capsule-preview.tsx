@@ -114,7 +114,7 @@ export function CapsulePreview({
 
   return (
     <section className="min-w-0 space-y-6">
-      <header className="space-y-3">
+      <header className="space-y-3 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-800 dark:bg-neutral-800/50">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-violet">
           Building Block preview
         </p>
@@ -148,7 +148,7 @@ export function CapsulePreview({
           Pedagogical information
         </h4>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @min-[36rem]:grid-cols-2">
           <MetadataGroup
             label="Level"
             values={metadata.proficiency.map(
@@ -250,7 +250,7 @@ export function CapsulePreview({
               return (
                 <li
                   key={id}
-                  className="space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                  className="space-y-3 rounded-xl border border-brand-border bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900"
                 >
                   <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
                     {
@@ -282,7 +282,7 @@ export function CapsulePreview({
                         href={externalUrl.data}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                        className="inline-flex rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
                         Open external resource ↗
                       </a>
@@ -316,7 +316,7 @@ export function CapsulePreview({
                           resource.assetId,
                         )}
                         download
-                        className="inline-flex rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                        className="inline-flex rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
                         Download teacher copy
                       </a>

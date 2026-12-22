@@ -52,7 +52,7 @@ export function ContentPackPedagogy({
 
   if (!hasMetadata) {
     return compact ? null : (
-      <section className="space-y-2 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="space-y-2 rounded-xl border border-brand-border bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Pedagogical overview
         </h3>
@@ -107,7 +107,7 @@ export function ContentPackPedagogy({
   return (
     <section
       aria-label="Pedagogical overview"
-      className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
     >
       <div className="space-y-1">
         <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">

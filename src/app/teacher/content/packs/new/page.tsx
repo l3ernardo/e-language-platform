@@ -15,7 +15,7 @@ async function NewContentPackContent() {
   await requireTeacher();
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 max-w-4xl space-y-5">
       <Link
         href="/teacher/content/packs"
         className="text-sm font-medium text-brand-deep-navy underline-offset-4 hover:text-brand-violet hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-300"
@@ -24,7 +24,7 @@ async function NewContentPackContent() {
       </Link>
 
       <header className="space-y-2">
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
+        <h2 className="text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           New Learning Sequence
         </h2>
 

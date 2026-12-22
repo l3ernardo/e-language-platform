@@ -50,7 +50,7 @@ export function ContentNavigation() {
   return (
     <nav
       aria-label="Content Library navigation"
-      className="flex flex-wrap items-center gap-x-2 border-b border-brand-border dark:border-neutral-800"
+      className="flex flex-wrap items-center gap-1.5 border-t border-brand-border pt-3 dark:border-neutral-800"
     >
       {navigationItems.map((item) => {
         const active = isNavigationItemActive(
@@ -66,11 +66,11 @@ export function ContentNavigation() {
               active ? "location" : undefined
             }
             className={[
-              "inline-flex min-h-11 items-center whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors",
+              "inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet",
               active
-                ? "border-brand-violet text-brand-violet"
-                : "border-transparent text-brand-muted hover:text-brand-deep-navy dark:text-neutral-400 dark:hover:text-neutral-100",
+                ? "bg-brand-deep-navy text-white dark:bg-violet-950 dark:text-violet-100"
+                : "text-brand-muted hover:bg-[#eeebfa] hover:text-[#5141a5] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
             ].join(" ")}
           >
             {item.label}

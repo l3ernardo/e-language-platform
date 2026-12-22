@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { ContentTypeIcon } from "./content-type-icon";
 
 import {
   ContentCatalog,
@@ -22,6 +23,7 @@ const browseAreas = [
     description:
       "Find reusable learning materials for your teaching practice.",
     action: "Browse Building Blocks",
+    icon: "block",
   },
   {
     href: "/teacher/content/packs",
@@ -29,6 +31,14 @@ const browseAreas = [
     description:
       "Explore collections of connected learning materials.",
     action: "Browse Learning Sequences",
+    icon: "sequence",
+  },
+  {
+    href: "/teacher/content/assets",
+    title: "My Stuff",
+    description: "Upload and organize your reusable teaching files.",
+    action: "Open My Stuff",
+    icon: "files",
   },
 ] as const;
 
@@ -37,19 +47,15 @@ export function ContentDiscover({
   contentPacks,
 }: ContentDiscoverProps) {
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-6">
       <section
         aria-labelledby="discover-heading"
         className="flex flex-wrap items-start justify-between gap-4"
       >
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-violet">
-            Content Library
-          </p>
-
+        <div className="min-w-0 flex-1 basis-80 space-y-2">
           <h2
             id="discover-heading"
-            className="text-3xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100"
+            className="text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100"
           >
             Discover
           </h2>
@@ -61,13 +67,13 @@ export function ContentDiscover({
           </p>
         </div>
 
-        <details className="relative shrink-0">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-brand-border bg-white px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800 [&::-webkit-details-marker]:hidden">
-            Quick add
+        <details className="relative max-w-full shrink-0">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg bg-brand-deep-navy px-4 py-2 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true">+</span> Quick add
             <span aria-hidden="true">▾</span>
           </summary>
 
-          <div className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-brand-border bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
+          <div className="absolute left-0 z-20 mt-2 w-60 @min-[34rem]:left-auto @min-[34rem]:right-0 rounded-xl border border-brand-border bg-white p-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-900">
             <Link
               href="/teacher/content/capsules/new"
               className="block rounded-md px-3 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800"
@@ -80,6 +86,9 @@ export function ContentDiscover({
               className="block rounded-md px-3 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Create Learning Sequence
+            </Link>
+            <Link href="/teacher/content/assets" className="block rounded-lg px-3 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">
+              Upload learning material
             </Link>
           </div>
         </details>
@@ -96,13 +105,13 @@ export function ContentDiscover({
           Browse the library
         </h3>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[55rem]:grid-cols-3">
           {browseAreas.map((area) => {
-            const count =
-              area.href ===
-              "/teacher/content/capsules"
-                ? capsules.length
-                : contentPacks.length;
+            const count = area.icon === "block"
+              ? capsules.length
+              : area.icon === "sequence"
+                ? contentPacks.length
+                : null;
 
             return (
               <Link
@@ -111,9 +120,9 @@ export function ContentDiscover({
                 className={[
                   "group flex min-w-0 flex-col gap-4",
                   "rounded-xl border border-brand-border",
-                  "bg-white p-5 transition-colors sm:p-6",
+                  "bg-white p-4 transition-colors sm:p-5",
                   "hover:border-brand-violet/40",
-                  "hover:bg-brand-surface",
+                  "hover:bg-[#f5f4fa]",
                   "focus-visible:outline-2",
                   "focus-visible:outline-offset-4",
                   "focus-visible:outline-brand-violet",
@@ -124,73 +133,12 @@ export function ContentDiscover({
                 ].join(" ")}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-surface text-brand-violet dark:bg-neutral-800 dark:text-violet-300"
-                  >
-                    {area.href ===
-                    "/teacher/content/capsules" ? (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="size-6"
-                      >
-                        <rect
-                          x="3"
-                          y="3"
-                          width="8"
-                          height="8"
-                          rx="1.5"
-                        />
-                        <rect
-                          x="13"
-                          y="3"
-                          width="8"
-                          height="8"
-                          rx="1.5"
-                        />
-                        <rect
-                          x="3"
-                          y="13"
-                          width="8"
-                          height="8"
-                          rx="1.5"
-                        />
-                        <rect
-                          x="13"
-                          y="13"
-                          width="8"
-                          height="8"
-                          rx="1.5"
-                        />
-                      </svg>
-                    ) : (
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="size-6"
-                      >
-                        <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-                        <path d="m3 12 9 5 9-5" />
-                        <path d="m3 16 9 5 9-5" />
-                      </svg>
-                    )}
-                  </span>
-
-                  <span className="rounded-full bg-brand-surface px-3 py-1 text-xs font-medium tabular-nums text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
-                    {count}{" "}
-                    {count === 1
-                      ? "item"
-                      : "items"}
-                  </span>
+                  <ContentTypeIcon kind={area.icon} />
+                  {count !== null && (
+                    <span className="rounded-full bg-[#f5f4fa] px-3 py-1 text-xs font-medium tabular-nums text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
+                      {count} {count === 1 ? "item" : "items"}
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -203,7 +151,7 @@ export function ContentDiscover({
                   </p>
                 </div>
 
-                <span className="mt-auto text-sm font-medium text-brand-deep-navy group-hover:text-brand-violet dark:text-neutral-100">
+                <span className="mt-auto text-sm font-semibold text-[#5141a5] group-hover:underline dark:text-violet-200">
                   {area.action}
 
                   <span

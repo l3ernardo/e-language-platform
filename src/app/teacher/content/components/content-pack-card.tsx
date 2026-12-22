@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import { ContentTypeIcon } from "./content-type-icon";
 
 import type {
   SearchableContentPack,
@@ -77,20 +78,18 @@ export function ContentPackCard({
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-brand-muted dark:text-neutral-400">
-            Learning Sequence
-          </span>
+          <div className="flex min-w-0 items-center gap-2"><ContentTypeIcon kind="sequence" compact /><span className="text-xs font-medium text-brand-muted dark:text-neutral-400">Learning Sequence</span></div>
 
           {pack.status && (
             <span
-              className={`rounded-md px-2 py-1 text-xs font-medium ${statusStyles[pack.status]}`}
+              className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[pack.status]}`}
             >
               {CONTENT_STATUS_LABELS[pack.status]}
             </span>
           )}
         </div>
 
-        <h3 className="break-words text-base font-semibold leading-6 text-brand-deep-navy dark:text-neutral-100">
+        <h3 className="break-words text-lg font-semibold leading-6 text-brand-deep-navy dark:text-neutral-100">
           {pack.title}
         </h3>
 
@@ -111,13 +110,13 @@ export function ContentPackCard({
       <div
         className={
           isList
-            ? "min-w-0 space-y-3 lg:w-56 lg:shrink-0"
+            ? "min-w-0 space-y-3 @min-[54rem]:w-56 @min-[54rem]:shrink-0"
             : "min-w-0 space-y-3"
         }
       >
         <dl
           aria-label="Learning Sequence statistics"
-          className="grid grid-cols-2 gap-3 rounded-lg bg-brand-surface p-3 dark:bg-neutral-950"
+          className="grid grid-cols-2 gap-3 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-950"
         >
           {metrics.map((metric) => (
             <div key={metric.label}>
@@ -152,7 +151,7 @@ export function ContentPackCard({
         <Link
           href={`/teacher/content/packs/${encodeURIComponent(pack.id)}`}
           aria-label={`View Learning Sequence ${pack.title}`}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-brand-border px-3 py-2 text-sm font-semibold text-[#5141a5] hover:bg-[#eeebfa] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-violet-200 dark:hover:bg-violet-950"
         >
           View Learning Sequence
 

@@ -245,7 +245,7 @@ describe("Learning Capsule card rendering", () => {
       />,
     );
 
-    expect(html).toContain("lg:flex-row");
+    expect(html).toContain("@min-[54rem]:flex-row");
   });
 
   it("renders the grid layout", () => {
@@ -259,7 +259,7 @@ describe("Learning Capsule card rendering", () => {
     expect(html).toContain("flex-col");
 
     expect(html).not.toContain(
-      "lg:flex-row",
+      "@min-[54rem]:flex-row",
     );
   });
 
@@ -276,7 +276,7 @@ describe("Learning Capsule card rendering", () => {
     );
 
     expect(html).toContain(
-      "View capsule",
+      "View Building Block",
     );
   });
 
@@ -335,7 +335,7 @@ describe("Content Pack rendering", () => {
       />,
     );
 
-    expect(html).toContain("lg:flex-row");
+    expect(html).toContain("@min-[54rem]:flex-row");
   });
 
   it("preserves the existing pack detail destination", () => {

@@ -21,7 +21,7 @@ import {
 } from "@/lib/content/content-taxonomy";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "w-full min-w-0 rounded-lg border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const listFields = [
   {
@@ -574,7 +574,7 @@ export function MetadataEditor({
                       ),
                     )
                   }
-                  className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                  className="rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Remove
                 </button>
@@ -598,7 +598,7 @@ export function MetadataEditor({
                 },
               ])
             }
-            className="rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             + Add level
           </button>

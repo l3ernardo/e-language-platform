@@ -152,7 +152,7 @@ export function InteractiveContentPreview() {
             onClick={() =>
               fileInputRef.current?.click()
             }
-            className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             Choose HTML file
           </button>
@@ -188,7 +188,7 @@ export function InteractiveContentPreview() {
                 onClick={() =>
                   fileInputRef.current?.click()
                 }
-                className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
+                className="rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
               >
                 Replace file
               </button>
@@ -196,7 +196,7 @@ export function InteractiveContentPreview() {
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-md border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
+                className="rounded-lg border border-brand-border px-3 py-2 text-sm text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-700"
               >
                 Close preview
               </button>

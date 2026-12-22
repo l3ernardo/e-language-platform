@@ -94,13 +94,13 @@ type ContentCatalogProps = {
 };
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "min-h-11 w-full min-w-0 rounded-lg border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
+  "min-h-10 rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 const primaryButtonClass =
-  "rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet";
+  "min-h-11 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet";
 
 const tagClass =
   "inline-flex rounded-full bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300";
@@ -480,11 +480,11 @@ export function ContentCatalog({
     );
 
   return (
-    <div className="space-y-6">
+    <div className="@container min-w-0 space-y-5">
       {!isDiscover && (
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+            <h2 className="text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
               {includeContentPacks
                 ? "Content Library"
                 : "Building Blocks"}
@@ -550,7 +550,7 @@ export function ContentCatalog({
 
       <section className="space-y-5 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+          <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Find learning content
           </h3>
 
@@ -604,7 +604,7 @@ export function ContentCatalog({
           </div>
         </label>
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 @min-[32rem]:grid-cols-2 @min-[60rem]:grid-cols-4">
           {includeContentPacks && (
             <CatalogSelect
               label="Category"
@@ -742,7 +742,7 @@ export function ContentCatalog({
           </button>
 
           {showMoreFilters && (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 @min-[32rem]:grid-cols-2 @min-[60rem]:grid-cols-4">
               <CatalogSelect
                 label="Status"
                 value={filters.status}
@@ -948,7 +948,7 @@ export function ContentCatalog({
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+              <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {isDiscover
                   ? "Search results"
                   : "Blocks Catalog"}
@@ -1027,8 +1027,8 @@ export function ContentCatalog({
               )}
             </div>
           ) : (
-            <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-              <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+            <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <h4 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {libraryIsEmpty
                   ? "Your library is empty"
                   : "No matching content"}

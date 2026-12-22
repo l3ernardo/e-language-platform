@@ -61,7 +61,7 @@ async function ContentPacksContent() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+          <h2 className="text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
             Learning Sequences
           </h2>
 
@@ -73,7 +73,7 @@ async function ContentPacksContent() {
 
         <Link
           href="/teacher/content/packs/new"
-          className="rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+          className="min-h-11 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
         >
           + New Learning Sequence
         </Link>

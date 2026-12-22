@@ -80,13 +80,13 @@ const sections: {
 ];
 
 const fieldClass =
-  "w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "w-full rounded-lg border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-brand-border px-4 py-2.5 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
+  "rounded-lg border border-brand-border px-4 py-2.5 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 const primaryButtonClass =
-  "rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40";
+  "min-h-11 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40";
 
 export function CapsuleEditor({
   initialState,
@@ -501,7 +501,7 @@ export function CapsuleEditor({
   );
 
   return (
-    <div className="space-y-6" aria-busy={busy}>
+    <div className="@container min-w-0 space-y-5" aria-busy={busy}>
       <button
         type="button"
         disabled={busy}
@@ -515,9 +515,9 @@ export function CapsuleEditor({
         ← Back to Building Blocks
       </button>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-xl border border-brand-border bg-white p-4 sm:p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="min-w-0 space-y-2">
-          <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+          <h2 className="break-words text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
             {isNew
               ? "New Building Block"
               : state.title || "Untitled Building Block"}
@@ -649,7 +649,7 @@ export function CapsuleEditor({
 
       <nav
         aria-label="Building Block editor sections"
-        className="flex flex-wrap gap-2 border-b border-brand-border dark:border-neutral-800"
+        className="flex flex-wrap gap-1.5 rounded-xl border border-brand-border bg-white p-2 dark:border-neutral-800 dark:bg-neutral-900"
       >
         {sections.map((item) => (
           <button
@@ -659,10 +659,10 @@ export function CapsuleEditor({
             aria-pressed={section === item.key}
             onClick={() => setSection(item.key)}
             className={[
-              "border-b-2 px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50",
+              "min-h-11 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50",
               section === item.key
-                ? "border-brand-violet text-brand-violet"
-                : "border-transparent text-brand-muted hover:text-brand-deep-navy dark:text-neutral-400 dark:hover:text-neutral-100",
+                ? "bg-brand-deep-navy text-white dark:bg-violet-950 dark:text-violet-100"
+                : "text-brand-muted hover:bg-[#eeebfa] hover:text-[#5141a5] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
             ].join(" ")}
           >
             {item.label}

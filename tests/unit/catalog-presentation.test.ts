@@ -84,11 +84,11 @@ describe("catalog presentation", () => {
     );
 
     expect(classes).toContain(
-      "md:grid-cols-2",
+      "@min-[36rem]:grid-cols-2",
     );
 
     expect(classes).toContain(
-      "xl:grid-cols-3",
+      "@min-[64rem]:grid-cols-3",
     );
   });
 
@@ -103,7 +103,7 @@ describe("catalog presentation", () => {
     );
 
     expect(classes).not.toContain(
-      "md:grid-cols-2",
+      "@min-[36rem]:grid-cols-2",
     );
   });
 
@@ -122,7 +122,7 @@ describe("catalog presentation", () => {
     );
 
     expect(classes).toContain(
-      "lg:flex-row",
+      "@min-[54rem]:flex-row",
     );
   });
 
@@ -134,7 +134,7 @@ describe("catalog presentation", () => {
         getCatalogCardClass(view);
 
       expect(classes).toContain(
-        "rounded-lg",
+        "rounded-xl",
       );
 
       expect(classes).toContain(

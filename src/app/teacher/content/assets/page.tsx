@@ -84,9 +84,9 @@ async function MyStuffContent() {
   ).length;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-5">
       <header className="space-y-2">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+        <h2 className="text-2xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           My Stuff
         </h2>
 
@@ -99,14 +99,14 @@ async function MyStuffContent() {
 
       <dl
         aria-label="My Stuff summary"
-        className="grid grid-cols-2 gap-3 lg:grid-cols-3"
+        className="grid grid-cols-2 gap-3 @min-[42rem]:grid-cols-3"
       >
         <div className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
           <dt className="text-sm text-brand-muted dark:text-neutral-400">
             Total files
           </dt>
 
-          <dd className="mt-2 text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
+          <dd className="mt-2 text-3xl font-bold tabular-nums text-brand-deep-navy dark:text-neutral-100">
             {assets.length}
           </dd>
         </div>
@@ -116,17 +116,17 @@ async function MyStuffContent() {
             Ready files
           </dt>
 
-          <dd className="mt-2 text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
+          <dd className="mt-2 text-3xl font-bold tabular-nums text-brand-deep-navy dark:text-neutral-100">
             {readyCount}
           </dd>
         </div>
 
-        <div className="col-span-2 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 lg:col-span-1">
+        <div className="col-span-2 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 @min-[42rem]:col-span-1">
           <dt className="text-sm text-brand-muted dark:text-neutral-400">
             Reserved storage
           </dt>
 
-          <dd className="mt-2 break-words text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
+          <dd className="mt-2 break-words text-3xl font-bold tabular-nums text-brand-deep-navy dark:text-neutral-100">
             {formatSize(totalBytes)}
           </dd>
         </div>
@@ -208,7 +208,7 @@ async function MyStuffContent() {
             className="overflow-x-auto rounded-xl border border-brand-border bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900"
           >
             <table className="w-full text-left text-sm text-brand-text dark:text-neutral-200">
-              <thead className="bg-brand-surface text-brand-deep-navy dark:bg-neutral-800 dark:text-neutral-300">
+              <thead className="bg-[#f5f4fa] text-brand-deep-navy dark:bg-neutral-800 dark:text-neutral-300">
                 <tr>
                   <th scope="col" className="p-3">
                     Filename
@@ -249,7 +249,7 @@ async function MyStuffContent() {
                   return (
                     <tr
                       key={asset.id}
-                      className="border-t border-brand-border dark:border-neutral-800"
+                      className="border-t border-brand-border transition-colors hover:bg-[#f5f4fa] dark:border-neutral-800 dark:hover:bg-neutral-800/50"
                     >
                       <td className="max-w-xs break-all p-3 font-medium text-brand-deep-navy dark:text-neutral-100">
                         {asset.originalFilename}
@@ -269,7 +269,7 @@ async function MyStuffContent() {
 
                       <td className="p-3">
                         <span
-                          className={`inline-flex rounded-md px-2 py-1 text-xs font-medium ${statusStyles[asset.status]}`}
+                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[asset.status]}`}
                         >
                           {statusLabels[asset.status]}
                         </span>
@@ -289,7 +289,7 @@ async function MyStuffContent() {
                                   asset.originalFilename
                                 }
                                 aria-label={`Download ${asset.originalFilename}`}
-                                className="rounded-md border border-brand-border px-3 py-2 text-xs font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                                className="rounded-lg border border-brand-border px-3 py-2 text-xs font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                               >
                                 Download
                               </a>

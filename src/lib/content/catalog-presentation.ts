@@ -29,16 +29,16 @@ export function getCatalogContainerClass(
 ): string {
   return view === "list"
     ? "grid grid-cols-1 gap-3"
-    : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3";
+    : "grid grid-cols-1 gap-4 @min-[36rem]:grid-cols-2 @min-[64rem]:grid-cols-3";
 }
 
 export function getCatalogCardClass(
   view: CatalogViewMode,
 ): string {
   const base =
-    "min-w-0 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
+    "min-w-0 rounded-xl border border-brand-border bg-white p-4 sm:p-5 transition-colors hover:border-brand-violet/40 dark:border-neutral-800 dark:bg-neutral-900";
 
   return view === "list"
-    ? `${base} flex flex-col gap-4 lg:flex-row lg:items-center`
+    ? `${base} flex flex-col gap-4 @min-[54rem]:flex-row @min-[54rem]:items-center`
     : `${base} flex h-full flex-col gap-4`;
 }
