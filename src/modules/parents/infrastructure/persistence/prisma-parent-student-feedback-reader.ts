@@ -26,12 +26,15 @@ export class PrismaParentStudentFeedbackReader implements ParentStudentFeedbackR
             lessonBookings: {
               where: {
                 status: "CONFIRMED",
-                lesson: {
-                  OR: [
-                    { endsAt: { lt: now } },
-                    { status: "PUBLISHED", startsAt: { gte: now } },
-                  ],
-                },
+                OR: [
+                  {
+                    lesson: { endsAt: { lt: now } },
+                    assessment: { is: { publishedAt: { not: null } } },
+                  },
+                  {
+                    lesson: { status: "PUBLISHED", startsAt: { gte: now } },
+                  },
+                ],
               },
               select: {
                 id: true,
