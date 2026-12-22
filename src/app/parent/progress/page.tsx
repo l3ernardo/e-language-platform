@@ -1,45 +1,61 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector } from "../parent-learner-selector";
+import { FamilyPage, FamilySection, FamilyEmpty, FamilyLink, familyCard, familyFocus, familyMuted } from "../family-page-ui";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
+const action = "/parent/progress";
 
 export default async function ParentProgressPage({ searchParams }: PageProps) {
   const parent = await requireParentWorkspaceAccess();
   const params = await searchParams;
   const learners = await getParentLearners(parent.id);
   const student = selectParentLearner(learners, params.student);
-
-  if (!student) return <p className="rounded-xl border border-brand-border bg-white p-5 text-sm text-brand-muted dark:border-neutral-800 dark:bg-neutral-900">No student profiles are currently linked to your account.</p>;
+  if (!student) return <FamilyPage title="Progress" learner={null} learners={learners} action={action} />;
   const evidence = student.feedback[0];
+  const query = "?student=" + encodeURIComponent(student.id);
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Progress</h1>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">A qualitative view of {student.name}&apos;s learning journey, based on information shared by the teacher.</p>
-      </header>
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/progress" />
-      <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Learning profile</h3>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div><dt className="text-xs text-brand-muted dark:text-neutral-400">Language</dt><dd className="mt-1 text-sm font-medium">{student.learningLanguage || "Not set"}</dd></div>
-          <div><dt className="text-xs text-brand-muted dark:text-neutral-400">Current level</dt><dd className="mt-1 text-sm font-medium">{student.proficiencyLevel || "Not set"}</dd></div>
-          <div className="sm:col-span-2"><dt className="text-xs text-brand-muted dark:text-neutral-400">Learning goals</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{student.learningGoals || "No learning goals have been shared yet."}</dd></div>
-          <div className="sm:col-span-2"><dt className="text-xs text-brand-muted dark:text-neutral-400">Current focus</dt><dd className="mt-1 whitespace-pre-wrap text-sm">{student.currentFocus || "No current focus has been shared yet."}</dd></div>
-          <div><dt className="text-xs text-brand-muted dark:text-neutral-400">Teacher</dt><dd className="mt-1 text-sm font-medium">{student.teacherName || "Not assigned"}</dd></div>
+    <FamilyPage title="Progress" description="Follow the learning goals, current focus and progress shared by the teacher." learner={student} learners={learners} action={action}>
+      <FamilySection title="Learning profile">
+        <dl className="grid gap-3 sm:grid-cols-3">
+          {[
+            ["Learning language", student.learningLanguage || "Not set"],
+            ["Current level", student.proficiencyLevel || "Not set"],
+            ["Teacher", student.teacherName || "Not assigned"],
+          ].map(([label, value]) => <div key={label} className={familyCard}><dt className={familyMuted}>{label}</dt><dd className="mt-1 break-words text-base font-bold">{value}</dd></div>)}
         </dl>
-      </section>
-      <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Latest learning evidence</h3>
-        {evidence ? <div className="mt-3 space-y-2">
-          <p className="text-sm font-medium">{evidence.lessonTitle} · {evidence.lessonDate.toLocaleDateString()}</p>
-          {evidence.strengths ? <p className="text-sm"><span className="font-medium">Strengths: </span>{evidence.strengths}</p> : null}
-          {evidence.areasForImprovement ? <p className="text-sm"><span className="font-medium">Areas to develop: </span>{evidence.areasForImprovement}</p> : null}
-          {evidence.nextSteps ? <p className="text-sm"><span className="font-medium">Next steps: </span>{evidence.nextSteps}</p> : null}
-        </div> : <p className="mt-3 text-sm text-brand-muted dark:text-neutral-400">Published learning evidence will appear here when available.</p>}
-        <p className="mt-4 text-xs text-brand-muted dark:text-neutral-400">No progress percentage or proficiency trend is calculated because the current records do not provide a validated longitudinal measure.</p>
-      </section>
-    </div>
+        <div className={familyCard}>
+          <h3 className="text-sm font-bold">Learning goals</h3>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#646173] dark:text-neutral-300">{student.learningGoals || "No learning goals have been shared yet."}</p>
+        </div>
+        <div className={familyFocus}>
+          <h3 className="text-sm font-bold">Current Focus / Learning GPS</h3>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6">{student.currentFocus || "No current focus has been shared yet."}</p>
+        </div>
+      </FamilySection>
+
+      <FamilySection title="Latest learning evidence">
+        {evidence ? (
+          <article className={familyCard + " space-y-3"}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div><h3 className="text-sm font-bold">{evidence.lessonTitle}</h3><p className={familyMuted}>Published / {evidence.lessonDate.toLocaleDateString()}</p></div>
+              <FamilyLink href={"/parent/feedback" + query}>View feedback</FamilyLink>
+            </div>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              {([
+                ["Strengths", evidence.strengths],
+                ["Areas to develop", evidence.areasForImprovement],
+                ["Next steps", evidence.nextSteps],
+              ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
+                <div key={label} className="rounded-lg bg-[#f7f7f9] p-3 dark:bg-neutral-800">
+                  <dt className="text-sm font-bold">{label}</dt><dd className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#646173] dark:text-neutral-300">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ) : <FamilyEmpty title="No published learning evidence yet" description="Teacher-reviewed feedback will appear here when available." />}
+        <p className={familyMuted}>Progress is based on teacher-reviewed evidence, not a calculated proficiency percentage.</p>
+      </FamilySection>
+    </FamilyPage>
   );
 }
