@@ -60,7 +60,7 @@ export function StudentInvitationButton({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+          className="rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Generating..."
@@ -82,7 +82,7 @@ export function StudentInvitationButton({
       )}
 
       {state.url && !pending && (
-        <div className="space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900">
+        <div className="space-y-3 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-700 dark:bg-neutral-900">
           <label
             htmlFor="student-invitation-url"
             className="block text-xs font-medium text-brand-deep-navy dark:text-neutral-100"
@@ -94,13 +94,13 @@ export function StudentInvitationButton({
             id="student-invitation-url"
             readOnly
             value={state.url}
-            className="w-full rounded-md border border-brand-border bg-white p-2 text-xs text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+            className="w-full rounded-lg border border-brand-border bg-white p-2 text-xs text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
 
           <button
             type="button"
             onClick={copyInvitation}
-            className="rounded-md border border-brand-border px-3 py-2 text-xs font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="rounded-lg border border-brand-border px-3 py-2 text-xs font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             Copy invitation
           </button>

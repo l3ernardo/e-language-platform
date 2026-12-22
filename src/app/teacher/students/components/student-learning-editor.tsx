@@ -27,16 +27,16 @@ export function StudentLearningEditor({ studentId, field, value, initiallyEditin
 
   const banner = variant === "banner";
   const sectionClass = banner
-    ? "min-w-0 space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-800 dark:bg-neutral-900"
+    ? "min-w-0 space-y-3 rounded-xl border border-[#eadbb9] bg-[#fbf0d8] p-5 dark:border-amber-900 dark:bg-amber-950/40"
     : "min-w-0 space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
   const buttonClass = banner
-    ? "rounded-md border border-brand-border px-3 py-1.5 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+    ? "min-h-10 rounded-lg border border-[#e2cfaa] bg-white/60 px-3 py-1.5 text-sm font-medium text-brand-deep-navy hover:bg-white dark:bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
     : "rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
   return (
     <section id={field} className={sectionClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className={`text-sm font-semibold ${banner ? "text-brand-deep-navy dark:text-neutral-100" : "text-lg text-brand-deep-navy dark:text-neutral-100"}`}>{title}</h2>
+        <h2 className={`text-sm font-semibold ${banner ? "text-[#79510e] dark:text-amber-200" : "text-lg text-brand-deep-navy dark:text-neutral-100"}`}>{title}</h2>
         {!editing && <button type="button" onClick={() => { setDraft(saved); setEditing(true); }} className={buttonClass}>{saved ? "Edit" : "Add"} {noun}</button>}
       </div>
       {editing ? (

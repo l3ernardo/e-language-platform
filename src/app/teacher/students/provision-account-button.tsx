@@ -44,7 +44,7 @@ export function ProvisionAccountButton({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+          className="rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Creating account..."

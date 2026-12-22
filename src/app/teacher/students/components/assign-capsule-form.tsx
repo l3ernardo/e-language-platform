@@ -13,7 +13,7 @@ import {
 import { assignmentActionInitialState, type TeacherAssignmentActionState } from "../assignment-action-state";
 
 const inputClass =
-  "w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+  "w-full rounded-lg border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 export function AssignCapsuleForm({
   studentId,
@@ -94,7 +94,7 @@ export function AssignCapsuleForm({
       )}
 
       {needsPlatformActivation && (
-        <p className="rounded-xl border border-brand-turquoise bg-brand-surface p-4 text-sm text-brand-text dark:bg-neutral-900 dark:text-neutral-200">
+        <p className="rounded-xl border border-brand-turquoise bg-[#f5f4fa] p-4 text-sm text-brand-text dark:bg-neutral-900 dark:text-neutral-200">
           No activated platform account is required to prepare this assignment. The student can access it after activating their account.
         </p>
       )}
@@ -237,7 +237,7 @@ export function AssignCapsuleForm({
       )}
 
       {selected && (
-        <div className="space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="space-y-4 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-800 dark:bg-neutral-950">
           <h2 className="font-medium text-brand-deep-navy dark:text-neutral-100">
             Confirmation summary
           </h2>
@@ -396,7 +396,7 @@ export function AssignCapsuleForm({
             studentStatus !==
               "ACTIVE"
           }
-          className="rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+          className="rounded-lg bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Assigning..."

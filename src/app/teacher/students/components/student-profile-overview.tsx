@@ -42,17 +42,17 @@ export function StudentProfileOverview({ student, assignments, classes, notes }:
     <div className="space-y-5">
       <StudentLearningEditor key={`${student.id}:current-focus`} studentId={student.id} field="currentFocus" value={student.currentFocus} variant="banner" />
 
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid gap-3 @min-[36rem]:grid-cols-3">
         {metrics.map(metric => (
           <div key={metric.label} className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">{metric.label}</dt>
-            <dd className="mt-1 text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">{metric.value}</dd>
+            <dd className="mt-2 text-3xl font-bold tracking-tight tabular-nums text-brand-deep-navy dark:text-neutral-100">{metric.value}</dd>
             {metric.detail && <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">{metric.detail}</p>}
           </div>
         ))}
       </dl>
 
-      <section className="space-y-3">
+      <section className={cardClass}>
         <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Needs your attention</h2>
         {assignments === null ? (
           <p role="alert" className="rounded-lg border border-neutral-200 p-4 text-sm text-red-700 dark:border-neutral-800 dark:text-red-300">Unable to load assignment follow-up information.</p>
@@ -74,34 +74,37 @@ export function StudentProfileOverview({ student, assignments, classes, notes }:
         <p className="text-xs text-brand-muted dark:text-neutral-400">This list shows overdue, incomplete learning assignments only. It is not an overall learning-performance indicator.</p>
       </section>
 
-      <section className={cardClass}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming assessments</h2>
-          <Link href={`${basePath}?tab=assessments`} className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">View assessments</Link>
-        </div>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">Assessment scheduling is not available yet. Upcoming assessments will appear here when that capability is introduced.</p>
-      </section>
+      <div className="grid min-w-0 items-start gap-4 @min-[48rem]:grid-cols-2">
+        <section className={cardClass}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming assessments</h2>
+            <Link href={`${basePath}?tab=assessments`} className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">View assessments</Link>
+          </div>
+          <p className="text-sm text-brand-muted dark:text-neutral-400">Assessment scheduling is not available yet. Upcoming assessments will appear here when that capability is introduced.</p>
+        </section>
 
-      <section className={cardClass}>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Teacher’s latest note</h2>
-          <Link href={`${basePath}?tab=notes`} className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">View notes</Link>
-        </div>
-        {notes === null ? (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-300">Unable to load teacher notes.</p>
-        ) : latestNote ? (
-          <>
-            <p className="whitespace-pre-wrap break-words text-sm text-brand-text dark:text-neutral-200">{latestNote.content}</p>
-            <p className="text-xs text-brand-muted dark:text-neutral-400">{latestNote.author.name} · {formatDate(latestNote.updatedAt)}</p>
-          </>
-        ) : (
-          <p className="text-sm text-brand-muted dark:text-neutral-400">No teacher notes recorded yet.</p>
-        )}
-        <p className="text-xs text-brand-muted dark:text-neutral-400">Private to the teacher; not visible to the student.</p>
-      </section>
+        <section className={cardClass}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Teacher’s latest note</h2>
+            <Link href={`${basePath}?tab=notes`} className="text-sm font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">View notes</Link>
+          </div>
+          {notes === null ? (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">Unable to load teacher notes.</p>
+          ) : latestNote ? (
+            <>
+              <p className="whitespace-pre-wrap break-words text-sm text-brand-text dark:text-neutral-200">{latestNote.content}</p>
+              <p className="text-xs text-brand-muted dark:text-neutral-400">{latestNote.author.name} · {formatDate(latestNote.updatedAt)}</p>
+            </>
+          ) : (
+            <p className="text-sm text-brand-muted dark:text-neutral-400">No teacher notes recorded yet.</p>
+          )}
+          <p className="text-xs text-brand-muted dark:text-neutral-400">Private to the teacher; not visible to the student.</p>
+        </section>
+
+      </div>
 
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-border pt-3 text-xs text-brand-muted dark:border-neutral-800 dark:text-neutral-400">
-        <span>2Connect · Student record</span>
+        <span>2WE Hub · Student record</span>
         <span>Last updated: {formatDate(student.updatedAt)}</span>
       </footer>
     </div>

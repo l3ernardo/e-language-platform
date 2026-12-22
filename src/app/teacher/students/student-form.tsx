@@ -25,13 +25,13 @@ const initialState: StudentFormState = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-brand-border " +
+  "w-full min-h-11 rounded-lg border border-brand-border " +
   "bg-white px-3 py-2.5 text-sm text-brand-text " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
   "dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const sectionClass =
-  "space-y-4 border-b border-brand-border pb-6 " +
+  "min-w-0 space-y-4 border-b border-brand-border pb-6 " +
   "dark:border-neutral-800";
 
 const proficiencyLevels = [
@@ -272,11 +272,7 @@ export function StudentForm({
   return (
     <form
       action={formAction}
-      className={`space-y-6 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 ${
-        isEditing
-          ? "max-w-4xl"
-          : "max-w-2xl"
-      }`}
+      className="min-w-0 max-w-4xl space-y-6 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       {student && (
         <input
@@ -297,7 +293,7 @@ export function StudentForm({
           <div className="space-y-1">
             <h3
               id="personal-fields-heading"
-              className="text-base font-semibold text-brand-deep-navy dark:text-neutral-100"
+              className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
             >
               Personal information
             </h3>
@@ -310,11 +306,7 @@ export function StudentForm({
           </div>
 
           <div
-            className={`grid gap-4 ${
-              isEditing
-                ? "md:grid-cols-2"
-                : ""
-            }`}
+            className="grid gap-4 @min-[36rem]:grid-cols-2"
           >
             <ProfileField
               {...fieldProps("name")}
@@ -406,17 +398,17 @@ export function StudentForm({
               <div className="space-y-1">
                 <h3
                   id="academic-fields-heading"
-                  className="text-base font-semibold text-brand-deep-navy dark:text-neutral-100"
+                  className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
                 >
                   Learning profile
                 </h3>
 
                 <p className="text-sm text-brand-muted dark:text-neutral-400">
-                  Record the current learning language and level. Learning goals are managed in the Learning tab.
+                  Record the current learning language and level. Learning goals are managed in the Progress tab.
                 </p>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 @min-[36rem]:grid-cols-2">
                 <ProfileField
                   {...fieldProps(
                     "learningLanguage",
@@ -469,7 +461,7 @@ export function StudentForm({
               <div className="space-y-1">
                 <h3
                   id="guardian-fields-heading"
-                  className="text-base font-semibold"
+                  className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
                 >
                   Parent / Guardian information
                 </h3>
@@ -487,7 +479,7 @@ export function StudentForm({
                 placeholder="Full name"
               />
 
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 @min-[36rem]:grid-cols-2">
                 <ProfileField
                   {...fieldProps(
                     "guardianEmail",

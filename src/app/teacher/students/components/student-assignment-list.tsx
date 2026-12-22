@@ -119,7 +119,7 @@ export function StudentAssignmentList({
 
             <Link
               href={`/teacher/students/${encodeURIComponent(studentId)}/assignments/${encodeURIComponent(assignment.id)}`}
-              className="mt-4 inline-flex min-h-10 items-center justify-center rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+              className="mt-4 inline-flex min-h-10 items-center justify-center rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               View assignment
             </Link>

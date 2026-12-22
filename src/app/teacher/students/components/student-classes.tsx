@@ -11,7 +11,7 @@ const cardClass =
 
 const linkClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-brand-border px-4 py-2 " +
+  "rounded-lg border border-brand-border px-4 py-2 " +
   "text-sm font-medium text-brand-deep-navy hover:bg-brand-surface " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
   "dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
@@ -92,7 +92,7 @@ function ClassList({
 }) {
   if (classes.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-4 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
+      <p className="rounded-xl border border-dashed border-brand-border bg-[#f5f4fa] p-4 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
         {emptyMessage}
       </p>
     );
