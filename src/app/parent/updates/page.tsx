@@ -1,93 +1,68 @@
-import Link from "next/link";
-
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector } from "../parent-learner-selector";
+import { FamilyPage, FamilySection, FamilyEmpty, FamilyLink, FamilyStatus, familyCard, familyMuted } from "../family-page-ui";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
-
-type FamilyUpdate = {
-  id: string;
-  kind: "feedback" | "class";
-  title: string;
-  description: string;
-  date: Date;
-  href: string;
-};
+const action = "/parent/updates";
 
 export default async function ParentUpdatesPage({ searchParams }: PageProps) {
   const parent = await requireParentWorkspaceAccess();
   const params = await searchParams;
   const learners = await getParentLearners(parent.id);
   const student = selectParentLearner(learners, params.student);
-
-  if (!student) {
-    return <p className="rounded-xl border border-brand-border bg-white p-5 text-sm text-brand-muted dark:border-neutral-800 dark:bg-neutral-900">No student profiles are currently linked to your account.</p>;
-  }
-
-  const now = new Date();
-  const studentQuery = "student=" + encodeURIComponent(student.id);
-  const updates: FamilyUpdate[] = [
-    ...student.feedback.map((feedback) => ({
-      id: "feedback-" + feedback.id,
-      kind: "feedback" as const,
-      title: "New class feedback available",
-      description: feedback.lessonTitle + " · " + feedback.lessonDate.toLocaleDateString(),
-      date: feedback.updatedAt,
-      href: "/parent/feedback?" + studentQuery,
-    })),
-    ...(student.upcomingClass && student.upcomingClass.startsAt >= now
-      ? [{
-          id: "class-" + student.upcomingClass.id,
-          kind: "class" as const,
-          title: "Upcoming live class",
-          description: student.upcomingClass.title + " · " + student.upcomingClass.startsAt.toLocaleString(),
-          date: student.upcomingClass.startsAt,
-          href: "/parent?"+ studentQuery,
-        }]
-      : []),
-  ].sort((a, b) => b.date.getTime() - a.date.getTime());
+  if (!student) return <FamilyPage title="Family Updates" learner={null} learners={learners} action={action} />;
+  const query = "?student=" + encodeURIComponent(student.id);
+  const upcoming = student.upcomingClass && student.upcomingClass.startsAt >= new Date() ? student.upcomingClass : null;
+  const feedback = [...student.feedback].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Family Updates</h1>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">A concise view of relevant updates from the academic information already shared with you.</p>
-      </header>
+    <FamilyPage title="Family Updates" description="Stay up to date with published feedback and upcoming classes." learner={student} learners={learners} action={action}>
+      <FamilySection title="Upcoming">
+        {upcoming ? (
+          <article className={familyCard + " flex flex-wrap items-center justify-between gap-3"}>
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              <UpdateIcon kind="class" />
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold">Upcoming live class</h3>
+                <p className={"mt-1 break-words " + familyMuted}>{upcoming.title}</p>
+                <time dateTime={upcoming.startsAt.toISOString()} className={familyMuted}>{upcoming.startsAt.toLocaleString()}</time>
+              </div>
+            </div>
+            <FamilyStatus confirmed>Confirmed</FamilyStatus>
+            <FamilyLink href={"/parent/attendance" + query}>View class</FamilyLink>
+          </article>
+        ) : <FamilyEmpty title="No upcoming class updates" description="Confirmed upcoming classes will appear here." />}
+      </FamilySection>
 
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/updates" />
-
-      <section className="space-y-3" aria-live="polite">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Updates for {student.name}</h3>
-          <span className="text-xs text-brand-muted dark:text-neutral-400">{updates.length} {updates.length === 1 ? "update" : "updates"}</span>
-        </div>
-        {updates.length === 0 ? (
-          <div className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-            <p className="font-medium text-brand-deep-navy dark:text-neutral-100">You&apos;re all caught up.</p>
-            <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">New published feedback and confirmed upcoming classes will appear here when available.</p>
-          </div>
-        ) : (
+      <FamilySection title="Recent updates">
+        {feedback.length === 0 ? <FamilyEmpty title="You’re all caught up" description="New published feedback will appear here when available." /> : (
           <ol className="space-y-3">
-            {updates.map((update) => (
-              <li key={update.id} className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+            {feedback.map(item => (
+              <li key={item.id} className={familyCard + " flex flex-wrap items-center justify-between gap-3"}>
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <UpdateIcon kind="feedback" />
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">{update.title}</p>
-                    <p className="mt-1 text-sm text-brand-muted dark:text-neutral-300">{update.description}</p>
+                    <h3 className="text-sm font-bold">Class feedback available</h3>
+                    <p className={"mt-1 break-words " + familyMuted}>{item.lessonTitle} / {item.lessonDate.toLocaleDateString()}</p>
+                    <time dateTime={item.updatedAt.toISOString()} className={familyMuted}>Updated {item.updatedAt.toLocaleDateString()}</time>
                   </div>
-                  <time dateTime={update.date.toISOString()} className="shrink-0 text-xs text-brand-muted dark:text-neutral-400">{update.date.toLocaleDateString()}</time>
                 </div>
-                <Link href={update.href} className="mt-3 inline-flex text-sm font-semibold text-brand-deep-navy underline underline-offset-4 dark:text-neutral-100">
-                  {update.kind === "feedback" ? "Read published feedback" : "View class details"}
-                </Link>
+                <FamilyLink href={"/parent/feedback" + query + "&all=1&feedbackId=" + encodeURIComponent(item.id) + "#feedback-" + encodeURIComponent(item.id)}>View feedback</FamilyLink>
               </li>
             ))}
           </ol>
         )}
-      </section>
+      </FamilySection>
+    </FamilyPage>
+  );
+}
 
-      <p className="border-t border-brand-border pt-5 text-xs text-brand-muted dark:border-neutral-800 dark:text-neutral-400">Updates are composed from records you are already authorized to view. This page does not create duplicate academic records or expose unpublished information.</p>
-    </div>
+function UpdateIcon({ kind }: { kind: "class" | "feedback" }) {
+  return (
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#eae5f5] text-[#644797] dark:bg-[#382c50] dark:text-[#e5d7ff]">
+      <svg aria-hidden="true" focusable="false" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+        <path d={kind === "class" ? "M3 5h18v16H3z M3 10h18 M7 3v4 M17 3v4" : "M3 4h18v13H9l-6 4z"} />
+      </svg>
+    </span>
   );
 }
