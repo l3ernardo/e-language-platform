@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
 import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
@@ -52,7 +54,7 @@ export default async function ParentFeedbackPage({ searchParams }: PageProps) {
       </section>
 
       {student.feedback.length > 4 ? <div className="flex justify-center">
-        {expanded ? <a href={"/parent/feedback?" + studentQuery} className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">Show less</a> : <a href={"/parent/feedback?" + studentQuery + "&all=1"} className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">View more</a>}
+        {expanded ? <Link href={"/parent/feedback?" + studentQuery} className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">Show less</Link> : <Link href={"/parent/feedback?" + studentQuery + "&all=1"} className="rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">View more</Link>}
       </div> : null}
 
       <section className="space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
