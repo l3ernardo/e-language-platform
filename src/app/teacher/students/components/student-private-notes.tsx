@@ -92,7 +92,7 @@ function NoteEditor({
   return (
     <form
       action={formAction}
-      className="space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900"
+      className="space-y-4 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-700 dark:bg-neutral-900"
     >
       <input
         type="hidden"

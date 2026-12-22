@@ -35,17 +35,17 @@ export function StudentProfileTabs({ studentId, activeTab }: {
 }) {
   const basePath = `/teacher/students/${encodeURIComponent(studentId)}`;
   return (
-    <nav aria-label="Student profile sections" className="border-b border-brand-border dark:border-neutral-800">
-      <ul className="flex flex-wrap gap-x-4 gap-y-1">
+    <nav aria-label="Student profile sections" className="min-w-0 border-t border-brand-border pt-2 dark:border-neutral-800">
+      <ul className="flex flex-wrap gap-1.5">
         {studentProfileNavigationTabs.map((tab) => (
           <li key={tab.id}>
             <Link
               href={tab.id === "overview" ? basePath : `${basePath}?tab=${tab.id}`}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center border-b-2 px-2 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              className={`inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet ${
                 activeTab === tab.id
-                  ? "border-brand-deep-navy text-brand-deep-navy dark:border-neutral-100 dark:text-neutral-100"
-                  : "border-transparent text-brand-muted hover:text-brand-deep-navy dark:text-neutral-400 dark:hover:text-neutral-100"
+                  ? "bg-brand-deep-navy text-white dark:bg-violet-950 dark:text-violet-100"
+                  : "text-brand-muted hover:bg-[#eeebfa] hover:text-[#5141a5] dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
               }`}
             >
               {tab.label}

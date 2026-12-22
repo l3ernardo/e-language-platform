@@ -19,8 +19,8 @@ const futureReportTypes = [
 
 export function StudentClassAssessments({ entries }: { entries: Entries }) {
   return (
-    <div className="space-y-7">
-      <section aria-labelledby="class-feedback-heading" className="space-y-3">
+    <div className="space-y-4">
+      <section aria-labelledby="class-feedback-heading" className="min-w-0 space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <h2 id="class-feedback-heading" className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Class Feedback
         </h2>
@@ -57,7 +57,7 @@ export function StudentClassAssessments({ entries }: { entries: Entries }) {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusClass}`}>
                       {status}
                     </span>
@@ -76,7 +76,7 @@ export function StudentClassAssessments({ entries }: { entries: Entries }) {
         )}
       </section>
 
-      <section aria-labelledby="learning-snapshots-heading" className="space-y-3 border-t border-brand-border pt-6 dark:border-neutral-800">
+      <section aria-labelledby="learning-snapshots-heading" className="min-w-0 space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="space-y-1">
           <h2 id="learning-snapshots-heading" className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Learning Snapshots
@@ -99,7 +99,7 @@ export function StudentClassAssessments({ entries }: { entries: Entries }) {
         </div>
       </section>
 
-      <section aria-labelledby="course-assessments-heading" className="space-y-3 border-t border-brand-border pt-6 dark:border-neutral-800">
+      <section aria-labelledby="course-assessments-heading" className="min-w-0 space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="space-y-1">
           <h2 id="course-assessments-heading" className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Course Assessments &amp; Reports

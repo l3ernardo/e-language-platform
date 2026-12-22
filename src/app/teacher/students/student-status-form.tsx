@@ -30,7 +30,7 @@ const initialState: StudentStatusFormState = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-brand-border " +
+  "w-full rounded-lg border border-brand-border " +
   "bg-white px-3 py-2.5 text-sm text-brand-text " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
   "dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
@@ -189,7 +189,7 @@ export function StudentStatusForm({
                 onClick={() => openForm("ACTIVE")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+                className="min-h-11 rounded-lg bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
               >
                 {currentStatus === "ARCHIVED"
                   ? "Reactivate student"
@@ -202,7 +202,7 @@ export function StudentStatusForm({
               onClick={() => openForm(defaultStatus)}
               aria-controls="academic-status-form"
               aria-expanded={false}
-              className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+              className="min-h-11 rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Change status
             </button>
@@ -213,7 +213,7 @@ export function StudentStatusForm({
                 onClick={() => openForm("ARCHIVED")}
                 aria-controls="academic-status-form"
                 aria-expanded={false}
-                className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                className="min-h-11 rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
               >
                 Archive student
               </button>
@@ -392,7 +392,7 @@ export function StudentStatusForm({
             </div>
 
             {requiresActivationConfirmation && (
-              <div className="space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900">
+              <div className="space-y-3 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-700 dark:bg-neutral-900">
                 <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                   Activation requirements
                 </p>
@@ -476,7 +476,7 @@ export function StudentStatusForm({
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+              className="min-h-11 rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Refresh student profile
             </button>
@@ -486,7 +486,7 @@ export function StudentStatusForm({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
             >
               {pending
                 ? "Updating..."
@@ -497,7 +497,7 @@ export function StudentStatusForm({
               type="button"
               disabled={pending}
               onClick={closeForm}
-              className="min-h-11 rounded-md border border-brand-border px-5 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+              className="min-h-11 rounded-lg border border-brand-border px-5 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>

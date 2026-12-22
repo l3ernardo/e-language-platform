@@ -97,7 +97,7 @@ const cardClass =
 
 const secondaryLinkClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-brand-border px-4 py-2 " +
+  "rounded-lg border border-brand-border px-4 py-2 " +
   "text-sm font-medium text-brand-deep-navy hover:bg-brand-surface " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
   "dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
@@ -322,7 +322,7 @@ function FutureProfilePanel({
 }) {
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">{title}</h2>
+      <div className="flex flex-wrap items-center gap-3"><h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">{title}</h2><span className="rounded-full bg-[#eeebfa] px-3 py-1 text-xs font-medium text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">Coming soon</span></div>
       <p className="text-sm text-brand-muted dark:text-neutral-400">{description}</p>
       <p className="text-sm text-brand-muted dark:text-neutral-400">This section will become available in a future platform update.</p>
     </section>
@@ -480,7 +480,7 @@ async function StudentProfileContent({
     .join(" · ");
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="@container min-w-0 space-y-6">
       <Link
         href="/teacher/students"
         className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
@@ -488,18 +488,18 @@ async function StudentProfileContent({
         ← Back to students
       </Link>
 
-      <header className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <header className="space-y-5 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <div
               aria-hidden="true"
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-surface text-lg font-semibold text-brand-violet dark:bg-neutral-800 dark:text-neutral-200"
+              className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#eeebfa] text-xl font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200 sm:size-20 sm:text-2xl"
             >
               {initials(student.name)}
             </div>
 
             <div className="min-w-0 space-y-1">
-              <h1 className="break-words text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
+              <h1 className="break-words text-2xl font-bold tracking-tight sm:text-3xl text-brand-deep-navy dark:text-neutral-100">
                 {student.name}
               </h1>
 
@@ -539,7 +539,7 @@ async function StudentProfileContent({
           <div className="flex flex-wrap gap-2">
             <Link
               href={`${basePath}?tab=details#personal-information`}
-              className={secondaryLinkClass}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-deep-navy px-4 py-2 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
             >
               Edit profile
             </Link>

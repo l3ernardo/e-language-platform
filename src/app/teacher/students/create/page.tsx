@@ -9,7 +9,7 @@ async function CreateStudentContent() {
   await requireTeacher();
 
   return (
-    <div className="space-y-6">
+    <div className="@container min-w-0 max-w-4xl space-y-6">
       <Link
         href="/teacher/students"
         className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
@@ -17,8 +17,8 @@ async function CreateStudentContent() {
         ← Back to students
       </Link>
 
-      <header className="space-y-2">
-        <h1 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
+      <header className="space-y-2 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           Register student
         </h1>
 
