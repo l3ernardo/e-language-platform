@@ -32,19 +32,24 @@ export async function getStudentPublishedFeedback() {
   );
 }
 
-async function getLatestFeedbackPreview(studentId: string, now: Date) {
-  const record = await prisma.teacherClassAssessment.findFirst({
-    where: publishedFeedbackWhere(studentId, now),
-    select: {
-      publishedAt: true,
-      strengths: true,
-      areasForImprovement: true,
-      nextSteps: true,
-      lessonBooking: { select: { lesson: { select: { id: true, title: true, timeZone: true, startsAt: true } } } },
-    },
-    orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
-  });
-  if (!record?.publishedAt) return null;
+const feedbackPreviewSelect = {
+  publishedAt: true,
+  strengths: true,
+  areasForImprovement: true,
+  nextSteps: true,
+  lessonBooking: { select: { lesson: { select: { id: true, title: true, timeZone: true, startsAt: true } } } },
+} as const;
+
+type FeedbackPreviewRecord = {
+  publishedAt: Date | null;
+  strengths: string | null;
+  areasForImprovement: string | null;
+  nextSteps: string | null;
+  lessonBooking: { lesson: { id: string; title: string; timeZone: string; startsAt: Date } };
+};
+
+function projectFeedbackPreview(record: FeedbackPreviewRecord) {
+  if (!record.publishedAt) return null;
   const { lesson } = record.lessonBooking;
   return {
     lessonId: lesson.id,
@@ -55,6 +60,31 @@ async function getLatestFeedbackPreview(studentId: string, now: Date) {
     strengths: record.strengths?.trim() || null,
     areasForImprovement: record.areasForImprovement?.trim() || null,
     nextSteps: record.nextSteps?.trim() || null,
+  };
+}
+
+async function getLatestFeedbackPreview(studentId: string, now: Date) {
+  const record = await prisma.teacherClassAssessment.findFirst({
+    where: publishedFeedbackWhere(studentId, now),
+    select: feedbackPreviewSelect,
+    orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+  });
+  return record ? projectFeedbackPreview(record) : null;
+}
+
+export async function getStudentFeedbackPageData() {
+  const { student } = await requireStudentWorkspaceAccess();
+  const records = await prisma.teacherClassAssessment.findMany({
+    where: publishedFeedbackWhere(student.id, new Date()),
+    select: feedbackPreviewSelect,
+    orderBy: [{ publishedAt: "desc" }, { id: "asc" }],
+  });
+  return {
+    currentFocus: student.currentFocus?.trim() || null,
+    feedback: records.flatMap(record => {
+      const preview = projectFeedbackPreview(record);
+      return preview ? [preview] : [];
+    }),
   };
 }
 

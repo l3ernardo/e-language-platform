@@ -25,12 +25,17 @@ function isValidTimeZone(value: string | null): value is string {
   }
 }
 
+export function resolveStudentClassTimeZone(lessonTimeZone: string, studentTimeZone: string | null) {
+  const local = isValidTimeZone(studentTimeZone);
+  const timeZone = local ? studentTimeZone : isValidTimeZone(lessonTimeZone) ? lessonTimeZone : "UTC";
+  return { timeZone, local };
+}
+
 export function formatStudentClassSchedule(
   lesson: { startsAt: string; endsAt: string; timeZone: string },
   studentTimeZone: string | null,
 ) {
-  const local = isValidTimeZone(studentTimeZone);
-  const timeZone = local ? studentTimeZone : isValidTimeZone(lesson.timeZone) ? lesson.timeZone : "UTC";
+  const { timeZone, local } = resolveStudentClassTimeZone(lesson.timeZone, studentTimeZone);
   const start = new Date(lesson.startsAt);
   const end = new Date(lesson.endsAt);
   const day = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long", month: "long", day: "numeric" });

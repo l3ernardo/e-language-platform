@@ -19,7 +19,7 @@ function CardIcon({ name, className = "text-brand-violet dark:text-violet-300" }
   return <svg aria-hidden="true" focusable="false" className={`size-5 shrink-0 ${className}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
 
-function NextLiveClass({ nextClass, timeZone }: { nextClass: DashboardData["classes"]["nextClass"]; timeZone: DashboardData["timeZone"] }) {
+export function NextLiveClass({ nextClass, timeZone }: { nextClass: DashboardData["classes"]["nextClass"]; timeZone: DashboardData["timeZone"] }) {
   const schedule = nextClass ? formatStudentClassSchedule(nextClass, timeZone) : null;
   return (
     <DashboardCard title="Your Next Live Class" icon={<CardIcon name="video" className="text-white" />} featured className="min-h-[236px]" action={nextClass && <span className="rounded-full bg-[#4433a5] px-3 py-1 text-xs font-medium text-white">Confirmed</span>}>

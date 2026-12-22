@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
+import { resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
 
 import {
   getStudentLessonDetails,
@@ -12,6 +14,7 @@ import {
   CancelBookingButton,
 } from "../booking-controls";
 
+import { studentCard, StudentStatus, studentFocusRing } from "../../components/student-page-ui";
 import { StudentMeetingAccess } from "./meeting-access";
 
 type LessonDetailsPageProps = {
@@ -42,6 +45,7 @@ async function StudentLessonDetailsContent({
   params,
 }: LessonDetailsPageProps) {
   const { lessonId } = await params;
+  const { student } = await requireStudentWorkspaceAccess();
 
   const lesson =
     await getStudentLessonDetails(lessonId);
@@ -49,6 +53,8 @@ async function StudentLessonDetailsContent({
   if (!lesson) {
     notFound();
   }
+
+  const { timeZone, local } = resolveStudentClassTimeZone(lesson.timeZone, student.timeZone);
 
   const duration =
     (new Date(lesson.endsAt).getTime() -
@@ -68,10 +74,10 @@ async function StudentLessonDetailsContent({
         : bookingStatus;
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="min-w-0 max-w-5xl space-y-5 sm:space-y-6">
       <Link
         href="/student/lessons"
-        className="inline-flex text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
+        className={"inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-[#5141a5] hover:underline dark:text-violet-200 " + studentFocusRing}
       >
         &larr; Back to My Classes
       </Link>
@@ -83,7 +89,7 @@ async function StudentLessonDetailsContent({
             : "Group lesson"}
         </p>
 
-        <h2 className="text-3xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+        <h2 className="break-words [overflow-wrap:anywhere] text-2xl font-bold tracking-tight text-brand-deep-navy sm:text-[32px] dark:text-neutral-100">
           {lesson.title}
         </h2>
 
@@ -95,11 +101,11 @@ async function StudentLessonDetailsContent({
 
       <section
         aria-labelledby="lesson-schedule-heading"
-        className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+        className={studentCard + " space-y-5"}
       >
         <h3
           id="lesson-schedule-heading"
-          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+          className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100"
         >
           Lesson schedule
         </h3>
@@ -113,7 +119,7 @@ async function StudentLessonDetailsContent({
             <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {formatDateTime(
                 lesson.startsAt,
-                lesson.timeZone,
+                timeZone,
               )}
             </dd>
           </div>
@@ -126,7 +132,7 @@ async function StudentLessonDetailsContent({
             <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               {formatDateTime(
                 lesson.endsAt,
-                lesson.timeZone,
+                timeZone,
               )}
             </dd>
           </div>
@@ -147,7 +153,7 @@ async function StudentLessonDetailsContent({
             </dt>
 
             <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-              {lesson.timeZone}
+              {local ? "Local time (" + timeZone + ")" : timeZone}
             </dd>
           </div>
         </dl>
@@ -156,17 +162,17 @@ async function StudentLessonDetailsContent({
       {lesson.booking?.assessment && (
         <section
           aria-labelledby="teacher-feedback-heading"
-          className="space-y-4 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+          className={studentCard + " space-y-4 scroll-mt-24"}
         >
           <div className="space-y-1">
             <h3
               id="teacher-feedback-heading"
-              className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+              className="scroll-mt-24 text-lg font-bold text-brand-deep-navy dark:text-neutral-100"
             >
               Teacher feedback
             </h3>
             <p className="text-xs text-brand-muted dark:text-neutral-400">
-              Published {formatDateTime(lesson.booking.assessment.publishedAt!, lesson.timeZone)}
+              Published {formatDateTime(lesson.booking.assessment.publishedAt!, timeZone)}
             </p>
           </div>
           {([
@@ -176,13 +182,9 @@ async function StudentLessonDetailsContent({
             ["Pronunciation notes", lesson.booking.assessment.pronunciationNotes],
             ["Next steps", lesson.booking.assessment.nextSteps],
           ] as const).filter(([, value]) => Boolean(value)).map(([label, value]) => (
-            <div key={label} className="space-y-1">
-              <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
-                {label}
-              </h4>
-              <p className="whitespace-pre-wrap text-sm leading-6 text-brand-text dark:text-neutral-300">
-                {value}
-              </p>
+            <div key={label} className={"min-w-0 space-y-1 rounded-lg p-4 " + (label === "Strengths" ? "bg-[#e3f4e9] text-[#215d43] dark:bg-emerald-950 dark:text-emerald-200" : label === "Areas for improvement" ? "bg-[#fbf0d8] text-[#79510e] dark:bg-amber-950 dark:text-amber-200" : label === "Next steps" ? "bg-[#eeebfa] text-[#5141a5] dark:bg-[#28213e] dark:text-violet-200" : "bg-[#f5f4fa] dark:bg-neutral-800")}>
+              <h4 className="text-sm font-bold">{label}</h4>
+              <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-sm leading-6">{value}</p>
             </div>
           ))}
         </section>
@@ -190,11 +192,11 @@ async function StudentLessonDetailsContent({
 
       <section
         aria-labelledby="lesson-booking-heading"
-        className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+        className={studentCard + " space-y-5"}
       >
         <h3
           id="lesson-booking-heading"
-          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+          className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100"
         >
           Your booking
         </h3>
@@ -210,9 +212,7 @@ async function StudentLessonDetailsContent({
               Status
             </dt>
 
-            <dd className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
-              {displayStatus}
-            </dd>
+            <dd><StudentStatus tone={displayStatus === "Confirmed" || displayStatus === "Completed" ? "green" : displayStatus === "Awaiting teacher confirmation" ? "amber" : displayStatus === "Declined" || displayStatus === "Lesson cancelled" ? "red" : "neutral"}>{displayStatus}</StudentStatus></dd>
           </div>
 
           {lesson.booking?.requestedAt && (
@@ -224,7 +224,7 @@ async function StudentLessonDetailsContent({
               <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.requestedAt,
-                  lesson.timeZone,
+                  timeZone,
                 )}
               </dd>
             </div>
@@ -239,7 +239,7 @@ async function StudentLessonDetailsContent({
               <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.confirmedAt,
-                  lesson.timeZone,
+                  timeZone,
                 )}
               </dd>
             </div>
@@ -254,7 +254,7 @@ async function StudentLessonDetailsContent({
               <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.declinedAt,
-                  lesson.timeZone,
+                  timeZone,
                 )}
               </dd>
             </div>
@@ -269,7 +269,7 @@ async function StudentLessonDetailsContent({
               <dd className="text-sm text-brand-text dark:text-neutral-100">
                 {formatDateTime(
                   lesson.booking.cancelledAt,
-                  lesson.timeZone,
+                  timeZone,
                 )}
               </dd>
             </div>

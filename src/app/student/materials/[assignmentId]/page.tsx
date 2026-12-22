@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { getMyAssignment } from "@/lib/assignments/get-my-assignment";
 import { getMyAssignedCapsule } from "@/lib/assignments/get-my-assigned-capsule";
 
+import { studentCard, StudentStatus, studentFocusRing } from "../../components/student-page-ui";
 import { StartLearningButton } from "../learning-actions";
 
 type PageProps = {
@@ -71,14 +72,14 @@ async function AssignmentDetailContent({
   const firstResource = capsule.resources[0];
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="min-w-0 max-w-5xl space-y-5 sm:space-y-6">
       <BackLink assignmentId={null} />
 
       <header className="space-y-3">
         <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
           Assigned Building Block
         </p>
-        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+        <h2 className="break-words [overflow-wrap:anywhere] text-2xl font-bold tracking-tight text-brand-deep-navy sm:text-[32px] dark:text-neutral-100">
           {capsule.title}
         </h2>
         {capsule.description ? (
@@ -97,7 +98,7 @@ async function AssignmentDetailContent({
         <DetailCard label="Assigned" value={formatAssignmentDate(assignment.assignedAt)} />
       </section>
 
-      <section className="space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className={studentCard + " space-y-3"}>
         <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Teacher instructions
         </h3>
@@ -149,15 +150,15 @@ async function AssignmentDetailContent({
               const completed = progress.completedResourceIds.includes(resource.id);
               return (
                 <li
-                  className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
+                  className={studentCard}
                   key={resource.id}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1">
                       <p className="text-xs text-brand-muted dark:text-neutral-400">
                         Resource {index + 1}
                       </p>
-                      <h4 className="font-medium text-brand-deep-navy dark:text-neutral-100">
+                      <h4 className="break-words [overflow-wrap:anywhere] font-semibold text-brand-deep-navy dark:text-neutral-100">
                         {resource.title}
                       </h4>
                       {resource.description ? (
@@ -166,15 +167,7 @@ async function AssignmentDetailContent({
                         </p>
                       ) : null}
                     </div>
-                    <span
-                      className={
-                        completed
-                          ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                          : "rounded-full bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300"
-                      }
-                    >
-                      {completed ? "Completed" : "Not completed"}
-                    </span>
+                    <StudentStatus tone={completed ? "green" : "neutral"}>{completed ? "Completed" : "Not completed"}</StudentStatus>
                   </div>
                   {progress.startedAt ? (
                     <Link
@@ -198,7 +191,7 @@ function BackLink({ assignmentId }: { assignmentId: string | null }) {
   void assignmentId;
   return (
     <Link
-      className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
+      className={"inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-[#5141a5] hover:underline dark:text-violet-200 " + studentFocusRing}
       href="/student/materials"
     >
       ← Back to My Learning
@@ -208,7 +201,7 @@ function BackLink({ assignmentId }: { assignmentId: string | null }) {
 
 function DetailCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+    <div className={studentCard}>
       <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
         {label}
       </p>

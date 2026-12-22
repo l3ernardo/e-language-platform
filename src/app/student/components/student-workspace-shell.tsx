@@ -105,7 +105,7 @@ export function StudentWorkspaceShell({
           </div>
         </header>
 
-        <main className={`mx-auto w-full min-w-0 max-w-[1440px] px-4 sm:px-6 ${isDashboard ? "py-5 sm:py-6" : "py-6 sm:py-8 lg:px-8"}`}>
+        <main className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6">
           {!isDashboard && <h1 className="sr-only">{pageTitle}</h1>}
           {children}
         </main>
