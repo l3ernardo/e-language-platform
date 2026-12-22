@@ -34,7 +34,7 @@ const bookingStatusLabels = {
 };
 
 const statusClasses = {
-  DRAFT: "bg-brand-surface text-brand-muted dark:bg-neutral-800 dark:text-neutral-300",
+  DRAFT: "bg-[#eeebfa] text-[#5141a5] dark:bg-violet-950 dark:text-violet-200",
   PUBLISHED: "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
   CANCELLED: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
   COMPLETED: "bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300",
@@ -100,7 +100,7 @@ async function LessonDetailsContent({
     : [];
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="@container min-w-0 max-w-5xl space-y-5">
       <Link
         href="/teacher/calendar"
         className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
@@ -108,11 +108,11 @@ async function LessonDetailsContent({
         &larr; Back to calendar
       </Link>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+      <header className="flex min-w-0 flex-wrap items-start justify-between gap-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="min-w-0 space-y-2">
+          <h1 className="break-words text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">
             {lesson.title}
-          </h2>
+          </h1>
 
           <p className="text-sm text-brand-muted dark:text-neutral-400">
             {lesson.kind === "INDIVIDUAL"
@@ -126,7 +126,7 @@ async function LessonDetailsContent({
         </span>
       </header>
 
-      <section className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="space-y-5 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Lesson information
         </h3>
@@ -137,52 +137,52 @@ async function LessonDetailsContent({
           meeting={lesson.meeting}
         />
 
-        <dl className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-1">
+        <dl className="grid gap-3 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Starts</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {formatLessonDate(lesson.startsAt, lesson.timeZone)}
             </dd>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Ends</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {formatLessonDate(lesson.endsAt, lesson.timeZone)}
             </dd>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Duration</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {duration} minutes
             </dd>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Time zone</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {lesson.timeZone}
             </dd>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Capacity</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {confirmedCount} / {lesson.capacity} confirmed
             </dd>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1 rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800/60">
             <dt className="text-sm text-brand-muted dark:text-neutral-400">Available places</dt>
-            <dd className="text-sm font-medium text-brand-text dark:text-neutral-200">
+            <dd className="break-words text-sm font-semibold text-brand-text dark:text-neutral-200">
               {Math.max(0, lesson.capacity - confirmedCount)}
             </dd>
           </div>
         </dl>
       </section>
 
-      <section className="space-y-4 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+      <section className="space-y-4 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Participants</h3>
 
@@ -230,7 +230,7 @@ async function LessonDetailsContent({
                     booking.status === "CONFIRMED" && (
                       <Link
                         href={`/teacher/class-assessments/${booking.id}`}
-                        className="min-h-9 rounded-md border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+                        className="min-h-9 rounded-lg border border-brand-border px-3 py-1.5 text-xs font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       >
                         Class assessment
                       </Link>

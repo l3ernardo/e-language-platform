@@ -21,6 +21,8 @@ describe("calendar event mapping", () => {
         title: "",
         start: "2026-06-15T13:00Z",
         end: "2026-06-15T14:00Z",
+        display: "background",
+        interactive: false,
         extendedProps: { availabilitySource: "weekly" },
       },
     ]);
@@ -33,6 +35,8 @@ describe("calendar event mapping", () => {
         start: "2026-03-08",
         end: "2026-03-09",
         allDay: true,
+        display: "background",
+        interactive: false,
         extendedProps: { availabilitySource: "unavailable" },
       },
     ]);

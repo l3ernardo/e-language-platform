@@ -1,6 +1,7 @@
 
 .calendar {
   --calendar-surface: var(--background);
+  container-type: inline-size;
   --calendar-surface-muted: color-mix(
     in srgb,
     var(--foreground) 4%,
@@ -32,10 +33,12 @@
     var(--brand-violet) 9%,
     transparent
   );
-  --fc-breezy-primary: var(--brand-violet);
-  --fc-breezy-primary-over: var(--calendar-accent-hover);
+  --fc-breezy-primary: #5141a5;
+  --fc-breezy-primary-over: #40318b;
   --fc-breezy-primary-foreground: #ffffff;
   --fc-breezy-event: var(--brand-violet);
+  --fc-breezy-border: var(--calendar-border);
+  --fc-breezy-foreground: var(--foreground);
   --fc-breezy-highlight: color-mix(
     in srgb,
     var(--brand-turquoise) 18%,
@@ -51,10 +54,10 @@
 
 .toolbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .toolbarTitle {
@@ -67,7 +70,7 @@
 /* Toolbar buttons */
 
 .button {
-  min-height: 2.375rem;
+  min-height: 2.75rem;
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--calendar-border);
   border-radius: 0.55rem;
@@ -107,9 +110,7 @@
   background: var(--calendar-surface-muted);
   color: var(--calendar-muted);
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
+  font-weight: 600;
 }
 
 .dayCell {
@@ -187,12 +188,18 @@
 
 /* Responsive layout */
 
-@media (max-width: 48rem) {
+@container (max-width: 56rem) {
   .toolbar {
     grid-template-columns: 1fr;
     justify-items: stretch;
     gap: 0.75rem;
     margin-bottom: 1rem;
+  }
+
+  .toolbar > * {
+    min-width: 0;
+    justify-content: center;
+    flex-wrap: wrap;
   }
 
   .toolbarTitle {
@@ -218,11 +225,11 @@
   }
 
   .lessonMetadata {
-    font-size: 0.5625rem;
+    font-size: 0.625rem;
   }
 }
 
-@media (max-width: 30rem) {
+@container (max-width: 30rem) {
   .button {
     padding-inline: 0.25rem;
     font-size: 0.7rem;
@@ -235,4 +242,15 @@
   .lessonMetadata {
     gap: 0.1rem;
   }
+}
+
+/* Keep active navigation visually distinct from inactive toolbar controls. */
+.button.selectedButton,
+.button.selectedButton:hover:not(:disabled) {
+  border-color: #5141a5;
+  background: #5141a5;
+  color: #fff;
+}
+.lessonTitle {
+  text-wrap: pretty;
 }

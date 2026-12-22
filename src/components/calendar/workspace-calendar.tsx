@@ -19,6 +19,8 @@ export type WorkspaceCalendarEvent = {
   start: string;
   end: string;
   allDay?: boolean;
+  display?: "background";
+  interactive?: boolean;
   backgroundColor?: string;
   borderColor?: string;
   textColor?: string;
@@ -48,7 +50,7 @@ export function WorkspaceCalendar({
 }: WorkspaceCalendarProps) {
   return (
     <div
-      aria-label="Schedule Workspace"
+      aria-label="Teaching schedule"
       className={styles.calendar}
       role="region"
     >
@@ -56,7 +58,7 @@ export function WorkspaceCalendar({
         allDaySlot
         toolbarClass={styles.toolbar}
         toolbarTitleClass={styles.toolbarTitle}
-        buttonClass={styles.button}
+        buttonClass={({ isSelected }) => isSelected ? `${styles.button} ${styles.selectedButton}` : styles.button}
         dayHeaderClass={styles.dayHeader}
         dayCellClass={styles.dayCell}
         dayLaneClass={styles.dayLane}
@@ -67,6 +69,7 @@ export function WorkspaceCalendar({
           });
         }}
         editable={false}
+        buttons={{ today: { text: "Today" }, dayGridMonth: { text: "Month" }, timeGridWeek: { text: "Week" }, listWeek: { text: "Agenda" } }}
         eventDisplay="block"
         events={events}
         eventContent={({ event, timeText }) => {

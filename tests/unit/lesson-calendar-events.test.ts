@@ -28,6 +28,7 @@ describe("lesson calendar event mapping", () => {
     expect(event.start).toBe(lesson.startsAt);
     expect(event.end).toBe(lesson.endsAt);
     expect(event.allDay).toBe(false);
+    expect(event.interactive).toBe(true);
   });
 
   it("shows title, status and confirmed capacity", () => {
@@ -41,19 +42,19 @@ describe("lesson calendar event mapping", () => {
       status: "PUBLISHED",
       kind: "GROUP",
     });
-    expect(event.backgroundColor).toBe("#16A34A");
+    expect(event.backgroundColor).toBe("#166534");
   });
 
   it("maps a lesson with requested student bookings to Reserved in blue", () => {
     const [event] = mapLessonsToCalendarEvents([{ ...lesson, requestedCount: 1 }]);
     expect(event.extendedProps?.statusLabel).toBe("Reserved");
-    expect(event.backgroundColor).toBe("#2563EB");
+    expect(event.backgroundColor).toBe("#1D4ED8");
   });
 
   it.each([
-    ["CANCELLED", "Cancelled", "#DC2626"],
-    ["COMPLETED", "Completed", "#6B7280"],
-    ["DRAFT", "Draft", "#2563EB"],
+    ["CANCELLED", "Cancelled", "#B91C1C"],
+    ["COMPLETED", "Completed", "#4B5563"],
+    ["DRAFT", "Draft", "#EEEBFA"],
   ] as const)("maps %s lesson status", (status, label, color) => {
     const [event] = mapLessonsToCalendarEvents([{ ...lesson, status }]);
     expect(event.extendedProps?.statusLabel).toBe(label);

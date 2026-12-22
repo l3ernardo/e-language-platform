@@ -15,7 +15,7 @@ type LessonFormProps = {
   students: EligibleLessonStudent[];
 };
 type LessonKind = "INDIVIDUAL" | "GROUP";
-const inputClassName = "min-h-11 w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+const inputClassName = "min-h-11 w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 export function LessonForm({ timeZone, students }: LessonFormProps) {
   const router = useRouter();
@@ -76,9 +76,10 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
   const maxStudents = kind === "INDIVIDUAL" ? 1 : capacity;
 
   return (
-    <form onSubmit={(event) => void submit(event, "confirm")} className="space-y-6 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+    <form onSubmit={(event) => void submit(event, "confirm")} className="space-y-6 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
       {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{error}</div>}
-      <fieldset disabled={pending !== null} className="space-y-6">
+      <fieldset disabled={pending !== null} className="min-w-0 space-y-6">
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Class details</h2>
         <div className="space-y-2">
           <label htmlFor="lesson-title" className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">Lesson title</label>
           <input id="lesson-title" className={inputClassName} value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} />
@@ -90,7 +91,7 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
             <option value="GROUP">Group lesson</option>
           </select>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @min-[32rem]:grid-cols-2">
           <div className="space-y-2">
             <label htmlFor="lesson-date" className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">Date</label>
             <input id="lesson-date" type="date" className={inputClassName} value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -111,9 +112,9 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
           <label htmlFor="lesson-capacity" className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">Maximum participants</label>
           <input id="lesson-capacity" type="number" min={1} max={2147483647} step={1} className={inputClassName} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} required />
         </div>}
-        <section className="space-y-3">
+        <section className="min-w-0 space-y-3 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 dark:border-neutral-800 dark:bg-neutral-950">
           <div>
-            <h3 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">Participants</h3>
+            <h3 className="text-base font-semibold text-brand-deep-navy dark:text-neutral-100">Participants</h3>
             <p className="text-xs text-brand-muted dark:text-neutral-400">Select students before confirming. {selectedIds.length}/{maxStudents} selected.</p>
           </div>
           <ul className="max-h-64 divide-y divide-brand-border overflow-y-auto rounded-xl border border-brand-border dark:divide-neutral-800 dark:border-neutral-800">
@@ -123,7 +124,7 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
               return <li key={student.id}>
                 <label className={`flex items-center gap-3 p-3 ${disabled ? "opacity-50" : "cursor-pointer hover:bg-brand-surface focus-within:bg-brand-surface dark:hover:bg-neutral-800 dark:focus-within:bg-neutral-800"}`}>
                   <input type="checkbox" checked={selected} disabled={disabled} onChange={() => toggleStudent(student.id)} className="accent-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet" />
-                  <span className="text-sm text-brand-deep-navy dark:text-neutral-100">{student.name}{student.email ? <span className="block text-xs text-brand-muted dark:text-neutral-400">{student.email}</span> : null}</span>
+                  <span className="min-w-0 break-words text-sm text-brand-deep-navy dark:text-neutral-100">{student.name}{student.email ? <span className="block text-xs text-brand-muted dark:text-neutral-400">{student.email}</span> : null}</span>
                 </label>
               </li>;
             })}
@@ -134,14 +135,14 @@ export function LessonForm({ timeZone, students }: LessonFormProps) {
           <label htmlFor="lesson-meeting-url" className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">Google Meet URL</label>
           <input id="lesson-meeting-url" type="url" className={inputClassName} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} placeholder="https://meet.google.com/xxx-yyyy-zzz" />
         </div>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">Confirm booking checks your availability and requires at least 30 minutes&apos; notice.</p>
+        <p className="rounded-lg border border-[#eadbb9] bg-[#fbf0d8] p-3 text-sm text-[#79510e] dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Confirm booking checks your availability and requires at least 30 minutes&apos; notice.</p>
         <div className="flex flex-wrap justify-end gap-3 border-t border-brand-border pt-5 dark:border-neutral-800">
-          <button type="button" onClick={() => router.push("/teacher/calendar")} className="min-h-10 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">Cancel</button>
+          <button type="button" onClick={() => router.push("/teacher/calendar")} className="min-h-10 rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">Cancel</button>
           <button type="button" disabled={pending !== null} onClick={(event) => {
             const form = event.currentTarget.form;
             if (form?.reportValidity()) void submit({ preventDefault() {} } as FormEvent<HTMLFormElement>, "draft");
-          }} className="min-h-10 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">{pending === "draft" ? "Saving..." : "Save draft"}</button>
-          <button type="submit" disabled={pending !== null || selectedIds.length === 0 || selectedIds.length > maxStudents} className="min-h-10 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50">{pending === "confirm" ? "Confirming..." : "Confirm booking"}</button>
+          }} className="min-h-10 rounded-lg border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800">{pending === "draft" ? "Saving..." : "Save draft"}</button>
+          <button type="submit" disabled={pending !== null || selectedIds.length === 0 || selectedIds.length > maxStudents} className="min-h-10 rounded-lg bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50">{pending === "confirm" ? "Confirming..." : "Confirm booking"}</button>
         </div>
       </fieldset>
     </form>

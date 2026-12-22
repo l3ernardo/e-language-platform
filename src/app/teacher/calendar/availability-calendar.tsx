@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 
+import { CalendarLegend } from "./calendar-legend";
+
 import { useRouter } from "next/navigation";
 
 import {
@@ -103,7 +105,7 @@ export function AvailabilityCalendar({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {isLoading && (
         <p
           className="text-sm text-brand-muted dark:text-neutral-400"
@@ -134,15 +136,7 @@ export function AvailabilityCalendar({
           </p>
         )}
 
-      <div
-        aria-label="Lesson status legend"
-        className="flex flex-wrap gap-4 text-xs text-brand-muted dark:text-neutral-400"
-      >
-        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-blue-600" />Reserved</span>
-        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-green-600" />Confirmed</span>
-        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-red-600" />Cancelled</span>
-        <span className="flex items-center gap-2"><span aria-hidden="true" className="h-3 w-3 rounded-sm bg-gray-500" />Completed</span>
-      </div>
+      <CalendarLegend />
 
       <WorkspaceCalendar
         events={events}
