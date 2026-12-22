@@ -1,6 +1,6 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -16,12 +16,10 @@ export default async function ParentProgressPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Progress</h2>
+        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Progress</h1>
         <p className="text-sm text-brand-muted dark:text-neutral-400">A qualitative view of {student.name}&apos;s learning journey, based on information shared by the teacher.</p>
       </header>
       <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/progress" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/progress" />
       <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Learning profile</h3>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
