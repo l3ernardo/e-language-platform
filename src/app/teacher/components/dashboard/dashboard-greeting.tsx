@@ -19,14 +19,14 @@ export function DashboardGreeting({
   return (
     <section
       aria-labelledby="welcome-heading"
-      className="space-y-2"
+      className="min-w-0 space-y-0.5"
     >
-      <h2
+      <h1
         id="welcome-heading"
-        className="text-2xl font-semibold tracking-tight text-brand-deep-navy sm:text-3xl dark:text-neutral-100"
+        className="break-words text-2xl leading-tight font-bold tracking-tight text-brand-deep-navy sm:text-[32px] dark:text-neutral-100"
       >
-        {greeting}
-      </h2>
+        {/[!?]$/.test(greeting) ? greeting : greeting + "!"}
+      </h1>
 
       {localDate && (
         <p className="text-sm text-brand-muted dark:text-neutral-400">

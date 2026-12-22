@@ -79,50 +79,26 @@ export function DashboardIndicators({
   return (
     <section
       aria-label="Dashboard indicators"
-      className="grid gap-4 sm:grid-cols-2"
+      className="grid min-w-0 gap-3.5 @min-[36rem]:grid-cols-2"
     >
       {indicators.map((indicator) => (
         <Link
           key={indicator.label}
           href={indicator.href}
-          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-brand-border bg-white p-5 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+          className="group flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-brand-border bg-white p-4 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900 sm:p-[18px]"
         >
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 space-y-3">
-              <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">
-                {indicator.label}
-              </p>
-
-              <p className="break-words text-4xl font-semibold tracking-tight text-brand-deep-navy tabular-nums sm:text-5xl dark:text-neutral-100">
-                {indicator.value}
-              </p>
-            </div>
-
-            <div
-              className={
-                indicator.highlighted
-                  ? "shrink-0 rounded-xl bg-amber-50 p-3 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  : "shrink-0 rounded-xl bg-brand-surface p-3 text-brand-violet dark:bg-neutral-800 dark:text-neutral-200"
-              }
-            >
-              <IndicatorIcon
-                type={indicator.icon}
-              />
-            </div>
+          <div className={indicator.highlighted
+            ? "shrink-0 rounded-lg bg-[#fbf0d8] p-3 text-[#79510e] dark:bg-amber-950 dark:text-amber-300"
+            : "shrink-0 rounded-lg bg-[#eeebfa] p-3 text-[#5141a5] dark:bg-[#28213e] dark:text-violet-200"}>
+            <IndicatorIcon type={indicator.icon} />
           </div>
-
-          <div className="flex items-center justify-between gap-3 text-sm text-brand-muted dark:text-neutral-400">
-            <span>
-              {indicator.description}
-            </span>
-
-            <span
-              aria-hidden="true"
-              className="transition-transform motion-safe:group-hover:translate-x-1"
-            >
-              →
-            </span>
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <p className="text-xs text-brand-muted dark:text-neutral-400">{indicator.label}</p>
+            <p className="break-words text-3xl leading-tight font-bold tracking-tight tabular-nums text-brand-deep-navy dark:text-neutral-100">{indicator.value}</p>
           </div>
+          <span className="ml-auto text-xs font-bold text-[#5141a5] dark:text-violet-300">
+            {indicator.description} <span aria-hidden="true">›</span>
+          </span>
         </Link>
       ))}
     </section>
