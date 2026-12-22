@@ -1,25 +1,79 @@
 import { describe, expect, it } from "vitest";
 
-import { canAccessProfileField } from "@/lib/profile-field-permissions";
+import {
+  canAccessProfileField,
+  getPermittedProfileValue,
+  PROFILE_FIELDS,
+} from "@/lib/profile-field-permissions";
 
-describe("parent profile field permissions", () => {
-  it("allows parents to view current focus", () => {
-    expect(canAccessProfileField("PARENT", "learning.currentFocus", "VIEW")).toBe(true);
+describe("canAccessProfileField", () => {
+  it("allows TEACHER to view, edit, and manage every profile field", () => {
+    for (const field of PROFILE_FIELDS) {
+      expect(canAccessProfileField("TEACHER", field, "VIEW")).toBe(true);
+      expect(canAccessProfileField("TEACHER", field, "EDIT")).toBe(true);
+      expect(canAccessProfileField("TEACHER", field, "MANAGE")).toBe(true);
+    }
   });
 
-  it("does not allow parents to edit current focus", () => {
-    expect(canAccessProfileField("PARENT", "learning.currentFocus", "EDIT")).toBe(false);
+  it("denies ADMIN all student profile fields and actions", () => {
+    for (const field of PROFILE_FIELDS) {
+      expect(canAccessProfileField("ADMIN", field, "VIEW")).toBe(false);
+      expect(canAccessProfileField("ADMIN", field, "EDIT")).toBe(false);
+      expect(canAccessProfileField("ADMIN", field, "MANAGE")).toBe(false);
+    }
   });
 
-  it("keeps private teacher notes inaccessible to parents", () => {
-    expect(canAccessProfileField("PARENT", "academic.privateNotes", "VIEW")).toBe(false);
+  it.each([
+    "personal.name", "personal.preferredName", "personal.email", "personal.phone",
+    "learning.language", "learning.proficiencyLevel", "learning.goals",
+    "learning.currentFocus", "enrollment.status", "academic.progress",
+    "academic.attendance", "academic.assessments", "academic.publishedFeedback",
+  ] as const)("allows students to view their own %s", (field) => {
+    expect(canAccessProfileField("STUDENT", field)).toBe(true);
   });
 
-  it("keeps internal records inaccessible to parents", () => {
-    expect(canAccessProfileField("PARENT", "academic.internalRecords", "VIEW")).toBe(false);
+  it.each([
+    "personal.dateOfBirth", "personal.guardianContact", "enrollment.statusReason",
+    "enrollment.statusHistory", "enrollment.expectedReturnDate",
+    "academic.privateNotes", "academic.internalRecords",
+  ] as const)("denies students access to %s", (field) => {
+    expect(canAccessProfileField("STUDENT", field)).toBe(false);
   });
 
-  it("rejects unknown roles", () => {
-    expect(canAccessProfileField("UNKNOWN", "learning.currentFocus", "VIEW")).toBe(false);
+  it.each([
+    "personal.name", "personal.preferredName", "learning.language",
+    "learning.proficiencyLevel", "learning.goals", "learning.currentFocus",
+    "enrollment.status", "academic.progress", "academic.attendance",
+    "academic.publishedFeedback",
+  ] as const)("allows parents to view linked-student %s", (field) => {
+    expect(canAccessProfileField("PARENT", field)).toBe(true);
+  });
+
+  it.each([
+    "personal.email", "personal.phone", "personal.dateOfBirth",
+    "personal.guardianContact", "enrollment.statusReason", "enrollment.statusHistory",
+    "enrollment.expectedReturnDate", "academic.assessments",
+    "academic.privateNotes", "academic.internalRecords",
+  ] as const)("denies parents access to %s", (field) => {
+    expect(canAccessProfileField("PARENT", field)).toBe(false);
+  });
+
+  it.each(["STUDENT", "PARENT"] as const)("keeps %s profile fields read-only", (role) => {
+    for (const field of PROFILE_FIELDS) {
+      expect(canAccessProfileField(role, field, "EDIT")).toBe(false);
+      expect(canAccessProfileField(role, field, "MANAGE")).toBe(false);
+    }
+  });
+
+  it.each([null, undefined, "", "UNKNOWN", 123])("denies invalid role %s", (role) => {
+    expect(canAccessProfileField(role, "academic.privateNotes")).toBe(false);
+  });
+
+  it("returns null instead of a restricted field value", () => {
+    expect(getPermittedProfileValue("PARENT", "academic.privateNotes", "confidential teacher note")).toBeNull();
+  });
+
+  it("returns a permitted field value unchanged", () => {
+    expect(getPermittedProfileValue("PARENT", "academic.publishedFeedback", "published feedback")).toBe("published feedback");
   });
 });
