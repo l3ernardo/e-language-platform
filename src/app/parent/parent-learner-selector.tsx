@@ -34,6 +34,7 @@ export function ParentSectionLinks({
     ["Progress", "/parent/progress"],
     ["Attendance", "/parent/attendance"],
     ["Feedback & Reports", "/parent/feedback"],
+    ["Family Updates", "/parent/updates"],
   ] as const;
   return (
     <nav aria-label="Family Portal sections" className="flex flex-wrap gap-2">
