@@ -1,170 +1,57 @@
-
 import { Suspense } from "react";
 import { classifyAcademicClass } from "@/lib/students/student-academic-classification";
-
-import {
-  getAvailableStudentLessons,
-  getStudentLessonBookings,
-} from "@/lib/booking/student-lesson-queries";
-
-import {
-  AvailableLessons,
-  BookingList,
-} from "./lesson-list";
-
-type SummaryCardProps = {
-  label: string;
-  value: number;
-  description: string;
-};
-
-function SummaryCard({
-  label,
-  value,
-  description,
-}: SummaryCardProps) {
-  return (
-    <div className="space-y-2 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-      <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">
-        {label}
-      </p>
-
-      <p className="text-3xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
-        {value}
-      </p>
-
-      <p className="text-xs text-brand-muted dark:text-neutral-400">
-        {description}
-      </p>
-    </div>
-  );
-}
+import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
+import { getAvailableStudentLessons, getStudentLessonBookings } from "@/lib/booking/student-lesson-queries";
+import { NextLiveClass } from "../components/dashboard/student-dashboard-grid";
+import { StudentLink, StudentMetric, StudentPage } from "../components/student-page-ui";
+import { AvailableLessons, BookingList } from "./lesson-list";
 
 async function StudentLessonsContent() {
-  const [bookings, availableLessons] =
-    await Promise.all([
-      getStudentLessonBookings(),
-      getAvailableStudentLessons(),
-    ]);
-
+  const { student } = await requireStudentWorkspaceAccess();
+  const [bookings, availableLessons] = await Promise.all([getStudentLessonBookings(), getAvailableStudentLessons()]);
   const now = new Date();
-
   const classify = (booking: (typeof bookings)[number]) => classifyAcademicClass({
     status: booking.lesson.status,
     bookingStatus: booking.status,
     startsAt: new Date(booking.lesson.startsAt),
     endsAt: new Date(booking.lesson.endsAt),
   }, now);
-  const upcomingBookings = bookings.filter(booking => classify(booking) === "upcoming");
+  const upcomingBookings = bookings.filter(booking => classify(booking) === "upcoming")
+    .sort((a, b) => Date.parse(a.lesson.startsAt) - Date.parse(b.lesson.startsAt) || a.lesson.id.localeCompare(b.lesson.id));
   const ongoingBookings = bookings.filter(booking => classify(booking) === "ongoing");
   const pendingBookings = bookings.filter(booking => classify(booking) === "pending");
   const completedBookings = bookings.filter(booking => classify(booking) === "completed");
-
-  const activeBookingIds = new Set([
-    ...ongoingBookings.map(booking => booking.id),
-    ...upcomingBookings.map(
-      (booking) => booking.id,
-    ),
-    ...pendingBookings.map(
-      (booking) => booking.id,
-    ),
-  ]);
-
-  const historicalBookings = bookings
-    .filter(
-      (booking) =>
-        !activeBookingIds.has(booking.id),
-    )
-    .sort(
-      (left, right) =>
-        new Date(right.lesson.startsAt).getTime() -
-        new Date(left.lesson.startsAt).getTime(),
-    );
+  const activeBookingIds = new Set([...ongoingBookings, ...upcomingBookings, ...pendingBookings].map(booking => booking.id));
+  const historicalBookings = bookings.filter(booking => !activeBookingIds.has(booking.id))
+    .sort((a, b) => Date.parse(b.lesson.startsAt) - Date.parse(a.lesson.startsAt));
+  const nextClass = upcomingBookings[0]?.lesson;
+  const timeZone = student.timeZone;
 
   return (
-    <div className="max-w-6xl space-y-8">
-      <header className="space-y-2">
-        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
-          My Classes
-        </h2>
-
-        <p className="text-sm text-brand-muted dark:text-neutral-400">
-          Manage your learning schedule, track
-          booking requests and discover upcoming
-          lessons.
-        </p>
-      </header>
-
-      <section
-        aria-label="Lesson summary"
-        className="grid grid-cols-2 gap-4 lg:grid-cols-4"
-      >
-        <SummaryCard
-          label="Upcoming"
-          value={upcomingBookings.length}
-          description="Confirmed lessons"
-        />
-
-        <SummaryCard
-          label="Pending"
-          value={pendingBookings.length}
-          description="Awaiting confirmation"
-        />
-
-        <SummaryCard
-          label="Completed"
-          value={completedBookings.length}
-          description="Completed lessons"
-        />
-
-        <SummaryCard
-          label="Available"
-          value={availableLessons.length}
-          description="Published lessons"
-        />
-      </section>
-
-      {ongoingBookings.length > 0 && <BookingList title="Ongoing lessons" description="Your classes in progress." bookings={ongoingBookings} emptyMessage="" />}
-      <BookingList
-        title="Upcoming lessons"
-        description="Your confirmed and scheduled lessons."
-        bookings={upcomingBookings}
-        emptyMessage="You have no upcoming confirmed lessons."
-      />
-
-      <BookingList
-        title="Pending requests"
-        description="Booking requests awaiting your teacher's decision."
-        bookings={pendingBookings}
-        emptyMessage="You have no pending booking requests."
-      />
-
-      <AvailableLessons
-        lessons={availableLessons}
-      />
-
-      <BookingList
-        title="Lesson history"
-        description="Your previous lessons and booking records."
-        bookings={historicalBookings}
-        emptyMessage="Your lesson history will appear here."
-      />
-    </div>
+    <StudentPage title="My Classes" description="Manage your learning schedule, track booking requests and discover upcoming lessons." icon="calendar">
+      <dl aria-label="Lesson summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StudentMetric label="Upcoming" value={upcomingBookings.length} description="Confirmed lessons" tone="violet" />
+        <StudentMetric label="Pending" value={pendingBookings.length} description="Awaiting confirmation" tone="amber" />
+        <StudentMetric label="Completed" value={completedBookings.length} description="Completed lessons" tone="green" />
+        <StudentMetric label="Available" value={availableLessons.length} description="Published lessons" />
+      </dl>
+      <nav aria-label="Class sections" className="flex flex-wrap gap-2">
+        <StudentLink href="#available-lessons">Available classes</StudentLink>
+        <StudentLink href="#lesson-history">Class history</StudentLink>
+      </nav>
+      {ongoingBookings.length > 0 && <BookingList title="Ongoing lessons" description="Your classes in progress." bookings={ongoingBookings} emptyMessage="" timeZone={timeZone} />}
+      {nextClass && <NextLiveClass nextClass={nextClass} timeZone={timeZone} />}
+      <BookingList id="upcoming-lessons" title={nextClass ? "Other upcoming lessons" : "Upcoming lessons"} bookings={nextClass ? upcomingBookings.slice(1) : upcomingBookings} emptyMessage={nextClass ? "No other upcoming confirmed lessons." : "You have no upcoming confirmed lessons."} timeZone={timeZone} />
+      <BookingList title="Pending requests" description="Booking requests awaiting your teacher’s decision." bookings={pendingBookings} emptyMessage="You have no pending booking requests." timeZone={timeZone} />
+      <AvailableLessons lessons={availableLessons} timeZone={timeZone} />
+      <BookingList id="lesson-history" title="Lesson history" description="Your previous lessons and booking records." bookings={historicalBookings} emptyMessage="Your lesson history will appear here." timeZone={timeZone} />
+    </StudentPage>
   );
 }
 
 export default function StudentLessonsPage() {
   return (
-    <Suspense
-      fallback={
-        <div
-          role="status"
-          className="p-6 text-sm text-brand-muted dark:text-neutral-400"
-        >
-          Loading your lessons...
-        </div>
-      }
-    >
+    <Suspense fallback={<p role="status" aria-busy="true" className="text-sm text-brand-muted dark:text-neutral-400">Loading your lessons...</p>}>
       <StudentLessonsContent />
     </Suspense>
   );

@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { formatAssignmentDate } from "@/lib/assignments/format-assignment-date";
 import { useMemo, useState } from "react";
 import { filterLearningAssignments, learningFilters, learningActionLabel, learningStatusLabel, type LearningFilter } from "@/lib/assignments/my-learning-view";
+import { StudentEmpty, StudentIcon, StudentLink, StudentMetric, StudentStatus, studentCard, studentFocusRing, studentMuted } from "../components/student-page-ui";
 
 type MaterialAssignment = {
   id: string;
@@ -20,137 +20,68 @@ type MaterialAssignment = {
   };
 };
 
-const stageLabels = {
-  EXPLORE: "Explore",
-  CONNECT: "Connect",
-  REFLECT: "Reflect",
-  PRACTISE: "Practise",
-} as const;
+const stageLabels = { EXPLORE: "Explore", CONNECT: "Connect", REFLECT: "Reflect", PRACTISE: "Practise" } as const;
 
-export function MaterialList({
-  assignments,
-}: {
-  assignments: MaterialAssignment[];
-}) {
+export function MaterialList({ assignments }: { assignments: MaterialAssignment[] }) {
   const [filter, setFilter] = useState<LearningFilter>("ALL");
   const filtered = useMemo(() => filterLearningAssignments(assignments, filter), [assignments, filter]);
-
-  const active = assignments.filter((assignment) => assignment.status === "ACTIVE");
-  const completed = active.filter((assignment) => assignment.progress.state === "COMPLETED");
-  const inProgress = active.filter((assignment) => assignment.progress.state === "IN_PROGRESS");
+  const active = assignments.filter(assignment => assignment.status === "ACTIVE");
+  const completed = active.filter(assignment => assignment.progress.state === "COMPLETED");
+  const inProgress = active.filter(assignment => assignment.progress.state === "IN_PROGRESS");
+  const revoked = assignments.length - active.length;
 
   return (
-    <div className="space-y-8">
-      <section aria-label="Material summary" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <SummaryCard label="To do" value={active.length - completed.length - inProgress.length} />
-        <SummaryCard label="In progress" value={inProgress.length} />
-        <SummaryCard label="Completed" value={completed.length} />
-        <SummaryCard
-          label="Revoked"
-          value={assignments.filter((assignment) => assignment.status === "REVOKED").length}
-        />
-      </section>
-
+    <div className="space-y-5">
+      <dl aria-label="Material summary" className={`grid grid-cols-2 gap-3 ${revoked ? "lg:grid-cols-4" : "sm:grid-cols-3"}`}>
+        <StudentMetric label="To do" value={active.length - completed.length - inProgress.length} />
+        <StudentMetric label="In progress" value={inProgress.length} tone="violet" />
+        <StudentMetric label="Completed" value={completed.length} tone="green" />
+        {revoked > 0 && <StudentMetric label="Revoked" value={revoked} />}
+      </dl>
       <section aria-label="Learning status filters" className="flex flex-wrap gap-2">
         {learningFilters.map(({ value, label }) => (
-          <button
-            aria-pressed={filter === value}
-            className={`min-h-10 rounded-md border px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet ${
-              filter === value
-                ? "border-brand-deep-navy bg-brand-deep-navy text-white"
-                : "border-brand-border bg-white text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
-            }`}
-            key={value}
-            onClick={() => setFilter(value)}
-            type="button"
-          >
-            {label}
+          <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+            className={`min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold ${studentFocusRing} ${filter === value ? "border-brand-deep-navy bg-brand-deep-navy text-white dark:border-violet-700 dark:bg-violet-700" : "border-brand-border bg-white text-brand-muted hover:bg-[#eeebfa] dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800"}`}>
+            {value === "ALL" ? "All experiences" : label}
           </button>
         ))}
       </section>
-
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-          No learning experiences match this filter.
-        </p>
+        <StudentEmpty title={assignments.length === 0 ? "No assigned learning experiences yet" : "No experiences match this filter"} description={assignments.length === 0 ? "When your teacher assigns Building Blocks, they will appear here." : "Choose another filter to view your assignments."} />
       ) : (
-        <ul className="grid gap-4">
-          {filtered.map((assignment) => (
-            <li
-              className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
-              key={assignment.id}
-            >
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="max-w-3xl space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
-                      {assignment.capsuleTitle}
-                    </h3>
-                    {assignment.status === "REVOKED" ? (
-                      <span className="rounded-full bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">
-                        Revoked
-                      </span>
-                    ) : null}
+        <ul className="grid gap-3">
+          {filtered.map(assignment => {
+            const isActive = assignment.status === "ACTIVE";
+            const state = assignment.progress.state;
+            return (
+              <li key={assignment.id} className={studentCard + " space-y-4"}>
+                <div className="flex flex-wrap items-start gap-3">
+                  <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-[#eeebfa] dark:bg-[#28213e]"><StudentIcon name="learning" /></div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-[#5141a5] dark:text-violet-200">Building Block{assignment.learningCycleStages.length > 0 && " · " + assignment.learningCycleStages.map(stage => stageLabels[stage]).join(" / ")}</p>
+                    <h3 className="mt-1 break-words [overflow-wrap:anywhere] text-lg font-bold">{assignment.capsuleTitle}</h3>
+                    <p className="mt-0.5 text-xs text-brand-muted dark:text-neutral-400">{assignment.resourceCount} {assignment.resourceCount === 1 ? "resource" : "resources"}{assignment.dueDate ? ` · Due ${formatAssignmentDate(assignment.dueDate)}` : ""}</p>
                   </div>
-                  {assignment.capsuleDescription ? (
-                    <p className="text-sm leading-6 text-brand-muted dark:text-neutral-300">
-                      {assignment.capsuleDescription}
-                    </p>
-                  ) : null}
-                  {assignment.learningCycleStages.length > 0 ? (
-                    <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
-                      {assignment.learningCycleStages.map((stage) => stageLabels[stage]).join(" · ")}
-                    </p>
-                  ) : null}
-                  {assignment.instructions ? (
-                    <p className="text-sm text-brand-text dark:text-neutral-300">
-                      <span className="font-medium text-brand-deep-navy dark:text-neutral-100">Teacher instructions:</span>{" "}
-                      {assignment.instructions}
-                    </p>
-                  ) : null}
-                  <p className="text-xs text-brand-muted dark:text-neutral-400">
-                    {assignment.resourceCount}{" "}
-                    {assignment.resourceCount === 1 ? "resource" : "resources"}
-                    {assignment.dueDate
-                      ? ` · Due ${formatAssignmentDate(assignment.dueDate)}`
-                      : ""}
-                  </p>
+                  <StudentStatus tone={!isActive ? "neutral" : state === "COMPLETED" ? "green" : state === "IN_PROGRESS" ? "violet" : "neutral"}>{isActive ? learningStatusLabel(state) : "Revoked"}</StudentStatus>
                 </div>
-                {assignment.status === "ACTIVE" ? (
-                  <div className="min-w-36 space-y-3 sm:w-56 sm:shrink-0">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-3 text-sm">
-                        <span className={assignment.progress.state === "COMPLETED" ? "font-medium text-emerald-700 dark:text-emerald-300" : "text-brand-muted dark:text-neutral-300"}>
-                          {learningStatusLabel(assignment.progress.state)}
-                        </span>
-                        <span className="font-semibold text-brand-deep-navy dark:text-neutral-100">{assignment.progress.completionPercentage}%</span>
+                {assignment.capsuleDescription && <p className={studentMuted + " whitespace-pre-wrap break-words [overflow-wrap:anywhere]"}>{assignment.capsuleDescription}</p>}
+                {assignment.instructions && <div className="rounded-lg bg-[#f5f4fa] p-3 dark:bg-neutral-800"><p className="text-xs font-bold">Teacher instructions</p><p className={studentMuted + " mt-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere]"}>{assignment.instructions}</p></div>}
+                {isActive && (
+                  <div className="flex flex-col gap-3 border-t border-brand-border pt-3 dark:border-neutral-800 sm:flex-row sm:items-end">
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div role="progressbar" aria-label={`${assignment.capsuleTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={assignment.progress.completionPercentage} className="h-2 overflow-hidden rounded-full bg-[#eeebfa] dark:bg-neutral-800">
+                        <div className={`h-full rounded-full ${state === "COMPLETED" ? "bg-emerald-600" : "bg-[#6650df]"}`} style={{ width: `${assignment.progress.completionPercentage}%` }} />
                       </div>
-                      <div role="progressbar" aria-label={`${assignment.capsuleTitle} progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={assignment.progress.completionPercentage} className="h-2 overflow-hidden rounded-full bg-brand-border dark:bg-neutral-800">
-                        <div className={`h-full rounded-full ${assignment.progress.state === "COMPLETED" ? "bg-emerald-600" : "bg-brand-violet"}`} style={{ width: `${assignment.progress.completionPercentage}%` }} />
-                      </div>
+                      <p className="text-xs text-brand-muted dark:text-neutral-400"><span className="font-bold text-brand-deep-navy dark:text-neutral-100">{assignment.progress.completionPercentage}%</span> completed</p>
                     </div>
-                    <Link
-                      className="inline-flex min-h-10 items-center justify-center rounded-md bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
-                      href={`/student/materials/${encodeURIComponent(assignment.id)}`}
-                    >
-                      {learningActionLabel(assignment.progress.state)}
-                    </Link>
+                    <StudentLink href={`/student/materials/${encodeURIComponent(assignment.id)}`} primary={state !== "COMPLETED"} className="shrink-0">{learningActionLabel(state)}</StudentLink>
                   </div>
-                ) : null}
-              </div>
-            </li>
-          ))}
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
-    </div>
-  );
-}
-
-function SummaryCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-      <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">{label}</p>
-      <p className="mt-2 text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">{value}</p>
     </div>
   );
 }

@@ -1,11 +1,6 @@
-
-import Link from "next/link";
-
-import type {
-  AvailableStudentLesson,
-  StudentLessonBooking,
-} from "@/lib/booking/student-lesson-queries";
-
+import type { AvailableStudentLesson, StudentLessonBooking } from "@/lib/booking/student-lesson-queries";
+import { formatStudentClassSchedule, resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
+import { StudentEmpty, StudentLink, StudentSection, StudentStatus, studentCard } from "../components/student-page-ui";
 import { RequestBookingButton } from "./booking-controls";
 
 type BookingListProps = {
@@ -13,305 +8,92 @@ type BookingListProps = {
   description?: string;
   bookings: StudentLessonBooking[];
   emptyMessage: string;
+  timeZone: string | null;
+  id?: string;
 };
 
-type AvailableLessonsProps = {
-  lessons: AvailableStudentLesson[];
-};
+type AvailableLessonsProps = { lessons: AvailableStudentLesson[]; timeZone: string | null };
 
-const bookingStatusLabels = {
-  REQUESTED: "Awaiting teacher confirmation",
-  CONFIRMED: "Confirmed",
-  DECLINED: "Declined",
-  CANCELLED: "Cancelled",
-};
+const bookingStatus = {
+  REQUESTED: { label: "Awaiting teacher confirmation", tone: "amber" },
+  CONFIRMED: { label: "Confirmed", tone: "green" },
+  DECLINED: { label: "Declined", tone: "red" },
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+} as const;
 
-const bookingStatusStyles = {
-  REQUESTED:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
-
-  CONFIRMED:
-    "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300",
-
-  DECLINED:
-    "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
-
-  CANCELLED:
-    "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400",
-};
-
-function formatDate(
-  value: string,
-  timeZone: string,
-) {
-  return new Intl.DateTimeFormat("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone,
-  }).format(new Date(value));
-}
-
-function formatTime(
-  value: string,
-  timeZone: string,
-) {
-  return new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone,
-  }).format(new Date(value));
-}
-
-function formatDuration(
-  startsAt: string,
-  endsAt: string,
-) {
-  const duration =
-    (new Date(endsAt).getTime() -
-      new Date(startsAt).getTime()) /
-    60_000;
-
-  return `${duration} minutes`;
-}
-
-function LessonDetailsLink({
-  lessonId,
-  lessonTitle,
-}: {
-  lessonId: string;
-  lessonTitle: string;
-}) {
+function LessonIdentity({ lesson, studentTimeZone }: { lesson: StudentLessonBooking["lesson"] | AvailableStudentLesson; studentTimeZone: string | null }) {
+  const schedule = formatStudentClassSchedule(lesson, studentTimeZone);
+  const { timeZone } = resolveStudentClassTimeZone(lesson.timeZone, studentTimeZone);
+  const start = new Date(lesson.startsAt);
+  const end = new Date(lesson.endsAt);
+  const date = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone }).format(start);
+  const duration = (end.getTime() - start.getTime()) / 60_000;
   return (
-    <Link
-      href={`/student/lessons/${lessonId}`}
-      aria-label={`View details for ${lessonTitle}`}
-      className="inline-flex w-full items-center justify-center rounded-md border border-brand-deep-navy px-4 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
-    >
-      View details
-    </Link>
+    <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div aria-hidden="true" className="flex w-16 shrink-0 flex-col items-center rounded-lg bg-[#eeebfa] px-2 py-2 text-[#5141a5] dark:bg-[#28213e] dark:text-violet-200">
+        <span className="text-xs font-semibold uppercase">{new Intl.DateTimeFormat("en-US", { month: "short", timeZone }).format(start)}</span>
+        <span className="text-2xl leading-tight font-bold tabular-nums">{new Intl.DateTimeFormat("en-US", { day: "numeric", timeZone }).format(start)}</span>
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <h4 className="break-words [overflow-wrap:anywhere] text-base font-bold">{lesson.title}</h4>
+        <p className="text-xs text-brand-muted dark:text-neutral-400">{date} · {lesson.kind === "INDIVIDUAL" ? "Individual lesson" : "Group lesson"}</p>
+        <p className="break-words text-sm font-medium"><time dateTime={lesson.startsAt}>{schedule.startTime}</time> – <time dateTime={lesson.endsAt}>{schedule.endTime}</time></p>
+        <p className="text-xs text-brand-muted dark:text-neutral-400">{duration} minutes · {schedule.zoneLabel === "Local time" ? "Local time (" + timeZone + ")" : timeZone}</p>
+      </div>
+    </div>
   );
 }
 
-export function BookingList({
-  title,
-  description,
-  bookings,
-  emptyMessage,
-}: BookingListProps) {
+function LessonDetailsLink({ lessonId, lessonTitle }: { lessonId: string; lessonTitle: string }) {
+  return <StudentLink href={`/student/lessons/${lessonId}`} label={`View details for ${lessonTitle}`}>View details</StudentLink>;
+}
+
+export function BookingList({ title, description, bookings, emptyMessage, timeZone, id }: BookingListProps) {
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
-          {title}
-        </h3>
-
-        {description && (
-          <p className="text-sm text-brand-muted dark:text-neutral-400">
-            {description}
-          </p>
-        )}
-      </div>
-
-      {bookings.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-6 dark:border-neutral-700 dark:bg-neutral-900">
-          <p className="text-sm text-brand-muted dark:text-neutral-400">
-            {emptyMessage}
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {bookings.map((booking) => {
+    <StudentSection title={title} description={description} id={id}>
+      {bookings.length === 0 ? <StudentEmpty title={emptyMessage} /> : (
+        <ul className="grid gap-3">
+          {bookings.map(booking => {
             const lesson = booking.lesson;
-
-            const isLessonCancelled =
-              lesson.status === "CANCELLED";
-
-            const isLessonCompleted =
-              lesson.status === "COMPLETED" &&
-              booking.status === "CONFIRMED";
-
+            const status = lesson.status === "CANCELLED" ? { label: "Lesson cancelled", tone: "red" as const }
+              : lesson.status === "COMPLETED" && booking.status === "CONFIRMED" ? { label: "Completed", tone: "green" as const }
+              : bookingStatus[booking.status];
             return (
-              <article
-                key={booking.id}
-                className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
-              >
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
-                    {formatDate(
-                      lesson.startsAt,
-                      lesson.timeZone,
-                    )}
-                  </p>
-
-                  <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
-                    {lesson.title}
-                  </h4>
-
-                  <p className="text-sm text-brand-muted dark:text-neutral-400">
-                    {lesson.kind === "INDIVIDUAL"
-                      ? "Individual lesson"
-                      : "Group lesson"}
-                  </p>
+              <li key={booking.id} className={studentCard + " flex flex-wrap items-center gap-3"}>
+                <LessonIdentity lesson={lesson} studentTimeZone={timeZone} />
+                <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+                  <StudentStatus tone={status.tone}>{status.label}</StudentStatus>
+                  <LessonDetailsLink lessonId={lesson.id} lessonTitle={lesson.title} />
                 </div>
-
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-                    {formatTime(
-                      lesson.startsAt,
-                      lesson.timeZone,
-                    )}
-                    {" – "}
-                    {formatTime(
-                      lesson.endsAt,
-                      lesson.timeZone,
-                    )}
-                  </p>
-
-                  <p className="text-xs text-brand-muted dark:text-neutral-400">
-                    {formatDuration(
-                      lesson.startsAt,
-                      lesson.endsAt,
-                    )}
-                    {" · "}
-                    {lesson.timeZone}
-                  </p>
-                </div>
-
-                <div className="space-y-3 border-t border-brand-border pt-3 dark:border-neutral-800">
-                  {isLessonCancelled ? (
-                    <span className="rounded-md bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
-                      Lesson cancelled
-                    </span>
-                  ) : isLessonCompleted ? (
-                    <span className="rounded-md bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-deep-navy dark:bg-neutral-800 dark:text-neutral-100">
-                      Completed
-                    </span>
-                  ) : (
-                    <span
-                      className={`inline-block rounded-md px-2.5 py-1 text-xs font-medium ${bookingStatusStyles[booking.status]}`}
-                    >
-                      {
-                        bookingStatusLabels[
-                          booking.status
-                        ]
-                      }
-                    </span>
-                  )}
-
-                  <LessonDetailsLink
-                    lessonId={lesson.id}
-                    lessonTitle={lesson.title}
-                  />
-                </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
-    </section>
+    </StudentSection>
   );
 }
 
-export function AvailableLessons({
-  lessons,
-}: AvailableLessonsProps) {
+export function AvailableLessons({ lessons, timeZone }: AvailableLessonsProps) {
   return (
-    <section className="space-y-4">
-      <div className="space-y-1">
-        <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
-          Available lessons
-        </h3>
-
-        <p className="text-sm text-brand-muted dark:text-neutral-400">
-          Discover upcoming lessons published by
-          your teacher.
-        </p>
-      </div>
-
-      {lessons.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-6 dark:border-neutral-700 dark:bg-neutral-900">
-          <p className="text-sm text-brand-muted dark:text-neutral-400">
-            There are no available lessons at
-            the moment.
-          </p>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {lessons.map((lesson) => (
-            <article
-              key={lesson.id}
-              className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
-            >
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
-                  {formatDate(
-                    lesson.startsAt,
-                    lesson.timeZone,
-                  )}
-                </p>
-
-                <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
-                  {lesson.title}
-                </h4>
-
-                <p className="text-sm text-brand-muted dark:text-neutral-400">
-                  {lesson.kind === "INDIVIDUAL"
-                    ? "Individual lesson"
-                    : "Group lesson"}
-                </p>
+    <StudentSection title="Available lessons" description="Discover upcoming lessons published by your teacher." id="available-lessons">
+      {lessons.length === 0 ? <StudentEmpty title="There are no available lessons at the moment." /> : (
+        <ul className="grid gap-3 lg:grid-cols-2">
+          {lessons.map(lesson => (
+            <li key={lesson.id} className={studentCard + " flex flex-col gap-3"}>
+              <LessonIdentity lesson={lesson} studentTimeZone={timeZone} />
+              <div className="mt-auto space-y-2 border-t border-brand-border pt-3 dark:border-neutral-800">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <StudentStatus tone="green">Requests open</StudentStatus>
+                  <LessonDetailsLink lessonId={lesson.id} lessonTitle={lesson.title} />
+                </div>
+                {lesson.remainingCapacity > 0 && <RequestBookingButton lessonId={lesson.id} />}
+                <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">Your booking is subject to teacher confirmation.</p>
               </div>
-
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-                  {formatTime(
-                    lesson.startsAt,
-                    lesson.timeZone,
-                  )}
-                  {" – "}
-                  {formatTime(
-                    lesson.endsAt,
-                    lesson.timeZone,
-                  )}
-                </p>
-
-                <p className="text-xs text-brand-muted dark:text-neutral-400">
-                  {formatDuration(
-                    lesson.startsAt,
-                    lesson.endsAt,
-                  )}
-                  {" · "}
-                  {lesson.timeZone}
-                </p>
-              </div>
-
-              <div className="space-y-3 border-t border-brand-border pt-3 dark:border-neutral-800">
-                <span className="inline-block rounded-md bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700 dark:bg-green-950 dark:text-green-300">
-                  Requests open
-                </span>
-
-                {lesson.remainingCapacity > 0 && (
-                  <RequestBookingButton
-                    lessonId={lesson.id}
-                  />
-                )}
-
-                <LessonDetailsLink
-                  lessonId={lesson.id}
-                  lessonTitle={lesson.title}
-                />
-
-                <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
-                  Your booking is subject to
-                  teacher confirmation.
-                </p>
-              </div>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </section>
+    </StudentSection>
   );
 }
