@@ -1,6 +1,6 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -15,12 +15,10 @@ export default async function ParentAttendancePage({ searchParams }: PageProps) 
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Attendance & classes</h2>
+        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Attendance & classes</h1>
         <p className="text-sm text-brand-muted dark:text-neutral-400">Scheduled learning sessions for {student.name}.</p>
       </header>
       <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/attendance" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/attendance" />
       <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming live class</h3>
         {student.upcomingClass ? <div className="mt-3"><p className="text-sm font-medium">{student.upcomingClass.title}</p><p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">{student.upcomingClass.startsAt.toLocaleString()}</p></div> : <p className="mt-3 text-sm text-brand-muted dark:text-neutral-400">No confirmed upcoming class is scheduled.</p>}
