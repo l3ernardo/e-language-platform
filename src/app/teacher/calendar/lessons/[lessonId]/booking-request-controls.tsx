@@ -70,7 +70,7 @@ export function BookingRequestControls({
           aria-label={`Confirm booking for ${studentName}`}
           disabled={pending !== null || finished || !canConfirm}
           onClick={() => void decide("confirm")}
-          className="rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="min-h-10 rounded-md bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending === "confirm" ? "Confirming..." : "Confirm"}
         </button>
@@ -82,15 +82,15 @@ export function BookingRequestControls({
             setError(null);
             setShowDeclineForm(true);
           }}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:border-neutral-700 dark:text-red-300"
+          className="min-h-10 rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"
         >
           Decline
         </button>
       </div>
 
       {showDeclineForm && !finished && (
-        <div className="space-y-2">
-          <label htmlFor={`decline-reason-${bookingId}`} className="block text-sm font-medium">
+        <div className="space-y-2 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <label htmlFor={`decline-reason-${bookingId}`} className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             Reason for declining
           </label>
           <textarea
@@ -100,14 +100,14 @@ export function BookingRequestControls({
             maxLength={1000}
             rows={3}
             required
-            className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
+            className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
           <div className="flex gap-2">
             <button
               type="button"
               disabled={pending !== null || !declineReason.trim()}
               onClick={() => void decide("decline")}
-              className="rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="min-h-10 rounded-md bg-red-700 px-3 py-2 text-sm font-medium text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50 dark:focus-visible:outline-red-400"
             >
               {pending === "decline" ? "Declining..." : "Confirm decline"}
             </button>
@@ -115,7 +115,7 @@ export function BookingRequestControls({
               type="button"
               disabled={pending !== null}
               onClick={() => setShowDeclineForm(false)}
-              className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
+              className="min-h-10 rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Keep booking
             </button>
@@ -124,12 +124,12 @@ export function BookingRequestControls({
       )}
 
       {!canConfirm && (
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           Confirmation is unavailable: the lesson is full or has started.
         </p>
       )}
-      {finished && <p role="status" className="text-xs">Booking updated.</p>}
-      {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {finished && <p role="status" className="text-xs text-green-700 dark:text-green-300">Booking updated.</p>}
+      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">{error}</p>}
     </div>
   );
 }

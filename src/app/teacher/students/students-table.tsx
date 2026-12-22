@@ -10,7 +10,7 @@ type AcademicStatusFilter = "ALL" | "ACTIVE" | "INACTIVE" | "ARCHIVED" | "NOT_AC
 type LearningStatusFilter = "ALL" | "ON_TRACK" | "NEEDS_ATTENTION" | "NO_ACTIVE_LEARNING";
 
 const inputClass =
-  "min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800 outline-offset-2 placeholder:text-neutral-400 focus-visible:outline-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:focus-visible:outline-neutral-100";
+  "min-h-10 w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text outline-offset-2 placeholder:text-brand-muted focus-visible:outline-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100";
 
 const learningStatusPresentation = {
   ON_TRACK: {
@@ -55,18 +55,18 @@ function StudentIdentity({ student }: { student: StudentDirectoryItem }) {
     <div className="flex min-w-0 items-center gap-3">
       <div
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-surface text-xs font-semibold text-brand-violet dark:bg-neutral-800 dark:text-neutral-200"
       >
         {initials(student.name)}
       </div>
       <div className="min-w-0 space-y-1">
         <Link
           href={profilePath(student.id)}
-          className="block truncate text-sm font-semibold text-neutral-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-100"
+          className="block truncate text-sm font-semibold text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
         >
           {student.name}
         </Link>
-        <p className="truncate text-xs text-neutral-500">
+        <p className="truncate text-xs text-brand-muted dark:text-neutral-400">
           {academicDetails || "Language and level not recorded"}
         </p>
       </div>
@@ -82,7 +82,7 @@ function LearningStatus({ student }: { student: StudentDirectoryItem }) {
       <p className={`text-sm font-semibold ${presentation.className}`}>
         {presentation.label}
       </p>
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-brand-muted dark:text-neutral-400">
         {student.learningStatusDetail}
       </p>
     </div>
@@ -157,20 +157,20 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
   return (
     <div className="min-w-0 space-y-5">
       <section aria-label="Student learning summary" className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <p className="text-xs text-neutral-500">Total students</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums text-neutral-900 dark:text-white">
+        <div className="rounded-xl border border-brand-border bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">Total students</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
             {students.length}
           </p>
         </div>
-        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <p className="text-xs text-neutral-500">On track</p>
+        <div className="rounded-xl border border-brand-border bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">On track</p>
           <p className="mt-2 text-3xl font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
             {onTrackCount}
           </p>
         </div>
-        <div className="rounded-lg border border-neutral-200 bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
-          <p className="text-xs text-neutral-500">Need attention</p>
+        <div className="rounded-xl border border-brand-border bg-white px-5 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">Need attention</p>
           <p className="mt-2 text-3xl font-semibold tabular-nums text-amber-700 dark:text-amber-400">
             {needsAttentionCount}
           </p>
@@ -179,7 +179,7 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
 
       <section
         aria-label="Student filters"
-        className="grid gap-3 rounded-lg border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.6fr)_repeat(3,minmax(140px,1fr))]"
+        className="grid gap-3 rounded-xl border border-brand-border bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.6fr)_repeat(3,minmax(140px,1fr))]"
       >
         <label className="sr-only" htmlFor="student-search">Search students</label>
         <input
@@ -226,46 +226,46 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
       </section>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p role="status" className="text-xs text-neutral-500">
+        <p role="status" className="text-xs text-brand-muted dark:text-neutral-400">
           Showing {filteredStudents.length} of {students.length} students
         </p>
         {hasFilters && (
-          <button type="button" onClick={clearFilters} className="text-xs font-medium text-neutral-600 underline underline-offset-4 dark:text-neutral-300">
+          <button type="button" onClick={clearFilters} className="text-xs font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100">
             Clear filters
           </button>
         )}
       </div>
 
       {filteredStudents.length === 0 ? (
-        <section aria-label="Student list empty state" className="rounded-lg border border-dashed border-neutral-300 px-6 py-12 text-center dark:border-neutral-700">
-          <h2 className="font-semibold">
+        <section aria-label="Student list empty state" className="rounded-xl border border-dashed border-brand-border bg-brand-surface px-6 py-12 text-center dark:border-neutral-700 dark:bg-neutral-900">
+          <h2 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             {students.length === 0 ? "No students registered yet" : "No matching students"}
           </h2>
-          <p className="mt-2 text-sm text-neutral-500">
+          <p className="mt-2 text-sm text-brand-muted dark:text-neutral-400">
             {students.length === 0
               ? "Register your first student to start managing their learning journey."
               : "Try changing your search or filters."}
           </p>
           {students.length === 0 && (
-            <Link href="/teacher/students/create" className="mt-4 inline-flex min-h-10 items-center rounded-md bg-neutral-900 px-4 text-sm font-medium text-white dark:bg-white dark:text-neutral-900">
+            <Link href="/teacher/students/create" className="mt-4 inline-flex min-h-10 items-center rounded-md bg-brand-deep-navy px-4 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet">
               Register student
             </Link>
           )}
         </section>
       ) : (
         <>
-          <section aria-label="Students" className="hidden overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
-            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-5 border-b border-neutral-100 px-5 py-3 text-[10px] font-semibold uppercase tracking-wide text-neutral-400 dark:border-neutral-800">
+          <section aria-label="Students" className="hidden overflow-hidden rounded-xl border border-brand-border bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:block">
+            <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] gap-5 border-b border-brand-border px-5 py-3 text-[10px] font-semibold uppercase tracking-wide text-brand-muted dark:border-neutral-800 dark:text-neutral-400">
               <span>Student</span>
               <span>Current focus</span>
               <span>Learning status</span>
             </div>
-            <ul className="divide-y divide-neutral-100 dark:divide-neutral-800">
+            <ul className="divide-y divide-brand-border dark:divide-neutral-800">
               {filteredStudents.map((student) => (
-                <li key={student.id} className="grid min-h-[76px] grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-5 px-5 py-3 transition-colors hover:bg-neutral-50 dark:hover:bg-neutral-800/50">
+                <li key={student.id} className="grid min-h-[76px] grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)] items-center gap-5 px-5 py-3 transition-colors hover:bg-brand-surface dark:hover:bg-neutral-800/50">
                   <StudentIdentity student={student} />
-                  <p className="min-w-0 break-words text-sm text-neutral-700 dark:text-neutral-300">
-                    {student.currentFocus || <span className="text-neutral-400">Not recorded</span>}
+                  <p className="min-w-0 break-words text-sm text-brand-text dark:text-neutral-300">
+                    {student.currentFocus || <span className="text-brand-muted dark:text-neutral-400">Not recorded</span>}
                   </p>
                   <LearningStatus student={student} />
                 </li>
@@ -275,17 +275,17 @@ export function StudentsTable({ students }: { students: StudentDirectoryItem[] }
 
           <ul aria-label="Student profiles" className="space-y-2 lg:hidden">
             {filteredStudents.map((student) => (
-              <li key={student.id} className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+              <li key={student.id} className="space-y-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
                 <StudentIdentity student={student} />
-                <div className="grid grid-cols-2 gap-4 border-t border-neutral-100 pt-3 dark:border-neutral-800">
+                <div className="grid grid-cols-2 gap-4 border-t border-brand-border pt-3 dark:border-neutral-800">
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Current focus</p>
-                    <p className="break-words text-sm text-neutral-700 dark:text-neutral-300">
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-muted dark:text-neutral-400">Current focus</p>
+                    <p className="break-words text-sm text-brand-text dark:text-neutral-300">
                       {student.currentFocus || "Not recorded"}
                     </p>
                   </div>
                   <div className="min-w-0 space-y-1">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Learning status</p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-brand-muted dark:text-neutral-400">Learning status</p>
                     <LearningStatus student={student} />
                   </div>
                 </div>

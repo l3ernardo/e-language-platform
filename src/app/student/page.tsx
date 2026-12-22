@@ -8,8 +8,12 @@ async function StudentOverview() {
   return (
     <div className="min-w-0 space-y-6 sm:space-y-8">
       <header className="space-y-2">
-        <h2 className="break-words text-2xl font-semibold tracking-tight sm:text-3xl">{data.greeting}</h2>
-        <p className="text-sm leading-6 text-neutral-600 sm:text-base dark:text-neutral-400">Every conversation takes you a little further.</p>
+        <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-deep-navy sm:text-3xl dark:text-neutral-100">
+          {data.greeting}
+        </h2>
+        <p className="text-sm leading-6 text-brand-muted sm:text-base dark:text-neutral-400">
+          Every conversation takes you a little further.
+        </p>
       </header>
       <StudentDashboardGrid data={data} />
     </div>
@@ -18,7 +22,7 @@ async function StudentOverview() {
 
 export default function StudentOverviewPage() {
   return (
-    <Suspense fallback={<p role="status" aria-busy="true" className="text-sm text-neutral-600 dark:text-neutral-400">Loading overview...</p>}>
+    <Suspense fallback={<p role="status" aria-busy="true" className="text-sm text-brand-muted dark:text-neutral-400">Loading overview...</p>}>
       <StudentOverview />
     </Suspense>
   );

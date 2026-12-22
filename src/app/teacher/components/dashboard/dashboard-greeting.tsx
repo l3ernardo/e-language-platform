@@ -23,22 +23,22 @@ export function DashboardGreeting({
     >
       <h2
         id="welcome-heading"
-        className="text-2xl font-semibold tracking-tight sm:text-3xl"
+        className="text-2xl font-semibold tracking-tight text-brand-deep-navy sm:text-3xl dark:text-neutral-100"
       >
         {greeting}
       </h2>
 
       {localDate && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           {localDate}
         </p>
       )}
 
       {!localDate && isTeacher && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           <Link
             href="/teacher/calendar/availability"
-            className="underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             Configure your time zone
           </Link>

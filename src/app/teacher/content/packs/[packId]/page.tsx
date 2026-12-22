@@ -15,6 +15,10 @@ import {
   CONTENT_STATUS_LABELS,
 } from "@/lib/content/content-catalog";
 
+import type {
+  ContentStatus,
+} from "@/lib/content/content-types";
+
 import {
   summarizePackMembers,
 } from "@/lib/content/content-pack-pedagogy";
@@ -30,6 +34,15 @@ import {
 import {
   ContentCatalog,
 } from "../../content-catalog";
+
+const statusStyles: Record<ContentStatus, string> = {
+  DRAFT:
+    "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  PUBLISHED:
+    "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  ARCHIVED:
+    "bg-brand-surface text-brand-muted dark:bg-neutral-800 dark:text-neutral-300",
+};
 
 async function ContentPackDetails({
   params,
@@ -82,40 +95,40 @@ async function ContentPackDetails({
 
   return (
     <div className="space-y-6">
-      <header className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <header className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-2">
-            <p className="text-xs font-medium text-neutral-500">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-violet">
               Learning Sequence
             </p>
 
-            <h2 className="break-words text-2xl font-semibold tracking-tight">
+            <h2 className="break-words text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
               {pack.title}
             </h2>
 
             {pack.description && (
-              <p className="whitespace-pre-wrap break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+              <p className="whitespace-pre-wrap break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
                 {pack.description}
               </p>
             )}
           </div>
 
-          <span className="rounded-md bg-neutral-100 px-3 py-1.5 text-xs font-medium dark:bg-neutral-800">
+          <span className={`rounded-md px-3 py-1.5 text-xs font-medium ${statusStyles[pack.status]}`}>
             {CONTENT_STATUS_LABELS[pack.status]}
           </span>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800 md:grid-cols-3 xl:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-3 border-t border-brand-border pt-5 dark:border-neutral-800 md:grid-cols-3 xl:grid-cols-5">
           {metrics.map((metric) => (
             <div
               key={metric.label}
-              className="min-w-0 rounded-lg bg-neutral-50 p-3 dark:bg-neutral-950"
+              className="min-w-0 rounded-lg bg-brand-surface p-3 dark:bg-neutral-950"
             >
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 {metric.label}
               </dt>
 
-              <dd className="mt-2 text-2xl font-semibold tabular-nums">
+              <dd className="mt-2 text-2xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
                 {metric.value}
               </dd>
             </div>
@@ -123,7 +136,7 @@ async function ContentPackDetails({
         </dl>
 
         {archived && (
-          <p className="rounded-md bg-neutral-100 p-3 text-sm text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
+          <p className="rounded-lg border border-brand-border bg-brand-surface p-3 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
             This Learning Sequence is archived.
             Its Building Blocks remain
             available according to their own
@@ -136,8 +149,8 @@ async function ContentPackDetails({
         summary={pedagogy}
       />
 
-      <details className="rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
-        <summary className="cursor-pointer rounded-lg p-5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2">
+      <details className="rounded-xl border border-brand-border bg-white dark:border-neutral-800 dark:bg-neutral-900">
+        <summary className="cursor-pointer rounded-xl p-5 text-sm font-semibold text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100 dark:hover:bg-neutral-800">
           {archived
             ? "Learning Sequence settings"
             : "Edit Learning Sequence"}
@@ -156,11 +169,11 @@ async function ContentPackDetails({
         className="space-y-4"
       >
         <div className="space-y-1">
-          <h3 className="text-lg font-semibold">
+          <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Explore this collection
           </h3>
 
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Open a Building Block to review
             its learning outcomes, resources
             and available versions.
@@ -196,7 +209,7 @@ export default function ContentPackDetailsPage({
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading Learning Sequence...
         </p>
       }

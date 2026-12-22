@@ -42,10 +42,10 @@ const statusStyles: Record<
 };
 
 const tagClass =
-  "max-w-full break-words rounded-md bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+  "max-w-full break-words rounded-md bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300";
 
 const labelClass =
-  "text-xs font-medium text-neutral-500 dark:text-neutral-400";
+  "text-xs font-medium text-brand-muted dark:text-neutral-400";
 
 export function CapsuleCard({
   capsule,
@@ -134,12 +134,12 @@ export function CapsuleCard({
           </span>
         </div>
 
-        <h3 className="break-words text-base font-semibold leading-6">
+        <h3 className="break-words text-base font-semibold leading-6 text-brand-deep-navy dark:text-neutral-100">
           {capsule.title}
         </h3>
 
         {capsule.description && (
-          <p className="line-clamp-2 break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="line-clamp-2 break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
             {capsule.description}
           </p>
         )}
@@ -188,7 +188,7 @@ export function CapsuleCard({
             </p>
 
             {outcomes.length > 1 && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-brand-muted dark:text-neutral-400">
                 +{outcomes.length - 1} more{" "}
                 {outcomes.length === 2
                   ? "outcome"
@@ -202,7 +202,7 @@ export function CapsuleCard({
       <div
         className={
           isList
-            ? "min-w-0 space-y-3 lg:w-64 lg:shrink-0 lg:border-l lg:border-neutral-200 lg:pl-4 dark:lg:border-neutral-800"
+            ? "min-w-0 space-y-3 lg:w-64 lg:shrink-0 lg:border-l lg:border-brand-border lg:pl-4 dark:lg:border-neutral-800"
             : "min-w-0 space-y-3"
         }
       >
@@ -248,7 +248,7 @@ export function CapsuleCard({
 
         {capsule.contentPackTitles.length >
           0 && (
-          <p className="break-words text-xs text-neutral-500 dark:text-neutral-400">
+          <p className="break-words text-xs text-brand-muted dark:text-neutral-400">
             {capsule.contentPackTitles.join(
               " · ",
             )}
@@ -262,7 +262,7 @@ export function CapsuleCard({
             </p>
           )}
 
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-brand-muted dark:text-neutral-400">
           <span>
             Version {capsule.versionNumber}
           </span>
@@ -281,13 +281,13 @@ export function CapsuleCard({
           className={
             isList
               ? "shrink-0"
-              : "mt-auto border-t border-neutral-200 pt-4 dark:border-neutral-800"
+              : "mt-auto border-t border-brand-border pt-4 dark:border-neutral-800"
           }
         >
           <Link
             href={`/teacher/content/capsules/${encodeURIComponent(capsule.id)}`}
             aria-label={`View Building Block ${capsule.title}`}
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             View capsule
 

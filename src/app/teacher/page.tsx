@@ -84,16 +84,16 @@ async function AuthenticatedOverview() {
       ) : (
         <section
           aria-labelledby="getting-started-heading"
-          className="space-y-3 border-t border-neutral-200 pt-8 dark:border-neutral-800"
+          className="space-y-3 border-t border-brand-border pt-8 dark:border-neutral-800"
         >
           <h2
             id="getting-started-heading"
-            className="text-lg font-semibold"
+            className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
           >
             Getting started
           </h2>
 
-          <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
+          <p className="max-w-3xl leading-7 text-brand-muted dark:text-neutral-300">
             Your teaching workspace is a
             central place to organize your
             teaching activities and support

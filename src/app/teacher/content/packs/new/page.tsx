@@ -18,17 +18,17 @@ async function NewContentPackContent() {
     <div className="space-y-6">
       <Link
         href="/teacher/content/packs"
-        className="text-sm text-neutral-600 hover:underline dark:text-neutral-400"
+        className="text-sm font-medium text-brand-deep-navy underline-offset-4 hover:text-brand-violet hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-300"
       >
         ← All Learning Sequences
       </Link>
 
       <header className="space-y-2">
-        <h2 className="text-2xl font-semibold">
+        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
           New Learning Sequence
         </h2>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Create a collection of reusable Building Blocks.
         </p>
       </header>
@@ -42,7 +42,7 @@ export default function NewContentPackPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading Learning Sequence form...
         </p>
       }

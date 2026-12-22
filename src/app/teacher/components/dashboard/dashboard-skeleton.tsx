@@ -6,7 +6,7 @@ function SkeletonBlock({
   return (
     <div
       aria-hidden="true"
-      className={`rounded-md bg-neutral-200 dark:bg-neutral-800 ${className}`}
+      className={`rounded-md bg-brand-border dark:bg-neutral-800 ${className}`}
     />
   );
 }
@@ -40,7 +40,7 @@ export function DashboardSkeleton() {
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+              className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
             >
               <SkeletonBlock className="h-4 w-28" />
 
@@ -55,7 +55,7 @@ export function DashboardSkeleton() {
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="space-y-5 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+              className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
             >
               <SkeletonBlock className="h-5 w-40" />
 
@@ -84,7 +84,7 @@ export function DashboardSkeleton() {
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="space-y-4 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
               >
                 <SkeletonBlock className="size-12" />
 

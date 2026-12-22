@@ -13,7 +13,7 @@ import {
 import { assignmentActionInitialState, type TeacherAssignmentActionState } from "../assignment-action-state";
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-neutral-700";
+  "w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 export function AssignCapsuleForm({
   studentId,
@@ -76,7 +76,7 @@ export function AssignCapsuleForm({
   return (
     <form
       action={formAction}
-      className="space-y-6"
+      className="space-y-6 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <input
         type="hidden"
@@ -87,14 +87,14 @@ export function AssignCapsuleForm({
       {studentStatus !== "ACTIVE" && (
         <p
           role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
         >
           This student is not active. Restore active academic status before creating an assignment.
         </p>
       )}
 
       {needsPlatformActivation && (
-        <p className="rounded-md bg-blue-50 p-3 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+        <p className="rounded-xl border border-brand-turquoise bg-brand-surface p-4 text-sm text-brand-text dark:bg-neutral-900 dark:text-neutral-200">
           No activated platform account is required to prepare this assignment. The student can access it after activating their account.
         </p>
       )}
@@ -102,7 +102,7 @@ export function AssignCapsuleForm({
       <div className="space-y-2">
         <label
           htmlFor="capsule-search"
-          className="block text-sm font-medium"
+          className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
         >
           Search published learning materials
         </label>
@@ -122,19 +122,19 @@ export function AssignCapsuleForm({
       </div>
 
       {eligible.length === 0 ? (
-        <p className="rounded-md border border-dashed border-neutral-300 p-5 text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-400">
+        <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400">
           No eligible published learning materials are available.
         </p>
       ) : visible.length === 0 ? (
         <p
           role="status"
-          className="rounded-md border border-dashed border-neutral-300 p-5 text-sm text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"
+          className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-400"
         >
           No eligible materials match this search.
         </p>
       ) : (
         <fieldset className="space-y-3">
-          <legend className="text-sm font-medium">
+          <legend className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             Eligible material and exact published version
           </legend>
 
@@ -142,7 +142,7 @@ export function AssignCapsuleForm({
             (capsule) => (
               <label
                 key={capsule.capsuleId}
-                className="flex cursor-pointer items-start gap-3 rounded-lg border border-neutral-200 p-4 hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border border-brand-border bg-white p-4 transition-colors hover:bg-brand-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-violet has-[:checked]:border-brand-violet has-[:checked]:bg-brand-surface dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-900"
               >
                 <input
                   type="radio"
@@ -159,7 +159,7 @@ export function AssignCapsuleForm({
                       capsule.capsuleId,
                     )
                   }
-                  className="mt-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                  className="mt-1 accent-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                   disabled={
                     pending ||
                     studentStatus !==
@@ -168,11 +168,11 @@ export function AssignCapsuleForm({
                 />
 
                 <span>
-                  <span className="block font-medium">
+                  <span className="block font-medium text-brand-deep-navy dark:text-neutral-100">
                     {capsule.title}
                   </span>
 
-                  <span className="block text-xs text-neutral-500">
+                  <span className="block text-xs text-brand-muted dark:text-neutral-400">
                     Version{" "}
                     {capsule.versionNumber}
                     {" · "}
@@ -194,7 +194,7 @@ export function AssignCapsuleForm({
           !capsule.eligible,
       ) && (
         <section className="space-y-2">
-          <h2 className="text-sm font-medium">
+          <h2 className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             Ineligible learning materials
           </h2>
 
@@ -210,14 +210,14 @@ export function AssignCapsuleForm({
                     key={
                       capsule.capsuleId
                     }
-                    className="rounded-md border border-neutral-200 p-3 text-sm dark:border-neutral-800"
+                    className="rounded-lg border border-brand-border bg-brand-surface p-3 text-sm dark:border-neutral-800 dark:bg-neutral-950"
                   >
-                    <span className="font-medium">
+                    <span className="font-medium text-brand-deep-navy dark:text-neutral-100">
                       {capsule.title ||
                         "Untitled material"}
                     </span>
 
-                    <span className="ml-2 text-xs text-neutral-500">
+                    <span className="ml-2 text-xs text-brand-muted dark:text-neutral-400">
                       {capsule.rejectionReason ===
                       "UNSUPPORTED_RESOURCE"
                         ? "Unsupported resources"
@@ -237,12 +237,12 @@ export function AssignCapsuleForm({
       )}
 
       {selected && (
-        <div className="space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800">
-          <h2 className="font-medium">
+        <div className="space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <h2 className="font-medium text-brand-deep-navy dark:text-neutral-100">
             Confirmation summary
           </h2>
 
-          <p className="text-sm">
+          <p className="text-sm text-brand-text dark:text-neutral-200">
             Assign{" "}
             <strong>
               {selected.title}
@@ -258,7 +258,7 @@ export function AssignCapsuleForm({
             .
           </p>
 
-          <p className="text-sm">
+          <p className="text-sm text-brand-text dark:text-neutral-200">
             <span className="font-medium">
               Instructions:
             </span>{" "}
@@ -266,7 +266,7 @@ export function AssignCapsuleForm({
               "No instructions"}
           </p>
 
-          <p className="text-sm">
+          <p className="text-sm text-brand-text dark:text-neutral-200">
             <span className="font-medium">
               Due date:
             </span>{" "}
@@ -295,7 +295,7 @@ export function AssignCapsuleForm({
       <div className="space-y-2">
         <label
           htmlFor="instructions"
-          className="block text-sm font-medium"
+          className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
         >
           Instructions
         </label>
@@ -319,7 +319,7 @@ export function AssignCapsuleForm({
       <div className="space-y-2">
         <label
           htmlFor="dueDate"
-          className="block text-sm font-medium"
+          className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
         >
           Due date
         </label>
@@ -338,7 +338,7 @@ export function AssignCapsuleForm({
           className={inputClass}
         />
 
-        <p className="text-xs text-neutral-500">
+        <p className="text-xs text-brand-muted dark:text-neutral-400">
           Optional informational calendar date.
         </p>
       </div>
@@ -350,10 +350,10 @@ export function AssignCapsuleForm({
               ? "status"
               : "alert"
           }
-          className={`rounded-md p-3 text-sm ${
+          className={`rounded-xl border p-3 text-sm ${
             state.success
-              ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
-              : "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+              ? "border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300"
+              : "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
           }`}
         >
           {state.message}
@@ -368,7 +368,7 @@ export function AssignCapsuleForm({
                 onClick={() =>
                   window.location.reload()
                 }
-                className="ml-2 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="ml-2 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
               >
                 Refresh and choose again
               </button>
@@ -378,7 +378,7 @@ export function AssignCapsuleForm({
           {state.success && (
             <Link
               href={`/teacher/students/${encodeURIComponent(studentId)}/assignments`}
-              className="ml-2 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="ml-2 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
             >
               View assignment history
             </Link>
@@ -386,7 +386,7 @@ export function AssignCapsuleForm({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
+      <div className="flex flex-wrap gap-3 border-t border-brand-border pt-5 dark:border-neutral-800">
         <button
           type="submit"
           disabled={
@@ -396,7 +396,7 @@ export function AssignCapsuleForm({
             studentStatus !==
               "ACTIVE"
           }
-          className="rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Assigning..."

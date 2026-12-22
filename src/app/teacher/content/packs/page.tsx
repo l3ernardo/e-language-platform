@@ -61,11 +61,11 @@ async function ContentPacksContent() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h2 className="text-2xl font-semibold tracking-tight">
+          <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
             Learning Sequences
           </h2>
 
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Discover and organize collections
             of reusable Building Blocks.
           </p>
@@ -73,7 +73,7 @@ async function ContentPacksContent() {
 
         <Link
           href="/teacher/content/packs/new"
-          className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
         >
           + New Learning Sequence
         </Link>
@@ -91,7 +91,7 @@ export default function ContentPacksPage() {
   return (
     <Suspense
       fallback={
-        <p role="status" className="text-sm">
+        <p role="status" className="text-sm text-brand-muted dark:text-neutral-400">
           Loading Learning Sequences...
         </p>
       }

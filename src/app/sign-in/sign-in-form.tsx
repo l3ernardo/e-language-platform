@@ -47,7 +47,7 @@ export function SignInForm() {
           name="email"
           type="email"
           autoComplete="email"
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm"
+          className="w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text placeholder:text-brand-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
           placeholder="Enter your email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -68,7 +68,7 @@ export function SignInForm() {
           type="password"
           autoComplete="current-password"
           minLength={8}
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm"
+          className="w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text placeholder:text-brand-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
           placeholder="Enter your password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -79,7 +79,7 @@ export function SignInForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md border border-neutral-900 bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-md border border-brand-deep-navy bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-50"
       >
         {loading ? "Signing in..." : "Sign in"}
       </button>

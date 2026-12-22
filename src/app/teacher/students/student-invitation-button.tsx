@@ -60,7 +60,7 @@ export function StudentInvitationButton({
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="rounded-md bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Generating..."
@@ -73,8 +73,8 @@ export function StudentInvitationButton({
           role={state.success ? "status" : "alert"}
           className={`text-sm ${
             state.success
-              ? "text-green-600"
-              : "text-red-600"
+              ? "text-green-600 dark:text-green-400"
+              : "text-red-600 dark:text-red-400"
           }`}
         >
           {state.message}
@@ -82,10 +82,10 @@ export function StudentInvitationButton({
       )}
 
       {state.url && !pending && (
-        <div className="space-y-3 rounded-md border border-neutral-200 p-4 dark:border-neutral-700">
+        <div className="space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900">
           <label
             htmlFor="student-invitation-url"
-            className="block text-xs font-medium"
+            className="block text-xs font-medium text-brand-deep-navy dark:text-neutral-100"
           >
             Activation link
           </label>
@@ -94,13 +94,13 @@ export function StudentInvitationButton({
             id="student-invitation-url"
             readOnly
             value={state.url}
-            className="w-full rounded-md border border-neutral-300 bg-transparent p-2 text-xs dark:border-neutral-700"
+            className="w-full rounded-md border border-brand-border bg-white p-2 text-xs text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
 
           <button
             type="button"
             onClick={copyInvitation}
-            className="rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium dark:border-neutral-700"
+            className="rounded-md border border-brand-border px-3 py-2 text-xs font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           >
             Copy invitation
           </button>
@@ -112,7 +112,7 @@ export function StudentInvitationButton({
           )}
 
           {state.expiresAt && (
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-brand-muted dark:text-neutral-400">
               Expires:{" "}
               {new Date(
                 state.expiresAt,
@@ -120,7 +120,7 @@ export function StudentInvitationButton({
             </p>
           )}
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">
             Share this link privately with the student.
             It can only be used once.
           </p>

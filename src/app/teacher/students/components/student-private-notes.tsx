@@ -23,17 +23,16 @@ const initialState: StudentNoteFormState = {
 
 const primaryButtonClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md bg-neutral-900 px-4 py-2 text-sm " +
+  "rounded-md bg-brand-deep-navy px-4 py-2 text-sm " +
   "font-medium text-white disabled:opacity-50 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:bg-white dark:text-neutral-900";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet";
 
 const secondaryButtonClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium disabled:opacity-50 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700";
+  "rounded-md border border-brand-border px-4 py-2 " +
+  "text-sm font-medium text-brand-deep-navy hover:bg-brand-surface disabled:opacity-50 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
+  "dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -93,7 +92,7 @@ function NoteEditor({
   return (
     <form
       action={formAction}
-      className="space-y-4 rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-900"
+      className="space-y-4 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-900"
     >
       <input
         type="hidden"
@@ -120,7 +119,7 @@ function NoteEditor({
       <div className="space-y-2">
         <label
           htmlFor={fieldId}
-          className="block text-sm font-medium"
+          className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
         >
           {note
             ? "Edit private note"
@@ -140,12 +139,12 @@ function NoteEditor({
           }
           aria-describedby={`${fieldId}-help`}
           placeholder="Record relevant academic observations..."
-          className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 dark:border-neutral-700 dark:bg-neutral-950"
+          className="w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
         />
 
         <p
           id={`${fieldId}-help`}
-          className="text-xs text-neutral-500"
+          className="text-xs text-brand-muted dark:text-neutral-400"
         >
           {content.length}/5000 characters.
           This note is private and is not
@@ -247,18 +246,18 @@ export function StudentPrivateNotes({
   return (
     <section
       aria-labelledby="private-notes-heading"
-      className="space-y-5 rounded-lg border border-neutral-200 p-5 dark:border-neutral-800"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h2
             id="private-notes-heading"
-            className="text-lg font-semibold"
+            className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
           >
             Teacher’s Private Notes
           </h2>
 
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">
             Teacher only. These notes are not
             visible to students.
           </p>
@@ -293,12 +292,12 @@ export function StudentPrivateNotes({
       )}
 
       {notes.length === 0 && !adding && (
-        <div className="rounded-lg border border-dashed border-neutral-300 p-5 dark:border-neutral-700">
-          <p className="text-sm font-medium">
+        <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-5 dark:border-neutral-700 dark:bg-neutral-900">
+          <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
             No private notes recorded yet
           </p>
 
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">
             Add observations about learning
             preferences, academic needs or
             relevant teaching context.
@@ -307,7 +306,7 @@ export function StudentPrivateNotes({
       )}
 
       {notes.length > 0 && (
-        <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+        <ul className="divide-y divide-brand-border dark:divide-neutral-800">
           {notes.map((note) => (
             <li
               key={note.id}
@@ -315,11 +314,11 @@ export function StudentPrivateNotes({
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1">
-                  <p className="text-sm font-medium">
+                  <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                     {note.author.name}
                   </p>
 
-                  <p className="text-xs text-neutral-500">
+                  <p className="text-xs text-brand-muted dark:text-neutral-400">
                     <time
                       dateTime={
                         note.createdAt.toISOString()
@@ -374,7 +373,7 @@ export function StudentPrivateNotes({
                   onSaved={handleSaved}
                 />
               ) : (
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-brand-text dark:text-neutral-200">
                   {note.content}
                 </p>
               )}

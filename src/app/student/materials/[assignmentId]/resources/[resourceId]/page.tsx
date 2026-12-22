@@ -40,7 +40,7 @@ async function ResourcePlayerContent({
   const renderUnavailable = (message: string) => (
     <div className="space-y-4">
       <Link
-        className="text-sm text-neutral-500 hover:underline"
+        className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
         href={assignmentPath}
       >
         ← Back to assignment
@@ -170,14 +170,14 @@ async function ResourcePlayerContent({
     <div className={resource.type === "INTERACTIVE_HTML" ? "mx-auto w-full max-w-7xl space-y-4" : "mx-auto max-w-4xl space-y-6"}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className="text-sm text-neutral-500 hover:underline"
+          className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           href={assignmentPath}
         >
           ← Back to assignment
         </Link>
 
         <Link
-          className="text-sm text-neutral-500 hover:underline"
+          className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           href="/student/materials"
         >
           My Learning
@@ -185,17 +185,17 @@ async function ResourcePlayerContent({
       </div>
 
       <header className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+        <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
           Resource {currentIndex + 1} of{" "}
           {capsule.resources.length}
         </p>
 
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           {resource.title}
         </h2>
 
         {resource.description ? (
-          <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+          <p className="text-sm leading-6 text-brand-muted dark:text-neutral-300">
             {resource.description}
           </p>
         ) : null}
@@ -203,10 +203,10 @@ async function ResourcePlayerContent({
 
       <section
         aria-label="Learning progress"
-        className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
+        className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
       >
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="font-medium">
+        <div className="flex items-center justify-between gap-3 text-sm text-brand-text dark:text-neutral-100">
+          <span className="font-medium text-brand-deep-navy dark:text-neutral-100">
             Overall progress
           </span>
 
@@ -226,10 +226,10 @@ async function ResourcePlayerContent({
           aria-valuenow={
             progress.completionPercentage
           }
-          className="mt-3 h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800"
+          className="mt-3 h-2 overflow-hidden rounded-full bg-brand-border dark:bg-neutral-800"
         >
           <div
-            className="h-full bg-neutral-950 dark:bg-neutral-100"
+            className="h-full bg-brand-violet"
             style={{
               width:
                 `${progress.completionPercentage}%`,
@@ -247,16 +247,16 @@ async function ResourcePlayerContent({
         </p>
       ) : null}
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
+      <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
         {resource.type === "INTERACTIVE_HTML" ? (
           <StudentHtmlPlayer key={`${assignmentId}:${resourceId}`} assignmentId={assignmentId} resourceId={resourceId} title={resource.title} />
         ) : resource.type === "TEXT" ? (
-          <div className="whitespace-pre-wrap break-words text-base leading-7 text-neutral-800 dark:text-neutral-200">
+          <div className="whitespace-pre-wrap break-words text-base leading-7 text-brand-text dark:text-neutral-200">
             {resource.text}
           </div>
         ) : (
           <div className="space-y-3">
-            <p className="text-sm leading-6 text-neutral-600 dark:text-neutral-300">
+            <p className="text-sm leading-6 text-brand-muted dark:text-neutral-300">
               This resource opens outside the Student
               Workspace. Completion is recorded only
               when you choose to mark it as completed.
@@ -264,7 +264,7 @@ async function ResourcePlayerContent({
 
             {resource.url ? (
               <a
-                className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                 href={resource.url}
                 rel="noopener noreferrer"
                 target="_blank"
@@ -297,7 +297,7 @@ async function ResourcePlayerContent({
       <div className="flex flex-wrap items-center justify-between gap-3">
         {previous ? (
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             href={`${assignmentPath}/resources/${encodeURIComponent(previous.id)}`}
           >
             ← Previous
@@ -312,14 +312,14 @@ async function ResourcePlayerContent({
 
         {next ? (
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             href={`${assignmentPath}/resources/${encodeURIComponent(next.id)}`}
           >
             Next →
           </Link>
         ) : (
           <Link
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-900 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             href={assignmentPath}
           >
             Return to assignment
@@ -332,7 +332,17 @@ async function ResourcePlayerContent({
 
 export default function ResourcePlayerPage(props: PageProps) {
   return (
-    <Suspense fallback={<p aria-busy="true" role="status" className="text-sm text-neutral-500">Loading your learning experience...</p>}>
+    <Suspense
+      fallback={
+        <p
+          aria-busy="true"
+          role="status"
+          className="text-sm text-brand-muted dark:text-neutral-400"
+        >
+          Loading your learning experience...
+        </p>
+      }
+    >
       <ResourcePlayerContent {...props} />
     </Suspense>
   );

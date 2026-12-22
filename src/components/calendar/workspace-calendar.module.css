@@ -21,11 +21,24 @@
     var(--foreground) 58%,
     transparent
   );
-  --calendar-accent: #4f46e5;
-  --calendar-accent-hover: #6366f1;
+  --calendar-accent: var(--brand-violet);
+  --calendar-accent-hover: color-mix(
+    in srgb,
+    var(--brand-violet) 90%,
+    black
+  );
   --calendar-accent-soft: color-mix(
     in srgb,
-    #4f46e5 9%,
+    var(--brand-violet) 9%,
+    transparent
+  );
+  --fc-breezy-primary: var(--brand-violet);
+  --fc-breezy-primary-over: var(--calendar-accent-hover);
+  --fc-breezy-primary-foreground: #ffffff;
+  --fc-breezy-event: var(--brand-violet);
+  --fc-breezy-highlight: color-mix(
+    in srgb,
+    var(--brand-turquoise) 18%,
     transparent
   );
 

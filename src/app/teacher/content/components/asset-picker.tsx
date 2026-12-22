@@ -16,7 +16,7 @@ import {
 } from "@/lib/content/asset-reference-policy";
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) {
@@ -59,21 +59,21 @@ export function AssetPicker({
   return (
     <section
       aria-label="Select managed asset"
-      className="space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
+      className="space-y-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-1">
-        <h4 className="font-medium">
+        <h4 className="font-medium text-brand-deep-navy dark:text-neutral-100">
           Select a managed file
         </h4>
 
-        <p className="text-xs leading-5 text-neutral-500">
+        <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
           Only files matching the selected
           resource type are displayed.
         </p>
       </div>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
           Search files
         </span>
 
@@ -91,7 +91,7 @@ export function AssetPicker({
       </label>
 
       {visibleAssets.length === 0 ? (
-        <div className="space-y-2 rounded-md border border-dashed border-neutral-300 p-4 text-sm text-neutral-500 dark:border-neutral-700">
+        <div className="space-y-2 rounded-lg border border-dashed border-brand-border bg-brand-surface/50 p-4 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
           <p>
             No matching managed files.
           </p>
@@ -100,7 +100,7 @@ export function AssetPicker({
             href="/teacher/content/assets"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium underline"
+            className="font-medium text-brand-deep-navy underline underline-offset-2 hover:text-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             Open Asset Library ↗
           </a>
@@ -118,21 +118,21 @@ export function AssetPicker({
             <label
               key={asset.id}
               className={[
-                "flex cursor-pointer items-start gap-3 rounded-md border p-3",
+                "flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-brand-text transition-colors dark:text-neutral-200",
 
                 selectedAssetId === asset.id
-                  ? "border-neutral-900 bg-neutral-100 dark:border-neutral-300 dark:bg-neutral-800"
-                  : "border-neutral-200 dark:border-neutral-800",
+                  ? "border-brand-violet bg-brand-surface dark:border-violet-400 dark:bg-neutral-800"
+                  : "border-brand-border hover:bg-brand-surface/60 dark:border-neutral-800 dark:hover:bg-neutral-800",
               ].join(" ")}
             >
               <input
                 type="radio"
                 name="managed-asset-selection"
+                className="mt-1 accent-brand-violet"
                 checked={
                   selectedAssetId === asset.id
                 }
                 onChange={() => onSelect(asset)}
-                className="mt-1"
               />
 
               <span className="min-w-0 space-y-1">
@@ -140,7 +140,7 @@ export function AssetPicker({
                   {asset.originalFilename}
                 </span>
 
-                <span className="block text-xs text-neutral-500">
+                <span className="block text-xs text-brand-muted dark:text-neutral-400">
                   {formatSize(asset.sizeBytes)}
                   {" · "}
                   {asset.resourceType}
@@ -153,7 +153,7 @@ export function AssetPicker({
 
       <p
         role="status"
-        className="text-xs text-neutral-500"
+        className="text-xs text-brand-muted dark:text-neutral-400"
       >
         {visibleAssets.length} matching files
       </p>

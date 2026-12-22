@@ -39,14 +39,14 @@ async function AssignmentDetailContent({
       <div className="max-w-3xl space-y-6">
         <BackLink assignmentId={null} />
         <header className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+          <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
             Revoked assignment
           </p>
-          <h2 className="text-2xl font-semibold">
+          <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
             This assignment is no longer active
           </h2>
         </header>
-        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+        <p className="text-sm text-brand-muted dark:text-neutral-300">
           The assigned Building Block content is unavailable. Its progress record remains in your history.
         </p>
       </div>
@@ -75,12 +75,14 @@ async function AssignmentDetailContent({
       <BackLink assignmentId={null} />
 
       <header className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">
+        <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
           Assigned Building Block
         </p>
-        <h2 className="text-2xl font-semibold tracking-tight">{capsule.title}</h2>
+        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
+          {capsule.title}
+        </h2>
         {capsule.description ? (
-          <p className="max-w-3xl leading-7 text-neutral-700 dark:text-neutral-300">
+          <p className="max-w-3xl leading-7 text-brand-muted dark:text-neutral-300">
             {capsule.description}
           </p>
         ) : null}
@@ -95,13 +97,15 @@ async function AssignmentDetailContent({
         <DetailCard label="Assigned" value={formatAssignmentDate(assignment.assignedAt)} />
       </section>
 
-      <section className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
-        <h3 className="font-semibold">Teacher instructions</h3>
-        <p className="text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+      <section className="space-y-3 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+          Teacher instructions
+        </h3>
+        <p className="text-sm leading-6 text-brand-text dark:text-neutral-300">
           {assignment.instructions ?? "No additional instructions were provided."}
         </p>
         {assignment.dueDate ? (
-          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Informational due date: {formatAssignmentDate(assignment.dueDate)}
           </p>
         ) : null}
@@ -118,11 +122,13 @@ async function AssignmentDetailContent({
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">Resources</h3>
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
+            Resources
+          </h3>
           {firstResource ? (
             progress.startedAt ? (
               <Link
-                className="inline-flex min-h-11 items-center justify-center rounded-md bg-neutral-950 px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white"
+                className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                 href={`/student/materials/${encodeURIComponent(assignmentId)}/resources/${encodeURIComponent(firstResource.id)}`}
               >
                 {progress.state === "COMPLETED" ? "Review resources" : "Continue learning"}
@@ -134,7 +140,7 @@ async function AssignmentDetailContent({
         </div>
 
         {capsule.resources.length === 0 ? (
-          <p className="rounded-lg border border-neutral-200 p-4 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-300">
+          <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-4 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
             No deliverable resources are available for this assigned version.
           </p>
         ) : (
@@ -143,15 +149,19 @@ async function AssignmentDetailContent({
               const completed = progress.completedResourceIds.includes(resource.id);
               return (
                 <li
-                  className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950"
+                  className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
                   key={resource.id}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <p className="text-xs text-neutral-500">Resource {index + 1}</p>
-                      <h4 className="font-medium">{resource.title}</h4>
+                      <p className="text-xs text-brand-muted dark:text-neutral-400">
+                        Resource {index + 1}
+                      </p>
+                      <h4 className="font-medium text-brand-deep-navy dark:text-neutral-100">
+                        {resource.title}
+                      </h4>
                       {resource.description ? (
-                        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                        <p className="text-sm text-brand-muted dark:text-neutral-300">
                           {resource.description}
                         </p>
                       ) : null}
@@ -160,7 +170,7 @@ async function AssignmentDetailContent({
                       className={
                         completed
                           ? "rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
-                          : "rounded-full bg-neutral-100 px-2 py-1 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                          : "rounded-full bg-brand-surface px-2 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300"
                       }
                     >
                       {completed ? "Completed" : "Not completed"}
@@ -168,7 +178,7 @@ async function AssignmentDetailContent({
                   </div>
                   {progress.startedAt ? (
                     <Link
-                      className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-neutral-800 underline underline-offset-4 hover:text-neutral-600 dark:text-neutral-200"
+                      className="mt-3 inline-flex min-h-10 items-center text-sm font-medium text-brand-deep-navy underline underline-offset-4 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
                       href={`/student/materials/${encodeURIComponent(assignmentId)}/resources/${encodeURIComponent(resource.id)}`}
                     >
                       Open resource
@@ -187,7 +197,10 @@ async function AssignmentDetailContent({
 function BackLink({ assignmentId }: { assignmentId: string | null }) {
   void assignmentId;
   return (
-    <Link className="text-sm text-neutral-500 hover:underline" href="/student/materials">
+    <Link
+      className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
+      href="/student/materials"
+    >
       ← Back to My Learning
     </Link>
   );
@@ -195,16 +208,30 @@ function BackLink({ assignmentId }: { assignmentId: string | null }) {
 
 function DetailCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
-      <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</p>
-      <p className="mt-2 text-lg font-semibold">{value}</p>
+    <div className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <p className="text-xs font-medium uppercase tracking-wide text-brand-muted dark:text-neutral-400">
+        {label}
+      </p>
+      <p className="mt-2 text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
+        {value}
+      </p>
     </div>
   );
 }
 
 export default function AssignmentDetailPage(props: PageProps) {
   return (
-    <Suspense fallback={<p aria-busy="true" role="status" className="text-sm text-neutral-500">Loading your assignment...</p>}>
+    <Suspense
+      fallback={
+        <p
+          aria-busy="true"
+          role="status"
+          className="text-sm text-brand-muted dark:text-neutral-400"
+        >
+          Loading your assignment...
+        </p>
+      }
+    >
       <AssignmentDetailContent {...props} />
     </Suspense>
   );

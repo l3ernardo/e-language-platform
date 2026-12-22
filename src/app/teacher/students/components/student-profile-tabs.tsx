@@ -35,7 +35,7 @@ export function StudentProfileTabs({ studentId, activeTab }: {
 }) {
   const basePath = `/teacher/students/${encodeURIComponent(studentId)}`;
   return (
-    <nav aria-label="Student profile sections" className="border-b border-neutral-200 dark:border-neutral-800">
+    <nav aria-label="Student profile sections" className="border-b border-brand-border dark:border-neutral-800">
       <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {studentProfileNavigationTabs.map((tab) => (
           <li key={tab.id}>
@@ -44,8 +44,8 @@ export function StudentProfileTabs({ studentId, activeTab }: {
               aria-current={activeTab === tab.id ? "page" : undefined}
               className={`inline-flex min-h-11 items-center border-b-2 px-2 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 ${
                 activeTab === tab.id
-                  ? "border-neutral-900 text-neutral-900 dark:border-white dark:text-white"
-                  : "border-transparent text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
+                  ? "border-brand-deep-navy text-brand-deep-navy dark:border-neutral-100 dark:text-neutral-100"
+                  : "border-transparent text-brand-muted hover:text-brand-deep-navy dark:text-neutral-400 dark:hover:text-neutral-100"
               }`}
             >
               {tab.label}

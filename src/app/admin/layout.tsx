@@ -29,7 +29,10 @@ export default function AdminLayout({
   return (
     <Suspense
       fallback={
-        <main aria-busy="true" className="p-6">
+        <main
+          aria-busy="true"
+          className="min-h-screen bg-brand-surface p-6 text-brand-text dark:bg-neutral-950 dark:text-neutral-100"
+        >
           <p role="status">
             Loading Admin Workspace...
           </p>

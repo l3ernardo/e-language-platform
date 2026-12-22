@@ -85,15 +85,15 @@ export function DashboardIndicators({
         <Link
           key={indicator.label}
           href={indicator.href}
-          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-neutral-200 bg-white p-5 transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-neutral-600 sm:p-6"
+          className="group flex min-w-0 flex-col justify-between gap-5 rounded-xl border border-brand-border bg-white p-5 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-3">
-              <p className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+              <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">
                 {indicator.label}
               </p>
 
-              <p className="break-words text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+              <p className="break-words text-4xl font-semibold tracking-tight text-brand-deep-navy tabular-nums sm:text-5xl dark:text-neutral-100">
                 {indicator.value}
               </p>
             </div>
@@ -102,7 +102,7 @@ export function DashboardIndicators({
               className={
                 indicator.highlighted
                   ? "shrink-0 rounded-xl bg-amber-50 p-3 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                  : "shrink-0 rounded-xl bg-neutral-100 p-3 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
+                  : "shrink-0 rounded-xl bg-brand-surface p-3 text-brand-violet dark:bg-neutral-800 dark:text-neutral-200"
               }
             >
               <IndicatorIcon
@@ -111,7 +111,7 @@ export function DashboardIndicators({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 text-sm text-neutral-600 dark:text-neutral-400">
+          <div className="flex items-center justify-between gap-3 text-sm text-brand-muted dark:text-neutral-400">
             <span>
               {indicator.description}
             </span>

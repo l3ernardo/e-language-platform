@@ -28,19 +28,19 @@ export function TodaysClasses({
   return (
     <section
       aria-labelledby="todays-classes-heading"
-      className="min-w-0 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="min-w-0 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="todays-classes-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Today&apos;s classes
         </h2>
 
         <Link
           href="/teacher/calendar"
-          className="text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-sm font-medium text-brand-deep-navy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
         >
           View calendar →
         </Link>
@@ -48,30 +48,30 @@ export function TodaysClasses({
 
       {!timeZone ? (
         <div className="mt-6 space-y-3">
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Configure your time zone to see
             today&apos;s classes.
           </p>
 
           <Link
             href="/teacher/calendar/availability"
-            className="text-sm font-medium underline"
+            className="text-sm font-medium text-brand-deep-navy underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             Configure availability
           </Link>
         </div>
       ) : classes.length === 0 ? (
-        <p className="mt-6 text-sm text-neutral-500">
+        <p className="mt-6 text-sm text-brand-muted dark:text-neutral-400">
           No classes scheduled for today
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-neutral-200 dark:divide-neutral-800">
+        <ul className="mt-4 divide-y divide-brand-border dark:divide-neutral-800">
           {classes.map((lesson) => (
             <li
               key={lesson.id}
               className="flex flex-wrap items-center gap-4 py-4"
             >
-              <div className="shrink-0 rounded-lg bg-neutral-100 px-3 py-2 text-sm font-semibold tabular-nums dark:bg-neutral-800">
+              <div className="shrink-0 rounded-lg bg-brand-surface px-3 py-2 text-sm font-semibold tabular-nums text-brand-deep-navy dark:bg-neutral-800 dark:text-neutral-100">
                 {formatClassTime(
                   lesson.startsAt,
                   timeZone,
@@ -81,12 +81,12 @@ export function TodaysClasses({
               <div className="min-w-0 flex-1 space-y-1">
                 <Link
                   href={lesson.href}
-                  className="break-words text-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="break-words text-sm font-semibold text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
                 >
                   {lesson.title}
                 </Link>
 
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-brand-muted dark:text-neutral-400">
                   {lesson.kind === "GROUP"
                     ? "Group class"
                     : "Individual class"}
@@ -95,7 +95,7 @@ export function TodaysClasses({
                 </p>
 
                 {lesson.studentNames.length > 0 && (
-                  <p className="break-words text-xs text-neutral-500">
+                  <p className="break-words text-xs text-brand-muted dark:text-neutral-400">
                     {lesson.studentNames.join(", ")}
                   </p>
                 )}
@@ -113,7 +113,7 @@ export function TodaysClasses({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Join Meet for ${lesson.title} (opens in a new tab)`}
-                  className="shrink-0 rounded-md border border-neutral-300 px-3 py-2 text-xs font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                  className="shrink-0 rounded-md border border-brand-deep-navy px-3 py-2 text-xs font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                 >
                   Join Meet
                 </a>

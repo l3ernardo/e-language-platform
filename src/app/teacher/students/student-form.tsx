@@ -25,12 +25,13 @@ const initialState: StudentFormState = {
 };
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 " +
-  "bg-transparent px-3 py-2.5 text-sm " +
-  "focus-visible:outline-2 dark:border-neutral-700";
+  "w-full rounded-md border border-brand-border " +
+  "bg-white px-3 py-2.5 text-sm text-brand-text " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
+  "dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const sectionClass =
-  "space-y-4 border-b border-neutral-200 pb-6 " +
+  "space-y-4 border-b border-brand-border pb-6 " +
   "dark:border-neutral-800";
 
 const proficiencyLevels = [
@@ -160,7 +161,7 @@ function ProfileField({
     <div className="min-w-0 space-y-2">
       <label
         htmlFor={name}
-        className="block text-sm font-medium"
+        className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
       >
         {label}
         {required ? " *" : ""}
@@ -203,7 +204,7 @@ function ProfileField({
       {help && (
         <p
           id={`${name}-help`}
-          className="text-xs text-neutral-500"
+          className="text-xs text-brand-muted dark:text-neutral-400"
         >
           {help}
         </p>
@@ -271,7 +272,7 @@ export function StudentForm({
   return (
     <form
       action={formAction}
-      className={`space-y-6 rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 ${
+      className={`space-y-6 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900 ${
         isEditing
           ? "max-w-4xl"
           : "max-w-2xl"
@@ -296,12 +297,12 @@ export function StudentForm({
           <div className="space-y-1">
             <h3
               id="personal-fields-heading"
-              className="text-base font-semibold"
+              className="text-base font-semibold text-brand-deep-navy dark:text-neutral-100"
             >
               Personal information
             </h3>
 
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               {isEditing
                 ? "Manage the student contact and personal details."
                 : "Enter the required information to register a student."}
@@ -405,12 +406,12 @@ export function StudentForm({
               <div className="space-y-1">
                 <h3
                   id="academic-fields-heading"
-                  className="text-base font-semibold"
+                  className="text-base font-semibold text-brand-deep-navy dark:text-neutral-100"
                 >
                   Learning profile
                 </h3>
 
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   Record the current learning language and level. Learning goals are managed in the Learning tab.
                 </p>
               </div>
@@ -473,7 +474,7 @@ export function StudentForm({
                   Parent / Guardian information
                 </h3>
 
-                <p className="text-sm text-neutral-500">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   Required for students under 18. If the date of birth is unknown, confirm it before determining guardian requirements.
                 </p>
               </div>
@@ -551,7 +552,7 @@ export function StudentForm({
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending
             ? "Saving..."
@@ -566,7 +567,7 @@ export function StudentForm({
               ? `/teacher/students/${encodeURIComponent(student.id)}`
               : "/teacher/students"
           }
-          className="inline-flex min-h-11 items-center rounded-md border border-neutral-300 px-5 py-2.5 text-sm font-medium dark:border-neutral-700"
+          className="inline-flex min-h-11 items-center rounded-md border border-brand-border px-5 py-2.5 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
         >
           Cancel
         </Link>

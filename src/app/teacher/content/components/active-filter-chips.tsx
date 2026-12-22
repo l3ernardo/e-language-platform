@@ -23,7 +23,7 @@ export function ActiveFilterChips<
   return (
     <section
       aria-label="Active filters"
-      className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800"
+      className="space-y-3 border-t border-brand-border pt-4 dark:border-neutral-800"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p
@@ -36,7 +36,7 @@ export function ActiveFilterChips<
         <button
           type="button"
           onClick={onClear}
-          className="rounded-md px-2 py-1 text-sm font-medium text-neutral-600 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 dark:text-neutral-300"
+          className="rounded-md px-2 py-1 text-sm font-medium text-brand-deep-navy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
         >
           Clear all
         </button>
@@ -53,7 +53,7 @@ export function ActiveFilterChips<
               onClick={() => onRemove(chip.key)}
               aria-label={`Remove filter: ${chip.label}`}
               title={`Remove filter: ${chip.label}`}
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1.5 text-left text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-brand-border bg-brand-surface px-3 py-1.5 text-left text-xs font-medium text-brand-text transition-colors hover:bg-brand-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
             >
               <span className="min-w-0 break-words">
                 {chip.label}

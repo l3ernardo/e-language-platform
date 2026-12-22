@@ -16,15 +16,15 @@ async function TeacherAvailabilityContent() {
     <div className="space-y-8">
       <header className="space-y-3">
         <Link
-          className="inline-flex min-h-10 items-center rounded-md border border-neutral-300 px-3 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+          className="inline-flex min-h-11 items-center rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
           href="/teacher/calendar"
         >
           Back to Calendar
         </Link>
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           Manage teaching availability
         </h2>
-        <p className="max-w-3xl text-sm leading-6 text-neutral-700 dark:text-neutral-300">
+        <p className="max-w-3xl text-sm leading-6 text-brand-muted dark:text-neutral-300">
           Set your recurring weekly hours and dates that replace them. These
           settings describe availability, not confirmed or bookable lessons.
         </p>
@@ -41,7 +41,7 @@ export default function TeacherAvailabilityPage() {
   return (
     <Suspense
       fallback={
-        <div role="status" className="p-6 text-sm text-neutral-500">
+        <div role="status" className="p-6 text-sm text-brand-muted dark:text-neutral-400">
           Loading availability...
         </div>
       }

@@ -88,12 +88,12 @@ export function PendingActions({
       id="needs-your-attention"
       aria-labelledby="pending-actions-heading"
       tabIndex={-1}
-      className="min-w-0 scroll-mt-32 rounded-xl border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-6"
+      className="min-w-0 scroll-mt-32 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="pending-actions-heading"
-          className="text-lg font-semibold"
+          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
         >
           Needs your attention
         </h2>
@@ -115,13 +115,13 @@ export function PendingActions({
             You&apos;re all caught up
           </p>
 
-          <p className="max-w-xs text-xs leading-5 text-neutral-500">
+          <p className="max-w-xs text-xs leading-5 text-brand-muted dark:text-neutral-400">
             No pending actions require your
             attention right now.
           </p>
         </div>
       ) : (
-        <ul className="mt-4 divide-y divide-neutral-200 dark:divide-neutral-800">
+        <ul className="mt-4 divide-y divide-brand-border dark:divide-neutral-800">
           {actions.map((action) => {
             const scheduledTime =
               formatScheduledTime(
@@ -139,16 +139,16 @@ export function PendingActions({
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-sm font-semibold">
+                  <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                     {action.title}
                   </p>
 
-                  <p className="break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+                  <p className="break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
                     {action.description}
                   </p>
 
                   {scheduledTime && (
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-brand-muted dark:text-neutral-400">
                       Class: {scheduledTime}
                     </p>
                   )}
@@ -156,7 +156,7 @@ export function PendingActions({
                   <Link
                     href={action.href}
                     aria-label={`${action.actionLabel}: ${action.description}`}
-                    className="inline-block text-sm font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="inline-block text-sm font-medium text-brand-deep-navy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
                   >
                     {action.actionLabel} →
                   </Link>

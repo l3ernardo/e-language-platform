@@ -1,0 +1,39 @@
+{
+  "version": "0.3",
+  "status": "reference values for light interfaces; logo gradients are defined in official SVG assets",
+  "colors": {
+    "navy": "#030B28",
+    "violet": "#665AF1",
+    "turquoise": "#06C9D0",
+    "white": "#FFFFFF",
+    "surface": "#F6F7FB",
+    "text": "#10172F",
+    "border": "#DCE0E9",
+    "textMuted": "#5A6075"
+  },
+  "typography": {
+    "family": "Poppins",
+    "regular": 400,
+    "bold": 700,
+    "suggestedSizePx": {
+      "pageTitle": 32,
+      "sectionTitle": 24,
+      "body": 16,
+      "action": 14,
+      "secondary": 12
+    }
+  },
+  "logo": {
+    "minRecommendedWidthPx": {
+      "2WE": 160,
+      "2WE_Hub": 200,
+      "2WE_Learning": 240,
+      "2WE_tagline": 440,
+      "2WE_Hub_tagline": 540,
+      "2WE_Learning_tagline": 640,
+      "2WE_symbol": 32
+    },
+    "clearSpace": "Half the approximate head diameter measured from visible artwork; account for existing SVG margins.",
+    "favicon": "Use favicon.ico; 16px is a fallback."
+  }
+}

@@ -1,15 +1,43 @@
 @import "tailwindcss";
 
 :root {
+  /* Application defaults */
   --background: #ffffff;
   --foreground: #171717;
+
+  /* 2WE institutional palette */
+  --brand-deep-navy: #030b28;
+  --brand-violet: #665af1;
+  --brand-turquoise: #06c9d0;
+  --brand-white: #ffffff;
+
+  /* 2WE interface neutrals */
+  --brand-surface: #f6f7fb;
+  --brand-text: #10172f;
+  --brand-border: #dce0e9;
+  --brand-text-muted: #5a6075;
+
+  /* Functional interface tokens */
+  --brand-control-border: #80869a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-brand-deep-navy: var(--brand-deep-navy);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-turquoise: var(--brand-turquoise);
+  --color-brand-white: var(--brand-white);
+
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-text: var(--brand-text);
+  --color-brand-border: var(--brand-border);
+  --color-brand-muted: var(--brand-text-muted);
+  --color-brand-control-border: var(--brand-control-border);
+
+  --font-sans: var(--font-poppins), Arial, Helvetica, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +50,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins), Arial, Helvetica, sans-serif;
 }

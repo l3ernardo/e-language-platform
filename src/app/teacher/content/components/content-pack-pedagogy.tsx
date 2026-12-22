@@ -3,7 +3,7 @@ import type {
 } from "@/lib/content/content-pack-pedagogy";
 
 const tagClass =
-  "max-w-full break-words rounded-md bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+  "max-w-full break-words rounded-md bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300";
 
 function MetadataGroup({
   label,
@@ -18,7 +18,7 @@ function MetadataGroup({
 
   return (
     <div className="min-w-0 space-y-2">
-      <h4 className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+      <h4 className="text-xs font-medium text-brand-muted dark:text-neutral-400">
         {label}
       </h4>
 
@@ -52,12 +52,12 @@ export function ContentPackPedagogy({
 
   if (!hasMetadata) {
     return compact ? null : (
-      <section className="space-y-2 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold">
+      <section className="space-y-2 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Pedagogical overview
         </h3>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           No pedagogical metadata is available
           for the member capsules yet.
         </p>
@@ -85,7 +85,7 @@ export function ContentPackPedagogy({
 
         {summary.learningOutcomes.length > 0 && (
           <div className="space-y-1">
-            <p className="text-xs font-medium text-neutral-500">
+            <p className="text-xs font-medium text-brand-muted dark:text-neutral-400">
               Member learning outcome
             </p>
 
@@ -94,7 +94,7 @@ export function ContentPackPedagogy({
             </p>
 
             {summary.learningOutcomes.length > 1 && (
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-brand-muted dark:text-neutral-400">
                 +{summary.learningOutcomes.length - 1} more
               </p>
             )}
@@ -107,14 +107,14 @@ export function ContentPackPedagogy({
   return (
     <section
       aria-label="Pedagogical overview"
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
     >
       <div className="space-y-1">
-        <h3 className="font-semibold">
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Pedagogical overview
         </h3>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Derived from the current member capsules.
         </p>
       </div>
@@ -142,8 +142,8 @@ export function ContentPackPedagogy({
       </div>
 
       {summary.learningOutcomes.length > 0 && (
-        <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
-          <h4 className="text-sm font-semibold">
+        <div className="space-y-3 border-t border-brand-border pt-4 dark:border-neutral-800">
+          <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
             Member learning outcomes
           </h4>
 

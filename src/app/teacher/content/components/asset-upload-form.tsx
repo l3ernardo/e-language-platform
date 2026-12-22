@@ -106,21 +106,21 @@ export function AssetUploadForm() {
     <form
       onSubmit={handleSubmit}
       aria-busy={pending}
-      className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-1">
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Upload learning material
         </h3>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           PDF, JPEG, PNG, WebP, MP3 and WAV up to 10 MiB.
           Interactive HTML (.html, .htm) up to 50 MiB.
         </p>
       </div>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
           Select file
         </span>
 
@@ -137,12 +137,12 @@ export function AssetUploadForm() {
             setError("");
             setNotice("");
           }}
-          className="block w-full rounded-md border border-neutral-300 p-3 text-sm dark:border-neutral-700"
+          className="block w-full rounded-md border border-brand-border p-3 text-sm text-brand-text file:mr-3 file:rounded-md file:border-0 file:bg-brand-surface file:px-3 file:py-1 file:font-semibold file:text-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100"
         />
       </label>
 
       {file && (
-        <p className="break-all text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="break-all text-sm text-brand-muted dark:text-neutral-400">
           {file.name}
           {" · "}
           {file.size >= 1024 * 1024
@@ -172,14 +172,14 @@ export function AssetUploadForm() {
       <button
         type="submit"
         disabled={!file || pending}
-        className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+        className="rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40"
       >
         {pending
           ? "Uploading..."
           : "Upload file"}
       </button>
 
-      <p className="text-xs leading-5 text-neutral-500">
+      <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
         Local development only. Use trusted test files.
         Malware scanning is not enabled.
       </p>

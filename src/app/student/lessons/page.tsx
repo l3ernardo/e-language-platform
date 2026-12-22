@@ -24,16 +24,16 @@ function SummaryCard({
   description,
 }: SummaryCardProps) {
   return (
-    <div className="space-y-2 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-      <p className="text-sm font-medium text-neutral-500">
+    <div className="space-y-2 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+      <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">
         {label}
       </p>
 
-      <p className="text-3xl font-semibold tracking-tight">
+      <p className="text-3xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
         {value}
       </p>
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-brand-muted dark:text-neutral-400">
         {description}
       </p>
     </div>
@@ -84,11 +84,11 @@ async function StudentLessonsContent() {
   return (
     <div className="max-w-6xl space-y-8">
       <header className="space-y-2">
-        <h2 className="text-2xl font-semibold tracking-tight">
+        <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
           My Classes
         </h2>
 
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Manage your learning schedule, track
           booking requests and discover upcoming
           lessons.
@@ -159,7 +159,7 @@ export default function StudentLessonsPage() {
       fallback={
         <div
           role="status"
-          className="p-6 text-sm text-neutral-500"
+          className="p-6 text-sm text-brand-muted dark:text-neutral-400"
         >
           Loading your lessons...
         </div>

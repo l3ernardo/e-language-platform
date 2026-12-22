@@ -77,7 +77,7 @@ export function ContentPackCard({
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <span className="text-xs font-medium text-brand-muted dark:text-neutral-400">
             Learning Sequence
           </span>
 
@@ -90,12 +90,12 @@ export function ContentPackCard({
           )}
         </div>
 
-        <h3 className="break-words text-base font-semibold leading-6">
+        <h3 className="break-words text-base font-semibold leading-6 text-brand-deep-navy dark:text-neutral-100">
           {pack.title}
         </h3>
 
         {pack.description && (
-          <p className="line-clamp-3 break-words text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="line-clamp-3 break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
             {pack.description}
           </p>
         )}
@@ -117,15 +117,15 @@ export function ContentPackCard({
       >
         <dl
           aria-label="Learning Sequence statistics"
-          className="grid grid-cols-2 gap-3 rounded-md bg-neutral-50 p-3 dark:bg-neutral-950"
+          className="grid grid-cols-2 gap-3 rounded-lg bg-brand-surface p-3 dark:bg-neutral-950"
         >
           {metrics.map((metric) => (
             <div key={metric.label}>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 {metric.label}
               </dt>
 
-              <dd className="mt-1 text-lg font-semibold tabular-nums">
+              <dd className="mt-1 text-lg font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
                 {metric.value}
               </dd>
             </div>
@@ -133,7 +133,7 @@ export function ContentPackCard({
         </dl>
 
         {pedagogy && (
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-brand-muted dark:text-neutral-400">
             {pedagogy.resourceCount} resource{" "}
             {pedagogy.resourceCount === 1
               ? "reference"
@@ -146,13 +146,13 @@ export function ContentPackCard({
         className={
           isList
             ? "shrink-0"
-            : "mt-auto border-t border-neutral-200 pt-4 dark:border-neutral-800"
+            : "mt-auto border-t border-brand-border pt-4 dark:border-neutral-800"
         }
       >
         <Link
           href={`/teacher/content/packs/${encodeURIComponent(pack.id)}`}
           aria-label={`View Learning Sequence ${pack.title}`}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:hover:bg-neutral-800"
+          className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
         >
           View Learning Sequence
 

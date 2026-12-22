@@ -12,17 +12,17 @@ async function CreateStudentContent() {
     <div className="space-y-6">
       <Link
         href="/teacher/students"
-        className="text-sm text-neutral-500 hover:underline"
+        className="text-sm font-medium text-brand-deep-navy hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
       >
         ← Back to students
       </Link>
 
       <header className="space-y-2">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">
           Register student
         </h1>
 
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Create a new academic student profile.
           Platform access can be configured later.
         </p>
@@ -35,7 +35,7 @@ async function CreateStudentContent() {
 
 export default function CreateStudentPage() {
   return (
-    <Suspense fallback={<p>Loading registration...</p>}>
+    <Suspense fallback={<p className="text-sm text-brand-muted dark:text-neutral-400">Loading registration...</p>}>
       <CreateStudentContent />
     </Suspense>
   );

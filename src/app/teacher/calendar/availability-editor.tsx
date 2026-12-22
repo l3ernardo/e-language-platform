@@ -51,6 +51,12 @@ const DAY_LABELS: Record<AvailabilityWeekday, string> = {
   SUNDAY: "Sunday",
 };
 
+const sectionClass =
+  "space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
+
+const inputClassName =
+  "min-h-11 w-full rounded-md border border-brand-border bg-white px-3 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
+
 function minuteToInput(minute: number): string {
   if (minute === 1440) {
     return "00:00";
@@ -377,16 +383,16 @@ export function AvailabilityEditor({
         <>
           <section
             aria-labelledby="weekly-availability-heading"
-            className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+            className={sectionClass}
           >
             <div>
               <h3
-                className="text-lg font-semibold"
+                className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
                 id="weekly-availability-heading"
               >
                 Recurring weekly availability
               </h3>
-              <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
                 Use separate time slots for breaks. Adjacent time slots are
                 allowed; overlapping and cross-midnight time slots are not.
               </p>
@@ -396,14 +402,14 @@ export function AvailabilityEditor({
               <div className="space-y-4">
                 {AVAILABILITY_WEEKDAYS.map((dayOfWeek) => (
                   <fieldset
-                    className="space-y-3 rounded-md border border-neutral-200 p-4 dark:border-neutral-700"
+                    className="space-y-3 rounded-xl border border-brand-border bg-brand-surface p-4 dark:border-neutral-700 dark:bg-neutral-950"
                     key={dayOfWeek}
                   >
-                    <legend className="px-1 text-sm font-semibold">
+                    <legend className="px-1 text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                       {DAY_LABELS[dayOfWeek]}
                     </legend>
                     {weeklySchedule[dayOfWeek].length === 0 ? (
-                      <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                      <p className="text-sm text-brand-muted dark:text-neutral-400">
                         No time slots set for this day.
                       </p>
                     ) : (
@@ -442,7 +448,7 @@ export function AvailabilityEditor({
                               />
                               <button
                                 aria-label={`Remove ${DAY_LABELS[dayOfWeek]} time slot ${intervalIndex + 1}`}
-                                className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                                className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                                 onClick={() =>
                                   setWeeklySchedule((current) => ({
                                     ...current,
@@ -461,7 +467,7 @@ export function AvailabilityEditor({
                       </div>
                     )}
                     <button
-                      className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                      className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                       onClick={() =>
                         setWeeklySchedule((current) => ({
                           ...current,
@@ -482,7 +488,7 @@ export function AvailabilityEditor({
                 ))}
               </div>
               <button
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+                className="min-h-11 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -493,16 +499,16 @@ export function AvailabilityEditor({
 
           <section
             aria-labelledby="date-overrides-heading"
-            className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+            className={sectionClass}
           >
             <div>
               <h3
-                className="text-lg font-semibold"
+                className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
                 id="date-overrides-heading"
               >
                 Date-specific availability
               </h3>
-              <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
                 An override replaces the entire weekly schedule for its date.
                 It remains independent when weekly hours change.
               </p>
@@ -511,13 +517,13 @@ export function AvailabilityEditor({
             <form className="space-y-4" onSubmit={handleOverrideSubmit}>
               <div className="max-w-xs space-y-1">
                 <label
-                  className="block text-sm font-medium"
+                  className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
                   htmlFor="override-date"
                 >
                   Date
                 </label>
                 <input
-                  className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+                  className={inputClassName}
                   id="override-date"
                   onChange={(event) => setOverrideDate(event.target.value)}
                   required
@@ -526,10 +532,10 @@ export function AvailabilityEditor({
                 />
               </div>
 
-              <label className="flex min-h-11 items-center gap-2 text-sm">
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                 <input
                   checked={allDayUnavailable}
-                  className="size-4 accent-neutral-900"
+                  className="size-4 accent-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
                   onChange={(event) => {
                     setAllDayUnavailable(event.target.checked);
                     if (!event.target.checked && overrideIntervals.length === 0) {
@@ -579,7 +585,7 @@ export function AvailabilityEditor({
                       />
                       <button
                         aria-label={`Remove date override time slot ${intervalIndex + 1}`}
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                         onClick={() =>
                           setOverrideIntervals((current) =>
                             current.filter(
@@ -594,7 +600,7 @@ export function AvailabilityEditor({
                     </div>
                   ))}
                   <button
-                    className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                    className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                     onClick={() =>
                       setOverrideIntervals((current) => [
                         ...current,
@@ -612,7 +618,7 @@ export function AvailabilityEditor({
               ) : null}
 
               <button
-                className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+                className="min-h-11 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={isSaving}
                 type="submit"
               >
@@ -620,27 +626,27 @@ export function AvailabilityEditor({
               </button>
             </form>
 
-            <div className="space-y-3 border-t border-neutral-200 pt-5 dark:border-neutral-800">
-              <h4 className="text-sm font-semibold">Saved date overrides</h4>
+            <div className="space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
+              <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">Saved date overrides</h4>
               {settings.dateOverrides.length === 0 ? (
-                <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                <p className="text-sm text-brand-muted dark:text-neutral-400">
                   No date overrides have been configured.
                 </p>
               ) : (
                 <ul className="space-y-3">
                   {settings.dateOverrides.map((override) => (
                     <li
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-neutral-200 p-3 dark:border-neutral-700"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-border bg-brand-surface p-3 dark:border-neutral-700 dark:bg-neutral-950"
                       key={override.date}
                     >
                       <div>
                         <time
-                          className="text-sm font-medium"
+                          className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
                           dateTime={override.date}
                         >
                           {override.date}
                         </time>
-                        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+                        <p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">
                           {override.intervals.length === 0
                             ? "Unavailable all day"
                             : override.intervals
@@ -653,7 +659,7 @@ export function AvailabilityEditor({
                       </div>
                       <button
                         aria-label={`Edit override for ${override.date}`}
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                         disabled={isSaving}
                         onClick={() => {
                           setOverrideDate(override.date);
@@ -669,7 +675,7 @@ export function AvailabilityEditor({
                         Edit
                       </button>
                       <button
-                        className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+                        className="min-h-11 rounded-md border border-brand-border px-3 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
                         disabled={isSaving}
                         onClick={() => void handleOverrideDelete(override.date)}
                         type="button"
@@ -686,15 +692,15 @@ export function AvailabilityEditor({
       ) : (
         <section
           aria-labelledby="configure-time-zone-heading"
-          className="rounded-lg border border-dashed border-neutral-300 p-6 dark:border-neutral-700"
+          className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-6 dark:border-neutral-700 dark:bg-neutral-900"
         >
           <h3
-            className="font-semibold"
+            className="font-semibold text-brand-deep-navy dark:text-neutral-100"
             id="configure-time-zone-heading"
           >
             Confirm a time zone before editing availability
           </h3>
-          <p className="mt-2 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="mt-2 text-sm leading-6 text-brand-muted dark:text-neutral-400">
             Once saved, this time zone will define the local dates and
             wall-clock hours for your schedule.
           </p>
@@ -703,16 +709,16 @@ export function AvailabilityEditor({
 
       <section
         aria-labelledby="time-zone-heading"
-        className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+        className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
       >
         <div>
           <h3
-            className="text-lg font-semibold"
+            className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
             id="time-zone-heading"
           >
             Time zone
           </h3>
-          <p className="mt-1 text-sm leading-6 text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
             Recurring hours and date overrides use local wall-clock time in
             this zone.
           </p>
@@ -724,13 +730,13 @@ export function AvailabilityEditor({
         >
           <div className="min-w-64 flex-1 space-y-1">
             <label
-              className="block text-sm font-medium"
+              className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100"
               htmlFor="scheduling-time-zone"
             >
               IANA time zone
             </label>
             <select
-              className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+              className={inputClassName}
               id="scheduling-time-zone"
               onChange={(event) => setSelectedTimeZone(event.target.value)}
               required
@@ -745,7 +751,7 @@ export function AvailabilityEditor({
             </select>
           </div>
           <button
-            className="min-h-11 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-neutral-900 dark:focus-visible:outline-neutral-100"
+            className="min-h-11 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60"
             disabled={isSaving || !selectedTimeZone}
             type="submit"
           >
@@ -753,7 +759,7 @@ export function AvailabilityEditor({
           </button>
           {!settings.timeZone ? (
             <button
-              className="min-h-11 rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 dark:border-neutral-700 dark:hover:bg-neutral-800 dark:focus-visible:outline-neutral-100"
+              className="min-h-11 rounded-md border border-brand-border px-4 py-2 text-sm font-medium text-brand-deep-navy hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
               onClick={suggestBrowserTimeZone}
               type="button"
             >
@@ -764,7 +770,7 @@ export function AvailabilityEditor({
 
         {timeZoneChanged ? (
           <p
-            className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+            className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
             role="note"
           >
             Changing the time zone keeps your weekday, wall-clock hours, and
@@ -775,12 +781,12 @@ export function AvailabilityEditor({
       </section>
 
       {statusMessage ? (
-        <p className="text-sm text-emerald-800 dark:text-emerald-300" role="status">
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 dark:border-green-900 dark:bg-green-950 dark:text-green-300" role="status">
           {statusMessage}
         </p>
       ) : null}
       {errorMessage ? (
-        <p className="text-sm text-red-700 dark:text-red-300" role="alert">
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300" role="alert">
           {errorMessage}
         </p>
       ) : null}
@@ -801,11 +807,11 @@ function TimeInput({
 }) {
   return (
     <div className="w-full max-w-48 space-y-1">
-      <label className="block text-sm font-medium" htmlFor={id}>
+      <label className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100" htmlFor={id}>
         {label}
       </label>
       <input
-        className="min-h-11 w-full rounded-md border border-neutral-300 bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-950 dark:focus-visible:outline-neutral-100"
+        className={inputClassName}
         id={id}
         onChange={(event) => onChange(event.target.value)}
         required

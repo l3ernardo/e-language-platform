@@ -94,16 +94,16 @@ type ContentCatalogProps = {
 };
 
 const fieldClass =
-  "w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full min-w-0 rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+  "rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 const primaryButtonClass =
-  "rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900";
+  "rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet";
 
 const tagClass =
-  "inline-flex rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300";
+  "inline-flex rounded-full bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-muted dark:bg-neutral-800 dark:text-neutral-300";
 
 const baseSortOptions: {
   value: EnhancedCatalogSort;
@@ -150,7 +150,7 @@ function CatalogSelect({
 }) {
   return (
     <label className="block min-w-0 space-y-2">
-      <span className="text-sm font-medium">
+      <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
         {label}
       </span>
 
@@ -484,13 +484,13 @@ export function ContentCatalog({
       {!isDiscover && (
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <h2 className="text-2xl font-semibold tracking-tight">
+            <h2 className="text-2xl font-semibold tracking-tight text-brand-deep-navy dark:text-neutral-100">
               {includeContentPacks
                 ? "Content Library"
                 : "Building Blocks"}
             </h2>
 
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               Discover, organize and reuse
               your teaching content.
             </p>
@@ -521,14 +521,14 @@ export function ContentCatalog({
       )}
 
       {isDevelopmentPreview && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
           Development preview.
         </p>
       )}
 
       {!isDiscover && (
         <section className="space-y-3">
-          <h3 className="text-sm font-medium text-neutral-600 dark:text-neutral-400">
+          <h3 className="text-sm font-medium text-brand-muted dark:text-neutral-400">
             Learning material summary
           </h3>
 
@@ -537,7 +537,7 @@ export function ContentCatalog({
           />
 
           {includeContentPacks && (
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-brand-muted dark:text-neutral-400">
               {contentPacks.length} Learning{" "}
               {contentPacks.length === 1
                 ? "Sequence"
@@ -548,9 +548,9 @@ export function ContentCatalog({
         </section>
       )}
 
-      <section className="space-y-5 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
+      <section className="space-y-5 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Find learning content
           </h3>
 
@@ -577,7 +577,7 @@ export function ContentCatalog({
               stroke="currentColor"
               strokeWidth="1.7"
               strokeLinecap="round"
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-400"
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-muted"
             >
               <circle
                 cx="11"
@@ -689,14 +689,14 @@ export function ContentCatalog({
           />
         </div>
 
-        <div className="space-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        <div className="space-y-4 border-t border-brand-border pt-4 dark:border-neutral-800">
           <button
             type="button"
             aria-expanded={
               showMoreFilters
             }
             onClick={toggleMoreFilters}
-            className="flex w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="flex w-full items-center justify-between gap-3 rounded-md py-2 text-left text-sm font-medium text-brand-deep-navy transition-colors hover:text-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
           >
             <span className="flex flex-wrap items-center gap-2">
               <svg
@@ -935,7 +935,7 @@ export function ContentCatalog({
         />
 
         {includeContentPacks && (
-          <p className="text-xs leading-5 text-neutral-500">
+          <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
             Learning Sequences match pedagogical
             filters when at least one member
             Building Block matches all selected
@@ -948,7 +948,7 @@ export function ContentCatalog({
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
-              <h3 className="font-semibold">
+              <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {isDiscover
                   ? "Search results"
                   : "Blocks Catalog"}
@@ -957,7 +957,7 @@ export function ContentCatalog({
               <p
                 role="status"
                 aria-live="polite"
-                className="text-sm text-neutral-600 dark:text-neutral-400"
+                className="text-sm text-brand-muted dark:text-neutral-400"
               >
                 {visibleItems.length}{" "}
                 {visibleItems.length === 1
@@ -1027,14 +1027,14 @@ export function ContentCatalog({
               )}
             </div>
           ) : (
-            <div className="space-y-3 rounded-lg border border-dashed border-neutral-300 bg-white p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
-              <h4 className="font-semibold">
+            <div className="space-y-3 rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-8 text-center dark:border-neutral-700 dark:bg-neutral-900">
+              <h4 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {libraryIsEmpty
                   ? "Your library is empty"
                   : "No matching content"}
               </h4>
 
-              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+              <p className="text-sm text-brand-muted dark:text-neutral-400">
                 {libraryIsEmpty
                   ? "Create your first learning material."
                   : "Try a different search or clear your filters."}
@@ -1072,7 +1072,7 @@ export function ContentCatalog({
                 Previous
               </button>
 
-              <span className="text-sm">
+              <span className="text-sm text-brand-muted dark:text-neutral-400">
                 Page {currentPage} of{" "}
                 {pageCount}
               </span>
@@ -1099,12 +1099,12 @@ export function ContentCatalog({
 
       {isDiscover &&
         !shouldShowResults && (
-          <div className="rounded-lg border border-dashed border-neutral-300 bg-white p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
-            <p className="text-sm font-medium">
+          <div className="rounded-xl border border-dashed border-brand-border bg-brand-surface/50 p-6 text-center dark:border-neutral-700 dark:bg-neutral-900">
+            <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
               Find the right learning content
             </p>
 
-            <p className="mt-2 text-sm text-neutral-500">
+            <p className="mt-2 text-sm text-brand-muted dark:text-neutral-400">
               Enter a search term or select
               a filter to discover matching
               Building Blocks and Learning Sequences.

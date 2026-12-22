@@ -60,12 +60,12 @@ export function StudentAssignmentSummary({
         ([label, value]) => (
           <div
             key={label}
-            className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-800"
+            className="rounded-xl border border-brand-border bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <dt className="text-xs text-neutral-500">
+            <dt className="text-xs text-brand-muted dark:text-neutral-400">
               {label}
             </dt>
-            <dd className="mt-1 text-xl font-semibold">
+            <dd className="mt-1 text-xl font-semibold text-brand-deep-navy dark:text-neutral-100">
               {value}
             </dd>
           </div>

@@ -33,10 +33,10 @@ type EditablePack = {
 };
 
 const fieldClass =
-  "w-full rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950";
+  "w-full rounded-md border border-brand-border bg-white px-3 py-2.5 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-70 dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100";
 
 const buttonClass =
-  "rounded-md border border-neutral-300 px-4 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 dark:border-neutral-700";
+  "rounded-md border border-brand-border px-4 py-2.5 text-sm font-medium text-brand-deep-navy transition-colors hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 export function ContentPackForm({
   pack,
@@ -162,14 +162,14 @@ export function ContentPackForm({
     <form
       onSubmit={handleSubmit}
       aria-busy={pending}
-      className="space-y-5 rounded-lg border border-neutral-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:p-6"
     >
-      <h3 className="text-lg font-semibold">
+      <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
         {pack ? "Learning Sequence details" : "Create Learning Sequence"}
       </h3>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
           Title
         </span>
 
@@ -186,7 +186,7 @@ export function ContentPackForm({
       </label>
 
       <label className="block space-y-2">
-        <span className="text-sm font-medium">
+        <span className="text-sm font-medium text-brand-text dark:text-neutral-200">
           Description
         </span>
 
@@ -212,7 +212,7 @@ export function ContentPackForm({
       )}
 
       {archived ? (
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-brand-muted dark:text-neutral-400">
           Archived Learning Sequences are read-only.
         </p>
       ) : (
@@ -220,7 +220,7 @@ export function ContentPackForm({
           <button
             type="submit"
             disabled={pending || !dirty}
-            className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-40 dark:bg-white dark:text-neutral-900"
+            className="rounded-md bg-brand-violet px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-violet/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-40"
           >
             {pending
               ? "Working..."

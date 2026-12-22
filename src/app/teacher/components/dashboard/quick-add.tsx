@@ -74,7 +74,7 @@ export function QuickAdd({
   }, [isOpen]);
 
   const actionClassName =
-    "block rounded-md px-3 py-3 text-sm font-medium hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 dark:hover:bg-neutral-800";
+    "block rounded-md px-3 py-3 text-sm font-medium hover:bg-brand-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:hover:bg-neutral-800";
 
   return (
     <div
@@ -98,7 +98,8 @@ export function QuickAdd({
         onClick={() =>
           setIsOpen((current) => !current)
         }
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto"      >
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet sm:w-auto"
+      >
         <span
           aria-hidden="true"
           className="text-lg leading-none"
@@ -129,8 +130,9 @@ export function QuickAdd({
       <div
         id="dashboard-quick-add"
         hidden={!isOpen}
-          className="absolute left-0 right-0 z-20 mt-2 rounded-xl border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900 sm:left-auto sm:w-64"      >
-        <p className="px-3 py-2 text-xs font-medium text-neutral-500">
+        className="absolute left-0 right-0 z-20 mt-2 rounded-xl border border-brand-border bg-white p-2 text-brand-text shadow-lg dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 sm:left-auto sm:w-64"
+      >
+        <p className="px-3 py-2 text-xs font-medium text-brand-muted dark:text-neutral-400">
           Create something new
         </p>
 
@@ -151,12 +153,12 @@ export function QuickAdd({
             Schedule class
           </Link>
         ) : (
-          <div className="space-y-2 border-t border-neutral-200 px-3 py-3 dark:border-neutral-800">
-            <p className="text-sm font-medium text-neutral-500">
+          <div className="space-y-2 border-t border-brand-border px-3 py-3 dark:border-neutral-800">
+            <p className="text-sm font-medium text-brand-muted dark:text-neutral-400">
               Schedule class
             </p>
 
-            <p className="text-xs leading-5 text-neutral-500">
+            <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
               Configure your time zone before
               scheduling a class.
             </p>
@@ -164,7 +166,7 @@ export function QuickAdd({
             <Link
               href="/teacher/calendar/availability"
               onClick={() => setIsOpen(false)}
-              className="inline-block text-xs font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="inline-block text-xs font-medium text-brand-deep-navy underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
             >
               Configure availability
             </Link>

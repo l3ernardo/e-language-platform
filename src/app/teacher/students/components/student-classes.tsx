@@ -6,15 +6,15 @@ import type {
 } from "@/lib/students/student-classes-service";
 
 const cardClass =
-  "min-w-0 space-y-4 rounded-lg border " +
-  "border-neutral-200 p-5 dark:border-neutral-800";
+  "min-w-0 space-y-4 rounded-xl border " +
+  "border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900";
 
 const linkClass =
   "inline-flex min-h-10 items-center justify-center " +
-  "rounded-md border border-neutral-300 px-4 py-2 " +
-  "text-sm font-medium hover:bg-neutral-100 " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 " +
-  "dark:border-neutral-700 dark:hover:bg-neutral-800";
+  "rounded-md border border-brand-border px-4 py-2 " +
+  "text-sm font-medium text-brand-deep-navy hover:bg-brand-surface " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet " +
+  "dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800";
 
 const lessonStatusLabels = {
   DRAFT: "Draft",
@@ -67,7 +67,7 @@ function ClassStatus({
         ];
 
   const styles = cancelled
-    ? "bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+    ? "bg-brand-surface text-brand-muted dark:bg-neutral-800 dark:text-neutral-300"
     : completed
       ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300"
       : item.bookingStatus === "REQUESTED"
@@ -92,14 +92,14 @@ function ClassList({
 }) {
   if (classes.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-neutral-300 p-4 text-sm text-neutral-500 dark:border-neutral-700">
+      <p className="rounded-xl border border-dashed border-brand-border bg-brand-surface p-4 text-sm text-brand-muted dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400">
         {emptyMessage}
       </p>
     );
   }
 
   return (
-    <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
+    <ul className="divide-y divide-brand-border dark:divide-neutral-800">
       {classes.map((item) => (
         <li
           key={item.id}
@@ -107,11 +107,11 @@ function ClassList({
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
-              <h3 className="break-words text-sm font-semibold">
+              <h3 className="break-words text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
                 {item.title}
               </h3>
 
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-brand-muted dark:text-neutral-400">
                 {item.kind === "GROUP"
                   ? "Group class"
                   : "Individual class"}
@@ -123,7 +123,7 @@ function ClassList({
 
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Starts
               </dt>
 
@@ -142,7 +142,7 @@ function ClassList({
             </div>
 
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Ends
               </dt>
 
@@ -161,7 +161,7 @@ function ClassList({
             </div>
 
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Duration
               </dt>
 
@@ -171,7 +171,7 @@ function ClassList({
             </div>
 
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Time zone
               </dt>
 
@@ -181,7 +181,7 @@ function ClassList({
             </div>
 
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Class status
               </dt>
 
@@ -191,7 +191,7 @@ function ClassList({
             </div>
 
             <div>
-              <dt className="text-xs text-neutral-500">
+              <dt className="text-xs text-brand-muted dark:text-neutral-400">
                 Booking status
               </dt>
 
@@ -235,13 +235,13 @@ export function StudentClassCounters({
       {metrics.map((metric) => (
         <div
           key={metric.label}
-          className="rounded-lg border border-neutral-200 p-4 dark:border-neutral-800"
+          className="rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
         >
-          <dt className="text-sm text-neutral-500">
+          <dt className="text-sm text-brand-muted dark:text-neutral-400">
             {metric.label}
           </dt>
 
-          <dd className="mt-2 text-3xl font-semibold tabular-nums">
+          <dd className="mt-2 text-3xl font-semibold tabular-nums text-brand-deep-navy dark:text-neutral-100">
             {metric.value}
           </dd>
         </div>
@@ -263,7 +263,7 @@ export function StudentClassOverview({
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">
+        <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Class overview
         </h2>
 
@@ -279,7 +279,7 @@ export function StudentClassOverview({
 
       <div className="grid gap-4 xl:grid-cols-2">
         <section className={cardClass}>
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Upcoming classes
           </h3>
 
@@ -290,7 +290,7 @@ export function StudentClassOverview({
         </section>
 
         <section className={cardClass}>
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Recent classes
           </h3>
 
@@ -313,11 +313,11 @@ export function StudentClasses({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
             Classes
           </h2>
 
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-brand-muted dark:text-neutral-400">
             Scheduled classes and booking history.
           </p>
         </div>
@@ -333,7 +333,7 @@ export function StudentClasses({
       <StudentClassCounters result={result} />
 
       <section className={cardClass}>
-        <h3 className="font-semibold">
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Upcoming confirmed classes
         </h3>
 
@@ -344,7 +344,7 @@ export function StudentClasses({
       </section>
 
       <section className={cardClass}>
-        <h3 className="font-semibold">
+        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
           Past classes
         </h3>
 
@@ -356,7 +356,7 @@ export function StudentClasses({
 
       {result.other.length > 0 && (
         <section className={cardClass}>
-          <h3 className="font-semibold">
+          <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">
             Other classes and bookings
           </h3>
 
@@ -367,7 +367,7 @@ export function StudentClasses({
         </section>
       )}
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-brand-muted dark:text-neutral-400">
         Completed classes are based on recorded
         class and booking status. These counts
         do not represent verified attendance.
