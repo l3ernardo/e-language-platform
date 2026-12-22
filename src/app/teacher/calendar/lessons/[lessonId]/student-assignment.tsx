@@ -115,7 +115,7 @@ export function StudentAssignment({
   return (
     <section
       aria-labelledby="assignment-heading"
-      className="space-y-5 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900"
+      className="space-y-5 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900"
     >
       <div className="space-y-2">
         <h3
@@ -169,7 +169,7 @@ export function StudentAssignment({
               onChange={(event) =>
                 setSearch(event.target.value)
               }
-              className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+              className="w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
             />
           </div>
 
@@ -254,7 +254,7 @@ export function StudentAssignment({
                   selectionLimit
               }
               onClick={handleAssignment}
-              className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+              className="min-h-11 rounded-lg bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
             >
               {pending
                 ? "Confirming..."

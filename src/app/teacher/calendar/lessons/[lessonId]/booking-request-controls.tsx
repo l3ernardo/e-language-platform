@@ -70,7 +70,7 @@ export function BookingRequestControls({
           aria-label={`Confirm booking for ${studentName}`}
           disabled={pending !== null || finished || !canConfirm}
           onClick={() => void decide("confirm")}
-          className="min-h-10 rounded-md bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+          className="min-h-10 rounded-lg bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
         >
           {pending === "confirm" ? "Confirming..." : "Confirm"}
         </button>
@@ -82,7 +82,7 @@ export function BookingRequestControls({
             setError(null);
             setShowDeclineForm(true);
           }}
-          className="min-h-10 rounded-md border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"
+          className="min-h-10 rounded-lg border border-red-300 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950 dark:focus-visible:outline-red-400"
         >
           Decline
         </button>
@@ -100,7 +100,7 @@ export function BookingRequestControls({
             maxLength={1000}
             rows={3}
             required
-            className="w-full rounded-md border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
+            className="w-full rounded-lg border border-brand-border bg-white px-3 py-2 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100"
           />
           <div className="flex gap-2">
             <button
@@ -115,7 +115,7 @@ export function BookingRequestControls({
               type="button"
               disabled={pending !== null}
               onClick={() => setShowDeclineForm(false)}
-              className="min-h-10 rounded-md border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
+              className="min-h-10 rounded-lg border border-brand-border px-3 py-2 text-sm font-medium text-brand-deep-navy hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:text-neutral-100 dark:hover:bg-neutral-800"
             >
               Keep booking
             </button>

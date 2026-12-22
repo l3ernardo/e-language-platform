@@ -56,7 +56,7 @@ export function LessonControls({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-brand-border bg-white p-6 dark:border-neutral-800 dark:bg-neutral-900">
+    <section className="space-y-4 rounded-xl border border-brand-border bg-white p-4 sm:p-6 dark:border-neutral-800 dark:bg-neutral-900">
       <div className="space-y-2">
         <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">
           Publish lesson
@@ -82,7 +82,7 @@ export function LessonControls({
         type="button"
         onClick={handlePublish}
         disabled={pending}
-        className="min-h-11 rounded-md bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
+        className="min-h-11 rounded-lg bg-brand-deep-navy px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:opacity-50"
       >
         {pending ? "Publishing..." : "Publish lesson"}
       </button>

@@ -1,5 +1,6 @@
 
 import { Temporal } from "temporal-polyfill";
+import { availabilityCalendarPalette } from "@/components/calendar/calendar-presentation";
 
 import type { AvailabilityWindow } from "@/lib/scheduling/availability-domain";
 
@@ -9,6 +10,7 @@ export type CalendarEvent = {
   start: string;
   end: string;
   allDay?: boolean;
+  interactive: false;
   display?: "background";
   backgroundColor: string;
   borderColor: string;
@@ -29,9 +31,8 @@ export function mapAvailabilityToCalendarEvents(
     start: window.start,
     end: window.end,
     display: "background" as const,
-    backgroundColor: "#E5E7EB",
-    borderColor: "#D1D5DB",
-    textColor: "#374151",
+    interactive: false as const,
+    ...availabilityCalendarPalette.configured,
     classNames: ["configured-availability"],
     extendedProps: {
       availabilitySource: window.source,
@@ -47,9 +48,8 @@ export function mapAvailabilityToCalendarEvents(
       .toString(),
     allDay: true,
     display: "background" as const,
-    backgroundColor: "#FEE2E2",
-    borderColor: "#FCA5A5",
-    textColor: "#991B1B",
+    interactive: false as const,
+    ...availabilityCalendarPalette.unavailable,
     classNames: ["all-day-unavailable"],
     extendedProps: {
       availabilitySource: "unavailable" as const,
