@@ -22,13 +22,13 @@ The current schema does not contain an attendance event/status per student booki
 
 The current schema also does not expose published Learning Snapshot, Progress Review, Learning Report, or Learning Year in Review entities. The UI does not fabricate these documents; the report area communicates that they are unavailable in current academic records.
 
-Family Meetings, Learning at Home curation, and Family Updates need their own product/data contracts and are not simulated with unrelated lesson bookings or assessment records.
+Family Meetings and Learning at Home still need authoritative domain contracts. Family meetings must be distinct from live lesson bookings and must use teacher availability plus explicit confirmation. Learning at Home recommendations need a teacher-curated or teacher-validated source linked to the learner and, where applicable, Learning GPS. Neither is simulated with unrelated lesson bookings or assessment records.\n\nFamily Updates now has a first derived view: it composes published class feedback and the next confirmed, published live class from the existing guardian-scoped projection. It intentionally does not create a second notification table, read/unread state, or claim to cover snapshots, reports, absences, or meeting confirmations because those source records do not yet exist in the current schema. The updates page inherits the same guardian-scoped learner selection as the other portal pages.
 
 ## Security
 
 Every page resolves the current parent through requireParentWorkspaceAccess, then obtains learners from the parent module. The Prisma reader scopes its query to guardianUserId and status ACTIVE. A requested learner is selected only from that already-authorized result set. The reader selects only the five persisted published feedback fields and never selects transcripts, AI artifacts, or private teacher notes.
 
-## Validation still required
+## Follow & Support — next dependencies\n\n1. Define the Learning at Home recommendation contract (author, validation/publishing state, learner/course targeting, content, and optional Learning GPS provenance) and expose only published teacher-validated suggestions to guardians.\n2. Define a Family Meeting aggregate and lifecycle (requested, confirmed, declined, cancelled, completed), including guardian identity, learner, teacher, requested time, confirmation, and audit history. Integrate teacher availability without treating a meeting as a lesson booking.\n3. Define notification event sources and delivery/read semantics only after the underlying academic events are authoritative. Prefer event references to published records; do not copy their content into a second academic record.\n4. Add attendance and assessment/report domains before implementing their corresponding Family Updates events.\n\n## Validation still required
 
 Run the repository validation pipeline in an environment with the project's configured PostgreSQL database and required environment variables:
 
