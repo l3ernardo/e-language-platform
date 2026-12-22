@@ -98,7 +98,7 @@ export function QuickAdd({
         onClick={() =>
           setIsOpen((current) => !current)
         }
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet sm:w-auto"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-bold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet sm:w-auto"
       >
         <span
           aria-hidden="true"

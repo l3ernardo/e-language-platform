@@ -86,42 +86,26 @@ export function WorkspaceShortcuts() {
     >
       <h2
         id="workspace-shortcuts-heading"
-        className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+        className="text-base font-bold text-brand-deep-navy dark:text-neutral-100"
       >
         Your workspace
       </h2>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-0 gap-3.5 @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
         {shortcuts.map((shortcut) => (
           <Link
             key={shortcut.href}
             href={shortcut.href}
-            className="group flex min-w-0 flex-col gap-4 rounded-xl border border-brand-border bg-white p-5 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900"
+            className="group flex min-w-0 items-center gap-3 rounded-xl border border-brand-border bg-white p-4 transition-colors hover:border-brand-violet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-800 dark:bg-neutral-900"
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="rounded-lg bg-brand-surface p-3 text-brand-violet dark:bg-neutral-800 dark:text-neutral-200">
-                <WorkspaceIcon
-                  name={shortcut.icon}
-                />
-              </div>
-
-              <span
-                aria-hidden="true"
-                className="text-brand-muted transition-transform motion-safe:group-hover:translate-x-1 dark:text-neutral-400"
-              >
-                →
-              </span>
+            <div className="shrink-0 rounded-lg bg-[#eeebfa] p-2.5 text-[#5141a5] dark:bg-[#28213e] dark:text-violet-200">
+              <WorkspaceIcon name={shortcut.icon} />
             </div>
-
-            <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
-                {shortcut.title}
-              </h3>
-
-              <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">
-                {shortcut.description}
-              </p>
+            <div className="min-w-0 flex-1 space-y-1">
+              <h3 className="break-words text-sm font-bold text-brand-deep-navy dark:text-neutral-100">{shortcut.title}</h3>
+              <p className="text-xs leading-5 text-brand-muted dark:text-neutral-400">{shortcut.description}</p>
             </div>
+            <span aria-hidden="true" className="shrink-0 text-lg font-bold text-[#5141a5] dark:text-violet-300">›</span>
           </Link>
         ))}
       </div>

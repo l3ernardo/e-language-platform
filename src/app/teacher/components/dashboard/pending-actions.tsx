@@ -88,18 +88,19 @@ export function PendingActions({
       id="needs-your-attention"
       aria-labelledby="pending-actions-heading"
       tabIndex={-1}
-      className="min-w-0 scroll-mt-32 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-6"
+      className="min-w-0 scroll-mt-32 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900 sm:scroll-mt-24 sm:p-[18px]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2
           id="pending-actions-heading"
-          className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100"
+          className="flex min-w-0 items-center gap-2 text-sm font-bold text-brand-deep-navy dark:text-neutral-100"
         >
+          <span className="shrink-0 text-brand-violet dark:text-violet-300"><BookingRequestIcon /></span>
           Needs your attention
         </h2>
 
         {actions.length > 0 && (
-          <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          <span className="rounded-full bg-[#fbf0d8] px-3 py-1 text-xs font-bold text-[#79510e] dark:bg-amber-950 dark:text-amber-300">
             {actions.length} pending
           </span>
         )}
@@ -134,16 +135,16 @@ export function PendingActions({
                 key={action.id}
                 className="flex items-start gap-3 py-4"
               >
-                <div className="shrink-0 rounded-lg bg-amber-50 p-2.5 text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                <div className="shrink-0 rounded-lg bg-[#fbf0d8] p-2 text-[#79510e] dark:bg-amber-950 dark:text-amber-300">
                   <BookingRequestIcon />
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-2">
-                  <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-sm font-bold text-brand-deep-navy dark:text-neutral-100">
                     {action.title}
                   </p>
 
-                  <p className="break-words text-sm leading-6 text-brand-muted dark:text-neutral-400">
+                  <p className="break-words text-xs leading-5 text-brand-muted dark:text-neutral-400">
                     {action.description}
                   </p>
 
@@ -156,9 +157,9 @@ export function PendingActions({
                   <Link
                     href={action.href}
                     aria-label={`${action.actionLabel}: ${action.description}`}
-                    className="inline-block text-sm font-medium text-brand-deep-navy underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-neutral-100"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-md text-xs font-bold text-[#5141a5] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:text-violet-300"
                   >
-                    {action.actionLabel} →
+                    {action.actionLabel} <span aria-hidden="true">›</span>
                   </Link>
                 </div>
               </li>

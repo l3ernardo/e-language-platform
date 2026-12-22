@@ -16,7 +16,7 @@ export function DashboardSkeleton() {
     <div
       aria-busy="true"
       role="status"
-      className="space-y-8"
+      className="@container space-y-4 sm:space-y-5"
     >
       <span className="sr-only">
         Loading your dashboard...
@@ -24,7 +24,7 @@ export function DashboardSkeleton() {
 
       <div
         aria-hidden="true"
-        className="space-y-8 motion-safe:animate-pulse"
+        className="space-y-4 motion-safe:animate-pulse sm:space-y-5"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-3">
@@ -36,22 +36,22 @@ export function DashboardSkeleton() {
           <SkeletonBlock className="hidden h-10 w-28 sm:block" />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3.5 @min-[36rem]:grid-cols-2">
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+              className="flex items-center gap-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
             >
-              <SkeletonBlock className="h-4 w-28" />
-
-              <SkeletonBlock className="h-9 w-16" />
-
-              <SkeletonBlock className="h-4 w-36" />
+              <SkeletonBlock className="size-12 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <SkeletonBlock className="h-3 w-28 max-w-full" />
+                <SkeletonBlock className="h-8 w-16" />
+              </div>
             </div>
           ))}
         </div>
 
-        <div className="grid gap-5 xl:grid-cols-2">
+        <div className="grid gap-3.5 @min-[54rem]:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
           {[1, 2].map((item) => (
             <div
               key={item}
@@ -80,17 +80,17 @@ export function DashboardSkeleton() {
         <div className="space-y-4">
           <SkeletonBlock className="h-5 w-36" />
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3.5 @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div
                 key={item}
-                className="space-y-4 rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900"
+                className="flex items-center gap-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
               >
-                <SkeletonBlock className="size-12" />
-
-                <SkeletonBlock className="h-4 w-28" />
-
-                <SkeletonBlock className="h-3 w-full" />
+                <SkeletonBlock className="size-10 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <SkeletonBlock className="h-4 w-28 max-w-full" />
+                  <SkeletonBlock className="h-3 w-full" />
+                </div>
               </div>
             ))}
           </div>

@@ -1,6 +1,8 @@
 
 import { Suspense, type ReactNode } from "react";
 import { connection } from "next/server";
+import { cookies } from "next/headers";
+import { TEACHER_SIDEBAR_COOKIE, parseTeacherSidebarPreference } from "@/lib/dashboard/teacher-navigation-preference";
 
 import { TeacherWorkspaceShell } from "@/app/teacher/components/teacher-workspace-shell";
 import { requireTeacherWorkspaceAccess } from "@/app/teacher/teacher-workspace-access";
@@ -25,11 +27,14 @@ async function AuthenticatedTeacherWorkspace({
   await connection();
 
   const user = await requireTeacherWorkspaceAccess();
+  const cookieStore = await cookies();
+  const initialSidebarExpanded = parseTeacherSidebarPreference(cookieStore.get(TEACHER_SIDEBAR_COOKIE)?.value);
 
   return (
     <TeacherWorkspaceShell
       displayName={user.name}
       isTeacher={user.role === "TEACHER"}
+      initialSidebarExpanded={initialSidebarExpanded}
     >
       {children}
     </TeacherWorkspaceShell>

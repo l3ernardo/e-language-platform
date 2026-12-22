@@ -45,13 +45,14 @@ async function AuthenticatedOverview() {
       : [];
 
   return (
-    <div className="relative min-w-0 space-y-6 sm:space-y-8">
-      <div className="min-w-0 sm:pr-40">
+    <div className="@container min-w-0 space-y-4 sm:space-y-5">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <DashboardGreeting
           name={user.name}
           timeZone={timeZone}
           isTeacher={isTeacher}
         />
+        {isTeacher && <QuickAdd canScheduleClass={Boolean(timeZone)} />}
       </div>
 
       {dashboard ? (
@@ -65,7 +66,7 @@ async function AuthenticatedOverview() {
             }
           />
 
-          <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
+          <div className="grid min-w-0 items-stretch gap-3.5 @min-[54rem]:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
             <TodaysClasses
               classes={todaysClasses}
               timeZone={timeZone}
@@ -100,16 +101,6 @@ async function AuthenticatedOverview() {
             learning beyond the live lesson.
           </p>
         </section>
-      )}
-
-      {isTeacher && (
-        <div className="sm:absolute sm:right-0 sm:top-0">
-          <QuickAdd
-            canScheduleClass={
-              Boolean(timeZone)
-            }
-          />
-        </div>
       )}
     </div>
   );
