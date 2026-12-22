@@ -1,6 +1,6 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -15,20 +15,22 @@ export default async function ParentAttendancePage({ searchParams }: PageProps) 
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Attendance & classes</h2>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">Scheduled learning sessions for {student.name}.</p>
+        <h1 className="text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">Attendance</h1>
+        <p className="text-sm text-brand-muted dark:text-neutral-400">View scheduled classes and attendance history.</p>
       </header>
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/attendance" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/attendance" />
+      <ParentLearnerSelector learners={learners} student={student} action="/parent/attendance" />
+
       <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming live class</h3>
+        <h2 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Upcoming live class</h2>
         {student.upcomingClass ? <div className="mt-3"><p className="text-sm font-medium">{student.upcomingClass.title}</p><p className="mt-1 text-sm text-brand-muted dark:text-neutral-400">{student.upcomingClass.startsAt.toLocaleString()}</p></div> : <p className="mt-3 text-sm text-brand-muted dark:text-neutral-400">No confirmed upcoming class is scheduled.</p>}
       </section>
-      <section className="rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
-        <h3 className="font-semibold text-amber-950 dark:text-amber-200">Attendance history is not yet recorded</h3>
-        <p className="mt-2 text-sm leading-6 text-amber-900 dark:text-amber-100">The current booking model records requested, confirmed, declined and cancelled bookings, but does not record whether a learner attended or was absent. To avoid showing an inaccurate attendance rate, this page does not infer attendance from a confirmed booking or a completed lesson.</p>
-        <p className="mt-2 text-sm leading-6 text-amber-900 dark:text-amber-100">A consistent attendance record needs an explicit per-learner attendance status before attendance totals, absences or percentages can be displayed.</p>
+      <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
+        <h2 className="font-semibold">Attendance history</h2>
+        <p className="mt-2 text-sm text-brand-muted dark:text-neutral-400">Attendance records are not available yet.</p>
+      </section>
+      <section className="rounded-xl bg-brand-violet/10 p-5 dark:bg-brand-violet/20">
+        <h2 className="font-semibold text-sm">Attendance and class accounting are separate</h2>
+        <p className="mt-1 text-sm leading-6">Attendance and class-accounting decisions will appear here once academic records are available.</p>
       </section>
     </div>
   );

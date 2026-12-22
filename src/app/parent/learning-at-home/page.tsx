@@ -1,6 +1,6 @@
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -15,16 +15,19 @@ export default async function ParentLearningAtHomePage({ searchParams }: PagePro
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal · Follow & Support</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Learning at Home</h2>
+        <h1 className="text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">Learning at Home</h1>
         <p className="text-sm text-brand-muted dark:text-neutral-400">Optional ideas for supporting {student.name}&apos;s learning beyond class.</p>
       </header>
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/learning-at-home" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/learning-at-home" />
+      <ParentLearnerSelector learners={learners} student={student} action="/parent/learning-at-home" />
+
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950/30">
+        <h2 className="font-semibold">Support learning naturally</h2>
+        <p className="mt-1 text-sm leading-6">Encourage curiosity and confidence, without turning home into a classroom.</p>
+      </section>
       <section className="rounded-xl border border-brand-border bg-white p-5 dark:border-neutral-800 dark:bg-neutral-900">
-        <h3 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Teacher-recommended activities</h3>
-        <p className="mt-2 text-sm leading-6 text-brand-muted dark:text-neutral-300">There are no published, teacher-validated home learning suggestions available yet. When recommendations are connected to Learning GPS and approved by the teacher, they will appear here.</p>
-        <p className="mt-3 text-xs text-brand-muted dark:text-neutral-400">These suggestions are intended to be optional encouragement, not compulsory homework or a replacement for teaching.</p>
+        <h2 className="font-semibold text-brand-deep-navy dark:text-neutral-100">Suggestions from your teacher / Learning GPS</h2>
+        <p className="mt-2 text-sm leading-6 text-brand-muted dark:text-neutral-300">No teacher-approved suggestions are available yet.</p>
+        <p className="mt-3 text-xs text-brand-muted dark:text-neutral-400">Suggestions are optional, not homework.</p>
       </section>
     </div>
   );

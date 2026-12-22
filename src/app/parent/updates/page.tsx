@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -51,17 +51,15 @@ export default async function ParentUpdatesPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal · Follow & Support</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Family Updates</h2>
-        <p className="text-sm text-brand-muted dark:text-neutral-400">A concise view of relevant updates from the academic information already shared with you.</p>
+        <h1 className="text-3xl font-semibold text-brand-deep-navy dark:text-neutral-100">Family Updates</h1>
+        <p className="text-sm text-brand-muted dark:text-neutral-400">Stay informed about relevant academic updates.</p>
       </header>
 
-      <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/updates" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/updates" />
+      <ParentLearnerSelector learners={learners} student={student} action="/parent/updates" />
 
       <section className="space-y-3" aria-live="polite">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Updates for {student.name}</h3>
+          <h2 className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Recent updates</h2>
           <span className="text-xs text-brand-muted dark:text-neutral-400">{updates.length} {updates.length === 1 ? "update" : "updates"}</span>
         </div>
         {updates.length === 0 ? (
@@ -89,7 +87,6 @@ export default async function ParentUpdatesPage({ searchParams }: PageProps) {
         )}
       </section>
 
-      <p className="border-t border-brand-border pt-5 text-xs text-brand-muted dark:border-neutral-800 dark:text-neutral-400">Updates are composed from records you are already authorized to view. This page does not create duplicate academic records or expose unpublished information.</p>
     </div>
   );
 }

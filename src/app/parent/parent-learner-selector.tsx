@@ -1,54 +1,39 @@
-import Link from "next/link";
-
 type LearnerOption = { id: string; name: string };
+type SelectedLearner = LearnerOption & {
+  learningLanguage: string | null;
+  proficiencyLevel: string | null;
+  teacherName?: string | null;
+};
 
 export function ParentLearnerSelector({
-  learners, selectedStudentId, action,
+  learners, student, action,
 }: {
   learners: LearnerOption[];
-  selectedStudentId: string;
+  student: SelectedLearner;
   action: string;
 }) {
-  if (learners.length <= 1) return null;
+  const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+  const description = [student.learningLanguage, student.proficiencyLevel, student.teacherName ? "Teacher: " + student.teacherName : null].filter(Boolean).join(" · ");
   return (
-    <form action={action} className="flex flex-wrap items-end gap-3 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
-      <label className="min-w-48 flex-1 space-y-1">
-        <span className="block text-xs font-medium text-brand-muted dark:text-neutral-400">Select learner</span>
-        <select name="student" defaultValue={selectedStudentId} className="min-h-10 w-full rounded-md border border-brand-border bg-white px-3 text-sm text-brand-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100">
-          {learners.map((learner) => <option key={learner.id} value={learner.id}>{learner.name}</option>)}
-        </select>
-      </label>
-      <button type="submit" className="min-h-10 rounded-md bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet">View learner</button>
-    </form>
-  );
-}
-
-export function ParentSectionLinks({
-  selectedStudentId, current,
-}: {
-  selectedStudentId: string;
-  current: string;
-}) {
-  const links = [
-    ["Overview", "/parent"],
-    ["Progress", "/parent/progress"],
-    ["Attendance", "/parent/attendance"],
-    ["Feedback & Reports", "/parent/feedback"],
-    ["Learning at Home", "/parent/learning-at-home"],
-    ["Family Meetings", "/parent/meetings"],
-    ["Family Updates", "/parent/updates"],
-  ] as const;
-  return (
-    <nav aria-label="Family Portal sections" className="flex flex-wrap gap-2">
-      {links.map(([label, href]) => {
-        const url = selectedStudentId ? href + "?student=" + encodeURIComponent(selectedStudentId) : href;
-        const active = current === href;
-        return (
-          <Link key={href} href={url} aria-current={active ? "page" : undefined} className={"inline-flex min-h-9 items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors " + (active ? "border-brand-deep-navy bg-brand-deep-navy text-white" : "border-brand-border bg-white text-brand-deep-navy hover:bg-brand-surface dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800")}>
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
+    <section aria-label="Selected learner" className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-brand-border bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="flex min-w-0 items-center gap-3">
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-violet/10 text-sm font-semibold text-brand-deep-navy dark:bg-brand-violet/25 dark:text-white">{initials}</span>
+        <div className="min-w-0">
+          <p className="break-words text-sm font-semibold">{student.name}</p>
+          {description && <p className="mt-0.5 break-words text-xs leading-5 text-brand-muted dark:text-neutral-400">{description}</p>}
+        </div>
+      </div>
+      {learners.length > 1 && (
+        <form action={action} className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
+          <label className="min-w-0 flex-1 space-y-1">
+            <span className="block text-xs font-medium text-brand-muted dark:text-neutral-400">Switch learner</span>
+            <select key={student.id} name="student" defaultValue={student.id} className="min-h-10 w-full max-w-56 rounded-md border border-brand-control-border bg-white px-3 text-sm focus-visible:outline-2 focus-visible:outline-brand-violet dark:border-neutral-600 dark:bg-neutral-950">
+              {learners.map(learner => <option key={learner.id} value={learner.id}>{learner.name}</option>)}
+            </select>
+          </label>
+          <button type="submit" className="min-h-10 rounded-md bg-brand-deep-navy px-3 py-2 text-sm font-medium text-white hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet">View learner</button>
+        </form>
+      )}
+    </section>
   );
 }
