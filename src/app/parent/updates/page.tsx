@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { requireParentWorkspaceAccess } from "@/lib/guardians/parent-workspace";
 import { getParentLearners, selectParentLearner } from "../parent-data";
-import { ParentLearnerSelector, ParentSectionLinks } from "../parent-learner-selector";
+import { ParentLearnerSelector } from "../parent-learner-selector";
 
 type PageProps = { searchParams: Promise<{ student?: string }> };
 
@@ -51,13 +51,11 @@ export default async function ParentUpdatesPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-muted dark:text-neutral-400">Family Portal · Follow & Support</p>
-        <h2 className="text-2xl font-semibold text-brand-deep-navy dark:text-neutral-100">Family Updates</h2>
+        <h1 className="text-3xl font-bold tracking-tight text-brand-deep-navy dark:text-neutral-100">Family Updates</h1>
         <p className="text-sm text-brand-muted dark:text-neutral-400">A concise view of relevant updates from the academic information already shared with you.</p>
       </header>
 
       <ParentLearnerSelector learners={learners} selectedStudentId={student.id} action="/parent/updates" />
-      <ParentSectionLinks selectedStudentId={student.id} current="/parent/updates" />
 
       <section className="space-y-3" aria-live="polite">
         <div className="flex items-center justify-between gap-3">
