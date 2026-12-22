@@ -4,19 +4,13 @@ import type { ParentStudentFeedback } from "../../application/dto/parent-student
 import { getPermittedProfileValue } from "@/lib/profile-field-permissions";
 import type { ParentStudentFeedbackReader } from "../../application/ports/parent-student-feedback-reader";
 
-export class PrismaParentStudentFeedbackReader
-  implements ParentStudentFeedbackReader
-{
+export class PrismaParentStudentFeedbackReader implements ParentStudentFeedbackReader {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async findByGuardianId(
-    guardianUserId: string,
-  ): Promise<ParentStudentFeedback[]> {
+  async findByGuardianId(guardianUserId: string): Promise<ParentStudentFeedback[]> {
+    const now = new Date();
     const links = await this.prisma.guardianStudent.findMany({
-      where: {
-        guardianUserId,
-        status: "ACTIVE",
-      },
+      where: { guardianUserId, status: "ACTIVE" },
       select: {
         student: {
           select: {
@@ -26,21 +20,17 @@ export class PrismaParentStudentFeedbackReader
             learningLanguage: true,
             proficiencyLevel: true,
             learningGoals: true,
+            currentFocus: true,
             status: true,
+            teacher: { select: { name: true } },
             lessonBookings: {
               where: {
                 status: "CONFIRMED",
                 lesson: {
-                  endsAt: {
-                    lt: new Date(),
-                  },
-                },
-                assessment: {
-                  is: {
-                    publishedAt: {
-                      not: null,
-                    },
-                  },
+                  OR: [
+                    { endsAt: { lt: now } },
+                    { status: "PUBLISHED", startsAt: { gte: now } },
+                  ],
                 },
               },
               select: {
@@ -49,10 +39,13 @@ export class PrismaParentStudentFeedbackReader
                   select: {
                     title: true,
                     startsAt: true,
+                    endsAt: true,
+                    status: true,
                   },
                 },
                 assessment: {
                   select: {
+                    publishedAt: true,
                     observations: true,
                     strengths: true,
                     areasForImprovement: true,
@@ -62,75 +55,58 @@ export class PrismaParentStudentFeedbackReader
                   },
                 },
               },
-              orderBy: {
-                lesson: {
-                  startsAt: "desc",
-                },
-              },
+              orderBy: { lesson: { startsAt: "desc" } },
             },
           },
         },
       },
-      orderBy: {
-        createdAt: "asc",
-      },
+      orderBy: { createdAt: "asc" },
     });
 
-    return links.map(({ student }) => ({
-      id: student.id,
-      name:
-        getPermittedProfileValue(
-          "PARENT",
-          "personal.preferredName",
-          student.preferredName,
-        )?.trim() || getPermittedProfileValue(
-          "PARENT",
-          "personal.name",
+    return links.map(({ student }) => {
+      const upcoming = student.lessonBookings
+        .filter((booking) => booking.lesson.status === "PUBLISHED" && booking.lesson.startsAt >= now)
+        .sort((a, b) => a.lesson.startsAt.getTime() - b.lesson.startsAt.getTime())[0];
+
+      const publishedFeedback = student.lessonBookings
+        .filter((booking) =>
+          booking.lesson.endsAt < now &&
+          booking.assessment?.publishedAt !== null &&
+          booking.assessment?.publishedAt !== undefined
+        )
+        .map((booking) => ({
+          id: booking.id,
+          lessonTitle: booking.lesson.title,
+          lessonDate: booking.lesson.startsAt,
+          updatedAt: booking.assessment!.updatedAt,
+          observations: booking.assessment!.observations,
+          strengths: booking.assessment!.strengths,
+          areasForImprovement: booking.assessment!.areasForImprovement,
+          pronunciationNotes: booking.assessment!.pronunciationNotes,
+          nextSteps: booking.assessment!.nextSteps,
+        }))
+        .sort((a, b) => b.lessonDate.getTime() - a.lessonDate.getTime());
+
+      return {
+        id: student.id,
+        name:
+          getPermittedProfileValue("PARENT", "personal.preferredName", student.preferredName)?.trim() ||
+          getPermittedProfileValue("PARENT", "personal.name", student.name) ||
           student.name,
-        ) || student.name,
-      learningLanguage: getPermittedProfileValue(
-        "PARENT",
-        "learning.language",
-        student.learningLanguage,
-      ),
-      proficiencyLevel: getPermittedProfileValue(
-        "PARENT",
-        "learning.proficiencyLevel",
-        student.proficiencyLevel,
-      ),
-      learningGoals: getPermittedProfileValue(
-        "PARENT",
-        "learning.goals",
-        student.learningGoals,
-      ),
-      status: getPermittedProfileValue(
-        "PARENT",
-        "enrollment.status",
-        student.status,
-      ) ?? student.status,
-      feedback: getPermittedProfileValue(
-        "PARENT",
-        "academic.publishedFeedback",
-        student.lessonBookings,
-      )?.flatMap((booking) =>
-        booking.assessment
-          ? [
-              {
-                id: booking.id,
-                lessonTitle: booking.lesson.title,
-                lessonDate: booking.lesson.startsAt,
-                updatedAt: booking.assessment.updatedAt,
-                observations: booking.assessment.observations,
-                strengths: booking.assessment.strengths,
-                areasForImprovement:
-                  booking.assessment.areasForImprovement,
-                pronunciationNotes:
-                  booking.assessment.pronunciationNotes,
-                nextSteps: booking.assessment.nextSteps,
-              },
-            ]
-          : [],
-      ) ?? [],
-    }));
+        learningLanguage: getPermittedProfileValue("PARENT", "learning.language", student.learningLanguage),
+        proficiencyLevel: getPermittedProfileValue("PARENT", "learning.proficiencyLevel", student.proficiencyLevel),
+        learningGoals: getPermittedProfileValue("PARENT", "learning.goals", student.learningGoals),
+        currentFocus: getPermittedProfileValue("PARENT", "learning.currentFocus", student.currentFocus),
+        teacherName: student.teacher?.name ?? null,
+        upcomingClass: upcoming ? {
+          id: upcoming.id,
+          title: upcoming.lesson.title,
+          startsAt: upcoming.lesson.startsAt,
+          endsAt: upcoming.lesson.endsAt,
+        } : null,
+        status: getPermittedProfileValue("PARENT", "enrollment.status", student.status) ?? student.status,
+        feedback: getPermittedProfileValue("PARENT", "academic.publishedFeedback", publishedFeedback) ?? [],
+      };
+    });
   }
 }
