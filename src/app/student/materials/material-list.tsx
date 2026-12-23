@@ -132,12 +132,12 @@ function LearningCard({ assignment }: { assignment: MaterialAssignment }) {
 
 export function MaterialList({
   assignments,
-  currentFocus,
-  feedback,
+  currentFocus = null,
+  feedback = [],
 }: {
   assignments: MaterialAssignment[];
-  currentFocus: string | null;
-  feedback: FeedbackItem[];
+  currentFocus?: string | null;
+  feedback?: FeedbackItem[];
 }) {
   const [filter, setFilter] = useState<LearningFilter>("ALL");
   const filtered = useMemo(() => filterLearningAssignments(assignments, filter), [assignments, filter]);
