@@ -40,7 +40,7 @@ describe("student page presentation", () => {
       assignment,
       { ...assignment, id: "revoked-id", capsuleTitle: "Revoked resource", status: "REVOKED" },
       { ...assignment, id: "completed-id", capsuleTitle: "Completed resource", progress: { state: "COMPLETED", completionPercentage: 100 } },
-    ] }));
+    ], currentFocus: null, feedback: [] }));
     expect(html).toContain("Greetings in Context");
     expect(html).toContain('aria-valuenow="75"');
     expect(html).toContain("Continue learning");
@@ -53,7 +53,7 @@ describe("student page presentation", () => {
   });
 
   it("displays a meaningful empty learning state", () => {
-    const html = renderToStaticMarkup(createElement(MaterialList, { assignments: [] }));
+    const html = renderToStaticMarkup(createElement(MaterialList, { assignments: [], currentFocus: null, feedback: [] }));
     expect(html).toContain("No assigned learning experiences yet");
     expect(html).not.toContain('role="progressbar"');
   });
