@@ -1,3 +1,4 @@
+import { prisma } from "@/lib/prisma";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { STUDENT_SIDEBAR_COOKIE, parseStudentSidebarPreference } from "@/lib/students/student-navigation-preference";
@@ -25,11 +26,12 @@ async function AuthenticatedStudentWorkspace({
   children: ReactNode;
 }) {
   const { user } = await requireStudentWorkspaceAccess();
+  const photo = await prisma.user.findUnique({ where: { id: user.id }, select: { image: true } });
   const cookieStore = await cookies();
   const initialSidebarExpanded = parseStudentSidebarPreference(cookieStore.get(STUDENT_SIDEBAR_COOKIE)?.value);
 
   return (
-    <StudentWorkspaceShell displayName={user.name} initialSidebarExpanded={initialSidebarExpanded}>
+    <StudentWorkspaceShell displayName={user.name} profileImage={photo?.image ?? null} initialSidebarExpanded={initialSidebarExpanded}>
       {children}
     </StudentWorkspaceShell>
   );
