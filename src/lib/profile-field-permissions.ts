@@ -38,7 +38,7 @@ const viewOnly = (fields: readonly ProfileField[]): FieldGrants =>
 const ROLE_FIELD_GRANTS: Record<UserRole, FieldGrants> = {
   ADMIN: {},
   TEACHER: TEACHER_GRANTS,
-  STUDENT: viewOnly(STUDENT_VIEW_FIELDS),
+  STUDENT: { ...viewOnly(STUDENT_VIEW_FIELDS), "personal.preferredName": ["VIEW", "EDIT"], "personal.phone": ["VIEW", "EDIT"], "learning.goals": ["VIEW", "EDIT"] },
   PARENT: viewOnly(PARENT_VIEW_FIELDS),
 };
 

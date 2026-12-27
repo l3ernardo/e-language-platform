@@ -58,9 +58,12 @@ describe("canAccessProfileField", () => {
     expect(canAccessProfileField("PARENT", field)).toBe(false);
   });
 
-  it.each(["STUDENT", "PARENT"] as const)("keeps %s profile fields read-only", (role) => {
+  it.each(["STUDENT", "PARENT"] as const)("limits %s profile field editing and management", (role) => {
+    const studentEditable = new Set(["personal.preferredName", "personal.phone", "learning.goals"]);
     for (const field of PROFILE_FIELDS) {
-      expect(canAccessProfileField(role, field, "EDIT")).toBe(false);
+      expect(canAccessProfileField(role, field, "EDIT")).toBe(
+        role === "STUDENT" && studentEditable.has(field),
+      );
       expect(canAccessProfileField(role, field, "MANAGE")).toBe(false);
     }
   });
