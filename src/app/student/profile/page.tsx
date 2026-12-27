@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { prisma } from "@/lib/prisma";
@@ -12,9 +13,9 @@ function Field({ label, value }: { label: string; value: string | null | undefin
   );
 }
 
-function Panel({ title, children }: { title: string; children: ReactNode }) {
+function Panel({ title, children, edit }: { title: string; children: ReactNode; edit?: string }) {
   return <section className={studentCard + " space-y-4"}>
-    <h3 className="text-base font-bold tracking-tight">{title}</h3>
+    <div className="flex items-center justify-between gap-2"><h3 className="text-base font-bold tracking-tight">{title}</h3>{edit && <Link href={`/student/profile/edit?section=${edit}`} className="text-sm font-semibold text-brand-violet">Edit</Link>}</div>
     {children}
   </section>;
 }
@@ -37,15 +38,16 @@ async function StudentProfile() {
           <StudentStatus tone="green">Active student</StudentStatus>
         </div>
       </section>
-      <Panel title="Personal Information">
+      <Panel title="Personal Information" edit="personal">
         <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Field label="Full name" value={student.name} />
           <Field label="Preferred name" value={student.preferredName} />
           <Field label="Email" value={student.email} />
           <Field label="Phone number" value={student.phone} />
+          <Field label="Time zone" value={student.timeZone} />
         </dl>
       </Panel>
-      <Panel title="My Learning Profile">
+      <Panel title="My Learning Profile" edit="learning">
         <dl className="grid gap-4 sm:grid-cols-2">
           <Field label="My goals" value={student.learningGoals} />
           <Field label="Current focus" value={student.currentFocus} />
