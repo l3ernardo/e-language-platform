@@ -15,7 +15,7 @@ export default async function EditProfile({ searchParams }: { searchParams: Prom
         <p>Contact your teacher to request identity or email changes.</p>
       </div>}
       <ProfileForm section={learning ? "learning" : "personal"} values={{
-        preferredName: student.preferredName ?? "", phone: student.phone ?? "", timeZone: student.timeZone ?? "", learningGoals: student.learningGoals ?? ""
+        preferredName: student.preferredName ?? "", phone: student.phone ?? "", timeZone: student.timeZone ?? "", learningGoals: student.learningGoals ?? "", learningInterests: student.learningInterests ?? "", previousLearningExperience: student.previousLearningExperience ?? ""
       }} />
     </div>
   </StudentPage>;
