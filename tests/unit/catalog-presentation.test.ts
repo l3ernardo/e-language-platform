@@ -134,7 +134,7 @@ describe("catalog presentation", () => {
         getCatalogCardClass(view);
 
       expect(classes).toContain(
-        "rounded-lg",
+        "rounded-xl",
       );
 
       expect(classes).toContain(
