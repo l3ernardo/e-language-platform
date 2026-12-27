@@ -10,7 +10,7 @@ export async function savePhoto(image: string | null): Promise<{ success: boolea
   }
   try {
     await prisma.user.update({ where: { id: user.id }, data: { image } });
-    revalidatePath("/student/profile");
+    revalidatePath("/student", "layout");
     return { success: true, message: image ? "Photo updated." : "Photo removed." };
   } catch { return { success: false, message: "Unable to update photo." }; }
 }
