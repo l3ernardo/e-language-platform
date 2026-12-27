@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoForm } from "./photo-form";
 import { Suspense, type ReactNode } from "react";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +22,8 @@ function Panel({ title, children, edit }: { title: string; children: ReactNode; 
 }
 
 async function StudentProfile() {
-  const { student } = await requireStudentWorkspaceAccess();
+  const { student, user } = await requireStudentWorkspaceAccess();
+  const photo = await prisma.user.findUnique({ where: { id: user.id }, select: { image: true } });
   const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]?.toUpperCase()).join("") || "S";
   const teacher = student.teacherId ? await prisma.user.findUnique({
     where: { id: student.teacherId },
@@ -31,7 +33,8 @@ async function StudentProfile() {
   return (
     <StudentPage title="My Profile" description="A little more about you and your learning journey." icon="profile">
       <section aria-label="Student identity" className={studentFocus + " flex items-center gap-4"}>
-        <span aria-hidden="true" className="grid size-14 shrink-0 place-items-center rounded-full bg-[#ded7f6] text-xl font-bold text-[#5141a5] dark:bg-[#382c50] dark:text-violet-200 sm:size-16">{initials}</span>
+        <PhotoForm image={photo?.image ?? null} initials={initials} />
+        <span aria-hidden="true" className="hidden size-14 shrink-0 place-items-center rounded-full bg-[#ded7f6] text-xl font-bold text-[#5141a5] dark:bg-[#382c50] dark:text-violet-200 sm:size-16">{initials}</span>
         <div className="min-w-0 space-y-1">
           <h3 className="break-words text-xl font-bold sm:text-2xl">{student.name}</h3>
           <p className={studentMuted}>{[student.learningLanguage, student.proficiencyLevel].filter(Boolean).join(" · ") || "Student profile"}</p>
