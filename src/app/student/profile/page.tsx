@@ -41,6 +41,7 @@ async function StudentProfile() {
       <Panel title="Personal Information" edit="personal">
         <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Field label="Full name" value={student.name} />
+          <Field label="Date of birth" value={student.dateOfBirth?.toISOString().slice(0, 10)} />
           <Field label="Preferred name" value={student.preferredName} />
           <Field label="Email" value={student.email} />
           <Field label="Phone number" value={student.phone} />
@@ -67,7 +68,7 @@ async function StudentProfile() {
         </div>}
       </Panel>
       <Panel title="Account Settings">
-        <p className={studentMuted}>Your profile and account details are managed by your school. Contact your teacher to request changes.</p>
+        <div className="space-y-3"><Link className="block text-sm font-semibold text-brand-violet" href="/student/profile/account">Account settings and password ›</Link><p className={studentMuted}>Contact your teacher to request identity changes.</p></div>
       </Panel>
     </StudentPage>
   );
