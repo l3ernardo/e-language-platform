@@ -7,7 +7,7 @@ export function ProfileForm({ section, values }: { section: "personal" | "learni
   const [state, action, pending] = useActionState(saveProfile, { success: false, message: "" });
   const fields = section === "personal"
     ? [{ key: "preferredName", label: "Preferred name", max: 100 }, { key: "phone", label: "Phone number", max: 40 }, { key: "timeZone", label: "Time zone", max: 100 }]
-    : [{ key: "learningGoals", label: "My goals", max: 5000 }];
+    : [{ key: "learningGoals", label: "My goals", max: 5000 }, { key: "learningInterests", label: "My interests", max: 1000 }, { key: "previousLearningExperience", label: "My previous learning experience", max: 5000 }];
   return <form action={action} className="space-y-4">
     <input type="hidden" name="section" value={section} />
     {fields.map(f => <label key={f.key} className="block space-y-1 text-sm font-medium">
