@@ -13,10 +13,12 @@ const DESKTOP_MEDIA_QUERY = "(min-width: 64rem)";
 export function StudentWorkspaceShell({
   children,
   displayName,
+  profileImage,
   initialSidebarExpanded,
 }: {
   children: ReactNode;
   displayName: string;
+  profileImage: string | null;
   initialSidebarExpanded: boolean;
 }) {
   const pathname = usePathname();
@@ -98,9 +100,11 @@ export function StudentWorkspaceShell({
           </div>
 
           <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2">
-            <span role="img" title={displayName} aria-label={displayName} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eeebfa] text-xs font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">
+            {profileImage ? (
+              <img src={profileImage} alt={displayName} title={displayName} className="size-9 shrink-0 rounded-full object-cover" />
+            ) : <span role="img" title={displayName} aria-label={displayName} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#eeebfa] text-xs font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">
               {initials}
-            </span>
+            </span>}
             <LogoutButton variant="text" />
           </div>
         </header>
