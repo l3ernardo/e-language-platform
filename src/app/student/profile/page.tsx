@@ -51,6 +51,8 @@ async function StudentProfile() {
         <dl className="grid gap-4 sm:grid-cols-2">
           <Field label="My goals" value={student.learningGoals} />
           <Field label="Current focus" value={student.currentFocus} />
+          <Field label="My interests" value={student.learningInterests} />
+          <Field label="Previous learning experience" value={student.previousLearningExperience} />
         </dl>
       </Panel>
       <Panel title="Academic Information">
