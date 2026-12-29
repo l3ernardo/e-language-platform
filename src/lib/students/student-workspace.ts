@@ -41,6 +41,7 @@ export async function requireStudentWorkspaceAccess() {
       timeZone: true,
       status: true,
       teacherId: true,
+      teacher: { select: { name: true } },
     },
   });
 
