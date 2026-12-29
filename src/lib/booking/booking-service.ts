@@ -78,7 +78,7 @@ type LockedLesson = {
   startsAt: Date;
   endsAt: Date;
   timeZone: string;
-  createdFromStudentBooking: boolean;
+  createdFromStudentBooking?: boolean;
   revision: number;
 };
 
