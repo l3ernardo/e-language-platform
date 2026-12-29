@@ -1030,6 +1030,9 @@ async function changeBookingStatus<
           start: lesson.startsAt,
           end: lesson.endsAt,
         });
+        if (lesson.startsAt.getTime() - Date.now() < 24 * 60 * 60_000) {
+          reject("INVALID_TRANSITION", "Bookings can only be cancelled at least 24 hours before the lesson. Please notify your teacher if you cannot attend.");
+        }
       }
 
       const now = new Date();
