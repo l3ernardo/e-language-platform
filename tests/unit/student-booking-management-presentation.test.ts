@@ -25,13 +25,14 @@ const booking: NonNullable<StudentLessonDetails["booking"]> = {
   expiredAt: null,
   absenceNotifiedAt: null,
   absenceReviewStatus: "NOT_REPORTED",
+  absenceReviewOutcome: null,
   cancelledByStudent: false,
   assessment: null,
 };
 
 describe("student booking management presentation", () => {
   it("acknowledges a saved absence without claiming an external notification or accounting decision", () => {
-    const html = renderToStaticMarkup(createElement(AbsenceAcknowledgement, { status: "UNDER_REVIEW" }));
+    const html = renderToStaticMarkup(createElement(AbsenceAcknowledgement));
     expect(html).toContain("Absence notified");
     expect(html).toContain("Thank you for letting us know.");
     expect(html).toContain("Under review");
@@ -39,12 +40,6 @@ describe("student booking management presentation", () => {
     expect(html).toContain('href="/student/lessons"');
     expect(html).not.toContain("Notify my teacher");
     expect(html).not.toContain("Not used");
-  });
-  it("does not show a completed review as pending", () => {
-    const html = renderToStaticMarkup(createElement(AbsenceAcknowledgement, { status: "REVIEW_COMPLETED" }));
-    expect(html).toContain("Review completed");
-    expect(html).not.toContain("Under review");
-    expect(html).not.toContain("Absence notified");
   });
   it("links only reported absences to their persistent acknowledgement", () => {
     for (const status of ["UNDER_REVIEW", "REVIEW_COMPLETED"] as const) {

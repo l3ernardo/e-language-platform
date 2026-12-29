@@ -1,6 +1,7 @@
 
 import { z } from "zod";
 import { getAbsenceReviewStatus } from "@/lib/booking/absence-review-policy";
+import type { LessonAttendanceStatus, LessonClassAccountingStatus } from "@/generated/prisma/enums";
 import { STUDENT_CANCELLATION_NOTICE_MS } from "@/lib/booking/booking-policy";
 
 import { prisma } from "@/lib/prisma";
@@ -10,6 +11,39 @@ import {
 } from "@/lib/students/student-workspace";
 
 const lessonIdSchema = z.string().uuid();
+
+export type StudentAbsenceReviewOutcome = {
+  attendanceStatus: "MISSED" | "EXCUSED_ABSENCE";
+  classAccountingStatus: "USED" | "NOT_USED";
+  studentMessage: string | null;
+};
+
+function getCurrentAbsenceOutcome(booking: {
+  absenceNotifiedAt: Date | null;
+  absenceReviewVersion: number;
+  attendanceStatus: LessonAttendanceStatus;
+  classAccountingStatus: LessonClassAccountingStatus;
+  absenceReviews: Array<{
+    revision: number;
+    attendanceStatus: LessonAttendanceStatus;
+    classAccountingStatus: LessonClassAccountingStatus;
+    studentMessage: string | null;
+  }>;
+}): StudentAbsenceReviewOutcome | null {
+  if (getAbsenceReviewStatus(booking) !== "REVIEW_COMPLETED") return null;
+  const current = booking.absenceReviews[0];
+  // A missing or mismatched snapshot must not produce a fabricated outcome.
+  if (!current || current.revision !== booking.absenceReviewVersion ||
+      current.attendanceStatus !== booking.attendanceStatus ||
+      current.classAccountingStatus !== booking.classAccountingStatus ||
+      (current.attendanceStatus !== "MISSED" && current.attendanceStatus !== "EXCUSED_ABSENCE") ||
+      (current.classAccountingStatus !== "USED" && current.classAccountingStatus !== "NOT_USED")) return null;
+  return {
+    attendanceStatus: current.attendanceStatus,
+    classAccountingStatus: current.classAccountingStatus,
+    studentMessage: current.studentMessage,
+  };
+}
 
 const studentLessonSelect = {
   id: true,
@@ -240,6 +274,18 @@ export async function getStudentLessonDetails(
           expiredAt: true,
           absenceNotifiedAt: true,
           absenceReviewVersion: true,
+          attendanceStatus: true,
+          classAccountingStatus: true,
+          absenceReviews: {
+            select: {
+              revision: true,
+              attendanceStatus: true,
+              classAccountingStatus: true,
+              studentMessage: true,
+            },
+            orderBy: { revision: "desc" },
+            take: 1,
+          },
           cancelledByStudent: true,
         },
 
@@ -342,6 +388,7 @@ export async function getStudentLessonDetails(
           expiredAt: booking.expiredAt?.toISOString() ?? null,
           absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
           absenceReviewStatus: getAbsenceReviewStatus(booking),
+          absenceReviewOutcome: getCurrentAbsenceOutcome(booking),
           cancelledByStudent: booking.cancelledByStudent === true,
           assessment: publishedAssessment ? {
             observations: publishedAssessment.observations,

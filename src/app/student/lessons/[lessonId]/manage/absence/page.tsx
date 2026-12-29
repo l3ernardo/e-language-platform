@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { NotifyAbsenceForm } from "../../booking-management-controls";
+import { AbsenceReviewOutcomeScreen } from "../../absence-review-outcome";
 import { AbsenceAcknowledgement } from "../../absence-acknowledgement";
 import { BookingClassSummary, BookingNotice, BookingScreen, bookingSecondaryAction } from "../../booking-management-ui";
 
@@ -15,7 +16,8 @@ async function NotifyAbsenceContent({ params }: Props) {
   const lesson = await getStudentLessonDetails(lessonId);
   if (!lesson?.booking) notFound();
   const booking = lesson.booking;
-  if (booking.absenceReviewStatus !== "NOT_REPORTED") return <AbsenceAcknowledgement status={booking.absenceReviewStatus}/>;
+  if (booking.absenceReviewStatus === "REVIEW_COMPLETED") return <AbsenceReviewOutcomeScreen lesson={lesson} outcome={booking.absenceReviewOutcome} studentTimeZone={student.timeZone}/>;
+  if (booking.absenceReviewStatus === "UNDER_REVIEW") return <AbsenceAcknowledgement/>;
   const manageHref = `/student/lessons/${lesson.id}/manage`;
 
   return <BookingScreen title="Notify absence">

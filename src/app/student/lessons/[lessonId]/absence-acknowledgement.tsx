@@ -16,14 +16,13 @@ export function AbsenceReviewLink({ lessonId, status }: { lessonId: string; stat
   </Link>;
 }
 
-export function AbsenceAcknowledgement({ status }: { status: Exclude<AbsenceReviewStatus, "NOT_REPORTED"> }) {
-  const pending = status === "UNDER_REVIEW";
-  return <BookingScreen title={pending ? "Absence notified" : "Absence review"}>
+export function AbsenceAcknowledgement() {
+  return <BookingScreen title="Absence notified">
     <section className={studentFocus + " space-y-2 leading-relaxed " + studentFocusText}>
-      <h2 className="font-bold">{pending ? "Thank you for letting us know." : "Your absence has been reviewed."}</h2>
-      <p className="text-sm">{pending ? "Your teacher can see your report. Your absence will be reviewed and you can check the outcome in My Classes." : "Your teacher has completed the review."}</p>
+      <h2 className="font-bold">Thank you for letting us know.</h2>
+      <p className="text-sm">Your teacher can see your report. Your absence will be reviewed and you can check the outcome in My Classes.</p>
     </section>
-    <ReviewStatus status={status}/>
+    <ReviewStatus status="UNDER_REVIEW"/>
     <Link href="/student/lessons" className={bookingPrimaryAction}>Back to My Classes</Link>
   </BookingScreen>;
 }

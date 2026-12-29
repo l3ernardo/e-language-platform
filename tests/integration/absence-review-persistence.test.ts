@@ -6,13 +6,20 @@ import { createContentTestDatabase } from "../helpers/content-test-database";
 
 const context = vi.hoisted(() => ({
   teacherId: "",
+  studentId: "",
   database: null as unknown as PrismaClient,
 }));
 vi.mock("@/lib/prisma", () => ({ get prisma() { return context.database; } }));
 vi.mock("@/lib/students/require-teacher", () => ({ requireTeacher: async () => ({ id: context.teacherId, role: "TEACHER" }) }));
-vi.mock("@/lib/students/student-workspace", () => ({ requireStudentWorkspaceAccess: vi.fn() }));
+vi.mock("@/lib/students/student-workspace", () => ({
+  requireStudentWorkspaceAccess: async () => ({
+    user: { id: "test-student-user", role: "STUDENT" },
+    student: { id: context.studentId, teacherId: context.teacherId },
+  }),
+}));
 import { reviewLessonAbsence } from "@/lib/booking/booking-service";
 import { updateLessonAttendance } from "@/lib/booking/attendance-service";
+import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 
 config({ path: ".env.test.local", override: false });
 const enabled = process.env.RUN_CONTENT_DB_TESTS === "true";
@@ -26,6 +33,7 @@ describe.skipIf(!enabled)("Absence review PostgreSQL persistence", () => {
     db = createContentTestDatabase();
     context.database = db;
     context.teacherId = teacherId;
+    context.studentId = studentId;
     await db.$connect();
     await db.user.create({ data: {
       id: teacherId, email: `${teacherId}@example.invalid`, name: "Absence review teacher", role: "TEACHER",
@@ -97,16 +105,32 @@ describe.skipIf(!enabled)("Absence review PostgreSQL persistence", () => {
       lessonId: lesson.id, studentId, status: "CONFIRMED",
       absenceNotifiedAt: new Date(now - 3 * 60 * 60_000),
     } });
-    const first = { bookingId: booking.id, expectedVersion: 0, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED" };
-    const second = { ...first, classAccountingStatus: "USED" };
+    expect((await getStudentLessonDetails(lesson.id))?.booking).toMatchObject({ absenceReviewStatus: "UNDER_REVIEW", absenceReviewOutcome: null });
+    const first = { bookingId: booking.id, expectedVersion: 0, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "First possible decision" };
+    const second = { ...first, classAccountingStatus: "USED", studentMessage: "Second possible decision" };
     const results = await Promise.all([reviewLessonAbsence(first), reviewLessonAbsence(second)]);
     expect(results.filter(result => result.success)).toHaveLength(1);
     expect(results.filter(result => !result.success)).toEqual([expect.objectContaining({ reason: "STALE_REVISION" })]);
     const winner = results[0].success ? first : second;
     const loser = results[0].success ? second : first;
     expect(await reviewLessonAbsence(winner)).toMatchObject({ success: true, data: { revision: 1 } });
+    expect((await getStudentLessonDetails(lesson.id))?.booking?.absenceReviewOutcome).toEqual({
+      attendanceStatus: winner.attendanceStatus, classAccountingStatus: winner.classAccountingStatus, studentMessage: winner.studentMessage,
+    });
     const correction = await reviewLessonAbsence({ ...loser, expectedVersion: 1 });
     expect(correction).toMatchObject({ success: true, data: { revision: 2, classAccountingStatus: loser.classAccountingStatus } });
+    const studentView = await getStudentLessonDetails(lesson.id);
+    expect(studentView?.booking?.absenceReviewOutcome).toEqual({
+      attendanceStatus: loser.attendanceStatus, classAccountingStatus: loser.classAccountingStatus, studentMessage: loser.studentMessage,
+    });
+    expect(JSON.stringify(studentView)).not.toContain(winner.studentMessage);
+    expect(studentView?.booking).not.toHaveProperty("absenceReviews");
+    try {
+      context.studentId = randomUUID();
+      expect(await getStudentLessonDetails(lesson.id)).toBeNull();
+    } finally {
+      context.studentId = studentId;
+    }
     expect(await updateLessonAttendance({ bookingId: booking.id, status: "ATTENDED" })).toMatchObject({ success: false });
     const persisted = await db.lessonBooking.findUniqueOrThrow({ where: { id: booking.id } });
     expect(persisted).toMatchObject({ absenceReviewVersion: 2, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: loser.classAccountingStatus });

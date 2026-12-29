@@ -42,7 +42,7 @@ async function ManageBookingContent({ params }: Props) {
       <BookingNotice title={booking.absenceReviewStatus === "UNDER_REVIEW" ? "Absence under review" : "Absence review completed"} tone={booking.absenceReviewStatus === "UNDER_REVIEW" ? "amber" : "green"}>
         <p>{booking.absenceReviewStatus === "UNDER_REVIEW" ? "Your absence report is available to your teacher for review." : "Your teacher has completed the review."}</p>
       </BookingNotice>
-      <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>View absence report</Link>
+      <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>{booking.absenceReviewStatus === "REVIEW_COMPLETED" ? "View absence review" : "View absence report"}</Link>
     </> : booking.status === "CANCELLED" && booking.cancelledByStudent ? <>
       <BookingNotice title="Your class has been cancelled" tone="green"><p>Your cancellation is recorded.</p></BookingNotice>
       <Link href={basePath + "/manage/cancel"} className={bookingPrimaryAction}>View cancellation receipt</Link>
