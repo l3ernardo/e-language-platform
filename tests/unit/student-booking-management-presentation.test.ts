@@ -2,6 +2,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { canOpenBookingManagement, formatCancellationDeadline } from "@/app/student/lessons/[lessonId]/booking-management-ui";
+import { AbsenceAcknowledgement, AbsenceReviewLink } from "@/app/student/lessons/[lessonId]/absence-acknowledgement";
 import { NotifyAbsenceForm } from "@/app/student/lessons/[lessonId]/booking-management-controls";
 import type { StudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 
@@ -23,16 +24,41 @@ const booking: NonNullable<StudentLessonDetails["booking"]> = {
   cancelledAt: null,
   expiredAt: null,
   absenceNotifiedAt: null,
+  absenceReviewStatus: "NOT_REPORTED",
   cancelledByStudent: false,
   assessment: null,
 };
 
 describe("student booking management presentation", () => {
+  it("acknowledges a saved absence without claiming an external notification or accounting decision", () => {
+    const html = renderToStaticMarkup(createElement(AbsenceAcknowledgement, { status: "UNDER_REVIEW" }));
+    expect(html).toContain("Absence notified");
+    expect(html).toContain("Thank you for letting us know.");
+    expect(html).toContain("Under review");
+    expect(html).toContain("Back to My Classes");
+    expect(html).toContain('href="/student/lessons"');
+    expect(html).not.toContain("Notify my teacher");
+    expect(html).not.toContain("Not used");
+  });
+  it("does not show a completed review as pending", () => {
+    const html = renderToStaticMarkup(createElement(AbsenceAcknowledgement, { status: "REVIEW_COMPLETED" }));
+    expect(html).toContain("Review completed");
+    expect(html).not.toContain("Under review");
+    expect(html).not.toContain("Absence notified");
+  });
+  it("links only reported absences to their persistent acknowledgement", () => {
+    for (const status of ["UNDER_REVIEW", "REVIEW_COMPLETED"] as const) {
+      const html = renderToStaticMarkup(createElement(AbsenceReviewLink, { lessonId: "test-lesson", status }));
+      expect(html).toContain('href="/student/lessons/test-lesson/manage/absence"');
+      expect(html).toContain(status === "UNDER_REVIEW" ? "Under review" : "Review completed");
+    }
+    expect(renderToStaticMarkup(createElement(AbsenceReviewLink, { lessonId: "test-lesson", status: "NOT_REPORTED" }))).toBe("");
+  });
   it("keeps management reachable inside the late absence window", () => {
     expect(canOpenBookingManagement({ booking, canCancelBooking: false, canNotifyAbsence: true })).toBe(true);
   });
   it("keeps an existing absence report and timely student cancellation receipt accessible", () => {
-    expect(canOpenBookingManagement({ booking: { ...booking, absenceNotifiedAt: "2027-02-08T12:00:00Z" }, canCancelBooking: false, canNotifyAbsence: false })).toBe(true);
+    expect(canOpenBookingManagement({ booking: { ...booking, absenceNotifiedAt: "2027-02-08T12:00:00Z", absenceReviewStatus: "UNDER_REVIEW" }, canCancelBooking: false, canNotifyAbsence: false })).toBe(true);
     expect(canOpenBookingManagement({ booking: { ...booking, status: "CANCELLED", cancelledByStudent: true }, canCancelBooking: false, canNotifyAbsence: false })).toBe(true);
     expect(canOpenBookingManagement({ booking: { ...booking, status: "CANCELLED" }, canCancelBooking: false, canNotifyAbsence: false })).toBe(false);
   });

@@ -654,6 +654,7 @@ describe("student lesson details isolation", () => {
               cancelledAt: true,
               expiredAt: true,
               absenceNotifiedAt: true,
+              absenceReviewVersion: true,
               cancelledByStudent: true,
             },
             take: 1,
@@ -713,6 +714,7 @@ describe("student lesson details isolation", () => {
           cancelledAt: null,
           expiredAt: null,
           absenceNotifiedAt: null,
+          absenceReviewVersion: 0,
 
           student: {
             name: studentA.name,
@@ -750,6 +752,7 @@ describe("student lesson details isolation", () => {
         cancelledAt: null,
           expiredAt: null,
         absenceNotifiedAt: null,
+        absenceReviewStatus: "NOT_REPORTED",
         cancelledByStudent: false,
         assessment: null,
       },

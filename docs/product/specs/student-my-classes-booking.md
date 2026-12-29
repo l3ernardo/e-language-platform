@@ -173,3 +173,10 @@ Student-originated slots are released back to teacher availability when their on
 - A single transaction updates the booking's independent outcomes and appends the matching immutable snapshot. Conflicting expected versions are rejected; an identical retry of the immediate prior revision (or identical no-op at the current revision) returns the existing decision without an additional row.
 - Ordinary attendance editing uses a conditional write and cannot overwrite a completed absence review. The teacher class-detail view shows reviewed attendance as read-only until the dedicated review form is introduced.
 - The authorized teacher server action invalidates the student class and teacher calendar/dashboard views after success. No external notification, accounting ledger, or automatic rebooking is triggered.
+
+### MC.5.3 — Student absence acknowledgement
+
+- After a successful absence report, refresh the same authorized route to display a persistent receipt with “Absence notified”, acknowledgement copy, an “Under review” badge and “Back to My Classes”. A failed report stays on the form; a saved report cannot be resubmitted.
+- My Classes (next class, upcoming list and history), Class Details and Manage Booking provide access to the receipt. Review state is derived from the saved report and review version; it is distinct from booking, attendance and accounting status.
+- A completed review no longer shows “Under review”; the receipt displays “Review completed”. Full attendance/accounting outcomes are reserved for MC.5.5. Only the derived review state is added to the student query projections; internal revision history and private review/report details remain excluded.
+- The acknowledgement accurately indicates that the teacher can access the report. No email, push notification or automatic class accounting is implied.

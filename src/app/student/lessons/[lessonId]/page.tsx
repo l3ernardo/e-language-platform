@@ -7,6 +7,7 @@ import { formatStudentClassSchedule, resolveStudentClassTimeZone } from "@/lib/s
 import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 import { RequestBookingButton } from "../booking-controls";
 import { studentCard, StudentStatus, studentFocusRing } from "../../components/student-page-ui";
+import { AbsenceReviewLink } from "./absence-acknowledgement";
 import { StudentMeetingAccess } from "./meeting-access";
 import { bookingSecondaryAction, canOpenBookingManagement } from "./booking-management-ui";
 
@@ -79,7 +80,7 @@ async function StudentLessonDetailsContent({ params }: LessonDetailsPageProps) {
           <p className="text-xs text-brand-muted dark:text-neutral-400">Your booking is subject to teacher confirmation.</p>
         </div>}
         {booking?.status === "REQUESTED" && <p className="rounded-lg bg-[#fbf0d8] p-4 text-sm text-[#79510e] dark:bg-amber-950 dark:text-amber-200">Your request is awaiting teacher confirmation.</p>}
-        {booking?.absenceNotifiedAt && <p className="rounded-lg bg-[#fbf0d8] p-4 text-sm text-[#79510e] dark:bg-amber-950 dark:text-amber-200">Absence reported · Subject to review.</p>}
+        {booking && <AbsenceReviewLink lessonId={lesson.id} status={booking.absenceReviewStatus}/>}
         {booking?.status === "CANCELLED" && <p className="rounded-lg bg-brand-surface p-4 text-sm text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">{booking.expiredAt ? "This request expired before teacher confirmation." : "This booking has been cancelled."} The record remains in your class history.</p>}
       </section>
 
