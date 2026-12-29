@@ -38,6 +38,7 @@ export async function getAvailableStudentLessons() {
   const lessons = await prisma.lesson.findMany({
     where: {
       teacherId: student.teacherId,
+      kind: "INDIVIDUAL",
       status: "PUBLISHED",
       startsAt: {
         gt: new Date(),
@@ -110,6 +111,7 @@ export async function getStudentLessonBookings() {
       select: {
         id: true,
         status: true,
+        attendanceStatus: true,
         requestedAt: true,
         confirmedAt: true,
         declinedAt: true,
@@ -130,6 +132,7 @@ export async function getStudentLessonBookings() {
   return bookings.map((booking) => ({
     id: booking.id,
     status: booking.status,
+    attendanceStatus: booking.attendanceStatus,
 
     requestedAt:
       booking.requestedAt?.toISOString() ?? null,
@@ -294,6 +297,7 @@ export async function getStudentLessonDetails(
 
     canRequestBooking:
       !booking &&
+      lesson.kind === "INDIVIDUAL" &&
       isFutureLesson &&
       isPublished &&
       remainingCapacity > 0,

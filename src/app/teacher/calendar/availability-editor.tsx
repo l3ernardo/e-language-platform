@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   removeDateOverride,
   saveAvailabilityTimeZone,
+  saveTeacherIndividualLessonDuration,
   saveDateOverride,
   saveWeeklyAvailabilitySchedule,
 } from "@/app/teacher/calendar/actions";
@@ -22,6 +23,7 @@ type EditableInterval = {
 
 type EditorSettings = {
   timeZone: string | null;
+  individualLessonDurationMinutes: 30 | 45 | 60 | null;
   revision: number;
   weeklySchedule: Array<{
     dayOfWeek: AvailabilityWeekday;
@@ -170,6 +172,9 @@ export function AvailabilityEditor({
   const [selectedTimeZone, setSelectedTimeZone] = useState(
     settings.timeZone ?? "",
   );
+  const [individualDuration, setIndividualDuration] = useState(
+    settings.individualLessonDurationMinutes ? String(settings.individualLessonDurationMinutes) : "",
+  );
   const [weeklySchedule, setWeeklySchedule] = useState(toEditableWeek(settings));
   const [overrideDate, setOverrideDate] = useState("");
   const [overrideIntervals, setOverrideIntervals] = useState<
@@ -221,6 +226,25 @@ export function AvailabilityEditor({
       showResult(saved, "Time zone saved successfully.");
     } catch {
       setErrorMessage("The time zone could not be saved. Try again.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function handleDurationSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!individualDuration) return;
+    setIsSaving(true);
+    setStatusMessage(null);
+    setErrorMessage(null);
+    try {
+      const saved = await saveTeacherIndividualLessonDuration({
+        durationMinutes: Number(individualDuration),
+        revision,
+      });
+      showResult(saved, "Individual lesson duration saved successfully.");
+    } catch {
+      setErrorMessage("The individual lesson duration could not be saved. Try again.");
     } finally {
       setIsSaving(false);
     }
@@ -458,6 +482,25 @@ export function AvailabilityEditor({
             times. Review your availability after saving.
           </p>
         ) : null}
+      </section>
+
+      <section aria-labelledby="individual-duration-heading" className={sectionClass}>
+        <div>
+          <h3 id="individual-duration-heading" className="text-lg font-semibold text-brand-deep-navy dark:text-neutral-100">Individual lesson duration</h3>
+          <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">Choose the fixed duration used when students request an individual lesson. Students cannot change this value when booking.</p>
+        </div>
+        <form onSubmit={handleDurationSubmit} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 w-full max-w-xs space-y-1">
+            <label htmlFor="individual-lesson-duration" className="block text-sm font-medium text-brand-deep-navy dark:text-neutral-100">Default duration</label>
+            <select id="individual-lesson-duration" className={inputClassName} value={individualDuration} onChange={(event) => setIndividualDuration(event.target.value)} required disabled={isSaving}>
+              <option value="">Choose a duration</option>
+              <option value="30">30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+          <button type="submit" disabled={isSaving || !individualDuration} className="min-h-11 rounded-lg bg-brand-deep-navy px-4 py-2 text-sm font-medium text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet disabled:cursor-not-allowed disabled:opacity-60">{isSaving ? "Saving..." : "Save duration"}</button>
+        </form>
       </section>
 
       {settings.timeZone ? (

@@ -129,6 +129,10 @@ export const lessonIdInputSchema = z.object({
   lessonId: lessonIdSchema,
 });
 
+export const studentBookingSlotSchema = z.object({
+  startsAt: instantSchema,
+});
+
 export const assignLessonStudentsSchema = z.object({
   lessonId: lessonIdSchema,
   revision: revisionSchema,

@@ -59,11 +59,11 @@ describe("student page presentation", () => {
   });
 
   it("renders pending and completed records without exposing booking mutations", () => {
-    const booking: StudentLessonBooking = { id: "b1", status: "REQUESTED", lesson, requestedAt: null, confirmedAt: null, declinedAt: null, cancelledAt: null };
+    const booking: StudentLessonBooking = { id: "b1", status: "REQUESTED", attendanceStatus: "NOT_RECORDED", lesson, requestedAt: null, confirmedAt: null, declinedAt: null, cancelledAt: null };
     const html = renderToStaticMarkup(createElement(BookingList, { title: "My bookings", bookings: [
       booking,
       { ...booking, id: "b2", status: "CONFIRMED", lesson: { ...lesson, id: "completed", status: "COMPLETED" } },
-    ], timeZone: "America/Sao_Paulo", emptyMessage: "No bookings" }));
+    ], timeZone: "America/Sao_Paulo", now: new Date("2027-02-26T00:00:00.000Z"), emptyMessage: "No bookings" }));
     expect(html).toContain("Awaiting teacher confirmation");
     expect(html).toContain("Completed");
     expect(html).toContain("7:00 PM");

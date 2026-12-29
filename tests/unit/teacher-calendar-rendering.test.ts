@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/app/teacher/calendar/actions", () => ({
-  removeDateOverride: vi.fn(), saveAvailabilityTimeZone: vi.fn(),
+  removeDateOverride: vi.fn(), saveAvailabilityTimeZone: vi.fn(), saveTeacherIndividualLessonDuration: vi.fn(),
   saveDateOverride: vi.fn(), saveWeeklyAvailabilitySchedule: vi.fn(),
 }));
 
@@ -30,7 +30,7 @@ describe("teacher calendar presentation", () => {
   it("renders time zone setup before weekly and date-specific availability", () => {
     const html = renderToStaticMarkup(createElement(AvailabilityEditor, {
       settings: {
-        timeZone: "America/Sao_Paulo", revision: 1,
+        timeZone: "America/Sao_Paulo", individualLessonDurationMinutes: null, revision: 1,
         weeklySchedule: [{ dayOfWeek: "MONDAY", intervals: [{ id: "slot", startMinute: 540, endMinute: 600 }] }],
         dateOverrides: [{ date: "2027-02-08", intervals: [] }],
       },
@@ -46,7 +46,7 @@ describe("teacher calendar presentation", () => {
 
   it("does not expose weekly or override forms without a saved time zone", () => {
     const html = renderToStaticMarkup(createElement(AvailabilityEditor, {
-      settings: { timeZone: null, revision: 1, weeklySchedule: [], dateOverrides: [] },
+      settings: { timeZone: null, individualLessonDurationMinutes: null, revision: 1, weeklySchedule: [], dateOverrides: [] },
       timeZoneOptions: ["America/Sao_Paulo"],
     }));
     expect(html).toContain("Save time zone");

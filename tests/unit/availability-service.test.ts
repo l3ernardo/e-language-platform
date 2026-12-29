@@ -34,6 +34,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   getAvailabilityCalendarData,
   getSchedulingSettings,
+  saveIndividualLessonDuration,
   saveAvailabilityDateOverride,
   saveSchedulingTimeZone,
   saveWeeklyAvailability,
@@ -63,6 +64,7 @@ const transaction = {
 
 const storedSettings = {
   timeZone: "America/New_York",
+  individualLessonDurationMinutes: 45,
   revision: 3,
   weeklyIntervals: [
     {
@@ -127,6 +129,23 @@ describe("teacher availability service", () => {
         where: { teacherId: "teacher-1" },
       }),
     );
+  });
+
+  it("returns the teacher-configured individual lesson duration", async () => {
+    const result = await getSchedulingSettings();
+    expect(result.individualLessonDurationMinutes).toBe(45);
+  });
+
+  it("saves only supported individual lesson durations using the scheduling revision", async () => {
+    const result = await saveIndividualLessonDuration({ durationMinutes: 45, revision: 3 });
+    expect(result).toEqual({ success: true, revision: 4 });
+    expect(mocks.preferencesUpdate).toHaveBeenCalledWith({
+      where: { teacherId: "teacher-1" },
+      data: { individualLessonDurationMinutes: 45 },
+    });
+
+    const invalid = await saveIndividualLessonDuration({ durationMinutes: 50, revision: 4 });
+    expect(invalid).toMatchObject({ success: false, reason: "VALIDATION" });
   });
 
   it("stops reads when teacher authorization fails", async () => {

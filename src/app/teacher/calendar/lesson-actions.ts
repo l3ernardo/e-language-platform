@@ -16,6 +16,7 @@ import {
 import {
   getTeacherLessons,
 } from "@/lib/booking/lesson-queries";
+import { updateLessonAttendance } from "@/lib/booking/attendance-service";
 
 import {
   mapLessonsToCalendarEvents,
@@ -139,6 +140,17 @@ export async function declineTeacherBooking(
   input: unknown,
 ) {
   const result = await declineLessonBooking(input);
+
+  if (result.success) {
+    revalidatePath("/student/lessons", "layout");
+    revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}
+
+export async function recordTeacherLessonAttendance(input: unknown) {
+  const result = await updateLessonAttendance(input);
 
   if (result.success) {
     revalidatePath("/student/lessons", "layout");

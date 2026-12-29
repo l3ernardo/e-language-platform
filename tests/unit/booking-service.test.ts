@@ -52,6 +52,7 @@ import {
   createConfirmedLesson,
   publishLesson,
   requestLessonBooking,
+  requestStudentBookingSlot,
 } from "@/lib/booking/booking-service";
 
 const lessonId = "550e8400-e29b-41d4-a716-446655440001";
@@ -99,7 +100,7 @@ let studentTeacherId: string;
 let studentBanned: boolean;
 let teacherRole: string;
 let teacherBanned: boolean;
-let lessonForUpdate = { ...lockedLesson };
+let lessonForUpdate: typeof lockedLesson & { createdFromStudentBooking?: boolean } = { ...lockedLesson };
 let bookingStatus: "REQUESTED" | "CONFIRMED" | "DECLINED" | "CANCELLED";
 
 const transactionClient = {
@@ -340,6 +341,20 @@ describe("booking persistence and authorization", () => {
     expect(mocks.lessonCreate).not.toHaveBeenCalled();
   });
 
+  it("releases a student-requested slot when the teacher declines its only request", async () => {
+    lessonForUpdate = { ...lockedLesson, createdFromStudentBooking: true };
+    bookingStatus = "REQUESTED";
+    mocks.bookingCount.mockResolvedValue(0);
+
+    const result = await declineLessonBooking({ bookingId, reason: "Unavailable" });
+
+    expect(result).toMatchObject({ success: true, data: { status: "DECLINED" } });
+    expect(mocks.lessonUpdateMany).toHaveBeenCalledWith({
+      where: { id: lessonId, teacherId, status: "PUBLISHED", revision: lockedLesson.revision },
+      data: { status: "CANCELLED", cancelledAt: expect.any(Date), revision: { increment: 1 } },
+    });
+  });
+
   it("rejects a suspended teacher inside the transaction", async () => {
     teacherBanned = true;
 
@@ -448,6 +463,68 @@ describe("booking persistence and authorization", () => {
       `Student:${studentId}`,
       `Lesson:${lessonId}`,
     ]);
+  });
+
+  it("creates an individual lesson and pending booking using the teacher's configured duration", async () => {
+    mocks.preferencesFindUnique.mockResolvedValue({
+      id: "preferences-1",
+      timeZone: "UTC",
+      individualLessonDurationMinutes: 45,
+      weeklyIntervals: [{ dayOfWeek: lessonWeekday, startMinute: 540, endMinute: 660 }],
+    });
+    mocks.lessonCreate.mockImplementation(async ({ data }) => ({
+      id: lessonId,
+      teacherId: data.teacherId,
+      kind: data.kind,
+      status: "DRAFT",
+      capacity: data.capacity,
+      startsAt: data.startsAt,
+      endsAt: data.endsAt,
+      timeZone: data.timeZone,
+      revision: 0,
+    }));
+
+    const result = await requestStudentBookingSlot({ startsAt: lessonStart.toISOString() });
+
+    expect(result).toEqual({ success: true, data: { lessonId, bookingId, status: "REQUESTED" } });
+    expect(mocks.lessonCreate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        teacherId,
+        title: "Individual lesson",
+        kind: "INDIVIDUAL",
+        capacity: 1,
+        startsAt: lessonStart,
+        endsAt: new Date(lessonStart.getTime() + 45 * 60_000),
+        timeZone: "UTC",
+        status: "DRAFT",
+        createdFromStudentBooking: true,
+      }),
+    }));
+    expect(mocks.bookingCreate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({ lessonId, studentId, status: "REQUESTED" }),
+    }));
+    expect(mocks.lessonUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ id: lessonId, status: "DRAFT" }),
+      data: expect.objectContaining({ status: "PUBLISHED" }),
+    }));
+  });
+
+  it("does not create a booking when the teacher has not configured a duration", async () => {
+    mocks.preferencesFindUnique.mockResolvedValue({
+      id: "preferences-1", timeZone: "UTC", individualLessonDurationMinutes: null,
+      weeklyIntervals: [{ dayOfWeek: lessonWeekday, startMinute: 540, endMinute: 660 }],
+    });
+
+    const result = await requestStudentBookingSlot({ startsAt: lessonStart.toISOString() });
+    expect(result).toMatchObject({ success: false, reason: "DURATION_NOT_CONFIGURED" });
+    expect(mocks.lessonCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects group lessons in the individual-only student booking release", async () => {
+    lessonForUpdate = { ...lockedLesson, kind: "GROUP" };
+    const result = await requestLessonBooking({ lessonId });
+    expect(result).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expect(mocks.bookingCreate).not.toHaveBeenCalled();
   });
 
   it("rejects a student assigned to a different teacher", async () => {

@@ -12,6 +12,7 @@ import { LessonControls } from "./lesson-controls";
 import { StudentAssignment } from "./student-assignment";
 import { BookingRequestControls } from "./booking-request-controls";
 import { MeetingControls } from "./meeting-controls";
+import { LessonAttendanceControl } from "./lesson-attendance-control";
 
 type LessonPageProps = {
   params: Promise<{
@@ -225,6 +226,13 @@ async function LessonDetailsContent({
                   >
                     {bookingStatusLabels[booking.status]}
                   </span>
+
+                  {isCompletedIndividualLesson && booking.status === "CONFIRMED" && (
+                    <LessonAttendanceControl
+                      bookingId={booking.id}
+                      initialStatus={booking.attendanceStatus}
+                    />
+                  )}
 
                   {isCompletedIndividualLesson &&
                     booking.status === "CONFIRMED" && (
