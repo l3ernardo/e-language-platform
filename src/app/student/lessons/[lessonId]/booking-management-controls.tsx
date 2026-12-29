@@ -38,7 +38,7 @@ export function NotifyAbsenceForm({ bookingId, backHref }: { bookingId: string; 
     }
   }
 
-  if (done) return <p role="status" className="rounded-lg bg-[#e3f4e9] p-4 text-sm text-[#215d43] dark:bg-emerald-950 dark:text-emerald-200">Your absence has been recorded for your teacher and is subject to review.</p>;
+  if (done) return <div className="space-y-3"><p role="status" className="rounded-lg bg-[#eeebfa] p-4 text-sm text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">Your absence was recorded. Opening acknowledgement…</p><Link href="/student/lessons" className={bookingPrimaryAction}>Back to My Classes</Link></div>;
 
   return <form onSubmit={submit} className="space-y-4" aria-busy={pending}>
     <fieldset disabled={pending} className="space-y-2">

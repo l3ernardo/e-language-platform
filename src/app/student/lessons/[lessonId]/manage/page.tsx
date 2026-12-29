@@ -7,7 +7,7 @@ import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace"
 import { studentCard, StudentStatus } from "../../../components/student-page-ui";
 import {
   BookingScreen, BookingClassSummary, BookingNotice, bookingPrimaryAction,
-  bookingCancelAction, bookingSecondaryAction, formatCancellationDeadline, formatBookingDate,
+  bookingCancelAction, bookingSecondaryAction, formatCancellationDeadline,
 } from "../booking-management-ui";
 
 type Props = { params: Promise<{ lessonId: string }> };
@@ -38,9 +38,12 @@ async function ManageBookingContent({ params }: Props) {
         <p>You can still let your teacher know. This class may be counted as used, subject to review.</p>
       </BookingNotice>
       <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>Notify absence</Link>
-    </> : booking.absenceNotifiedAt ? <BookingNotice title="Absence reported" tone="amber">
-      <p>Your absence was recorded on {formatBookingDate(booking.absenceNotifiedAt, lesson.timeZone, student.timeZone)} and is available to your teacher. It is subject to review.</p>
-    </BookingNotice> : booking.status === "CANCELLED" && booking.cancelledByStudent ? <>
+    </> : booking.absenceReviewStatus !== "NOT_REPORTED" ? <>
+      <BookingNotice title={booking.absenceReviewStatus === "UNDER_REVIEW" ? "Absence under review" : "Absence review completed"} tone={booking.absenceReviewStatus === "UNDER_REVIEW" ? "amber" : "green"}>
+        <p>{booking.absenceReviewStatus === "UNDER_REVIEW" ? "Your absence report is available to your teacher for review." : "Your teacher has completed the review."}</p>
+      </BookingNotice>
+      <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>View absence report</Link>
+    </> : booking.status === "CANCELLED" && booking.cancelledByStudent ? <>
       <BookingNotice title="Your class has been cancelled" tone="green"><p>Your cancellation is recorded.</p></BookingNotice>
       <Link href={basePath + "/manage/cancel"} className={bookingPrimaryAction}>View cancellation receipt</Link>
     </> : <section className={studentCard}>

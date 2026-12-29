@@ -106,6 +106,7 @@ const booking = {
   declinedAt: null,
   cancelledAt: null, expiredAt: null,
   absenceNotifiedAt: null,
+  absenceReviewVersion: 0,
 };
 
 const confirmedCountSelection = {
@@ -395,6 +396,20 @@ describe("student booking history queries", () => {
     );
   });
 
+  it.each([[0, "UNDER_REVIEW"], [1, "REVIEW_COMPLETED"], [2, "REVIEW_COMPLETED"]] as const)("projects only absence review status for revision %i", async (absenceReviewVersion, absenceReviewStatus) => {
+    const reported = { ...booking, status: "CONFIRMED", absenceNotifiedAt: now, absenceReviewVersion, absenceDetails: "private details", lesson };
+    mocks.bookingFindMany.mockResolvedValue([reported]);
+    mocks.lessonFindFirst.mockResolvedValue({ ...lesson, bookings: [reported] });
+    const [record] = await getStudentLessonBookings();
+    const details = await getStudentLessonDetails(lessonId);
+    expect(record).toMatchObject({ absenceReviewStatus, status: "CONFIRMED" });
+    expect(details?.booking).toMatchObject({ absenceReviewStatus, status: "CONFIRMED" });
+    for (const result of [record, details?.booking]) {
+      expect(result).not.toHaveProperty("absenceReviewVersion");
+      expect(result).not.toHaveProperty("absenceDetails");
+    }
+  });
+
   it("returns serialized booking and lesson information", async () => {
     mocks.bookingFindMany.mockResolvedValue([
       {
@@ -410,6 +425,7 @@ describe("student booking history queries", () => {
         id: bookingId,
         status: "REQUESTED",
         attendanceStatus: "NOT_RECORDED",
+        absenceReviewStatus: "NOT_REPORTED",
         requestedAt: now.toISOString(),
         confirmedAt: null,
         declinedAt: null,
@@ -607,6 +623,7 @@ describe("student lesson details authorization", () => {
               declinedAt: true,
               cancelledAt: true, expiredAt: true,
               absenceNotifiedAt: true,
+              absenceReviewVersion: true,
               cancelledByStudent: true,
             },
             take: 1,
@@ -892,7 +909,7 @@ describe("student lesson details booking controls", () => {
     expect(await getStudentLessonDetails(lessonId)).toMatchObject({
       canCancelBooking: false,
       canNotifyAbsence: false,
-      booking: { absenceNotifiedAt: now.toISOString() },
+      booking: { absenceNotifiedAt: now.toISOString(), absenceReviewStatus: "UNDER_REVIEW" },
     });
   });
 
@@ -947,6 +964,7 @@ describe("student lesson details booking controls", () => {
         declinedAt: null,
         cancelledAt: null, expiredAt: null,
         absenceNotifiedAt: null,
+        absenceReviewStatus: "NOT_REPORTED",
         cancelledByStudent: false,
         assessment: null,
       },

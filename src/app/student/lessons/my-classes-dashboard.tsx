@@ -1,6 +1,8 @@
+import { getAttendanceLabel } from "@/lib/booking/absence-review-policy";
 import Link from "next/link";
 import type { StudentLessonBooking } from "@/lib/booking/student-lesson-queries";
 import { formatStudentClassSchedule, resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
+import { AbsenceReviewLink } from "./[lessonId]/absence-acknowledgement";
 import { StudentMeetingAccess } from "./[lessonId]/meeting-access";
 import { studentCard, StudentStatus } from "../components/student-page-ui";
 
@@ -62,6 +64,7 @@ function NextClassCard({ booking, teacherName, timeZone }: { booking: Booking; t
       </div>
       <div className="mt-4">
         <StudentMeetingAccess lessonId={booking.lesson.id} />
+        <AbsenceReviewLink lessonId={booking.lesson.id} status={booking.absenceReviewStatus}/>
       </div>
       <div className="mt-2 text-right"><Link href={`/student/lessons/${booking.lesson.id}`} className={secondaryAction}>Class details <span aria-hidden="true">›</span></Link></div>
     </section>
@@ -81,6 +84,7 @@ function UpcomingList({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
       <div className="min-w-0 flex-1">
         <h4 className="break-words text-sm font-bold text-brand-deep-navy dark:text-neutral-100">{booking.lesson.title}</h4>
         <ClassSchedule booking={booking} timeZone={timeZone}/>
+        <AbsenceReviewLink lessonId={booking.lesson.id} status={booking.absenceReviewStatus}/>
       </div>
       <div className="flex items-center gap-2"><BookingStatus booking={booking}/><Link href={`/student/lessons/${booking.lesson.id}`} className={secondaryAction}>Details</Link></div>
     </li>
@@ -108,7 +112,8 @@ function ClassHistory({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
       <div className="min-w-0 flex-1">
         <h4 className="break-words text-sm font-bold text-brand-deep-navy dark:text-neutral-100">{booking.lesson.title}</h4>
         <ClassSchedule booking={booking} timeZone={timeZone}/>
-        {booking.status === "CONFIRMED" && <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">Attendance: {booking.attendanceStatus === "ATTENDED" ? "Attended" : booking.attendanceStatus === "MISSED" ? "Missed" : "Not recorded"}</p>}
+        <AbsenceReviewLink lessonId={booking.lesson.id} status={booking.absenceReviewStatus}/>
+        {booking.status === "CONFIRMED" && <p className="mt-1 text-xs text-brand-muted dark:text-neutral-400">Attendance: {getAttendanceLabel(booking.attendanceStatus)}</p>}
       </div>
       <div className="flex items-center gap-2"><BookingStatus booking={booking}/><Link href={`/student/lessons/${booking.lesson.id}`} className={secondaryAction}>View details <span aria-hidden="true">›</span></Link></div>
     </li>

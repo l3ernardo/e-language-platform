@@ -1,5 +1,6 @@
 
 import { z } from "zod";
+import { getAbsenceReviewStatus } from "@/lib/booking/absence-review-policy";
 import { STUDENT_CANCELLATION_NOTICE_MS } from "@/lib/booking/booking-policy";
 
 import { prisma } from "@/lib/prisma";
@@ -114,6 +115,8 @@ export async function getStudentLessonBookings() {
         id: true,
         status: true,
         attendanceStatus: true,
+        absenceNotifiedAt: true,
+        absenceReviewVersion: true,
         requestedAt: true,
         confirmedAt: true,
         declinedAt: true,
@@ -136,6 +139,7 @@ export async function getStudentLessonBookings() {
     id: booking.id,
     status: booking.status,
     attendanceStatus: booking.attendanceStatus,
+    absenceReviewStatus: getAbsenceReviewStatus(booking),
 
     requestedAt:
       booking.requestedAt?.toISOString() ?? null,
@@ -235,6 +239,7 @@ export async function getStudentLessonDetails(
           cancelledAt: true,
           expiredAt: true,
           absenceNotifiedAt: true,
+          absenceReviewVersion: true,
           cancelledByStudent: true,
         },
 
@@ -336,6 +341,7 @@ export async function getStudentLessonDetails(
             null,
           expiredAt: booking.expiredAt?.toISOString() ?? null,
           absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
+          absenceReviewStatus: getAbsenceReviewStatus(booking),
           cancelledByStudent: booking.cancelledByStudent === true,
           assessment: publishedAssessment ? {
             observations: publishedAssessment.observations,

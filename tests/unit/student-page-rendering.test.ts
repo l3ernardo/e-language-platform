@@ -59,7 +59,7 @@ describe("student page presentation", () => {
   });
 
   it("renders pending and completed records without exposing booking mutations", () => {
-    const booking: StudentLessonBooking = { id: "b1", status: "REQUESTED", attendanceStatus: "NOT_RECORDED", lesson, requestedAt: null, confirmedAt: null, declinedAt: null, cancelledAt: null, expiredAt: null };
+    const booking: StudentLessonBooking = { id: "b1", status: "REQUESTED", attendanceStatus: "NOT_RECORDED", absenceReviewStatus: "NOT_REPORTED", lesson, requestedAt: null, confirmedAt: null, declinedAt: null, cancelledAt: null, expiredAt: null };
     const html = renderToStaticMarkup(createElement(BookingList, { title: "My bookings", bookings: [
       booking,
       { ...booking, id: "b2", status: "CONFIRMED", lesson: { ...lesson, id: "completed", status: "COMPLETED" } },

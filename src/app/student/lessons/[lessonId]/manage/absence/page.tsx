@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
 import { NotifyAbsenceForm } from "../../booking-management-controls";
-import { BookingClassSummary, BookingNotice, BookingScreen, bookingSecondaryAction, formatBookingDate } from "../../booking-management-ui";
+import { AbsenceAcknowledgement } from "../../absence-acknowledgement";
+import { BookingClassSummary, BookingNotice, BookingScreen, bookingSecondaryAction } from "../../booking-management-ui";
 
 type Props = { params: Promise<{ lessonId: string }> };
 
@@ -14,16 +15,12 @@ async function NotifyAbsenceContent({ params }: Props) {
   const lesson = await getStudentLessonDetails(lessonId);
   if (!lesson?.booking) notFound();
   const booking = lesson.booking;
+  if (booking.absenceReviewStatus !== "NOT_REPORTED") return <AbsenceAcknowledgement status={booking.absenceReviewStatus}/>;
   const manageHref = `/student/lessons/${lesson.id}/manage`;
 
   return <BookingScreen title="Notify absence">
     <BookingClassSummary lesson={lesson} studentTimeZone={student.timeZone}/>
-    {booking.absenceNotifiedAt ? <>
-      <BookingNotice title="Absence reported" tone="green">
-        <p>Your absence was recorded on {formatBookingDate(booking.absenceNotifiedAt, lesson.timeZone, student.timeZone)} and is available to your teacher. The circumstances are subject to review.</p>
-      </BookingNotice>
-      <Link href={manageHref} className={bookingSecondaryAction}>Back to booking</Link>
-    </> : lesson.canNotifyAbsence ? <>
+    {lesson.canNotifyAbsence ? <>
       <BookingNotice title="Cancellation deadline has passed" tone="amber">
         <p>This class may be counted as used. Your teacher will review the circumstances.</p>
       </BookingNotice>

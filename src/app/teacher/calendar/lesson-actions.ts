@@ -11,6 +11,7 @@ import {
   publishLesson,
   confirmLessonBooking,
   declineLessonBooking,
+  reviewLessonAbsence,
 } from "@/lib/booking/booking-service";
 
 import {
@@ -155,6 +156,18 @@ export async function recordTeacherLessonAttendance(input: unknown) {
   if (result.success) {
     revalidatePath("/student/lessons", "layout");
     revalidatePath("/teacher/calendar", "layout");
+  }
+
+  return result;
+}
+
+export async function submitTeacherAbsenceReview(input: unknown) {
+  const result = await reviewLessonAbsence(input);
+
+  if (result.success) {
+    revalidatePath("/student/lessons", "layout");
+    revalidatePath("/teacher/calendar", "layout");
+    revalidatePath("/teacher");
   }
 
   return result;

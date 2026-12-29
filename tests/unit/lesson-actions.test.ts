@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   declineLessonBooking: vi.fn(),
   assignLessonStudents: vi.fn(),
   updateLessonAttendance: vi.fn(),
+  reviewLessonAbsence: vi.fn(),
   getTeacherLessons: vi.fn(),
   getAvailabilityCalendarData: vi.fn(),
 }));
@@ -32,6 +33,7 @@ vi.mock("@/lib/booking/booking-service", () => ({
   publishLesson: mocks.publishLesson,
   confirmLessonBooking: mocks.confirmLessonBooking,
   declineLessonBooking: mocks.declineLessonBooking,
+  reviewLessonAbsence: mocks.reviewLessonAbsence,
   assignLessonStudents: mocks.assignLessonStudents,
   updateLessonAttendance: mocks.updateLessonAttendance,
 }));
@@ -52,6 +54,7 @@ import {
   declineTeacherBooking,
   assignTeacherLessonStudents,
   recordTeacherLessonAttendance,
+  submitTeacherAbsenceReview,
   loadTeacherCalendarLessons,
   loadTeachingCalendarRange,
 } from "@/app/teacher/calendar/lesson-actions";
@@ -206,6 +209,21 @@ describe("teacher lesson creation action", () => {
     expect(mocks.updateLessonAttendance).toHaveBeenCalledWith(input);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/student/lessons", "layout");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher/calendar", "layout");
+  });
+
+  it("submits absence review and revalidates only successful decisions", async () => {
+    const input = { bookingId, expectedVersion: 0, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED" };
+    const result = { success: true, data: { bookingId, lessonId, revision: 1 } };
+    mocks.reviewLessonAbsence.mockResolvedValue(result);
+    expect(await submitTeacherAbsenceReview(input)).toEqual(result);
+    expect(mocks.reviewLessonAbsence).toHaveBeenCalledWith(input);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/student/lessons", "layout");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher/calendar", "layout");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher");
+    mocks.revalidatePath.mockClear();
+    mocks.reviewLessonAbsence.mockResolvedValue(failure);
+    expect(await submitTeacherAbsenceReview(input)).toEqual(failure);
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("delegates lesson creation to the booking service", async () => {
