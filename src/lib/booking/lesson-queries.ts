@@ -185,6 +185,7 @@ export async function getTeacherLessonDetails(
           declinedAt: true,
           declineReason: true,
           cancelledAt: true,
+          absenceNotifiedAt: true,
           student: {
             select: {
               id: true,
