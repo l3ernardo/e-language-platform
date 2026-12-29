@@ -192,7 +192,7 @@ async function StudentLessonDetailsContent({
       <section aria-labelledby="lesson-teacher-heading" className={studentCard + " space-y-3"}>
         <h3 id="lesson-teacher-heading" className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100">Your teacher</h3>
         <div className="flex items-center gap-3">
-          {lesson.teacher.image ? <img src={lesson.teacher.image} alt="" className="size-11 rounded-full object-cover" /> : <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-[#eeebfa] text-sm font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">{lesson.teacher.name.slice(0, 1).toUpperCase()}</div>}
+          <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-[#eeebfa] text-sm font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">{lesson.teacher.name.slice(0, 1).toUpperCase()}</div>
           <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">{lesson.teacher.name}</p>
         </div>
       </section>
