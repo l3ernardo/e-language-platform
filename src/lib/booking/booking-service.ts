@@ -1143,6 +1143,56 @@ export async function cancelBookingAsStudent(
   });
 }
 
+export async function notifyAbsenceAsStudent(
+  input: unknown,
+): Promise<BookingResult<{ bookingId: string; absenceNotifiedAt: string }>> {
+  const { user, student } = await requireStudentWorkspaceAccess();
+  const parsed = bookingIdInputSchema.safeParse(input);
+  if (!parsed.success) return validationFailure();
+
+  const reference = await getBookingReference(parsed.data.bookingId);
+  if (!reference || reference.studentId !== student.id) {
+    return { success: false, reason: "FORBIDDEN", message: "This booking is not accessible to your account." };
+  }
+
+  return runBookingOperation(() =>
+    prisma.$transaction(async (transaction) => {
+      await lockTeacher(transaction, reference.lesson.teacherId);
+      await lockStudent(transaction, student.id, reference.lesson.teacherId, {
+        authenticatedUserId: user.id,
+        requireActive: true,
+      });
+      const lesson = await lockLesson(transaction, reference.lessonId, reference.lesson.teacherId);
+      const booking = await lockBooking(transaction, parsed.data.bookingId, lesson.id, student.id);
+      const now = new Date();
+
+      if (booking.status !== "CONFIRMED" || lesson.status !== "PUBLISHED" || lesson.startsAt <= now) {
+        reject("INVALID_TRANSITION", "Absence can only be reported for a confirmed upcoming class.");
+      }
+      if (lesson.startsAt.getTime() - now.getTime() >= 24 * 60 * 60_000) {
+        reject("INVALID_TRANSITION", "You can cancel this booking while at least 24 hours remain before class.");
+      }
+
+      const existing = await transaction.lessonBooking.findUnique({
+        where: { id: booking.id },
+        select: { absenceNotifiedAt: true },
+      });
+      if (existing?.absenceNotifiedAt) {
+        return { bookingId: booking.id, absenceNotifiedAt: existing.absenceNotifiedAt.toISOString() };
+      }
+
+      const updated = await transaction.lessonBooking.updateMany({
+        where: { id: booking.id, studentId: student.id, status: "CONFIRMED", absenceNotifiedAt: null },
+        data: { absenceNotifiedAt: now },
+      });
+      if (updated.count !== 1) {
+        reject("CONFLICT", "Your booking changed. Refresh and try again.");
+      }
+      return { bookingId: booking.id, absenceNotifiedAt: now.toISOString() };
+    }),
+  );
+}
+
 export async function cancelLesson(
   input: unknown,
 ): Promise<BookingResult<{ lessonId: string; revision: number }>> {
