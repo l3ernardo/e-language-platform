@@ -31,6 +31,7 @@ type SettingsOverride = {
 
 export type SchedulingSettings = {
   timeZone: string | null;
+  individualLessonDurationMinutes: 30 | 45 | 60 | null;
   revision: number;
   weeklySchedule: Array<{
     dayOfWeek: AvailabilityWeekday;
@@ -88,6 +89,7 @@ function toDateString(date: Date): string {
 function emptySettings(): SchedulingSettings {
   return {
     timeZone: null,
+    individualLessonDurationMinutes: null,
     revision: 0,
     weeklySchedule: AVAILABILITY_WEEKDAYS.map((dayOfWeek) => ({
       dayOfWeek,
@@ -118,6 +120,7 @@ async function loadSettingsForTeacher(
     where: { teacherId },
     select: {
       timeZone: true,
+      individualLessonDurationMinutes: true,
       revision: true,
       weeklyIntervals: {
         orderBy: [{ dayOfWeek: "asc" }, { startMinute: "asc" }],
@@ -166,6 +169,7 @@ async function loadSettingsForTeacher(
 
   return {
     timeZone: validateStoredTimeZone(preferences.timeZone),
+    individualLessonDurationMinutes: preferences.individualLessonDurationMinutes as 30 | 45 | 60 | null,
     revision: preferences.revision,
     weeklySchedule: AVAILABILITY_WEEKDAYS.map((dayOfWeek) => ({
       dayOfWeek,
@@ -355,6 +359,34 @@ export async function saveSchedulingTimeZone(
       await transaction.teacherSchedulingPreferences.update({
         where: { teacherId: teacher.id },
         data: { timeZone: parsed.data.timeZone },
+      });
+    },
+  );
+}
+
+export async function saveIndividualLessonDuration(
+  input: unknown,
+): Promise<SchedulingMutationResult> {
+  const teacher = await requireTeacher();
+  const parsed = z.object({
+    durationMinutes: z.number().int().refine((value): value is 30 | 45 | 60 =>
+      value === 30 || value === 45 || value === 60,
+    ),
+    revision: schedulingRevisionSchema,
+  }).safeParse(input);
+
+  if (!parsed.success) {
+    return validationFailure();
+  }
+
+  return runMutation(
+    teacher.id,
+    parsed.data.revision,
+    false,
+    async (transaction) => {
+      await transaction.teacherSchedulingPreferences.update({
+        where: { teacherId: teacher.id },
+        data: { individualLessonDurationMinutes: parsed.data.durationMinutes },
       });
     },
   );

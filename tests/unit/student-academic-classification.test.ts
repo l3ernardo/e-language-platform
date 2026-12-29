@@ -10,9 +10,10 @@ describe("academic class classification", () => {
     expect(classifyAcademicClass({ ...future, bookingStatus: "REQUESTED" }, now)).toBe("pending");
     expect(classifyAcademicClass({ ...future, bookingStatus: "CANCELLED" }, now)).toBe("other");
   });
-  it("requires completed status and elapsed end", () => {
+  it("classifies elapsed published or completed confirmed lessons as completed", () => {
     const past = { ...future, startsAt: new Date(now.getTime() - 3600000), endsAt: now };
-    expect(classifyAcademicClass(past, now)).toBe("other");
+    expect(classifyAcademicClass(past, now)).toBe("completed");
+    expect(classifyAcademicClass({ ...past, bookingStatus: "REQUESTED" }, now)).toBe("other");
     expect(classifyAcademicClass({ ...past, status: "COMPLETED" }, now)).toBe("completed");
     expect(classifyAcademicClass({ ...future, status: "COMPLETED" }, now)).toBe("other");
   });

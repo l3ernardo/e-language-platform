@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   confirmLessonBooking: vi.fn(),
   declineLessonBooking: vi.fn(),
   assignLessonStudents: vi.fn(),
+  updateLessonAttendance: vi.fn(),
   getTeacherLessons: vi.fn(),
   getAvailabilityCalendarData: vi.fn(),
 }));
@@ -22,12 +23,17 @@ vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
 }));
 
+vi.mock("@/lib/booking/attendance-service", () => ({
+  updateLessonAttendance: mocks.updateLessonAttendance,
+}));
+
 vi.mock("@/lib/booking/booking-service", () => ({
   createLesson: mocks.createLesson,
   publishLesson: mocks.publishLesson,
   confirmLessonBooking: mocks.confirmLessonBooking,
   declineLessonBooking: mocks.declineLessonBooking,
   assignLessonStudents: mocks.assignLessonStudents,
+  updateLessonAttendance: mocks.updateLessonAttendance,
 }));
 
 vi.mock("@/lib/booking/lesson-queries", () => ({
@@ -45,6 +51,7 @@ import {
   confirmTeacherBooking,
   declineTeacherBooking,
   assignTeacherLessonStudents,
+  recordTeacherLessonAttendance,
   loadTeacherCalendarLessons,
   loadTeachingCalendarRange,
 } from "@/app/teacher/calendar/lesson-actions";
@@ -190,6 +197,17 @@ beforeEach(() => {
 });
 
 describe("teacher lesson creation action", () => {
+  it("records attendance and revalidates student and teacher views", async () => {
+    const input = { bookingId, status: "ATTENDED" };
+    const result = { success: true, status: "ATTENDED" };
+    mocks.updateLessonAttendance.mockResolvedValue(result);
+
+    await expect(recordTeacherLessonAttendance(input)).resolves.toEqual(result);
+    expect(mocks.updateLessonAttendance).toHaveBeenCalledWith(input);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/student/lessons", "layout");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher/calendar", "layout");
+  });
+
   it("delegates lesson creation to the booking service", async () => {
     mocks.createLesson.mockResolvedValue(
       creationSuccess,

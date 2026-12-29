@@ -7,6 +7,7 @@ import {
   getAvailabilityCalendarData,
   saveAvailabilityDateOverride,
   saveSchedulingTimeZone,
+  saveIndividualLessonDuration,
   saveWeeklyAvailability,
 } from "@/lib/scheduling/availability-service";
 
@@ -21,6 +22,16 @@ export async function loadAvailabilityCalendarRange(input: unknown) {
 
 export async function saveAvailabilityTimeZone(input: unknown) {
   const result = await saveSchedulingTimeZone(input);
+
+  if (result.success) {
+    revalidateCalendarRoutes();
+  }
+
+  return result;
+}
+
+export async function saveTeacherIndividualLessonDuration(input: unknown) {
+  const result = await saveIndividualLessonDuration(input);
 
   if (result.success) {
     revalidateCalendarRoutes();

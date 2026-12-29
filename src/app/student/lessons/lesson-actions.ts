@@ -5,8 +5,10 @@ import { revalidatePath } from "next/cache";
 
 import {
   requestLessonBooking,
+  requestStudentBookingSlot,
   cancelBookingAsStudent,
 } from "@/lib/booking/booking-service";
+import { getStudentBookableAvailability } from "@/lib/booking/student-booking-availability";
 
 function revalidateBookingViews() {
   revalidatePath("/student");
@@ -19,6 +21,16 @@ function revalidateBookingViews() {
     "/teacher/calendar/lessons/[lessonId]",
     "page",
   );
+}
+
+export async function loadStudentBookingAvailability() {
+  return getStudentBookableAvailability();
+}
+
+export async function submitStudentBookingSlot(input: unknown) {
+  const result = await requestStudentBookingSlot(input);
+  if (result.success) revalidateBookingViews();
+  return result;
 }
 
 export async function requestStudentLessonBooking(

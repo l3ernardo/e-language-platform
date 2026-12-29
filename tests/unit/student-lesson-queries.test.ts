@@ -81,7 +81,7 @@ const identity = {
 const lesson = {
   id: lessonId,
   title: "English conversation",
-  kind: "GROUP",
+  kind: "INDIVIDUAL",
   status: "PUBLISHED",
   capacity: 4,
   startsAt: new Date(
@@ -99,6 +99,7 @@ const lesson = {
 const booking = {
   id: bookingId,
   status: "REQUESTED",
+  attendanceStatus: "NOT_RECORDED",
   requestedAt: now,
   confirmedAt: null,
   declinedAt: null,
@@ -159,6 +160,7 @@ describe("available student lesson queries", () => {
       expect.objectContaining({
         where: {
           teacherId,
+          kind: "INDIVIDUAL",
           status: "PUBLISHED",
           startsAt: {
             gt: now,
@@ -171,6 +173,16 @@ describe("available student lesson queries", () => {
         },
       }),
     );
+  });
+
+  it("does not allow group lessons to be requested in the initial release", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson,
+      kind: "GROUP",
+      bookings: [],
+    });
+    const result = await getStudentLessonDetails(lessonId);
+    expect(result?.canRequestBooking).toBe(false);
   });
 
   it("returns no lessons when the student has no assigned teacher", async () => {
@@ -395,6 +407,7 @@ describe("student booking history queries", () => {
       {
         id: bookingId,
         status: "REQUESTED",
+        attendanceStatus: "NOT_RECORDED",
         requestedAt: now.toISOString(),
         confirmedAt: null,
         declinedAt: null,

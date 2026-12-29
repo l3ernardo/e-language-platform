@@ -10,6 +10,8 @@ import {
 const mocks = vi.hoisted(() => ({
   revalidatePath: vi.fn(),
   requestLessonBooking: vi.fn(),
+  requestStudentBookingSlot: vi.fn(),
+  getStudentBookableAvailability: vi.fn(),
   cancelBookingAsStudent: vi.fn(),
 }));
 
@@ -17,9 +19,14 @@ vi.mock("next/cache", () => ({
   revalidatePath: mocks.revalidatePath,
 }));
 
+vi.mock("@/lib/booking/student-booking-availability", () => ({
+  getStudentBookableAvailability: mocks.getStudentBookableAvailability,
+}));
+
 vi.mock("@/lib/booking/booking-service", () => ({
   requestLessonBooking:
     mocks.requestLessonBooking,
+  requestStudentBookingSlot: mocks.requestStudentBookingSlot,
 
   cancelBookingAsStudent:
     mocks.cancelBookingAsStudent,

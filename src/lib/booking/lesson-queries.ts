@@ -179,6 +179,7 @@ export async function getTeacherLessonDetails(
           id: true,
           studentId: true,
           status: true,
+          attendanceStatus: true,
           requestedAt: true,
           confirmedAt: true,
           declinedAt: true,

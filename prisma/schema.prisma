@@ -190,10 +190,11 @@ model GuardianStudent {
 }
 
 model TeacherSchedulingPreferences {
-  id        String   @id @default(uuid())
-  teacherId String   @unique
-  timeZone  String?
-  revision  Int      @default(0)
+  id                             String   @id @default(uuid())
+  teacherId                      String   @unique
+  timeZone                       String?
+  individualLessonDurationMinutes Int?
+  revision                       Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -260,9 +261,10 @@ model Lesson {
   status    LessonStatus @default(DRAFT)
   capacity  Int          @default(1)
 
-  startsAt DateTime @db.Timestamptz(3)
-  endsAt   DateTime @db.Timestamptz(3)
-  timeZone String
+  startsAt                 DateTime @db.Timestamptz(3)
+  endsAt                   DateTime @db.Timestamptz(3)
+  timeZone                 String
+  createdFromStudentBooking Boolean  @default(false)
 
   revision Int @default(0)
 
@@ -282,10 +284,11 @@ model Lesson {
 }
 
 model LessonBooking {
-  id        String              @id @default(uuid())
-  lessonId  String
-  studentId String
-  status    LessonBookingStatus @default(REQUESTED)
+  id               String                 @id @default(uuid())
+  lessonId         String
+  studentId        String
+  status           LessonBookingStatus   @default(REQUESTED)
+  attendanceStatus LessonAttendanceStatus @default(NOT_RECORDED)
 
   requestedAt DateTime? @db.Timestamptz(3)
   confirmedAt DateTime? @db.Timestamptz(3)
@@ -336,6 +339,12 @@ enum LessonBookingStatus {
   CONFIRMED
   DECLINED
   CANCELLED
+}
+
+enum LessonAttendanceStatus {
+  NOT_RECORDED
+  ATTENDED
+  MISSED
 }
 
 model Session {

@@ -29,13 +29,16 @@ async function StudentLessonsContent() {
 
   return (
     <StudentPage title="My Classes" description="Manage your learning schedule, track booking requests and discover upcoming lessons." icon="calendar">
-      <dl aria-label="Lesson summary" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StudentMetric label="Upcoming" value={upcomingBookings.length} description="Confirmed lessons" tone="violet" />
+      <dl aria-label="Lesson summary" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StudentMetric label="Classes held" value={completedBookings.length} description="Completed lessons" tone="violet" />
+        <StudentMetric label="Attended" value={completedBookings.filter((booking) => booking.attendanceStatus === "ATTENDED").length} description="Teacher recorded" tone="green" />
+        <StudentMetric label="Missed" value={completedBookings.filter((booking) => booking.attendanceStatus === "MISSED").length} description="Teacher recorded" tone="amber" />
+        <StudentMetric label="Upcoming" value={upcomingBookings.length} description="Confirmed lessons" />
         <StudentMetric label="Pending" value={pendingBookings.length} description="Awaiting confirmation" tone="amber" />
-        <StudentMetric label="Completed" value={completedBookings.length} description="Completed lessons" tone="green" />
         <StudentMetric label="Available" value={availableLessons.length} description="Published lessons" />
       </dl>
       <nav aria-label="Class sections" className="flex flex-wrap gap-2">
+        <StudentLink href="/student/lessons/booking">Book a class</StudentLink>
         <StudentLink href="#available-lessons">Available classes</StudentLink>
         <StudentLink href="#lesson-history">Class history</StudentLink>
       </nav>

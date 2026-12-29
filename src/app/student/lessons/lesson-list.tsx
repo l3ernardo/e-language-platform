@@ -55,12 +55,23 @@ export function BookingList({ title, description, bookings, emptyMessage, timeZo
         <ul className="grid gap-3">
           {bookings.map(booking => {
             const lesson = booking.lesson;
-            const status = lesson.status === "CANCELLED" ? { label: "Lesson cancelled", tone: "red" as const }
-              : lesson.status === "COMPLETED" && booking.status === "CONFIRMED" ? { label: "Completed", tone: "green" as const }
+            const isCompleted = booking.status === "CONFIRMED" &&
+              (lesson.status === "COMPLETED" || (lesson.status === "PUBLISHED" && Date.parse(lesson.endsAt) <= Date.now()));
+            const status = booking.status === "DECLINED" ? bookingStatus.DECLINED
+              : booking.status === "CANCELLED" ? bookingStatus.CANCELLED
+              : lesson.status === "CANCELLED" ? { label: "Lesson cancelled", tone: "red" as const }
+              : isCompleted ? { label: "Completed", tone: "green" as const }
               : bookingStatus[booking.status];
             return (
               <li key={booking.id} className={studentCard + " flex flex-wrap items-center gap-3"}>
-                <LessonIdentity lesson={lesson} studentTimeZone={timeZone} />
+                <div className="min-w-0 flex-1">
+                  <LessonIdentity lesson={lesson} studentTimeZone={timeZone} />
+                  {isCompleted ? (
+                    <p className="mt-2 text-xs text-brand-muted dark:text-neutral-400">
+                      Attendance: {booking.attendanceStatus === "ATTENDED" ? "Attended" : booking.attendanceStatus === "MISSED" ? "Missed" : "Not recorded yet"}
+                    </p>
+                  ) : null}
+                </div>
                 <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
                   <StudentStatus tone={status.tone}>{status.label}</StudentStatus>
                   <LessonDetailsLink lessonId={lesson.id} lessonTitle={lesson.title} />
@@ -76,8 +87,11 @@ export function BookingList({ title, description, bookings, emptyMessage, timeZo
 
 export function AvailableLessons({ lessons, timeZone }: AvailableLessonsProps) {
   return (
-    <StudentSection title="Available lessons" description="Discover upcoming lessons published by your teacher." id="available-lessons">
-      {lessons.length === 0 ? <StudentEmpty title="There are no available lessons at the moment." /> : (
+    <StudentSection title="Published lessons" description="Lessons your teacher has published directly. You can also request a time from the teacher's availability." id="available-lessons">
+      {lessons.length === 0 ? <>
+          <StudentEmpty title="There are no published lessons at the moment." />
+          <StudentLink href="/student/lessons/booking" label="Browse available booking times">Browse available times</StudentLink>
+        </> : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {lessons.map(lesson => (
             <li key={lesson.id} className={studentCard + " flex flex-col gap-3"}>
