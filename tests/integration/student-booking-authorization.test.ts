@@ -652,6 +652,7 @@ describe("student lesson details isolation", () => {
               confirmedAt: true,
               declinedAt: true,
               cancelledAt: true,
+              absenceNotifiedAt: true,
             },
             take: 1,
           },
@@ -675,7 +676,7 @@ describe("student lesson details isolation", () => {
     const requestedAt = new Date();
 
     const startsAt = new Date(
-      Date.now() + 86_400_000,
+      Date.now() + 86_460_000,
     );
 
     const endsAt = new Date(
@@ -692,6 +693,7 @@ describe("student lesson details isolation", () => {
       startsAt,
       endsAt,
       timeZone: "UTC",
+      teacher: { name: "Teacher A", image: null },
       revision: 1,
 
       _count: {
@@ -707,6 +709,7 @@ describe("student lesson details isolation", () => {
           confirmedAt: null,
           declinedAt: null,
           cancelledAt: null,
+          absenceNotifiedAt: null,
 
           student: {
             name: studentA.name,
@@ -729,9 +732,11 @@ describe("student lesson details isolation", () => {
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
       timeZone: "UTC",
+      teacher: { name: "Teacher A", image: null },
       remainingCapacity: 3,
       canRequestBooking: false,
       canCancelBooking: true,
+      canNotifyAbsence: false,
       booking: {
         id: bookingId,
         status: "REQUESTED",
@@ -740,6 +745,7 @@ describe("student lesson details isolation", () => {
         confirmedAt: null,
         declinedAt: null,
         cancelledAt: null,
+        absenceNotifiedAt: null,
         assessment: null,
       },
     });
