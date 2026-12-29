@@ -63,7 +63,7 @@ describe("student page presentation", () => {
     const html = renderToStaticMarkup(createElement(BookingList, { title: "My bookings", bookings: [
       booking,
       { ...booking, id: "b2", status: "CONFIRMED", lesson: { ...lesson, id: "completed", status: "COMPLETED" } },
-    ], timeZone: "America/Sao_Paulo", emptyMessage: "No bookings" }));
+    ], timeZone: "America/Sao_Paulo", now: new Date("2027-02-26T00:00:00.000Z"), emptyMessage: "No bookings" }));
     expect(html).toContain("Awaiting teacher confirmation");
     expect(html).toContain("Completed");
     expect(html).toContain("7:00 PM");
