@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createConfirmedLessonSchema, createLessonSchema } from "@/lib/validations/booking.schema";
+import { createConfirmedLessonSchema, createLessonSchema, notifyStudentAbsenceSchema } from "@/lib/validations/booking.schema";
 
 const validLesson = {
   title: "Conversation practice",
@@ -114,5 +114,16 @@ describe("draft lesson duration validation", () => {
     const startsAt = new Date(validLesson.startsAt);
     const endsAt = new Date(startsAt.getTime() + 20 * 60_000).toISOString();
     expect(createLessonSchema.safeParse({ ...validLesson, endsAt }).success).toBe(false);
+  });
+});
+
+describe("notifyStudentAbsenceSchema", () => {
+  const bookingId = "550e8400-e29b-41d4-a716-446655440002";
+  it("requires a supported reason and trims optional details", () => {
+    expect(notifyStudentAbsenceSchema.parse({ bookingId, reason: "OTHER", details: "  note  " })).toEqual({ bookingId, reason: "OTHER", details: "note" });
+    expect(notifyStudentAbsenceSchema.safeParse({ bookingId, reason: "HEALTH" }).success).toBe(true);
+    expect(notifyStudentAbsenceSchema.safeParse({ bookingId }).success).toBe(false);
+    expect(notifyStudentAbsenceSchema.safeParse({ bookingId, reason: "UNKNOWN" }).success).toBe(false);
+    expect(notifyStudentAbsenceSchema.safeParse({ bookingId, reason: "OTHER", details: "x".repeat(1001) }).success).toBe(false);
   });
 });

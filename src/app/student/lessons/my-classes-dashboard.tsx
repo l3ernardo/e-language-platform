@@ -25,6 +25,7 @@ function ClassSchedule({ booking, timeZone }: { booking: Booking; timeZone: stri
 }
 
 function BookingStatus({ booking }: { booking: Booking }) {
+  if (booking.expiredAt) return <StudentStatus>Expired</StudentStatus>;
   if (booking.status === "REQUESTED") return <StudentStatus tone="amber">Pending</StudentStatus>;
   if (booking.status === "CONFIRMED") return <StudentStatus tone="green">Confirmed</StudentStatus>;
   if (booking.status === "DECLINED") return <StudentStatus tone="red">Declined</StudentStatus>;

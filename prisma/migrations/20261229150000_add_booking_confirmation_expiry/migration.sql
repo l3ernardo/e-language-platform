@@ -1,0 +1,1 @@
+ALTER TABLE "LessonBooking" ADD COLUMN "expiredAt" TIMESTAMPTZ(3);

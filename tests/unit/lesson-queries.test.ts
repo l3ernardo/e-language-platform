@@ -1,3 +1,4 @@
+vi.mock("@/lib/booking/booking-expiry", () => ({ expirePendingBookingRequestsForTeacher: vi.fn() }));
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -396,6 +397,9 @@ describe("teacher lesson details", () => {
           confirmedAt,
           declinedAt: null,
           cancelledAt: null,
+          absenceNotifiedAt: confirmedAt,
+          absenceReason: "TECHNICAL",
+          absenceDetails: "Connection issue",
           student: {
             id: studentId,
             name: student.name,
@@ -418,6 +422,9 @@ describe("teacher lesson details", () => {
           studentId,
           status: "CONFIRMED",
           confirmedAt: confirmedAt.toISOString(),
+          absenceNotifiedAt: confirmedAt.toISOString(),
+          absenceReason: "TECHNICAL",
+          absenceDetails: "Connection issue",
           student: {
             id: studentId,
             name: student.name,

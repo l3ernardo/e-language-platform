@@ -294,7 +294,12 @@ model LessonBooking {
   confirmedAt DateTime? @db.Timestamptz(3)
   declinedAt  DateTime? @db.Timestamptz(3)
   cancelledAt DateTime? @db.Timestamptz(3)
+  expiredAt DateTime? @db.Timestamptz(3)
   absenceNotifiedAt DateTime? @db.Timestamptz(3)
+  absenceReason     String?   @db.VarChar(50)
+  absenceDetails    String?   @db.VarChar(1000)
+  // True only when the student's timely cancellation was recorded by the service.
+  cancelledByStudent Boolean  @default(false)
   declineReason String? @db.VarChar(1000)
 
   createdAt DateTime @default(now())

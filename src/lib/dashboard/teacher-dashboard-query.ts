@@ -1,8 +1,10 @@
+import { expirePendingBookingRequestsForTeacher } from "@/lib/booking/booking-expiry";
 import { prisma } from "@/lib/prisma";
 import { requireTeacher } from "@/lib/students/require-teacher";
 
 export async function getTeacherDashboardData() {
   const teacher = await requireTeacher();
+  await expirePendingBookingRequestsForTeacher(teacher.id);
 
   const [activeStudents, pendingBookings] =
     await Promise.all([

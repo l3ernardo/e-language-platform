@@ -81,8 +81,11 @@ Persist attendance against each LessonBooking, not only the Lesson, to support f
 | Slot increment | 15 minutes | Proposed implementation default |
 | Conflict buffer | 10 minutes | Existing enforced behavior; change requires confirmation |
 | Teacher-configurable durations | 30, 45, 60 minutes | Proposed supported options |
+| Teacher confirmation deadline | 3 hours before class | Confirmed 2026-12-29 |
 
-Centralize policy values. The three-hour teacher confirmation statement in the design reference is not an enforced SLA unless separately approved.
+Centralize policy values. A request that remains pending at the three-hour cutoff expires (recorded as CANCELLED with an expiry timestamp). Confirmation is rejected at and after the cutoff. A lesson created from student booking is released when no active bookings remain; teacher-created lessons are preserved.
+
+MC.4: Students choose a slot, explicitly confirm selection, review the teacher, date, local time, duration and confirmation deadline, then request booking. The authorized receipt reflects persisted booking state, never automatic confirmation. The expiry sweep is idempotent and uses the existing teacher row lock. Teacher dashboard/calendar and student class/receipt reads reconcile due requests. Run `npm run bookings:expire` periodically from the deployment scheduler (recommended every minute); scheduler configuration is a separate deployment task. No email or external notification delivery is introduced by this change.
 
 ## Acceptance criteria
 
@@ -139,3 +142,13 @@ All P0 acceptance criteria pass; P1 integrations are completed or explicitly def
 
 
 Student-originated slots are released back to teacher availability when their only pending/confirmed request is declined or cancelled.
+
+## Class Details & Manage Booking — MC.1–MC.3
+
+- Class Details uses authorized lesson identity, teacher name, local class schedule, status, and the existing protected meeting access. Historical published feedback remains available.
+- Manage booking remains reachable during both cancellation and late-absence windows and for recorded student cancellation receipts.
+- Cancel class (at least 24 elapsed hours before start) leads to a dedicated confirmation and durable receipt. A timely student cancellation is marked as class not used under the confirmed booking policy; no financial ledger entry is created.
+- Notify absence (less than 24 hours before a confirmed, future, published class) records a required reason and optional details (maximum 1,000 characters), with the existing atomic ownership and deadline checks.
+- Absence notification does not cancel a booking or change attendance/accounting automatically. The report remains visible to the authorized teacher for review; no separate email or push delivery is implied.
+- Existing cancellation and absence records are preserved by the additive migration. Older cancelled bookings have no verified student-cancellation marker and receive only generic history status.
+- Cover images, sequence metadata, preparation Building Blocks, student-facing teacher profiles and authorized class materials remain deferred to a subsequent content-integration stage until the corresponding data relationships are implemented.

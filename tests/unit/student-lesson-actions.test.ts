@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   requestStudentBookingSlot: vi.fn(),
   getStudentBookableAvailability: vi.fn(),
   cancelBookingAsStudent: vi.fn(),
+  notifyAbsenceAsStudent: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -30,11 +31,13 @@ vi.mock("@/lib/booking/booking-service", () => ({
 
   cancelBookingAsStudent:
     mocks.cancelBookingAsStudent,
+  notifyAbsenceAsStudent: mocks.notifyAbsenceAsStudent,
 }));
 
 import {
   requestStudentLessonBooking,
   cancelStudentLessonBooking,
+  notifyStudentLessonAbsence,
 } from "@/app/student/lessons/lesson-actions";
 
 const lessonId =
@@ -83,7 +86,7 @@ const failureReasons = [
 function expectBookingViewsRevalidated() {
   expect(
     mocks.revalidatePath,
-  ).toHaveBeenCalledTimes(6);
+  ).toHaveBeenCalledTimes(9);
 
   expect(
     mocks.revalidatePath,
@@ -103,6 +106,10 @@ function expectBookingViewsRevalidated() {
     "/student/lessons/[lessonId]",
     "page",
   );
+
+  for (const route of ["manage", "manage/cancel", "manage/absence"]) {
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/student/lessons/[lessonId]/${route}`, "page");
+  }
 
   expect(
     mocks.revalidatePath,
@@ -371,5 +378,21 @@ describe("student booking cancellation action", () => {
     expect(
       mocks.revalidatePath,
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe("student absence notification action", () => {
+  const input = { bookingId, reason: "OTHER", details: "Optional note" };
+  it("passes the complete report to the service and revalidates booking screens", async () => {
+    const success = { success: true, data: { bookingId, absenceNotifiedAt: "2027-02-09T10:00:00.000Z" } };
+    mocks.notifyAbsenceAsStudent.mockResolvedValue(success);
+    expect(await notifyStudentLessonAbsence(input)).toEqual(success);
+    expect(mocks.notifyAbsenceAsStudent).toHaveBeenCalledWith(input);
+    expectBookingViewsRevalidated();
+  });
+  it("does not revalidate when the report is rejected", async () => {
+    mocks.notifyAbsenceAsStudent.mockResolvedValue({ success: false, reason: "VALIDATION", message: "Review details" });
+    expect(await notifyStudentLessonAbsence(input)).toMatchObject({ success: false });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 });

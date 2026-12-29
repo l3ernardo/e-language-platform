@@ -1,5 +1,6 @@
 
 import { z } from "zod";
+import { ABSENCE_REASON_VALUES, ABSENCE_DETAILS_MAX_LENGTH } from "@/lib/booking/absence-reasons";
 
 import {
   isValidLessonCapacity,
@@ -125,12 +126,21 @@ export const bookingIdInputSchema = z.object({
   bookingId: bookingIdSchema,
 });
 
+export const notifyStudentAbsenceSchema = z.object({
+  bookingId: bookingIdSchema,
+  reason: z.enum(ABSENCE_REASON_VALUES),
+  details: z.string().trim().max(ABSENCE_DETAILS_MAX_LENGTH).optional(),
+});
+
 export const lessonIdInputSchema = z.object({
   lessonId: lessonIdSchema,
 });
 
 export const studentBookingSlotSchema = z.object({
   startsAt: instantSchema,
+  // Optional for existing callers; the review flow sends both to reject stale selections.
+  expectedTeacherId: z.string().min(1).max(200).optional(),
+  expectedEndsAt: instantSchema.optional(),
 });
 
 export const assignLessonStudentsSchema = z.object({
