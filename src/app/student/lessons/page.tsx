@@ -10,12 +10,18 @@ async function StudentLessonsContent() {
   const { student } = await requireStudentWorkspaceAccess();
   const [bookings, availableLessons] = await Promise.all([getStudentLessonBookings(), getAvailableStudentLessons()]);
   const now = new Date();
-  const classify = (booking: (typeof bookings)[number]) => classifyAcademicClass({
-    status: booking.lesson.status,
-    bookingStatus: booking.status,
-    startsAt: new Date(booking.lesson.startsAt),
-    endsAt: new Date(booking.lesson.endsAt),
-  }, now);
+  const classify = (booking: (typeof bookings)[number]) => {
+    const hasEnded = Date.parse(booking.lesson.endsAt) <= now.getTime();
+    if (booking.status === "CONFIRMED" && booking.lesson.status === "PUBLISHED" && hasEnded) {
+      return "completed" as const;
+    }
+    return classifyAcademicClass({
+      status: booking.lesson.status,
+      bookingStatus: booking.status,
+      startsAt: new Date(booking.lesson.startsAt),
+      endsAt: new Date(booking.lesson.endsAt),
+    }, now);
+  };
   const upcomingBookings = bookings.filter(booking => classify(booking) === "upcoming")
     .sort((a, b) => Date.parse(a.lesson.startsAt) - Date.parse(b.lesson.startsAt) || a.lesson.id.localeCompare(b.lesson.id));
   const ongoingBookings = bookings.filter(booking => classify(booking) === "ongoing");
