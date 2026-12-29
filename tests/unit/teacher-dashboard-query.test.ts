@@ -1,3 +1,4 @@
+vi.mock("@/lib/booking/booking-expiry", () => ({ expirePendingBookingRequestsForTeacher: vi.fn() }));
 import {
   beforeEach,
   describe,

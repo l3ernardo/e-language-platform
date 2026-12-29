@@ -1,3 +1,4 @@
+import { expirePendingBookingRequestsForTeacher } from "@/lib/booking/booking-expiry";
 import { Suspense } from "react";
 import { classifyAcademicClass } from "@/lib/students/student-academic-classification";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
@@ -6,6 +7,7 @@ import { MyClassesDashboard } from "./my-classes-dashboard";
 
 async function StudentLessonsContent() {
   const { student } = await requireStudentWorkspaceAccess();
+  if (student.teacherId) await expirePendingBookingRequestsForTeacher(student.teacherId);
   const bookings = await getStudentLessonBookings();
   const now = new Date();
 

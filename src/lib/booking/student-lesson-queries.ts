@@ -1,5 +1,6 @@
 
 import { z } from "zod";
+import { STUDENT_CANCELLATION_NOTICE_MS } from "@/lib/booking/booking-policy";
 
 import { prisma } from "@/lib/prisma";
 
@@ -117,6 +118,7 @@ export async function getStudentLessonBookings() {
         confirmedAt: true,
         declinedAt: true,
         cancelledAt: true,
+        expiredAt: true,
 
         lesson: {
           select: studentLessonSelect,
@@ -146,6 +148,8 @@ export async function getStudentLessonBookings() {
 
     cancelledAt:
       booking.cancelledAt?.toISOString() ?? null,
+
+    expiredAt: booking.expiredAt?.toISOString() ?? null,
 
     lesson: {
       id: booking.lesson.id,
@@ -229,7 +233,9 @@ export async function getStudentLessonDetails(
           confirmedAt: true,
           declinedAt: true,
           cancelledAt: true,
+          expiredAt: true,
           absenceNotifiedAt: true,
+          cancelledByStudent: true,
         },
 
         take: 1,
@@ -305,8 +311,8 @@ export async function getStudentLessonDetails(
       isPublished &&
       remainingCapacity > 0,
 
-    canCancelBooking: Boolean(booking && isFutureLesson && isPublished && (booking.status === "REQUESTED" || booking.status === "CONFIRMED") && lesson.startsAt.getTime() - now.getTime() >= 24 * 60 * 60_000),
-    canNotifyAbsence: Boolean(booking && booking.status === "CONFIRMED" && isFutureLesson && isPublished && lesson.startsAt.getTime() - now.getTime() < 24 * 60 * 60_000 && !booking.absenceNotifiedAt),
+    canCancelBooking: Boolean(booking && isFutureLesson && isPublished && (booking.status === "REQUESTED" || booking.status === "CONFIRMED") && lesson.startsAt.getTime() - now.getTime() >= STUDENT_CANCELLATION_NOTICE_MS),
+    canNotifyAbsence: Boolean(booking && booking.status === "CONFIRMED" && isFutureLesson && isPublished && lesson.startsAt.getTime() - now.getTime() < STUDENT_CANCELLATION_NOTICE_MS && !booking.absenceNotifiedAt),
 
     booking: booking
       ? {
@@ -328,7 +334,9 @@ export async function getStudentLessonDetails(
           cancelledAt:
             booking.cancelledAt?.toISOString() ??
             null,
+          expiredAt: booking.expiredAt?.toISOString() ?? null,
           absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
+          cancelledByStudent: booking.cancelledByStudent === true,
           assessment: publishedAssessment ? {
             observations: publishedAssessment.observations,
             strengths: publishedAssessment.strengths,

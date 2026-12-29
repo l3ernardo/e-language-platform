@@ -15,7 +15,7 @@ export type StudentBookableSlot = {
 export type StudentBookableAvailability =
   | { status: "NO_TEACHER"; message: string }
   | { status: "NOT_CONFIGURED"; message: string }
-  | { status: "READY"; teacherName: string; timeZone: string; durationMinutes: 30 | 45 | 60; dates: Array<{ date: string; slots: StudentBookableSlot[] }> };
+  | { status: "READY"; teacherId: string; teacherName: string; timeZone: string; studentTimeZone: string | null; durationMinutes: 30 | 45 | 60; dates: Array<{ date: string; slots: StudentBookableSlot[] }> };
 
 function toPrismaDate(date: string): Date {
   return new Date(`${date}T00:00:00.000Z`);
@@ -135,7 +135,9 @@ export async function getStudentBookableAvailability(): Promise<StudentBookableA
 
   return {
     status: "READY",
+    teacherId,
     teacherName: teacher.name,
+    studentTimeZone: student.timeZone ?? null,
     timeZone,
     durationMinutes,
     dates: [...dates.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([date, slots]) => ({ date, slots })),

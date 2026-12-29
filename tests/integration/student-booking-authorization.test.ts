@@ -652,7 +652,9 @@ describe("student lesson details isolation", () => {
               confirmedAt: true,
               declinedAt: true,
               cancelledAt: true,
+              expiredAt: true,
               absenceNotifiedAt: true,
+              cancelledByStudent: true,
             },
             take: 1,
           },
@@ -709,6 +711,7 @@ describe("student lesson details isolation", () => {
           confirmedAt: null,
           declinedAt: null,
           cancelledAt: null,
+          expiredAt: null,
           absenceNotifiedAt: null,
 
           student: {
@@ -745,7 +748,9 @@ describe("student lesson details isolation", () => {
         confirmedAt: null,
         declinedAt: null,
         cancelledAt: null,
+          expiredAt: null,
         absenceNotifiedAt: null,
+        cancelledByStudent: false,
         assessment: null,
       },
     });

@@ -1,3 +1,4 @@
+import { expirePendingBookingRequestsForTeacher } from "@/lib/booking/booking-expiry";
 
 import { prisma } from "@/lib/prisma";
 import { requireTeacher } from "@/lib/students/require-teacher";
@@ -33,6 +34,7 @@ function isSuspended(user: {
  */
 export async function getTeacherLessons(input: unknown) {
   const teacher = await requireTeacher();
+  await expirePendingBookingRequestsForTeacher(teacher.id);
   const range = lessonRangeSchema.parse(input);
 
   const lessons = await prisma.lesson.findMany({
@@ -145,6 +147,7 @@ export async function getTeacherLessonDetails(
   input: unknown,
 ) {
   const teacher = await requireTeacher();
+  await expirePendingBookingRequestsForTeacher(teacher.id);
   const parsed = lessonIdSchema.safeParse(input);
 
   if (!parsed.success) {
@@ -186,6 +189,8 @@ export async function getTeacherLessonDetails(
           declineReason: true,
           cancelledAt: true,
           absenceNotifiedAt: true,
+          absenceReason: true,
+          absenceDetails: true,
           student: {
             select: {
               id: true,

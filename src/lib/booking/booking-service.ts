@@ -20,6 +20,7 @@ import {
 import {
   assignLessonStudentsSchema,
   bookingIdInputSchema,
+  notifyStudentAbsenceSchema,
   declineLessonBookingSchema,
   createLessonSchema,
   createConfirmedLessonSchema,
@@ -28,7 +29,8 @@ import {
   lessonRevisionSchema,
 } from "@/lib/validations/booking.schema";
 import { canonicalizeIanaTimeZone } from "@/lib/scheduling/availability-domain";
-import { BOOKING_POLICY } from "@/lib/booking/booking-policy";
+import { expirePendingBookingRequestsInTransaction } from "@/lib/booking/booking-expiry";
+import { BOOKING_POLICY, STUDENT_CANCELLATION_NOTICE_MS, isBookingConfirmationExpired } from "@/lib/booking/booking-policy";
 
 
 
@@ -798,6 +800,10 @@ export async function requestStudentBookingSlot(
     }
 
     const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000);
+    if ((parsed.data.expectedTeacherId && parsed.data.expectedTeacherId !== teacherId) ||
+        (parsed.data.expectedEndsAt && parsed.data.expectedEndsAt.getTime() !== endsAt.getTime())) {
+      reject("CONFLICT", "Your teacher or class duration has changed. Please choose an available time again.");
+    }
     const lesson = await transaction.lesson.create({
       data: {
         teacherId,
@@ -867,7 +873,7 @@ export async function confirmLessonBooking(
     };
   }
 
-  return runBookingOperation(() =>
+  const result = await runBookingOperation(() =>
     prisma.$transaction(async (transaction) => {
       await lockTeacher(transaction, teacher.id);
       await lockStudent(
@@ -906,6 +912,14 @@ export async function confirmLessonBooking(
         reject("INVALID_TRANSITION", "This lesson is not open for booking.");
       }
 
+      const expireIfDue = async () => {
+        const now = new Date();
+        if (!isBookingConfirmationExpired(lesson.startsAt, now)) return false;
+        await expirePendingBookingRequestsInTransaction(transaction, teacher.id, now);
+        return true;
+      };
+      if (await expireIfDue()) return { expired: true } as const;
+
       assertFutureLesson({ start: lesson.startsAt, end: lesson.endsAt });
       await assertLessonAvailable(transaction, teacher.id, lesson);
       await assertStudentHasNoConflict(
@@ -928,6 +942,11 @@ export async function confirmLessonBooking(
         reject("FULL", "No confirmed booking capacity remains.");
       }
 
+      const confirmedAt = new Date();
+      if (isBookingConfirmationExpired(lesson.startsAt, confirmedAt)) {
+        await expirePendingBookingRequestsInTransaction(transaction, teacher.id, confirmedAt);
+        return { expired: true } as const;
+      }
       const updated = await transaction.lessonBooking.updateMany({
         where: {
           id: booking.id,
@@ -937,7 +956,7 @@ export async function confirmLessonBooking(
         },
         data: {
           status: "CONFIRMED",
-          confirmedAt: new Date(),
+          confirmedAt,
         },
       });
 
@@ -948,6 +967,12 @@ export async function confirmLessonBooking(
       return { bookingId: booking.id, status: "CONFIRMED" as const };
     }),
   );
+  if (!result.success) return result;
+  if ("expired" in result.data) return {
+    success: false, reason: "INVALID_TRANSITION",
+    message: "The confirmation deadline has passed. The booking request has expired.",
+  };
+  return { success: true, data: result.data };
 }
 
 async function changeBookingStatus<
@@ -990,7 +1015,7 @@ async function changeBookingStatus<
     };
   }
 
-  return runBookingOperation(() =>
+  const result = await runBookingOperation(() =>
     prisma.$transaction(async (transaction) => {
       await lockTeacher(transaction, teacherId);
       await lockStudent(
@@ -1014,6 +1039,12 @@ async function changeBookingStatus<
         reference.studentId,
       );
 
+      const now = new Date();
+      if (booking.status === "REQUESTED" && lesson.status === "PUBLISHED" && isBookingConfirmationExpired(lesson.startsAt, now)) {
+        await expirePendingBookingRequestsInTransaction(transaction, teacherId, now);
+        return { expired: true } as const;
+      }
+
       if (!canTransitionBookingStatus(booking.status, targetStatus, actor)) {
         reject("INVALID_TRANSITION", "This booking cannot be changed.");
       }
@@ -1030,12 +1061,11 @@ async function changeBookingStatus<
           start: lesson.startsAt,
           end: lesson.endsAt,
         });
-        if (lesson.startsAt.getTime() - Date.now() < 24 * 60 * 60_000) {
+        if (lesson.startsAt.getTime() - Date.now() < STUDENT_CANCELLATION_NOTICE_MS) {
           reject("INVALID_TRANSITION", "Bookings can only be cancelled at least 24 hours before the lesson. Please notify your teacher if you cannot attend.");
         }
       }
 
-      const now = new Date();
       const updated = await transaction.lessonBooking.updateMany({
         where: {
           id: booking.id,
@@ -1046,7 +1076,7 @@ async function changeBookingStatus<
         data:
           targetStatus === "DECLINED"
             ? { status: targetStatus, declinedAt: now, declineReason }
-            : { status: targetStatus, cancelledAt: now },
+            : { status: targetStatus, cancelledAt: now, ...(actor === "STUDENT" ? { cancelledByStudent: true } : {}) },
       });
 
       if (updated.count !== 1) {
@@ -1074,6 +1104,12 @@ async function changeBookingStatus<
       return { bookingId: booking.id, status: targetStatus };
     }),
   );
+  if (!result.success) return result;
+  if ("expired" in result.data) return {
+    success: false, reason: "INVALID_TRANSITION",
+    message: "The confirmation deadline has passed. The booking request has expired.",
+  };
+  return { success: true, data: result.data };
 }
 
 export async function declineLessonBooking(
@@ -1147,7 +1183,7 @@ export async function notifyAbsenceAsStudent(
   input: unknown,
 ): Promise<BookingResult<{ bookingId: string; absenceNotifiedAt: string }>> {
   const { user, student } = await requireStudentWorkspaceAccess();
-  const parsed = bookingIdInputSchema.safeParse(input);
+  const parsed = notifyStudentAbsenceSchema.safeParse(input);
   if (!parsed.success) return validationFailure();
 
   const reference = await getBookingReference(parsed.data.bookingId);
@@ -1169,7 +1205,7 @@ export async function notifyAbsenceAsStudent(
       if (booking.status !== "CONFIRMED" || lesson.status !== "PUBLISHED" || lesson.startsAt <= now) {
         reject("INVALID_TRANSITION", "Absence can only be reported for a confirmed upcoming class.");
       }
-      if (lesson.startsAt.getTime() - now.getTime() >= 24 * 60 * 60_000) {
+      if (lesson.startsAt.getTime() - now.getTime() >= STUDENT_CANCELLATION_NOTICE_MS) {
         reject("INVALID_TRANSITION", "You can cancel this booking while at least 24 hours remain before class.");
       }
 
@@ -1183,7 +1219,7 @@ export async function notifyAbsenceAsStudent(
 
       const updated = await transaction.lessonBooking.updateMany({
         where: { id: booking.id, studentId: student.id, status: "CONFIRMED", absenceNotifiedAt: null },
-        data: { absenceNotifiedAt: now },
+        data: { absenceNotifiedAt: now, absenceReason: parsed.data.reason, absenceDetails: parsed.data.details || null },
       });
       if (updated.count !== 1) {
         reject("CONFLICT", "Your booking changed. Refresh and try again.");

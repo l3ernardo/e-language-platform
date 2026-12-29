@@ -15,6 +15,9 @@ function revalidateBookingViews() {
   revalidatePath("/student");
   revalidatePath("/student/lessons");
   revalidatePath("/student/lessons/[lessonId]", "page");
+  revalidatePath("/student/lessons/[lessonId]/manage", "page");
+  revalidatePath("/student/lessons/[lessonId]/manage/cancel", "page");
+  revalidatePath("/student/lessons/[lessonId]/manage/absence", "page");
 
   revalidatePath("/teacher");
   revalidatePath("/teacher/calendar");

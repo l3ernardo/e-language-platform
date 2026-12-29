@@ -1,26 +1,16 @@
-
+import { expirePendingBookingRequestsForTeacher } from "@/lib/booking/booking-expiry";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
-import { resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
-
-import {
-  getStudentLessonDetails,
-} from "@/lib/booking/student-lesson-queries";
-
-import {
-  RequestBookingButton,
-} from "../booking-controls";
-
+import { formatStudentClassSchedule, resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
+import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
+import { RequestBookingButton } from "../booking-controls";
 import { studentCard, StudentStatus, studentFocusRing } from "../../components/student-page-ui";
 import { StudentMeetingAccess } from "./meeting-access";
+import { bookingSecondaryAction, canOpenBookingManagement } from "./booking-management-ui";
 
-type LessonDetailsPageProps = {
-  params: Promise<{
-    lessonId: string;
-  }>;
-};
+type LessonDetailsPageProps = { params: Promise<{ lessonId: string }> };
 
 const bookingStatusLabels = {
   REQUESTED: "Awaiting teacher confirmation",
@@ -29,133 +19,68 @@ const bookingStatusLabels = {
   CANCELLED: "Cancelled",
 };
 
-function formatDateTime(
-  value: string,
-  timeZone: string,
-) {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "full",
-    timeStyle: "short",
-    timeZone,
-  }).format(new Date(value));
+function formatDateTime(value: string, timeZone: string) {
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "short", timeZone }).format(new Date(value));
 }
 
-async function StudentLessonDetailsContent({
-  params,
-}: LessonDetailsPageProps) {
+async function StudentLessonDetailsContent({ params }: LessonDetailsPageProps) {
   const { lessonId } = await params;
   const { student } = await requireStudentWorkspaceAccess();
+  if (student.teacherId) await expirePendingBookingRequestsForTeacher(student.teacherId);
+  const lesson = await getStudentLessonDetails(lessonId);
+  if (!lesson) notFound();
 
-  const lesson =
-    await getStudentLessonDetails(lessonId);
-
-  if (!lesson) {
-    notFound();
-  }
-
-  const { timeZone, local } = resolveStudentClassTimeZone(lesson.timeZone, student.timeZone);
-
-  const duration =
-    (new Date(lesson.endsAt).getTime() -
-      new Date(lesson.startsAt).getTime()) /
-    60_000;
-
-  const bookingStatus = lesson.booking
-    ? bookingStatusLabels[lesson.booking.status]
-    : "Not booked";
-
-  const displayStatus =
-    lesson.status === "CANCELLED"
-      ? "Lesson cancelled"
-      : lesson.status === "COMPLETED" &&
-          lesson.booking?.status === "CONFIRMED"
-        ? "Completed"
-        : bookingStatus;
+  const booking = lesson.booking;
+  const { timeZone } = resolveStudentClassTimeZone(lesson.timeZone, student.timeZone);
+  const schedule = formatStudentClassSchedule(lesson, student.timeZone);
+  const displayStatus = booking?.expiredAt ? "Expired" : booking?.status === "CANCELLED" ? "Cancelled"
+    : lesson.status === "CANCELLED" ? "Lesson cancelled"
+    : lesson.status === "COMPLETED" && booking?.status === "CONFIRMED" ? "Completed"
+    : booking ? bookingStatusLabels[booking.status] : "Not booked";
+  const statusTone = displayStatus === "Confirmed" || displayStatus === "Completed" ? "green"
+    : displayStatus === "Awaiting teacher confirmation" ? "amber"
+    : displayStatus === "Declined" || displayStatus === "Lesson cancelled" || displayStatus === "Cancelled" ? "red" : "neutral";
+  const teacherInitials = lesson.teacher.name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]?.toUpperCase()).join("") || "T";
+  const bookingEvents = [
+    ["Requested on", booking?.requestedAt],
+    ["Confirmed on", booking?.confirmedAt],
+    ["Declined on", booking?.declinedAt],
+    [booking?.expiredAt ? "Expired on" : "Cancelled on", booking?.cancelledAt],
+  ] as const;
 
   return (
-    <div className="min-w-0 max-w-5xl space-y-5 sm:space-y-6">
-      <Link
-        href="/student/lessons"
-        className={"inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-[#5141a5] hover:underline dark:text-violet-200 " + studentFocusRing}
-      >
-        &larr; Back to My Classes
-      </Link>
+    <div className="mx-auto min-w-0 max-w-3xl space-y-5 sm:space-y-6">
+      <Link href="/student/lessons" className={bookingSecondaryAction + " -ml-4"}>‹ My Classes</Link>
+      <h1 className="text-2xl font-bold tracking-tight text-brand-deep-navy sm:text-[32px] dark:text-neutral-100">Class Details</h1>
 
-      <header className="space-y-2">
-        <p className="text-sm text-brand-muted dark:text-neutral-400">
-          {lesson.kind === "INDIVIDUAL"
-            ? "Individual lesson"
-            : "Group lesson"}
-        </p>
-
-        <h2 className="break-words [overflow-wrap:anywhere] text-2xl font-bold tracking-tight text-brand-deep-navy sm:text-[32px] dark:text-neutral-100">
-          {lesson.title}
-        </h2>
-
-        <p className="text-sm text-brand-muted dark:text-neutral-400">
-          View your lesson information and
-          booking status.
-        </p>
-      </header>
-
-      <section
-        aria-labelledby="lesson-schedule-heading"
-        className={studentCard + " space-y-5"}
-      >
-        <h3
-          id="lesson-schedule-heading"
-          className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100"
-        >
-          Lesson schedule
-        </h3>
-
-        <dl className="grid gap-6 sm:grid-cols-2">
-          <div className="space-y-1">
-            <dt className="text-sm text-brand-muted dark:text-neutral-400">
-              Starts
-            </dt>
-
-            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-              {formatDateTime(
-                lesson.startsAt,
-                timeZone,
-              )}
-            </dd>
+      <section aria-labelledby="class-title" className="space-y-4">
+        <header className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-muted dark:text-neutral-400">{lesson.kind === "INDIVIDUAL" ? "Individual class" : "Group class"}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="class-title" className="min-w-0 break-words [overflow-wrap:anywhere] text-xl font-bold tracking-tight text-brand-deep-navy sm:text-2xl dark:text-neutral-100">{lesson.title}</h2>
+            <StudentStatus tone={statusTone}>{displayStatus}</StudentStatus>
           </div>
+        </header>
 
-          <div className="space-y-1">
-            <dt className="text-sm text-brand-muted dark:text-neutral-400">
-              Ends
-            </dt>
-
-            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-              {formatDateTime(
-                lesson.endsAt,
-                timeZone,
-              )}
-            </dd>
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#eeebfa] text-sm font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">{teacherInitials}</span>
+          <div className="min-w-0">
+            <p className="break-words text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">{lesson.teacher.name}</p>
+            <p className="text-xs text-brand-muted dark:text-neutral-400">Your teacher</p>
           </div>
+        </div>
 
-          <div className="space-y-1">
-            <dt className="text-sm text-brand-muted dark:text-neutral-400">
-              Duration
-            </dt>
+        <p className="text-sm text-brand-deep-navy dark:text-neutral-100">{schedule.date} · {schedule.startTime} – {schedule.endTime} · {schedule.zoneLabel}</p>
+        {lesson.status === "PUBLISHED" && booking?.status === "CONFIRMED" && <StudentMeetingAccess lessonId={lesson.id} compact/>}
 
-            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-              {duration} minutes
-            </dd>
-          </div>
-
-          <div className="space-y-1">
-            <dt className="text-sm text-brand-muted dark:text-neutral-400">
-              Time zone
-            </dt>
-
-            <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-              {local ? "Local time (" + timeZone + ")" : timeZone}
-            </dd>
-          </div>
-        </dl>
+        {lesson.canRequestBooking && <div className={studentCard + " space-y-3"}>
+          <p className="text-sm">Available places: {lesson.remainingCapacity}</p>
+          <RequestBookingButton lessonId={lesson.id}/>
+          <p className="text-xs text-brand-muted dark:text-neutral-400">Your booking is subject to teacher confirmation.</p>
+        </div>}
+        {booking?.status === "REQUESTED" && <p className="rounded-lg bg-[#fbf0d8] p-4 text-sm text-[#79510e] dark:bg-amber-950 dark:text-amber-200">Your request is awaiting teacher confirmation.</p>}
+        {booking?.absenceNotifiedAt && <p className="rounded-lg bg-[#fbf0d8] p-4 text-sm text-[#79510e] dark:bg-amber-950 dark:text-amber-200">Absence reported · Subject to review.</p>}
+        {booking?.status === "CANCELLED" && <p className="rounded-lg bg-brand-surface p-4 text-sm text-brand-muted dark:bg-neutral-800 dark:text-neutral-300">{booking.expiredAt ? "This request expired before teacher confirmation." : "This booking has been cancelled."} The record remains in your class history.</p>}
       </section>
 
       {lesson.booking?.assessment && (
@@ -189,182 +114,41 @@ async function StudentLessonDetailsContent({
         </section>
       )}
 
-      <section aria-labelledby="lesson-teacher-heading" className={studentCard + " space-y-3"}>
-        <h3 id="lesson-teacher-heading" className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100">Your teacher</h3>
-        <div className="flex items-center gap-3">
-          <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-[#eeebfa] text-sm font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">{lesson.teacher.name.slice(0, 1).toUpperCase()}</div>
-          <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">{lesson.teacher.name}</p>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="lesson-booking-heading"
-        className={studentCard + " space-y-5"}
-      >
-        <h3
-          id="lesson-booking-heading"
-          className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100"
-        >
-          Your booking
-        </h3>
-
-        {lesson.status === "PUBLISHED" &&
-          lesson.booking?.status === "CONFIRMED" && (
-            <StudentMeetingAccess lessonId={lesson.id} />
-          )}
-
-        <dl className="space-y-4">
-          <div className="space-y-1">
-            <dt className="text-sm text-brand-muted dark:text-neutral-400">
-              Status
-            </dt>
-
-            <dd><StudentStatus tone={displayStatus === "Confirmed" || displayStatus === "Completed" ? "green" : displayStatus === "Awaiting teacher confirmation" ? "amber" : displayStatus === "Declined" || displayStatus === "Lesson cancelled" ? "red" : "neutral"}>{displayStatus}</StudentStatus></dd>
-          </div>
-
-          {lesson.booking?.requestedAt && (
-            <div className="space-y-1">
-              <dt className="text-sm text-brand-muted dark:text-neutral-400">
-                Requested on
-              </dt>
-
-              <dd className="text-sm text-brand-text dark:text-neutral-100">
-                {formatDateTime(
-                  lesson.booking.requestedAt,
-                  timeZone,
-                )}
-              </dd>
-            </div>
-          )}
-
-          {lesson.booking?.confirmedAt && (
-            <div className="space-y-1">
-              <dt className="text-sm text-brand-muted dark:text-neutral-400">
-                Confirmed on
-              </dt>
-
-              <dd className="text-sm text-brand-text dark:text-neutral-100">
-                {formatDateTime(
-                  lesson.booking.confirmedAt,
-                  timeZone,
-                )}
-              </dd>
-            </div>
-          )}
-
-          {lesson.booking?.declinedAt && (
-            <div className="space-y-1">
-              <dt className="text-sm text-brand-muted dark:text-neutral-400">
-                Declined on
-              </dt>
-
-              <dd className="text-sm text-brand-text dark:text-neutral-100">
-                {formatDateTime(
-                  lesson.booking.declinedAt,
-                  timeZone,
-                )}
-              </dd>
-            </div>
-          )}
-
-          {lesson.booking?.cancelledAt && (
-            <div className="space-y-1">
-              <dt className="text-sm text-brand-muted dark:text-neutral-400">
-                Cancelled on
-              </dt>
-
-              <dd className="text-sm text-brand-text dark:text-neutral-100">
-                {formatDateTime(
-                  lesson.booking.cancelledAt,
-                  timeZone,
-                )}
-              </dd>
-            </div>
-          )}
-
-          {!lesson.booking &&
-            lesson.status === "PUBLISHED" && (
-              <div className="space-y-1">
-                <dt className="text-sm text-brand-muted dark:text-neutral-400">
-                  Available places
-                </dt>
-
-                <dd className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
-                  {lesson.remainingCapacity}
-                </dd>
+      {booking && bookingEvents.some(([, value]) => Boolean(value)) && (
+        <details className={studentCard + " space-y-3"}>
+          <summary className={"cursor-pointer text-sm font-semibold " + studentFocusRing}>Booking history</summary>
+          <dl className="grid gap-3 sm:grid-cols-2">
+            {bookingEvents.filter(([, value]) => Boolean(value)).map(([label, value]) => (
+              <div key={label} className="space-y-1">
+                <dt className="text-xs text-brand-muted dark:text-neutral-400">{label}</dt>
+                <dd className="text-sm">{formatDateTime(value!, timeZone)}</dd>
               </div>
-            )}
-        </dl>
+            ))}
+          </dl>
+        </details>
+      )}
 
-        {lesson.canRequestBooking && (
-          <div className="max-w-sm space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
-            <RequestBookingButton
-              lessonId={lesson.id}
-            />
+      {booking?.requestedAt && (
+        <div className="text-center">
+          <Link href={`/student/lessons/booking/receipt/${lesson.id}`} className={bookingSecondaryAction}>View booking receipt</Link>
+        </div>
+      )}
 
-            <p className="text-xs text-brand-muted dark:text-neutral-400">
-              Your booking is subject to
-              teacher confirmation.
-            </p>
-          </div>
-        )}
-
-        {lesson.canCancelBooking &&
-          lesson.booking?.status === "REQUESTED" && (
-            <p className="rounded-md bg-amber-50 p-3 text-sm text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-              Your teacher has received your booking
-              request. Confirmation is pending.
-            </p>
-          )}
-
-        {lesson.canCancelBooking &&
-          lesson.booking && (
-            <div className="space-y-3 border-t border-brand-border pt-5 dark:border-neutral-800">
-              <h4 className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">
-                Manage booking
-              </h4>
-
-              <p className="text-sm text-brand-muted dark:text-neutral-400">
-                Review the cancellation deadline or notify your teacher if you cannot attend.
-              </p>
-
-              <Link
-                href={`/student/lessons/${lesson.id}/manage`}
-                className="inline-flex min-h-10 w-full max-w-sm items-center justify-center rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
-              >
-                Manage booking
-              </Link>
-            </div>
-          )}
-
-        {lesson.booking?.status === "CANCELLED" && (
-          <p className="rounded-md bg-brand-surface p-3 text-sm text-brand-text dark:bg-neutral-800 dark:text-neutral-300">
-            This booking has been cancelled.
-            The record remains in your lesson history.
-          </p>
-        )}
-      </section>
+      {canOpenBookingManagement(lesson) && (
+        <div className="border-t border-brand-border pt-3 text-center dark:border-neutral-800">
+          <Link href={`/student/lessons/${lesson.id}/manage`} className={bookingSecondaryAction}>
+            {booking?.status === "CANCELLED" ? "View cancellation receipt" : "Manage booking"}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
 
-export default function StudentLessonDetailsPage({
-  params,
-}: LessonDetailsPageProps) {
+export default function StudentLessonDetailsPage({ params }: LessonDetailsPageProps) {
   return (
-    <Suspense
-      fallback={
-        <p
-          role="status"
-          className="p-6 text-sm text-brand-muted dark:text-neutral-400"
-        >
-          Loading lesson details...
-        </p>
-      }
-    >
-      <StudentLessonDetailsContent
-        params={params}
-      />
+    <Suspense fallback={<p role="status" className="p-6 text-sm text-brand-muted dark:text-neutral-400">Loading lesson details...</p>}>
+      <StudentLessonDetailsContent params={params}/>
     </Suspense>
   );
 }

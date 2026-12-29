@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   lessonUpdateMany: vi.fn(),
   bookingFindUnique: vi.fn(),
   bookingFindFirst: vi.fn(),
+  bookingFindMany: vi.fn(),
   bookingCount: vi.fn(),
   bookingCreate: vi.fn(),
   bookingUpdateMany: vi.fn(),
@@ -46,6 +47,7 @@ import {
   assignLessonStudents,
   cancelBookingAsTeacher,
   cancelBookingAsStudent,
+  notifyAbsenceAsStudent,
   confirmLessonBooking,
   declineLessonBooking,
   createLesson,
@@ -125,6 +127,7 @@ const transactionClient = {
   lessonBooking: {
     findUnique: mocks.bookingFindUnique,
     findFirst: mocks.bookingFindFirst,
+    findMany: mocks.bookingFindMany,
     count: mocks.bookingCount,
     create: mocks.bookingCreate,
     updateMany: mocks.bookingUpdateMany,
@@ -608,6 +611,26 @@ describe("booking persistence and authorization", () => {
     ]);
   });
 
+  it("expires a pending request at the exact three-hour deadline, without confirming it", async () => {
+    const now = new Date();
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    try {
+      const startsAt = new Date(now.getTime() + 3 * 60 * 60_000);
+      lessonForUpdate = { ...lockedLesson, startsAt, endsAt: new Date(startsAt.getTime() + 45 * 60_000), createdFromStudentBooking: true };
+      mocks.bookingFindMany.mockResolvedValue([{ id: bookingId, lessonId }]);
+      const result = await confirmLessonBooking({ bookingId });
+      expect(result).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+      expect(mocks.bookingUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
+        data: { status: "CANCELLED", expiredAt: now, cancelledAt: now },
+      }));
+      expect(mocks.lessonUpdateMany).toHaveBeenCalledWith(expect.objectContaining({
+        where: expect.objectContaining({ createdFromStudentBooking: true, bookings: { none: { status: { in: ["REQUESTED", "CONFIRMED"] } } } }),
+        data: expect.objectContaining({ status: "CANCELLED" }),
+      }));
+    } finally { vi.useRealTimers(); }
+  });
+
   it("rechecks date overrides before confirming a request", async () => {
     mocks.dateOverrideFindUnique.mockResolvedValue({
       date: new Date(`${lessonStart.toISOString().slice(0, 10)}T00:00:00.000Z`),
@@ -946,6 +969,7 @@ describe("student booking cancellation", () => {
         data: {
           status: "CANCELLED",
           cancelledAt: expect.any(Date),
+          cancelledByStudent: true,
         },
       });
 
@@ -985,6 +1009,7 @@ describe("student booking cancellation", () => {
   });
 
   it("rejects cancellation after the lesson has started", async () => {
+    bookingStatus = "CONFIRMED";
     lessonForUpdate = {
       ...lockedLesson,
       startsAt: new Date(Date.now() - 60_000),
@@ -1002,6 +1027,7 @@ describe("student booking cancellation", () => {
   });
 
   it("rejects cancellation at the exact lesson start time", async () => {
+    bookingStatus = "CONFIRMED";
     const now = new Date();
 
     vi.useFakeTimers();
@@ -1358,5 +1384,64 @@ describe("teacher booking decline", () => {
     expect(
       mocks.bookingUpdateMany,
     ).not.toHaveBeenCalled();
+  });
+});
+
+describe("student absence notification", () => {
+  const input = { bookingId, reason: "TECHNICAL", details: "Connection issue" };
+
+  function prepareLateBooking() {
+    bookingStatus = "CONFIRMED";
+    lessonForUpdate = {
+      ...lockedLesson,
+      startsAt: new Date(Date.now() + 60 * 60_000),
+      endsAt: new Date(Date.now() + 2 * 60 * 60_000),
+    };
+  }
+
+  it("persists the reason and optional details without changing booking or attendance status", async () => {
+    prepareLateBooking();
+    expect(await notifyAbsenceAsStudent(input)).toMatchObject({ success: true, data: { bookingId } });
+    expect(mocks.bookingUpdateMany).toHaveBeenCalledWith({
+      where: { id: bookingId, studentId, status: "CONFIRMED", absenceNotifiedAt: null },
+      data: { absenceNotifiedAt: expect.any(Date), absenceReason: "TECHNICAL", absenceDetails: "Connection issue" },
+    });
+    expect(mocks.lessonUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("does not replace the original report on a duplicate request", async () => {
+    prepareLateBooking();
+    const recordedAt = new Date();
+    mocks.bookingFindUnique.mockResolvedValue({ absenceNotifiedAt: recordedAt });
+    expect(await notifyAbsenceAsStudent(input)).toEqual({
+      success: true, data: { bookingId, absenceNotifiedAt: recordedAt.toISOString() },
+    });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects a report without a valid reason", async () => {
+    prepareLateBooking();
+    expect(await notifyAbsenceAsStudent({ bookingId })).toMatchObject({ success: false, reason: "VALIDATION" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects a report for another student's booking", async () => {
+    prepareLateBooking();
+    mocks.globalBookingFindUnique.mockResolvedValue({ ...bookingReference, studentId: "other-student" });
+    expect(await notifyAbsenceAsStudent(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("rejects reports while timely cancellation is available", async () => {
+    bookingStatus = "CONFIRMED";
+    expect(await notifyAbsenceAsStudent(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects reports for pending bookings", async () => {
+    prepareLateBooking();
+    bookingStatus = "REQUESTED";
+    expect(await notifyAbsenceAsStudent(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
   });
 });

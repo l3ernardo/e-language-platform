@@ -104,7 +104,7 @@ const booking = {
   requestedAt: now,
   confirmedAt: null,
   declinedAt: null,
-  cancelledAt: null,
+  cancelledAt: null, expiredAt: null,
   absenceNotifiedAt: null,
 };
 
@@ -413,7 +413,7 @@ describe("student booking history queries", () => {
         requestedAt: now.toISOString(),
         confirmedAt: null,
         declinedAt: null,
-        cancelledAt: null,
+        cancelledAt: null, expiredAt: null,
         lesson: {
           id: lessonId,
           title: lesson.title,
@@ -605,8 +605,9 @@ describe("student lesson details authorization", () => {
               requestedAt: true,
               confirmedAt: true,
               declinedAt: true,
-              cancelledAt: true,
+              cancelledAt: true, expiredAt: true,
               absenceNotifiedAt: true,
+              cancelledByStudent: true,
             },
             take: 1,
           },
@@ -634,7 +635,7 @@ describe("student lesson details authorization", () => {
         requestedAt: null,
         confirmedAt: now,
         declinedAt: null,
-        cancelledAt: null,
+        cancelledAt: null, expiredAt: null,
       }],
     });
     mocks.assessmentFindFirst.mockResolvedValue({
@@ -868,6 +869,45 @@ describe("student lesson details booking controls", () => {
     });
   });
 
+  it.each([
+    [24 * 60 * 60_000, true, false],
+    [24 * 60 * 60_000 - 1, false, true],
+    [0, false, false],
+  ] as const)("enforces the exact cancellation/absence boundary at %i ms", async (offset, canCancelBooking, canNotifyAbsence) => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson,
+      startsAt: new Date(now.getTime() + offset),
+      endsAt: new Date(now.getTime() + offset + 60 * 60_000),
+      bookings: [{ ...booking, status: "CONFIRMED" }],
+    });
+    expect(await getStudentLessonDetails(lessonId)).toMatchObject({ canCancelBooking, canNotifyAbsence });
+  });
+
+  it("does not allow another absence report after one is recorded", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson,
+      startsAt: new Date(now.getTime() + 60_000),
+      bookings: [{ ...booking, status: "CONFIRMED", absenceNotifiedAt: now }],
+    });
+    expect(await getStudentLessonDetails(lessonId)).toMatchObject({
+      canCancelBooking: false,
+      canNotifyAbsence: false,
+      booking: { absenceNotifiedAt: now.toISOString() },
+    });
+  });
+
+  it("identifies a recorded student cancellation separately from other cancellations", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson, status: "CANCELLED",
+      bookings: [{ ...booking, status: "CANCELLED", cancelledAt: now, cancelledByStudent: true }],
+    });
+    expect(await getStudentLessonDetails(lessonId)).toMatchObject({
+      canCancelBooking: false,
+      canNotifyAbsence: false,
+      booking: { status: "CANCELLED", cancelledByStudent: true },
+    });
+  });
+
   it("returns only permitted fields in lesson details", async () => {
     mocks.lessonFindFirst.mockResolvedValue({
       ...lesson,
@@ -905,8 +945,9 @@ describe("student lesson details booking controls", () => {
         requestedAt: now.toISOString(),
         confirmedAt: null,
         declinedAt: null,
-        cancelledAt: null,
+        cancelledAt: null, expiredAt: null,
         absenceNotifiedAt: null,
+        cancelledByStudent: false,
         assessment: null,
       },
     });
