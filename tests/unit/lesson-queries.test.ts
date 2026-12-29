@@ -362,6 +362,25 @@ describe("teacher lesson details", () => {
     );
   });
 
+  it("scopes absence review revisions to bookings for the teacher's currently assigned students", async () => {
+    await getTeacherLessonDetails(lessonId);
+    expect(mocks.lessonFindFirst).toHaveBeenCalledWith(expect.objectContaining({
+      where: { id: lessonId, teacherId },
+      select: expect.objectContaining({
+        bookings: expect.objectContaining({
+          where: { student: { teacherId } },
+          select: expect.objectContaining({
+            absenceReviewVersion: true, classAccountingStatus: true,
+            absenceReviews: {
+              select: { revision: true, reviewedAt: true, attendanceStatus: true, classAccountingStatus: true, studentMessage: true, reviewedBy: { select: { name: true } } },
+              orderBy: { revision: "desc" },
+            },
+          }),
+        }),
+      }),
+    }));
+  });
+
   it("returns null when a teacher-owned lesson is not found", async () => {
     expect(
       await getTeacherLessonDetails(lessonId),
@@ -400,6 +419,13 @@ describe("teacher lesson details", () => {
           absenceNotifiedAt: confirmedAt,
           absenceReason: "TECHNICAL",
           absenceDetails: "Connection issue",
+          attendanceStatus: "EXCUSED_ABSENCE",
+          classAccountingStatus: "NOT_USED",
+          absenceReviewVersion: 2,
+          absenceReviews: [
+            { revision: 2, reviewedAt: confirmedAt, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Excused", reviewedBy: { name: "Teacher" } },
+            { revision: 1, reviewedAt: confirmedAt, attendanceStatus: "MISSED", classAccountingStatus: "USED", studentMessage: null, reviewedBy: { name: "Teacher" } },
+          ],
           student: {
             id: studentId,
             name: student.name,
@@ -425,6 +451,13 @@ describe("teacher lesson details", () => {
           absenceNotifiedAt: confirmedAt.toISOString(),
           absenceReason: "TECHNICAL",
           absenceDetails: "Connection issue",
+          attendanceStatus: "EXCUSED_ABSENCE",
+          classAccountingStatus: "NOT_USED",
+          absenceReviewVersion: 2,
+          absenceReviews: [
+            { revision: 2, reviewedAt: confirmedAt.toISOString(), attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Excused", reviewedBy: { name: "Teacher" } },
+            { revision: 1, reviewedAt: confirmedAt.toISOString(), attendanceStatus: "MISSED", classAccountingStatus: "USED", studentMessage: null, reviewedBy: { name: "Teacher" } },
+          ],
           student: {
             id: studentId,
             name: student.name,

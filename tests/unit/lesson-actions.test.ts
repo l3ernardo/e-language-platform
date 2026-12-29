@@ -218,6 +218,11 @@ describe("teacher lesson creation action", () => {
     expect(await submitTeacherAbsenceReview(input)).toEqual(result);
     expect(mocks.reviewLessonAbsence).toHaveBeenCalledWith(input);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/student/lessons", "layout");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/student/lessons");
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/student/lessons/${lessonId}`);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/student/lessons/${lessonId}/manage`);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/student/lessons/${lessonId}/manage/absence`);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/teacher/calendar/lessons/${lessonId}`);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher/calendar", "layout");
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/teacher");
     mocks.revalidatePath.mockClear();
