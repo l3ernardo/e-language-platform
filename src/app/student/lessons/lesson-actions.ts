@@ -7,6 +7,7 @@ import {
   requestLessonBooking,
   requestStudentBookingSlot,
   cancelBookingAsStudent,
+  notifyAbsenceAsStudent,
 } from "@/lib/booking/booking-service";
 import { getStudentBookableAvailability } from "@/lib/booking/student-booking-availability";
 
@@ -54,5 +55,12 @@ export async function cancelStudentLessonBooking(
     revalidateBookingViews();
   }
 
+  return result;
+}
+
+
+export async function notifyStudentLessonAbsence(input: unknown) {
+  const result = await notifyAbsenceAsStudent(input);
+  if (result.success) revalidateBookingViews();
   return result;
 }
