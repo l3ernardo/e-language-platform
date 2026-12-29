@@ -3,7 +3,7 @@ import { getAttendanceLabel } from "@/lib/booking/absence-review-policy";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getAbsenceReasonLabel } from "@/lib/booking/absence-reasons";
+import { AbsenceReviewPanel } from "./absence-review-panel";
 
 import {
   getTeacherLessonDetails,
@@ -69,6 +69,7 @@ async function LessonDetailsContent({
     notFound();
   }
 
+  const now = new Date();
   const confirmedCount = lesson.bookings.filter(
     (booking) => booking.status === "CONFIRMED",
   ).length;
@@ -84,11 +85,11 @@ async function LessonDetailsContent({
 
   const canAssignStudents =
     lesson.status === "PUBLISHED" &&
-    new Date(lesson.startsAt) > new Date();
+    new Date(lesson.startsAt) > now;
 
   const isCompletedIndividualLesson =
     lesson.kind === "INDIVIDUAL" &&
-    new Date(lesson.endsAt) < new Date();
+    new Date(lesson.endsAt) <= now;
 
   const excludedStudentIds = new Set(
     lesson.bookings
@@ -205,7 +206,7 @@ async function LessonDetailsContent({
                 key={booking.id}
                 className="flex flex-wrap items-center justify-between gap-3 py-3"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-brand-deep-navy dark:text-neutral-100">
                     {booking.student.name}
                   </p>
@@ -214,14 +215,6 @@ async function LessonDetailsContent({
                     <p className="text-xs text-brand-muted dark:text-neutral-400">
                       {booking.student.email}
                     </p>
-                  )}
-                  {booking.absenceNotifiedAt && (
-                    <div className="mt-1 max-w-xl space-y-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                      <p className="font-semibold">{booking.absenceReviewVersion > 0 ? "Absence review completed" : "Absence reported · Subject to review"}</p>
-                      <p>Reported on {formatLessonDate(booking.absenceNotifiedAt, lesson.timeZone)}.</p>
-                      {getAbsenceReasonLabel(booking.absenceReason) && <p>Reason: {getAbsenceReasonLabel(booking.absenceReason)}</p>}
-                      {booking.absenceDetails && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{booking.absenceDetails}</p>}
-                    </div>
                   )}
                   {booking.status === "DECLINED" && booking.declineReason && (
                     <p className="mt-1 max-w-xl text-xs text-brand-muted dark:text-neutral-400">
@@ -268,6 +261,7 @@ async function LessonDetailsContent({
                       />
                     )}
                 </div>
+                <AbsenceReviewPanel booking={booking} lesson={lesson} now={now}/>
               </li>
             ))}
           </ul>

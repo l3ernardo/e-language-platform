@@ -180,3 +180,11 @@ Student-originated slots are released back to teacher availability when their on
 - My Classes (next class, upcoming list and history), Class Details and Manage Booking provide access to the receipt. Review state is derived from the saved report and review version; it is distinct from booking, attendance and accounting status.
 - A completed review no longer shows “Under review”; the receipt displays “Review completed”. Full attendance/accounting outcomes are reserved for MC.5.5. Only the derived review state is added to the student query projections; internal revision history and private review/report details remain excluded.
 - The acknowledgement accurately indicates that the teacher can access the report. No email, push notification or automatic class accounting is implied.
+
+### MC.5.4 — Teacher absence review interface
+
+- The teacher accesses the absence report and review panel from the authorized Calendar class-detail page, under Participants. Reported reason and optional details remain visible.
+- Before the scheduled end, the report is under review and final decision controls are unavailable. The form uses the existing server-side eligibility rule, including the exact scheduled end boundary, class kind and booking/lesson status.
+- The first review requires an explicit attendance outcome and class-accounting outcome, with neither preselected nor linked. The teacher may add an optional student-facing message (maximum 1,000 characters). Ordinary attendance recording remains available under the existing policy before a review is finalized; it does not settle accounting.
+- A completed review displays the current outcomes and the ordered immutable decision history, including timestamp, reviewer and student-facing message. Corrections start with the saved decision, submit the expected revision, and retain the previous snapshots. Unchanged decisions, duplicate in-flight submissions and stale writes are guarded; stale/conflicting decisions require refreshing.
+- Review history is queried only for bookings within the authenticated teacher's owned class and current student assignment. No external notification or financial ledger operation is introduced. The student's full outcome display follows in MC.5.5.
