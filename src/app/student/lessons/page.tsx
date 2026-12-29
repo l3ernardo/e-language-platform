@@ -42,12 +42,12 @@ async function StudentLessonsContent() {
         <StudentLink href="#available-lessons">Available classes</StudentLink>
         <StudentLink href="#lesson-history">Class history</StudentLink>
       </nav>
-      {ongoingBookings.length > 0 && <BookingList title="Ongoing lessons" description="Your classes in progress." bookings={ongoingBookings} emptyMessage="" timeZone={timeZone} />}
+      {ongoingBookings.length > 0 && <BookingList title="Ongoing lessons" description="Your classes in progress." bookings={ongoingBookings} emptyMessage="" timeZone={timeZone} now={now} />}
       {nextClass && <NextLiveClass nextClass={nextClass} timeZone={timeZone} />}
-      <BookingList id="upcoming-lessons" title={nextClass ? "Other upcoming lessons" : "Upcoming lessons"} bookings={nextClass ? upcomingBookings.slice(1) : upcomingBookings} emptyMessage={nextClass ? "No other upcoming confirmed lessons." : "You have no upcoming confirmed lessons."} timeZone={timeZone} />
-      <BookingList title="Pending requests" description="Booking requests awaiting your teacher’s decision." bookings={pendingBookings} emptyMessage="You have no pending booking requests." timeZone={timeZone} />
+      <BookingList id="upcoming-lessons" title={nextClass ? "Other upcoming lessons" : "Upcoming lessons"} bookings={nextClass ? upcomingBookings.slice(1) : upcomingBookings} emptyMessage={nextClass ? "No other upcoming confirmed lessons." : "You have no upcoming confirmed lessons."} timeZone={timeZone} now={now} />
+      <BookingList title="Pending requests" description="Booking requests awaiting your teacher’s decision." bookings={pendingBookings} emptyMessage="You have no pending booking requests." timeZone={timeZone} now={now} />
       <AvailableLessons lessons={availableLessons} timeZone={timeZone} />
-      <BookingList id="lesson-history" title="Lesson history" description="Your previous lessons and booking records." bookings={historicalBookings} emptyMessage="Your lesson history will appear here." timeZone={timeZone} />
+      <BookingList id="lesson-history" title="Lesson history" description="Your previous lessons and booking records." bookings={historicalBookings} emptyMessage="Your lesson history will appear here." timeZone={timeZone} now={now} />
     </StudentPage>
   );
 }
