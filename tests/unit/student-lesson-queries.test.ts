@@ -80,6 +80,7 @@ const identity = {
 
 const lesson = {
   id: lessonId,
+  teacherId,
   title: "English conversation",
   kind: "INDIVIDUAL",
   status: "PUBLISHED",
@@ -945,6 +946,27 @@ describe("student lesson details booking controls", () => {
     const result = await getStudentLessonDetails(lessonId);
     expect(result?.booking).toMatchObject({ absenceReviewStatus: "REVIEW_COMPLETED", absenceReviewOutcome: null });
     expect(JSON.stringify(result)).not.toContain("Do not expose");
+  });
+
+  it.each([
+    { bookingStatus: "CANCELLED", lessonStatus: "CANCELLED", kind: "INDIVIDUAL", lessonTeacher: teacherId },
+    { bookingStatus: "CONFIRMED", lessonStatus: "PUBLISHED", kind: "GROUP", lessonTeacher: teacherId },
+    { bookingStatus: "CONFIRMED", lessonStatus: "PUBLISHED", kind: "INDIVIDUAL", lessonTeacher: "former-teacher" },
+  ])("keeps an ineligible report visible without marking it pending: %j", async ({ bookingStatus, lessonStatus, kind, lessonTeacher }) => {
+    const currentLesson = { ...lesson, status: lessonStatus, kind, teacherId: lessonTeacher };
+    const current = { ...booking, status: bookingStatus, absenceNotifiedAt: now, lesson: currentLesson };
+    mocks.bookingFindMany.mockResolvedValue([current]);
+    mocks.lessonFindFirst.mockResolvedValue({ ...currentLesson, bookings: [current] });
+    expect((await getStudentLessonBookings())[0]).toMatchObject({ absenceReviewStatus: "REVIEW_UNAVAILABLE" });
+    expect((await getStudentLessonDetails(lessonId))?.booking).toMatchObject({ absenceReviewStatus: "REVIEW_UNAVAILABLE", absenceReviewOutcome: null });
+  });
+
+  it("does not expose absence submission for a former teacher's booking", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson, teacherId: "former-teacher", startsAt: new Date(now.getTime() + 60_000),
+      bookings: [{ ...booking, status: "CONFIRMED" }],
+    });
+    expect(await getStudentLessonDetails(lessonId)).toMatchObject({ canNotifyAbsence: false });
   });
 
   it("identifies a recorded student cancellation separately from other cancellations", async () => {

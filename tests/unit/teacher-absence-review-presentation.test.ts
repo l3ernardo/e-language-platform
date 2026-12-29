@@ -42,6 +42,8 @@ describe("teacher absence review presentation", () => {
   it.each(["CANCELLED", "DRAFT"] as const)("does not expose a review form for %s lessons", status => {
     const html = renderToStaticMarkup(createElement(AbsenceReviewPanel, { booking, lesson: { ...lesson, status }, now }));
     expect(html).toContain("no longer eligible");
+    expect(html).toContain("Review unavailable");
+    expect(html).not.toContain("Under review");
     expect(html).not.toContain("<form");
   });
   it("excludes bookings without an absence report", () => {

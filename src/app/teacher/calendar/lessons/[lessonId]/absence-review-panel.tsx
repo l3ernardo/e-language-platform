@@ -1,5 +1,5 @@
 import { getAbsenceReasonLabel } from "@/lib/booking/absence-reasons";
-import { getAttendanceLabel, getClassAccountingLabel, isAbsenceReviewEligible } from "@/lib/booking/absence-review-policy";
+import { getAbsenceReviewStatus, getAttendanceLabel, getClassAccountingLabel, isAbsenceReviewEligible } from "@/lib/booking/absence-review-policy";
 import type { TeacherLessonDetails } from "@/lib/booking/lesson-queries";
 import { AbsenceReviewForm, type InitialAbsenceDecision } from "./absence-review-form";
 
@@ -12,7 +12,8 @@ function formatDate(value: string, timeZone: string) {
 
 export function AbsenceReviewPanel({ booking, lesson, now }: { booking: Booking; lesson: Lesson; now: Date }) {
   if (!booking.absenceNotifiedAt) return null;
-  const completed = booking.absenceReviewVersion > 0;
+  const reviewStatus = getAbsenceReviewStatus({ ...booking, lesson });
+  const completed = reviewStatus === "REVIEW_COMPLETED";
   const eligible = isAbsenceReviewEligible({ ...booking, lesson: { ...lesson, endsAt: new Date(lesson.endsAt) } }, now);
   const latest = booking.absenceReviews.find(review => review.revision === booking.absenceReviewVersion);
   const initial: InitialAbsenceDecision | null = latest
@@ -27,7 +28,7 @@ export function AbsenceReviewPanel({ booking, lesson, now }: { booking: Booking;
   return <section aria-label="Absence review" className="w-full min-w-0 space-y-4 rounded-xl border border-brand-border bg-[#f5f4fa] p-4 text-brand-deep-navy dark:border-neutral-700 dark:bg-neutral-800/60 dark:text-neutral-100">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <h4 className="font-semibold">Absence review</h4>
-      <span className={"rounded-full px-3 py-1 text-xs font-medium " + (completed ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" : "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200")}>{completed ? "Review completed" : "Under review"}</span>
+      <span className={"rounded-full px-3 py-1 text-xs font-medium " + (completed ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" : reviewStatus === "UNDER_REVIEW" ? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200" : "bg-brand-surface text-brand-muted dark:bg-neutral-800 dark:text-neutral-300")}>{completed ? "Review completed" : reviewStatus === "UNDER_REVIEW" ? "Under review" : "Review unavailable"}</span>
     </header>
     <div className="space-y-1 rounded-lg bg-white p-3 text-sm dark:bg-neutral-900">
       <p className="font-semibold">Student’s absence report</p>

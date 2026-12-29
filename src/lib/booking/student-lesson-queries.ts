@@ -30,7 +30,7 @@ function getCurrentAbsenceOutcome(booking: {
     studentMessage: string | null;
   }>;
 }): StudentAbsenceReviewOutcome | null {
-  if (getAbsenceReviewStatus(booking) !== "REVIEW_COMPLETED") return null;
+  if (!booking.absenceNotifiedAt || booking.absenceReviewVersion <= 0) return null;
   const current = booking.absenceReviews[0];
   // A missing or mismatched snapshot must not produce a fabricated outcome.
   if (!current || current.revision !== booking.absenceReviewVersion ||
@@ -158,7 +158,7 @@ export async function getStudentLessonBookings() {
         expiredAt: true,
 
         lesson: {
-          select: studentLessonSelect,
+          select: { ...studentLessonSelect, teacherId: true },
         },
       },
 
@@ -173,7 +173,7 @@ export async function getStudentLessonBookings() {
     id: booking.id,
     status: booking.status,
     attendanceStatus: booking.attendanceStatus,
-    absenceReviewStatus: getAbsenceReviewStatus(booking),
+    absenceReviewStatus: getAbsenceReviewStatus({ ...booking, assignedToLessonTeacher: booking.lesson.teacherId === student.teacherId }),
 
     requestedAt:
       booking.requestedAt?.toISOString() ?? null,
@@ -258,6 +258,7 @@ export async function getStudentLessonDetails(
 
     select: {
       ...studentLessonSelect,
+      teacherId: true,
 
       bookings: {
         where: {
@@ -363,7 +364,7 @@ export async function getStudentLessonDetails(
       remainingCapacity > 0,
 
     canCancelBooking: Boolean(booking && isFutureLesson && isPublished && (booking.status === "REQUESTED" || booking.status === "CONFIRMED") && lesson.startsAt.getTime() - now.getTime() >= STUDENT_CANCELLATION_NOTICE_MS),
-    canNotifyAbsence: Boolean(booking && booking.status === "CONFIRMED" && isFutureLesson && isPublished && lesson.startsAt.getTime() - now.getTime() < STUDENT_CANCELLATION_NOTICE_MS && !booking.absenceNotifiedAt),
+    canNotifyAbsence: Boolean(booking && lesson.teacherId === student.teacherId && booking.status === "CONFIRMED" && isFutureLesson && isPublished && lesson.startsAt.getTime() - now.getTime() < STUDENT_CANCELLATION_NOTICE_MS && !booking.absenceNotifiedAt),
 
     booking: booking
       ? {
@@ -387,7 +388,7 @@ export async function getStudentLessonDetails(
             null,
           expiredAt: booking.expiredAt?.toISOString() ?? null,
           absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
-          absenceReviewStatus: getAbsenceReviewStatus(booking),
+          absenceReviewStatus: getAbsenceReviewStatus({ ...booking, lesson, assignedToLessonTeacher: lesson.teacherId === student.teacherId }),
           absenceReviewOutcome: getCurrentAbsenceOutcome(booking),
           cancelledByStudent: booking.cancelledByStudent === true,
           assessment: publishedAssessment ? {
