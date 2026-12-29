@@ -160,6 +160,7 @@ model User {
   authoredStudentNotes StudentTeacherNote[]   @relation("StudentTeacherNoteAuthor")
 
   classAssessments TeacherClassAssessment[] @relation("TeacherClassAssessments")
+  absenceReviews   LessonAbsenceReview[] @relation("LessonAbsenceReviewReviewer")
 
   @@unique([email])
   @@map("user")
@@ -289,6 +290,9 @@ model LessonBooking {
   studentId        String
   status           LessonBookingStatus   @default(REQUESTED)
   attendanceStatus LessonAttendanceStatus @default(NOT_RECORDED)
+  classAccountingStatus LessonClassAccountingStatus @default(NOT_DECIDED)
+  // Zero means no completed absence review; each correction creates a new revision.
+  absenceReviewVersion Int @default(0)
 
   requestedAt DateTime? @db.Timestamptz(3)
   confirmedAt DateTime? @db.Timestamptz(3)
@@ -309,10 +313,29 @@ model LessonBooking {
   student     Student                 @relation(fields: [studentId], references: [id], onDelete: Restrict)
   transcripts LessonTranscript[]
   assessment  TeacherClassAssessment?
+  absenceReviews LessonAbsenceReview[]
 
   @@unique([lessonId, studentId])
   @@index([studentId, status])
   @@index([lessonId, status])
+}
+
+// Append-only snapshots of independently selected attendance and accounting outcomes.
+model LessonAbsenceReview {
+  id                    String @id @default(uuid())
+  lessonBookingId       String
+  revision              Int
+  reviewedById          String
+  reviewedAt            DateTime @default(now()) @db.Timestamptz(3)
+  attendanceStatus      LessonAttendanceStatus
+  classAccountingStatus LessonClassAccountingStatus
+  studentMessage        String? @db.VarChar(1000)
+
+  lessonBooking LessonBooking @relation(fields: [lessonBookingId], references: [id], onDelete: Restrict)
+  reviewedBy    User @relation("LessonAbsenceReviewReviewer", fields: [reviewedById], references: [id], onDelete: Restrict)
+
+  @@unique([lessonBookingId, revision])
+  @@index([reviewedById, reviewedAt])
 }
 
 model LessonTranscript {
@@ -351,6 +374,13 @@ enum LessonAttendanceStatus {
   NOT_RECORDED
   ATTENDED
   MISSED
+  EXCUSED_ABSENCE
+}
+
+enum LessonClassAccountingStatus {
+  NOT_DECIDED
+  USED
+  NOT_USED
 }
 
 model Session {

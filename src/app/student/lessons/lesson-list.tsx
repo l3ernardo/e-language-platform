@@ -1,3 +1,4 @@
+import { getAttendanceLabel } from "@/lib/booking/absence-review-policy";
 import type { AvailableStudentLesson, StudentLessonBooking } from "@/lib/booking/student-lesson-queries";
 import { formatStudentClassSchedule, resolveStudentClassTimeZone } from "@/lib/students/student-dashboard-presentation";
 import { StudentEmpty, StudentLink, StudentSection, StudentStatus, studentCard } from "../components/student-page-ui";
@@ -69,7 +70,7 @@ export function BookingList({ title, description, bookings, emptyMessage, timeZo
                   <LessonIdentity lesson={lesson} studentTimeZone={timeZone} />
                   {isCompleted ? (
                     <p className="mt-2 text-xs text-brand-muted dark:text-neutral-400">
-                      Attendance: {booking.attendanceStatus === "ATTENDED" ? "Attended" : booking.attendanceStatus === "MISSED" ? "Missed" : "Not recorded yet"}
+                      Attendance: {getAttendanceLabel(booking.attendanceStatus)}
                     </p>
                   ) : null}
                 </div>

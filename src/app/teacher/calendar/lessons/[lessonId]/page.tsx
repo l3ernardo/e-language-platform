@@ -236,12 +236,14 @@ async function LessonDetailsContent({
                     {bookingStatusLabels[booking.status]}
                   </span>
 
-                  {isCompletedIndividualLesson && booking.status === "CONFIRMED" && (
+                  {isCompletedIndividualLesson && booking.status === "CONFIRMED" && (booking.attendanceStatus === "EXCUSED_ABSENCE" ? (
+                    <p className="text-sm font-medium text-brand-muted">Attendance: Excused absence</p>
+                  ) : (
                     <LessonAttendanceControl
                       bookingId={booking.id}
                       initialStatus={booking.attendanceStatus}
                     />
-                  )}
+                  ))}
 
                   {isCompletedIndividualLesson &&
                     booking.status === "CONFIRMED" && (
