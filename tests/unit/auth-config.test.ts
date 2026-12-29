@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const { betterAuthMock } = vi.hoisted(() => ({
+const { betterAuthMock, adminMock, createAccessControlMock } = vi.hoisted(() => ({
   betterAuthMock: vi.fn(
     (options: {
       emailAndPassword?: {
@@ -9,10 +9,22 @@ const { betterAuthMock } = vi.hoisted(() => ({
       };
     }) => options,
   ),
+  adminMock: vi.fn(() => ({ name: "admin-plugin" })),
+  createAccessControlMock: vi.fn(() => ({
+    newRole: vi.fn(() => ({ name: "restricted-role" })),
+  })),
 }));
 
 vi.mock("better-auth", () => ({
   betterAuth: betterAuthMock,
+}));
+
+vi.mock("better-auth/plugins", () => ({
+  admin: adminMock,
+}));
+
+vi.mock("better-auth/plugins/access", () => ({
+  createAccessControl: createAccessControlMock,
 }));
 
 vi.mock("better-auth/adapters/prisma", () => ({
