@@ -102,7 +102,7 @@ function ClassHistory({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
   if (bookings.length === 0) {
     return <div className={studentCard}><p className="text-sm text-brand-muted dark:text-neutral-400">Past classes, materials and feedback will appear here.</p></div>;
   }
-  return <ul className="space-y-2">{bookings.slice(0, 8).map((booking) => (
+  return <ul className="space-y-2">{bookings.map((booking) => (
     <li key={booking.id} className={studentCard + " flex flex-wrap items-center justify-between gap-3"}>
       <div className="min-w-0 flex-1">
         <h4 className="break-words text-sm font-bold text-brand-deep-navy dark:text-neutral-100">{booking.lesson.title}</h4>
@@ -114,7 +114,7 @@ function ClassHistory({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
   ))}</ul>;
 }
 
-export function MyClassesDashboard({ studentName, teacherName, timeZone, now, nextClass, upcomingBookings, completedBookings, historicalBookings }: Props) {
+export function MyClassesDashboard({ studentName, teacherName, timeZone, nextClass, upcomingBookings, completedBookings, historicalBookings }: Props) {
   const displayName = studentName.trim().split(/\s+/)[0] || "there";
   return (
     <main className="mx-auto min-w-0 max-w-5xl space-y-5 sm:space-y-6">
