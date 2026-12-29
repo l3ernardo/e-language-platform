@@ -180,3 +180,26 @@ Student-originated slots are released back to teacher availability when their on
 - My Classes (next class, upcoming list and history), Class Details and Manage Booking provide access to the receipt. Review state is derived from the saved report and review version; it is distinct from booking, attendance and accounting status.
 - A completed review no longer shows “Under review”; the receipt displays “Review completed”. Full attendance/accounting outcomes are reserved for MC.5.5. Only the derived review state is added to the student query projections; internal revision history and private review/report details remain excluded.
 - The acknowledgement accurately indicates that the teacher can access the report. No email, push notification or automatic class accounting is implied.
+
+### MC.5.4 — Teacher absence review interface
+
+- The teacher accesses the absence report and review panel from the authorized Calendar class-detail page, under Participants. Reported reason and optional details remain visible.
+- Before the scheduled end, the report is under review and final decision controls are unavailable. The form uses the existing server-side eligibility rule, including the exact scheduled end boundary, class kind and booking/lesson status.
+- The first review requires an explicit attendance outcome and class-accounting outcome, with neither preselected nor linked. The teacher may add an optional student-facing message (maximum 1,000 characters). Ordinary attendance recording remains available under the existing policy before a review is finalized; it does not settle accounting.
+- A completed review displays the current outcomes and the ordered immutable decision history, including timestamp, reviewer and student-facing message. Corrections start with the saved decision, submit the expected revision, and retain the previous snapshots. Unchanged decisions, duplicate in-flight submissions and stale writes are guarded; stale/conflicting decisions require refreshing.
+- Review history is queried only for bookings within the authenticated teacher's owned class and current student assignment. No external notification or financial ledger operation is introduced. The student's full outcome display follows in MC.5.5.
+
+### MC.5.5 — Student review outcomes
+
+- The same authorized absence route continues to display the acknowledgement for a pending review and displays “Absence review” / “Review completed” once the teacher finalizes it. It remains accessible from My Classes, Class Details and Manage Booking.
+- Completed screens include the actual class, teacher and student-local schedule, plus independently labeled attendance and accounting outcomes. All four combinations remain valid; only Not used offers “Book another class”, leading to the existing availability flow without granting credits or automatically booking. Used retains navigation back to My Classes.
+- The outcome summary uses the stored decisions, not a default inferred from the other field. The optional current student-facing message is displayed as plain text, separately from the standard outcome explanation.
+- The authenticated student's booking selects only its latest review snapshot (revision descending, limit one), verifying it against the current booking version and projections. The student receives only the two current outcomes and optional message; no prior message, reviewer identity, revision number or internal history is exposed. An inconsistent or missing snapshot displays a safe unavailable notice instead of inventing an outcome.
+- Corrections are reflected on subsequent renders; the teacher action explicitly invalidates the student My Classes, Class Details, Manage Booking and absence outcome pages, together with the teacher class details. No changes to attendance/accounting aggregation, external notification delivery or financial ledgers are made in this milestone.
+
+### MC.5.6 — Integration and regression
+
+- Preserve a saved report if a booking/class is cancelled, a group class is unsupported by the individual review policy, or the student's assigned teacher changes. An unfinalized ineligible report shows “Review unavailable” instead of perpetually “Under review”. Completed decisions remain visible as history; no automatic attendance or accounting decision is created. Existing group reporting is retained without promising an in-app final review.
+- The My Classes attendance breakdown now counts excused absences separately from missed classes, and identifies attendance that is not yet recorded. This is an attendance summary, not a balance or accounting ledger. The existing class-completion lifecycle and other portal metrics are unchanged.
+- Regression coverage includes authenticated student report submission, duplicate report preservation, exact end boundary, approval and correction, publication of only the current decision, cross-account isolation, cancellation after reporting, history access, all four independent outcomes, and blocking ordinary attendance overwrites.
+- Release acceptance: run `npm run validate` against the dedicated local PostgreSQL integration database and manually verify student acknowledgement, teacher review after class end, both prototype outcomes, correction, and cancellation-after-report. No external email/push delivery, credit issuance, or automatic rebooking is in scope.

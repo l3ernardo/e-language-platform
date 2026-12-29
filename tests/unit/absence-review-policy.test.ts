@@ -17,9 +17,19 @@ const input = {
 
 describe("absence review policies", () => {
   it("distinguishes no report, pending review and completed review without deriving accounting from attendance", () => {
-    expect(getAbsenceReviewStatus({ absenceNotifiedAt: null, absenceReviewVersion: 0 })).toBe("NOT_REPORTED");
+    expect(getAbsenceReviewStatus({ ...booking, absenceNotifiedAt: null, absenceReviewVersion: 0 })).toBe("NOT_REPORTED");
     expect(getAbsenceReviewStatus({ ...booking, absenceReviewVersion: 0 })).toBe("UNDER_REVIEW");
     expect(getAbsenceReviewStatus({ ...booking, absenceReviewVersion: 1 })).toBe("REVIEW_COMPLETED");
+  });
+
+  it.each([
+    { ...booking, status: "CANCELLED" as const },
+    { ...booking, lesson: { ...booking.lesson, status: "CANCELLED" as const } },
+    { ...booking, lesson: { ...booking.lesson, kind: "GROUP" as const } },
+    { ...booking, assignedToLessonTeacher: false },
+  ])("preserves the report without promising an ineligible review: %j", unavailable => {
+    expect(getAbsenceReviewStatus({ ...unavailable, absenceReviewVersion: 0 })).toBe("REVIEW_UNAVAILABLE");
+    expect(getAbsenceReviewStatus({ ...unavailable, absenceReviewVersion: 1 })).toBe("REVIEW_COMPLETED");
   });
 
   it("requires the scheduled class to have ended, with an inclusive end boundary", () => {

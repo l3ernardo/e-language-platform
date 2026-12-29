@@ -35,14 +35,15 @@ async function ManageBookingContent({ params }: Props) {
       <Link href={basePath + "/manage/cancel"} className={bookingCancelAction}>Cancel class</Link>
     </> : lesson.canNotifyAbsence ? <>
       <BookingNotice title="Cancellation deadline has passed" tone="amber">
-        <p>You can still let your teacher know. This class may be counted as used, subject to review.</p>
+        <p>{lesson.kind === "INDIVIDUAL" ? "You can still let your teacher know. This class may be counted as used, subject to review." : "You can still let your teacher know. Contact your teacher about the outcome."}</p>
       </BookingNotice>
       <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>Notify absence</Link>
     </> : booking.absenceReviewStatus !== "NOT_REPORTED" ? <>
-      <BookingNotice title={booking.absenceReviewStatus === "UNDER_REVIEW" ? "Absence under review" : "Absence review completed"} tone={booking.absenceReviewStatus === "UNDER_REVIEW" ? "amber" : "green"}>
-        <p>{booking.absenceReviewStatus === "UNDER_REVIEW" ? "Your absence report is available to your teacher for review." : "Your teacher has completed the review."}</p>
+      <BookingNotice title={booking.absenceReviewStatus === "UNDER_REVIEW" ? "Absence under review" : booking.absenceReviewStatus === "REVIEW_COMPLETED" ? "Absence review completed" : "Absence review unavailable"} tone={booking.absenceReviewStatus === "REVIEW_COMPLETED" ? "green" : "amber"}>
+        <p>{booking.absenceReviewStatus === "UNDER_REVIEW" ? "Your absence report is available to your teacher for review." : booking.absenceReviewStatus === "REVIEW_COMPLETED" ? "Your teacher has completed the review." : "Your absence report is recorded, but this booking is not eligible for an absence review."}</p>
       </BookingNotice>
-      <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>View absence report</Link>
+      <Link href={basePath + "/manage/absence"} className={bookingPrimaryAction}>{booking.absenceReviewStatus === "REVIEW_COMPLETED" ? "View absence review" : "View absence report"}</Link>
+      {booking.status === "CANCELLED" && booking.cancelledByStudent && <Link href={basePath + "/manage/cancel"} className={bookingSecondaryAction}>View cancellation receipt</Link>}
     </> : booking.status === "CANCELLED" && booking.cancelledByStudent ? <>
       <BookingNotice title="Your class has been cancelled" tone="green"><p>Your cancellation is recorded.</p></BookingNotice>
       <Link href={basePath + "/manage/cancel"} className={bookingPrimaryAction}>View cancellation receipt</Link>

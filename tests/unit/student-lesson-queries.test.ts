@@ -80,6 +80,7 @@ const identity = {
 
 const lesson = {
   id: lessonId,
+  teacherId,
   title: "English conversation",
   kind: "INDIVIDUAL",
   status: "PUBLISHED",
@@ -107,6 +108,8 @@ const booking = {
   cancelledAt: null, expiredAt: null,
   absenceNotifiedAt: null,
   absenceReviewVersion: 0,
+  classAccountingStatus: "NOT_DECIDED",
+  absenceReviews: [],
 };
 
 const confirmedCountSelection = {
@@ -396,17 +399,26 @@ describe("student booking history queries", () => {
     );
   });
 
-  it.each([[0, "UNDER_REVIEW"], [1, "REVIEW_COMPLETED"], [2, "REVIEW_COMPLETED"]] as const)("projects only absence review status for revision %i", async (absenceReviewVersion, absenceReviewStatus) => {
-    const reported = { ...booking, status: "CONFIRMED", absenceNotifiedAt: now, absenceReviewVersion, absenceDetails: "private details", lesson };
+  it.each([[0, "UNDER_REVIEW"], [1, "REVIEW_COMPLETED"], [2, "REVIEW_COMPLETED"]] as const)("projects review status and only the current student-facing outcome for revision %i", async (absenceReviewVersion, absenceReviewStatus) => {
+    const decision = { attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Reviewed", };
+    const reported = {
+      ...booking, status: "CONFIRMED", absenceNotifiedAt: now, absenceReviewVersion, absenceDetails: "private details", lesson,
+      attendanceStatus: decision.attendanceStatus, classAccountingStatus: decision.classAccountingStatus,
+      absenceReviews: [{ revision: absenceReviewVersion, ...decision, reviewedById: "private reviewer", reviewedAt: now }],
+    };
     mocks.bookingFindMany.mockResolvedValue([reported]);
     mocks.lessonFindFirst.mockResolvedValue({ ...lesson, bookings: [reported] });
     const [record] = await getStudentLessonBookings();
     const details = await getStudentLessonDetails(lessonId);
     expect(record).toMatchObject({ absenceReviewStatus, status: "CONFIRMED" });
     expect(details?.booking).toMatchObject({ absenceReviewStatus, status: "CONFIRMED" });
+    expect(details?.booking?.absenceReviewOutcome).toEqual(absenceReviewVersion > 0 ? decision : null);
+    expect(record).not.toHaveProperty("absenceReviewOutcome");
     for (const result of [record, details?.booking]) {
       expect(result).not.toHaveProperty("absenceReviewVersion");
       expect(result).not.toHaveProperty("absenceDetails");
+      expect(result).not.toHaveProperty("absenceReviews");
+      expect(result).not.toHaveProperty("reviewedById");
     }
   });
 
@@ -624,6 +636,13 @@ describe("student lesson details authorization", () => {
               cancelledAt: true, expiredAt: true,
               absenceNotifiedAt: true,
               absenceReviewVersion: true,
+              attendanceStatus: true,
+              classAccountingStatus: true,
+              absenceReviews: {
+                select: { revision: true, attendanceStatus: true, classAccountingStatus: true, studentMessage: true },
+                orderBy: { revision: "desc" },
+                take: 1,
+              },
               cancelledByStudent: true,
             },
             take: 1,
@@ -913,6 +932,43 @@ describe("student lesson details booking controls", () => {
     });
   });
 
+  it.each([
+    { revision: 1, attendanceStatus: "MISSED", classAccountingStatus: "USED" },
+    { revision: 2, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "USED" },
+    { revision: 2, attendanceStatus: "MISSED", classAccountingStatus: "NOT_DECIDED" },
+    null,
+  ])("does not expose missing or inconsistent current snapshots: %j", async (snapshot) => {
+    mocks.lessonFindFirst.mockResolvedValue({ ...lesson, bookings: [{
+      ...booking, status: "CONFIRMED", absenceNotifiedAt: now, absenceReviewVersion: 2,
+      attendanceStatus: "MISSED", classAccountingStatus: "USED",
+      absenceReviews: snapshot ? [{ ...snapshot, studentMessage: "Do not expose" }] : [],
+    }] });
+    const result = await getStudentLessonDetails(lessonId);
+    expect(result?.booking).toMatchObject({ absenceReviewStatus: "REVIEW_COMPLETED", absenceReviewOutcome: null });
+    expect(JSON.stringify(result)).not.toContain("Do not expose");
+  });
+
+  it.each([
+    { bookingStatus: "CANCELLED", lessonStatus: "CANCELLED", kind: "INDIVIDUAL", lessonTeacher: teacherId },
+    { bookingStatus: "CONFIRMED", lessonStatus: "PUBLISHED", kind: "GROUP", lessonTeacher: teacherId },
+    { bookingStatus: "CONFIRMED", lessonStatus: "PUBLISHED", kind: "INDIVIDUAL", lessonTeacher: "former-teacher" },
+  ])("keeps an ineligible report visible without marking it pending: %j", async ({ bookingStatus, lessonStatus, kind, lessonTeacher }) => {
+    const currentLesson = { ...lesson, status: lessonStatus, kind, teacherId: lessonTeacher };
+    const current = { ...booking, status: bookingStatus, absenceNotifiedAt: now, lesson: currentLesson };
+    mocks.bookingFindMany.mockResolvedValue([current]);
+    mocks.lessonFindFirst.mockResolvedValue({ ...currentLesson, bookings: [current] });
+    expect((await getStudentLessonBookings())[0]).toMatchObject({ absenceReviewStatus: "REVIEW_UNAVAILABLE" });
+    expect((await getStudentLessonDetails(lessonId))?.booking).toMatchObject({ absenceReviewStatus: "REVIEW_UNAVAILABLE", absenceReviewOutcome: null });
+  });
+
+  it("does not expose absence submission for a former teacher's booking", async () => {
+    mocks.lessonFindFirst.mockResolvedValue({
+      ...lesson, teacherId: "former-teacher", startsAt: new Date(now.getTime() + 60_000),
+      bookings: [{ ...booking, status: "CONFIRMED" }],
+    });
+    expect(await getStudentLessonDetails(lessonId)).toMatchObject({ canNotifyAbsence: false });
+  });
+
   it("identifies a recorded student cancellation separately from other cancellations", async () => {
     mocks.lessonFindFirst.mockResolvedValue({
       ...lesson, status: "CANCELLED",
@@ -965,6 +1021,7 @@ describe("student lesson details booking controls", () => {
         cancelledAt: null, expiredAt: null,
         absenceNotifiedAt: null,
         absenceReviewStatus: "NOT_REPORTED",
+        absenceReviewOutcome: null,
         cancelledByStudent: false,
         assessment: null,
       },

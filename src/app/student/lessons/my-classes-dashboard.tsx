@@ -94,13 +94,15 @@ function UpcomingList({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
 function ActivityMetrics({ completed }: { completed: Booking[] }) {
   const attended = completed.filter((booking) => booking.attendanceStatus === "ATTENDED").length;
   const missed = completed.filter((booking) => booking.attendanceStatus === "MISSED").length;
-  const metrics = [{label:"Classes held",value:completed.length,tone:"default"},{label:"Attended",value:attended,tone:"green"},{label:"Missed",value:missed,tone:"default"}] as const;
-  return <dl className="grid grid-cols-3 gap-2 sm:gap-3">{metrics.map((metric) => (
+  const excused = completed.filter((booking) => booking.attendanceStatus === "EXCUSED_ABSENCE").length;
+  const unrecorded = completed.filter((booking) => booking.attendanceStatus === "NOT_RECORDED").length;
+  const metrics = [{label:"Classes held",value:completed.length,tone:"default"},{label:"Attended",value:attended,tone:"green"},{label:"Missed",value:missed,tone:"default"},{label:"Excused absences",value:excused,tone:"default"}] as const;
+  return <div className="space-y-2"><dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">{metrics.map((metric) => (
     <div key={metric.label} className={studentCard + " min-w-0 px-3 py-3 text-center sm:px-4"}>
       <dd className={"text-2xl font-bold tabular-nums " + (metric.tone === "green" ? "text-[#28734f] dark:text-emerald-300" : "text-brand-deep-navy dark:text-neutral-100")}>{metric.value}</dd>
       <dt className="mt-1 break-words text-[11px] leading-4 text-brand-muted dark:text-neutral-400 sm:text-xs">{metric.label}</dt>
     </div>
-  ))}</dl>;
+  ))}</dl>{unrecorded > 0 && <p className="text-xs text-brand-muted dark:text-neutral-400">Attendance not recorded: {unrecorded}</p>}</div>;
 }
 
 function ClassHistory({ bookings, timeZone }: { bookings: Booking[]; timeZone: string | null }) {

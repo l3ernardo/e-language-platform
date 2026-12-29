@@ -184,6 +184,18 @@ export async function getTeacherLessonDetails(
           status: true,
           attendanceStatus: true,
           absenceReviewVersion: true,
+          classAccountingStatus: true,
+          absenceReviews: {
+            select: {
+              revision: true,
+              reviewedAt: true,
+              attendanceStatus: true,
+              classAccountingStatus: true,
+              studentMessage: true,
+              reviewedBy: { select: { name: true } },
+            },
+            orderBy: { revision: "desc" },
+          },
           requestedAt: true,
           confirmedAt: true,
           declinedAt: true,
@@ -236,6 +248,10 @@ export async function getTeacherLessonDetails(
       cancelledAt:
         booking.cancelledAt?.toISOString() ?? null,
       absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
+      absenceReviews: booking.absenceReviews.map((review) => ({
+        ...review,
+        reviewedAt: review.reviewedAt.toISOString(),
+      })),
     })),
   };
 }

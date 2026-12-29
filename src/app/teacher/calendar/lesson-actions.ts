@@ -165,8 +165,14 @@ export async function submitTeacherAbsenceReview(input: unknown) {
   const result = await reviewLessonAbsence(input);
 
   if (result.success) {
+    const studentClass = `/student/lessons/${result.data.lessonId}`;
     revalidatePath("/student/lessons", "layout");
+    revalidatePath("/student/lessons");
+    revalidatePath(studentClass);
+    revalidatePath(studentClass + "/manage");
+    revalidatePath(studentClass + "/manage/absence");
     revalidatePath("/teacher/calendar", "layout");
+    revalidatePath("/teacher/calendar/lessons/" + result.data.lessonId);
     revalidatePath("/teacher");
   }
 
