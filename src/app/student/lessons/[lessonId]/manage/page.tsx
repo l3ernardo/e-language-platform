@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getStudentLessonDetails } from "@/lib/booking/student-lesson-queries";
 import { requireStudentWorkspaceAccess } from "@/lib/students/student-workspace";
-import { studentCard, StudentStatus } from "../../components/student-page-ui";
+import { studentCard, StudentStatus } from "../../../components/student-page-ui";
 import { ManageBookingCancellation, NotifyAbsenceButton } from "../booking-management-controls";
 
 type Props = { params: Promise<{ lessonId: string }> };
