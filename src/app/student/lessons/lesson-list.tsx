@@ -9,6 +9,7 @@ type BookingListProps = {
   bookings: StudentLessonBooking[];
   emptyMessage: string;
   timeZone: string | null;
+  now: Date;
   id?: string;
 };
 
@@ -48,7 +49,7 @@ function LessonDetailsLink({ lessonId, lessonTitle }: { lessonId: string; lesson
   return <StudentLink href={`/student/lessons/${lessonId}`} label={`View details for ${lessonTitle}`}>View details</StudentLink>;
 }
 
-export function BookingList({ title, description, bookings, emptyMessage, timeZone, id }: BookingListProps) {
+export function BookingList({ title, description, bookings, emptyMessage, timeZone, now, id }: BookingListProps) {
   return (
     <StudentSection title={title} description={description} id={id}>
       {bookings.length === 0 ? <StudentEmpty title={emptyMessage} /> : (
@@ -56,7 +57,7 @@ export function BookingList({ title, description, bookings, emptyMessage, timeZo
           {bookings.map(booking => {
             const lesson = booking.lesson;
             const isCompleted = booking.status === "CONFIRMED" &&
-              (lesson.status === "COMPLETED" || (lesson.status === "PUBLISHED" && Date.parse(lesson.endsAt) <= Date.now()));
+              (lesson.status === "COMPLETED" || (lesson.status === "PUBLISHED" && Date.parse(lesson.endsAt) <= now.getTime()));
             const status = booking.status === "DECLINED" ? bookingStatus.DECLINED
               : booking.status === "CANCELLED" ? bookingStatus.CANCELLED
               : lesson.status === "CANCELLED" ? { label: "Lesson cancelled", tone: "red" as const }
