@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   bookingCount: vi.fn(),
   bookingCreate: vi.fn(),
   bookingUpdateMany: vi.fn(),
+  absenceReviewFindUnique: vi.fn(),
+  absenceReviewCreate: vi.fn(),
   lessonMeetingCreate: vi.fn(),
 }));
 
@@ -48,6 +50,7 @@ import {
   cancelBookingAsTeacher,
   cancelBookingAsStudent,
   notifyAbsenceAsStudent,
+  reviewLessonAbsence,
   confirmLessonBooking,
   declineLessonBooking,
   createLesson,
@@ -124,6 +127,7 @@ const transactionClient = {
   lessonMeeting: {
     create: mocks.lessonMeetingCreate,
   },
+  lessonAbsenceReview: { findUnique: mocks.absenceReviewFindUnique, create: mocks.absenceReviewCreate },
   lessonBooking: {
     findUnique: mocks.bookingFindUnique,
     findFirst: mocks.bookingFindFirst,
@@ -1443,5 +1447,91 @@ describe("student absence notification", () => {
     bookingStatus = "REQUESTED";
     expect(await notifyAbsenceAsStudent(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
     expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("absence review decisions", () => {
+  const input = { bookingId, expectedVersion: 0, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Reviewed." };
+  const notified = new Date(Date.now() - 4 * 60 * 60_000);
+  const past = new Date(Date.now() - 60_000);
+  const existing = { absenceNotifiedAt: notified, absenceReviewVersion: 0, attendanceStatus: "NOT_RECORDED", classAccountingStatus: "NOT_DECIDED" };
+  const previous = { reviewedById: teacherId, reviewedAt: past, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Reviewed." };
+  beforeEach(() => {
+    bookingStatus = "CONFIRMED";
+    lessonForUpdate = { ...lockedLesson, startsAt: new Date(past.getTime() - 60 * 60_000), endsAt: past };
+    mocks.bookingFindUnique.mockResolvedValue(existing);
+    mocks.absenceReviewCreate.mockResolvedValue({});
+  });
+
+  it("atomically records independent outcomes, reviewer and revision with existing lock order", async () => {
+    const result = await reviewLessonAbsence(input);
+    expect(result).toMatchObject({ success: true, data: { bookingId, lessonId, revision: 1, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED" } });
+    expect(lockOrder).toEqual([`user:${teacherId}`, `user:${studentUserId}`, `Student:${studentId}`, `Lesson:${lessonId}`, `LessonBooking:${bookingId}`]);
+    expect(mocks.bookingUpdateMany).toHaveBeenCalledWith({
+      where: { id: bookingId, status: "CONFIRMED", absenceReviewVersion: 0, absenceNotifiedAt: { not: null } },
+      data: { attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", absenceReviewVersion: 1 },
+    });
+    expect(mocks.absenceReviewCreate).toHaveBeenCalledWith({
+      data: { lessonBookingId: bookingId, revision: 1, reviewedById: teacherId, reviewedAt: expect.any(Date), attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED", studentMessage: "Reviewed." },
+    });
+    expect(mocks.bookingUpdateMany.mock.invocationCallOrder[0]).toBeLessThan(mocks.absenceReviewCreate.mock.invocationCallOrder[0]);
+  });
+
+  it("rejects a different teacher, reassigned student, and suspended teacher", async () => {
+    mocks.globalBookingFindUnique.mockResolvedValue({ ...bookingReference, lesson: { teacherId: "other" } });
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expect(mocks.transaction).not.toHaveBeenCalled();
+    mocks.globalBookingFindUnique.mockResolvedValue(bookingReference);
+    studentTeacherId = "other";
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    studentTeacherId = teacherId;
+    teacherBanned = true;
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "FORBIDDEN" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects unreported, future, unconfirmed and cancelled classes", async () => {
+    mocks.bookingFindUnique.mockResolvedValue({ ...existing, absenceNotifiedAt: null });
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    mocks.bookingFindUnique.mockResolvedValue(existing);
+    lessonForUpdate = { ...lockedLesson };
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    lessonForUpdate = { ...lockedLesson, endsAt: past };
+    bookingStatus = "CANCELLED";
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "INVALID_TRANSITION" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects a forged reviewer identity and missing accounting outcome", async () => {
+    expect(await reviewLessonAbsence({ ...input, reviewedById: "other" })).toMatchObject({ success: false, reason: "VALIDATION" });
+    expect(await reviewLessonAbsence({ ...input, classAccountingStatus: undefined })).toMatchObject({ success: false, reason: "VALIDATION" });
+    expect(mocks.transaction).not.toHaveBeenCalled();
+  });
+
+  it("corrects the review by appending revision two without modifying revision one", async () => {
+    mocks.bookingFindUnique.mockResolvedValue({ ...existing, absenceReviewVersion: 1, attendanceStatus: previous.attendanceStatus, classAccountingStatus: previous.classAccountingStatus });
+    mocks.absenceReviewFindUnique.mockResolvedValue(previous);
+    expect(await reviewLessonAbsence({ ...input, expectedVersion: 1, classAccountingStatus: "USED" })).toMatchObject({ success: true, data: { revision: 2, classAccountingStatus: "USED" } });
+    expect(mocks.absenceReviewFindUnique).toHaveBeenCalledWith({ where: { lessonBookingId_revision: { lessonBookingId: bookingId, revision: 1 } } });
+    expect(mocks.absenceReviewCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ revision: 2, classAccountingStatus: "USED" }) }));
+  });
+
+  it("returns the existing decision for identical retries and rejects stale conflicting edits", async () => {
+    mocks.bookingFindUnique.mockResolvedValue({ ...existing, absenceReviewVersion: 1, attendanceStatus: previous.attendanceStatus, classAccountingStatus: previous.classAccountingStatus });
+    mocks.absenceReviewFindUnique.mockResolvedValue(previous);
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: true, data: { revision: 1, reviewedAt: previous.reviewedAt.toISOString() } });
+    expect(await reviewLessonAbsence({ ...input, expectedVersion: 1 })).toMatchObject({ success: true, data: { revision: 1 } });
+    expect(await reviewLessonAbsence({ ...input, classAccountingStatus: "USED" })).toMatchObject({ success: false, reason: "STALE_REVISION" });
+    expect(mocks.bookingUpdateMany).not.toHaveBeenCalled();
+    expect(mocks.absenceReviewCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects a version conflict without writing a snapshot and propagates a snapshot write failure for rollback", async () => {
+    mocks.bookingUpdateMany.mockResolvedValue({ count: 0 });
+    expect(await reviewLessonAbsence(input)).toMatchObject({ success: false, reason: "STALE_REVISION" });
+    expect(mocks.absenceReviewCreate).not.toHaveBeenCalled();
+    mocks.bookingUpdateMany.mockResolvedValue({ count: 1 });
+    mocks.absenceReviewCreate.mockRejectedValue(new Error("snapshot insert failed"));
+    await expect(reviewLessonAbsence(input)).rejects.toThrow("snapshot insert failed");
   });
 });

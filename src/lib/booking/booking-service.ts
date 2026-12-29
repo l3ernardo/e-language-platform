@@ -28,6 +28,8 @@ import {
   studentBookingSlotSchema,
   lessonRevisionSchema,
 } from "@/lib/validations/booking.schema";
+import { absenceReviewInputSchema } from "@/lib/validations/absence-review.schema";
+import { isAbsenceReviewEligible } from "@/lib/booking/absence-review-policy";
 import { canonicalizeIanaTimeZone } from "@/lib/scheduling/availability-domain";
 import { expirePendingBookingRequestsInTransaction } from "@/lib/booking/booking-expiry";
 import { BOOKING_POLICY, STUDENT_CANCELLATION_NOTICE_MS, isBookingConfirmationExpired } from "@/lib/booking/booking-policy";
@@ -1178,6 +1180,100 @@ export async function cancelBookingAsStudent(
     studentUserId: user.id,
   });
 }
+
+/** Finalize or correct an absence review, preserving every changed decision as a new snapshot. */
+export async function reviewLessonAbsence(input: unknown) {
+  const teacher = await requireTeacher();
+  const parsed = absenceReviewInputSchema.safeParse(input);
+  if (!parsed.success) return validationFailure<AbsenceReviewResult>();
+
+  const decision = parsed.data;
+  const reference = await getBookingReference(decision.bookingId);
+  if (!reference || reference.lesson.teacherId !== teacher.id) {
+    return { success: false, reason: "FORBIDDEN", message: "This booking is not accessible to your account." } as const;
+  }
+
+  return runBookingOperation<AbsenceReviewResult>(() =>
+    prisma.$transaction(async (transaction) => {
+      // Use the same lock order as booking changes, including teacher reassignment.
+      await lockTeacher(transaction, teacher.id);
+      await lockStudent(transaction, reference.studentId, teacher.id, { requireActive: false });
+      const lesson = await lockLesson(transaction, reference.lessonId, teacher.id);
+      const booking = await lockBooking(transaction, decision.bookingId, lesson.id, reference.studentId);
+      const current = await transaction.lessonBooking.findUnique({
+        where: { id: booking.id },
+        select: { absenceNotifiedAt: true, absenceReviewVersion: true, attendanceStatus: true, classAccountingStatus: true },
+      });
+      const now = new Date();
+      if (!current || !isAbsenceReviewEligible({ ...current, status: booking.status, lesson }, now)) {
+        reject("INVALID_TRANSITION", "An absence review requires a reported, confirmed class that has ended.");
+      }
+
+      const version = current.absenceReviewVersion;
+      if (version > 0) {
+        const previous = await transaction.lessonAbsenceReview.findUnique({
+          where: { lessonBookingId_revision: { lessonBookingId: booking.id, revision: version } },
+        });
+        if (!previous || previous.attendanceStatus !== current.attendanceStatus ||
+          previous.classAccountingStatus !== current.classAccountingStatus) {
+          reject("CONFLICT", "The review history is inconsistent. Refresh and contact support.");
+        }
+
+        // A repeated submission of the immediately preceding version, or a no-op
+        // submission of the current version, must not append another snapshot.
+        const sameDecision = previous.reviewedById === teacher.id &&
+          previous.attendanceStatus === decision.attendanceStatus &&
+          previous.classAccountingStatus === decision.classAccountingStatus &&
+          previous.studentMessage === decision.studentMessage;
+        if (sameDecision && (decision.expectedVersion === version || decision.expectedVersion === version - 1)) {
+          return {
+            bookingId: booking.id, lessonId: lesson.id, revision: version,
+            attendanceStatus: decision.attendanceStatus, classAccountingStatus: decision.classAccountingStatus,
+            reviewedAt: previous.reviewedAt.toISOString(),
+          };
+        }
+      }
+
+      if (decision.expectedVersion !== version) {
+        reject("STALE_REVISION", "The absence review has changed. Refresh before submitting another decision.");
+      }
+
+      const revision = version + 1;
+      const updated = await transaction.lessonBooking.updateMany({
+        where: { id: booking.id, status: "CONFIRMED", absenceReviewVersion: version, absenceNotifiedAt: { not: null } },
+        data: {
+          attendanceStatus: decision.attendanceStatus,
+          classAccountingStatus: decision.classAccountingStatus,
+          absenceReviewVersion: revision,
+        },
+      });
+      if (updated.count !== 1) reject("STALE_REVISION", "The absence review has changed. Refresh and try again.");
+
+      // If the snapshot insert fails, the projection update rolls back as well.
+      await transaction.lessonAbsenceReview.create({
+        data: {
+          lessonBookingId: booking.id, revision, reviewedById: teacher.id, reviewedAt: now,
+          attendanceStatus: decision.attendanceStatus, classAccountingStatus: decision.classAccountingStatus,
+          studentMessage: decision.studentMessage,
+        },
+      });
+      return {
+        bookingId: booking.id, lessonId: lesson.id, revision,
+        attendanceStatus: decision.attendanceStatus, classAccountingStatus: decision.classAccountingStatus,
+        reviewedAt: now.toISOString(),
+      };
+    }),
+  );
+}
+
+type AbsenceReviewResult = {
+  bookingId: string;
+  lessonId: string;
+  revision: number;
+  attendanceStatus: "MISSED" | "EXCUSED_ABSENCE";
+  classAccountingStatus: "USED" | "NOT_USED";
+  reviewedAt: string;
+};
 
 export async function notifyAbsenceAsStudent(
   input: unknown,

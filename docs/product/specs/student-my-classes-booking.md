@@ -164,3 +164,12 @@ Student-originated slots are released back to teacher availability when their on
 - The review input requires both explicit decisions. All four combinations of absent/excused and used/not-used are valid. The approved reference outcome is excused absence / not used, not an automatic policy.
 - Each completed decision is designed to have an immutable revision snapshot containing teacher identity, timestamp, both outcomes, and optional student-facing message. The booking stores the current outcomes and expected review version. Reviewer identity must be derived from authenticated server context.
 - The new migration adds fields and a history table without rewriting historical attendance. No review write path or student outcome page is introduced in MC.5.1. MC.5.2 must atomically update the booking and append a review version, reject stale versions and protect reviewed bookings from the ordinary attendance edit path.
+
+
+### MC.5.2 — Backend absence review service
+
+- Confirmed 2026-12-29: teachers can correct a completed review; each changed decision is appended as a new revision, retaining all earlier outcomes and reviewer timestamps.
+- Authenticate the teacher server-side, confirm lesson ownership and current student assignment, and lock teacher, student, lesson, booking in the existing order. Finalization requires the reported, confirmed, ended individual class to remain eligible.
+- A single transaction updates the booking's independent outcomes and appends the matching immutable snapshot. Conflicting expected versions are rejected; an identical retry of the immediate prior revision (or identical no-op at the current revision) returns the existing decision without an additional row.
+- Ordinary attendance editing uses a conditional write and cannot overwrite a completed absence review. The teacher class-detail view shows reviewed attendance as read-only until the dedicated review form is introduced.
+- The authorized teacher server action invalidates the student class and teacher calendar/dashboard views after success. No external notification, accounting ledger, or automatic rebooking is triggered.

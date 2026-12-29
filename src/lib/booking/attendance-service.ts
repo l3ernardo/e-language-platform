@@ -21,33 +21,30 @@ export async function updateLessonAttendance(input: unknown): Promise<Attendance
     return { success: false, reason: "VALIDATION", message: "Choose a valid attendance status." };
   }
 
-  return prisma.$transaction(async (tx) => {
-    const booking = await tx.lessonBooking.findFirst({
-      where: {
-        id: parsed.data.bookingId,
-        status: "CONFIRMED",
-        lesson: {
-          teacherId: teacher.id,
-          kind: "INDIVIDUAL",
-          endsAt: { lt: new Date() },
-        },
+  // A single conditional write shares the booking-row lock with absence review.
+  // It cannot overwrite a completed review, even if requests arrive concurrently.
+  const updated = await prisma.lessonBooking.updateMany({
+    where: {
+      id: parsed.data.bookingId,
+      status: "CONFIRMED",
+      absenceReviewVersion: 0,
+      attendanceStatus: { not: "EXCUSED_ABSENCE" },
+      lesson: {
+        teacherId: teacher.id,
+        kind: "INDIVIDUAL",
+        status: { in: ["PUBLISHED", "COMPLETED"] },
+        endsAt: { lte: new Date() },
       },
-      select: { id: true },
-    });
-
-    if (!booking) {
-      return {
-        success: false,
-        reason: "NOT_FOUND",
-        message: "Completed lesson booking not found or no longer eligible for attendance.",
-      } as const;
-    }
-
-    await tx.lessonBooking.update({
-      where: { id: booking.id },
-      data: { attendanceStatus: parsed.data.status },
-    });
-
-    return { success: true, status: parsed.data.status } as const;
+      student: { teacherId: teacher.id },
+    },
+    data: { attendanceStatus: parsed.data.status },
   });
+
+  if (updated.count !== 1) return {
+    success: false,
+    reason: "NOT_FOUND",
+    message: "Completed lesson booking not found or attendance is managed by an absence review.",
+  };
+
+  return { success: true, status: parsed.data.status };
 }

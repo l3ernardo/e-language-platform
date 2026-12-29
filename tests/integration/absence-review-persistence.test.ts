@@ -1,8 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { createContentTestDatabase } from "../helpers/content-test-database";
+
+const context = vi.hoisted(() => ({
+  teacherId: "",
+  database: null as unknown as PrismaClient,
+}));
+vi.mock("@/lib/prisma", () => ({ get prisma() { return context.database; } }));
+vi.mock("@/lib/students/require-teacher", () => ({ requireTeacher: async () => ({ id: context.teacherId, role: "TEACHER" }) }));
+vi.mock("@/lib/students/student-workspace", () => ({ requireStudentWorkspaceAccess: vi.fn() }));
+import { reviewLessonAbsence } from "@/lib/booking/booking-service";
+import { updateLessonAttendance } from "@/lib/booking/attendance-service";
 
 config({ path: ".env.test.local", override: false });
 const enabled = process.env.RUN_CONTENT_DB_TESTS === "true";
@@ -14,6 +24,8 @@ let bookingId: string;
 describe.skipIf(!enabled)("Absence review PostgreSQL persistence", () => {
   beforeAll(async () => {
     db = createContentTestDatabase();
+    context.database = db;
+    context.teacherId = teacherId;
     await db.$connect();
     await db.user.create({ data: {
       id: teacherId, email: `${teacherId}@example.invalid`, name: "Absence review teacher", role: "TEACHER",
@@ -74,4 +86,37 @@ describe.skipIf(!enabled)("Absence review PostgreSQL persistence", () => {
     await expect(db.lessonAbsenceReview.create({ data: { ...base, classAccountingStatus: "NOT_DECIDED" } })).rejects.toThrow();
     await expect(db.lessonBooking.update({ where: { id: bookingId }, data: { absenceReviewVersion: -1 } })).rejects.toThrow();
   });
+
+  it("serializes competing reviews, preserves corrections, and blocks ordinary attendance changes", async () => {
+    const now = Date.now();
+    const lesson = await db.lesson.create({ data: {
+      teacherId, title: "Concurrent review test", kind: "INDIVIDUAL", status: "PUBLISHED",
+      startsAt: new Date(now - 2 * 60 * 60_000), endsAt: new Date(now - 60 * 60_000), timeZone: "UTC",
+    } });
+    const booking = await db.lessonBooking.create({ data: {
+      lessonId: lesson.id, studentId, status: "CONFIRMED",
+      absenceNotifiedAt: new Date(now - 3 * 60 * 60_000),
+    } });
+    const first = { bookingId: booking.id, expectedVersion: 0, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: "NOT_USED" };
+    const second = { ...first, classAccountingStatus: "USED" };
+    const results = await Promise.all([reviewLessonAbsence(first), reviewLessonAbsence(second)]);
+    expect(results.filter(result => result.success)).toHaveLength(1);
+    expect(results.filter(result => !result.success)).toEqual([expect.objectContaining({ reason: "STALE_REVISION" })]);
+    const winner = results[0].success ? first : second;
+    const loser = results[0].success ? second : first;
+    expect(await reviewLessonAbsence(winner)).toMatchObject({ success: true, data: { revision: 1 } });
+    const correction = await reviewLessonAbsence({ ...loser, expectedVersion: 1 });
+    expect(correction).toMatchObject({ success: true, data: { revision: 2, classAccountingStatus: loser.classAccountingStatus } });
+    expect(await updateLessonAttendance({ bookingId: booking.id, status: "ATTENDED" })).toMatchObject({ success: false });
+    const persisted = await db.lessonBooking.findUniqueOrThrow({ where: { id: booking.id } });
+    expect(persisted).toMatchObject({ absenceReviewVersion: 2, attendanceStatus: "EXCUSED_ABSENCE", classAccountingStatus: loser.classAccountingStatus });
+    const history = await db.lessonAbsenceReview.findMany({
+      where: { lessonBookingId: booking.id }, orderBy: { revision: "asc" },
+    });
+    expect(history).toMatchObject([
+      { revision: 1, reviewedById: teacherId, classAccountingStatus: winner.classAccountingStatus },
+      { revision: 2, reviewedById: teacherId, classAccountingStatus: loser.classAccountingStatus },
+    ]);
+  });
+
 });

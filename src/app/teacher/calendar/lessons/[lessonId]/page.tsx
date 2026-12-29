@@ -1,3 +1,4 @@
+import { getAttendanceLabel } from "@/lib/booking/absence-review-policy";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -216,7 +217,7 @@ async function LessonDetailsContent({
                   )}
                   {booking.absenceNotifiedAt && (
                     <div className="mt-1 max-w-xl space-y-1 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                      <p className="font-semibold">Absence reported · Subject to review</p>
+                      <p className="font-semibold">{booking.absenceReviewVersion > 0 ? "Absence review completed" : "Absence reported · Subject to review"}</p>
                       <p>Reported on {formatLessonDate(booking.absenceNotifiedAt, lesson.timeZone)}.</p>
                       {getAbsenceReasonLabel(booking.absenceReason) && <p>Reason: {getAbsenceReasonLabel(booking.absenceReason)}</p>}
                       {booking.absenceDetails && <p className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{booking.absenceDetails}</p>}
@@ -236,8 +237,8 @@ async function LessonDetailsContent({
                     {bookingStatusLabels[booking.status]}
                   </span>
 
-                  {isCompletedIndividualLesson && booking.status === "CONFIRMED" && (booking.attendanceStatus === "EXCUSED_ABSENCE" ? (
-                    <p className="text-sm font-medium text-brand-muted">Attendance: Excused absence</p>
+                  {isCompletedIndividualLesson && booking.status === "CONFIRMED" && (booking.absenceReviewVersion > 0 || booking.attendanceStatus === "EXCUSED_ABSENCE" ? (
+                    <p className="text-sm font-medium text-brand-muted">Attendance: {getAttendanceLabel(booking.attendanceStatus)}</p>
                   ) : (
                     <LessonAttendanceControl
                       bookingId={booking.id}
