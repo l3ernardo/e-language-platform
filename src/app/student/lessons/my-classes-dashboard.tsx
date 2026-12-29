@@ -10,7 +10,6 @@ type Props = {
   studentName: string;
   teacherName: string | null;
   timeZone: string | null;
-  now: Date;
   nextClass: Booking | null;
   upcomingBookings: Booking[];
   completedBookings: Booking[];
@@ -130,7 +129,7 @@ export function MyClassesDashboard({ studentName, teacherName, timeZone, now, ne
       {nextClass ? <NextClassCard booking={nextClass} teacherName={teacherName} timeZone={timeZone}/> : <EmptyNextClass/>}
 
       <section aria-labelledby="upcoming-heading" className="space-y-3">
-        <div className="flex items-center justify-between gap-3"><h2 id="upcoming-heading" className="text-base font-bold text-brand-deep-navy dark:text-neutral-100">Upcoming Classes</h2><Link href="/student/calendar" className={secondaryAction}>Calendar view</Link></div>
+        <h2 id="upcoming-heading" className="text-base font-bold text-brand-deep-navy dark:text-neutral-100">Upcoming Classes</h2>
         <UpcomingList bookings={upcomingBookings} timeZone={timeZone}/>
       </section>
 
@@ -140,7 +139,7 @@ export function MyClassesDashboard({ studentName, teacherName, timeZone, now, ne
       </section>
 
       <section aria-labelledby="history-heading" className="space-y-3">
-        <div className="flex items-center justify-between gap-3"><h2 id="history-heading" className="text-base font-bold text-brand-deep-navy dark:text-neutral-100">Class History</h2><Link href="/student/lessons/history" className={secondaryAction}>View all</Link></div>
+        <h2 id="history-heading" className="text-base font-bold text-brand-deep-navy dark:text-neutral-100">Class History</h2>
         <ClassHistory bookings={historicalBookings} timeZone={timeZone}/>
       </section>
     </main>
