@@ -89,7 +89,7 @@ function UpcomingList({ bookings, timeZone }: { bookings: Booking[]; timeZone: s
 function ActivityMetrics({ completed }: { completed: Booking[] }) {
   const attended = completed.filter((booking) => booking.attendanceStatus === "ATTENDED").length;
   const missed = completed.filter((booking) => booking.attendanceStatus === "MISSED").length;
-  const metrics = [{label:"Classes held",value:completed.length},{label:"Attended",value:attended,tone:"green"},{label:"Missed",value:missed,tone:"default"}] as const;
+  const metrics = [{label:"Classes held",value:completed.length,tone:"default"},{label:"Attended",value:attended,tone:"green"},{label:"Missed",value:missed,tone:"default"}] as const;
   return <dl className="grid grid-cols-3 gap-2 sm:gap-3">{metrics.map((metric) => (
     <div key={metric.label} className={studentCard + " min-w-0 px-3 py-3 text-center sm:px-4"}>
       <dd className={"text-2xl font-bold tabular-nums " + (metric.tone === "green" ? "text-[#28734f] dark:text-emerald-300" : "text-brand-deep-navy dark:text-neutral-100")}>{metric.value}</dd>
