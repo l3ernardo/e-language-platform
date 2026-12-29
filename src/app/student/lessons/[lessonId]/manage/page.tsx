@@ -22,7 +22,7 @@ async function ManageBookingContent({ params }: Props) {
   const canManage = booking.status === "CONFIRMED" || booking.status === "REQUESTED";
   const cancellationOpen = lesson.canCancelBooking;
   const absenceAlreadyNotified = Boolean(booking.absenceNotifiedAt);
-  const lateWindow = booking.status === "CONFIRMED" && lesson.status === "PUBLISHED" && new Date(lesson.startsAt).getTime() > Date.now() && new Date(lesson.startsAt).getTime() - Date.now() < 24 * 60 * 60_000;
+  const lateWindow = booking.status === "CONFIRMED" && lesson.status === "PUBLISHED" && (lesson.canNotifyAbsence || absenceAlreadyNotified);
 
   return <main className="mx-auto max-w-3xl space-y-5">
     <Link href={`/student/lessons/${lesson.id}`} className="text-sm font-semibold text-[#5141a5] hover:underline dark:text-violet-200">‹ Class details</Link>
