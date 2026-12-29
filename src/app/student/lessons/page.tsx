@@ -39,7 +39,6 @@ async function StudentLessonsContent() {
       studentName={student.preferredName?.trim() || student.name}
       teacherName={student.teacher?.name ?? null}
       timeZone={student.timeZone}
-      now={now}
       nextClass={confirmedUpcoming.find((booking) => classify(booking) === "upcoming") ?? null}
       upcomingBookings={[...confirmedUpcoming.filter((booking) => booking.id !== confirmedUpcoming.find((item) => classify(item) === "upcoming")?.id), ...pendingBookings]
         .sort((a, b) => Date.parse(a.lesson.startsAt) - Date.parse(b.lesson.startsAt))}
