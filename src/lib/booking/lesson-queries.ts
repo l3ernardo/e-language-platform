@@ -229,6 +229,7 @@ export async function getTeacherLessonDetails(
         booking.declinedAt?.toISOString() ?? null,
       cancelledAt:
         booking.cancelledAt?.toISOString() ?? null,
+      absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
     })),
   };
 }
