@@ -91,6 +91,7 @@ const lesson = {
     "2027-02-08T14:00:00.000Z",
   ),
   timeZone: "America/Sao_Paulo",
+  teacher: { name: "Test Teacher", image: null },
   _count: {
     bookings: 1,
   },
@@ -104,6 +105,7 @@ const booking = {
   confirmedAt: null,
   declinedAt: null,
   cancelledAt: null,
+  absenceNotifiedAt: null,
 };
 
 const confirmedCountSelection = {
@@ -604,6 +606,7 @@ describe("student lesson details authorization", () => {
               confirmedAt: true,
               declinedAt: true,
               cancelledAt: true,
+              absenceNotifiedAt: true,
             },
             take: 1,
           },
@@ -891,9 +894,11 @@ describe("student lesson details booking controls", () => {
       endsAt:
         lesson.endsAt.toISOString(),
       timeZone: lesson.timeZone,
+      teacher: lesson.teacher,
       remainingCapacity: 3,
       canRequestBooking: false,
       canCancelBooking: true,
+      canNotifyAbsence: false,
       booking: {
         id: bookingId,
         status: "REQUESTED",
@@ -901,6 +906,7 @@ describe("student lesson details booking controls", () => {
         confirmedAt: null,
         declinedAt: null,
         cancelledAt: null,
+        absenceNotifiedAt: null,
         assessment: null,
       },
     });

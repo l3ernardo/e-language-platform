@@ -11,7 +11,6 @@ import {
 
 import {
   RequestBookingButton,
-  CancelBookingButton,
 } from "../booking-controls";
 
 import { studentCard, StudentStatus, studentFocusRing } from "../../components/student-page-ui";
@@ -190,6 +189,14 @@ async function StudentLessonDetailsContent({
         </section>
       )}
 
+      <section aria-labelledby="lesson-teacher-heading" className={studentCard + " space-y-3"}>
+        <h3 id="lesson-teacher-heading" className="text-lg font-bold text-brand-deep-navy dark:text-neutral-100">Your teacher</h3>
+        <div className="flex items-center gap-3">
+          <div aria-hidden="true" className="flex size-11 items-center justify-center rounded-full bg-[#eeebfa] text-sm font-bold text-[#5141a5] dark:bg-violet-950 dark:text-violet-200">{lesson.teacher.name.slice(0, 1).toUpperCase()}</div>
+          <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">{lesson.teacher.name}</p>
+        </div>
+      </section>
+
       <section
         aria-labelledby="lesson-booking-heading"
         className={studentCard + " space-y-5"}
@@ -318,15 +325,15 @@ async function StudentLessonDetailsContent({
               </h4>
 
               <p className="text-sm text-brand-muted dark:text-neutral-400">
-                You may cancel your booking before
-                the lesson begins.
+                Review the cancellation deadline or notify your teacher if you cannot attend.
               </p>
 
-              <div className="max-w-lg">
-                <CancelBookingButton
-                  bookingId={lesson.booking.id}
-                />
-              </div>
+              <Link
+                href={`/student/lessons/${lesson.id}/manage`}
+                className="inline-flex min-h-10 w-full max-w-sm items-center justify-center rounded-lg bg-brand-deep-navy px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+              >
+                Manage booking
+              </Link>
             </div>
           )}
 

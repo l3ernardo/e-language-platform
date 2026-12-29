@@ -213,6 +213,9 @@ async function LessonDetailsContent({
                       {booking.student.email}
                     </p>
                   )}
+                  {booking.absenceNotifiedAt && (
+                    <p role="status" className="mt-1 max-w-xl rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">Student notified absence on {formatLessonDate(booking.absenceNotifiedAt, lesson.timeZone)}.</p>
+                  )}
                   {booking.status === "DECLINED" && booking.declineReason && (
                     <p className="mt-1 max-w-xl text-xs text-brand-muted dark:text-neutral-400">
                       Reason: {booking.declineReason}

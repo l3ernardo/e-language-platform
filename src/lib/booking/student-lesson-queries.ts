@@ -18,6 +18,7 @@ const studentLessonSelect = {
   startsAt: true,
   endsAt: true,
   timeZone: true,
+  teacher: { select: { name: true, image: true } },
 } as const;
 
 /**
@@ -228,6 +229,7 @@ export async function getStudentLessonDetails(
           confirmedAt: true,
           declinedAt: true,
           cancelledAt: true,
+          absenceNotifiedAt: true,
         },
 
         take: 1,
@@ -292,6 +294,7 @@ export async function getStudentLessonDetails(
     startsAt: lesson.startsAt.toISOString(),
     endsAt: lesson.endsAt.toISOString(),
     timeZone: lesson.timeZone,
+    teacher: lesson.teacher,
 
     remainingCapacity,
 
@@ -302,16 +305,8 @@ export async function getStudentLessonDetails(
       isPublished &&
       remainingCapacity > 0,
 
-    canCancelBooking:
-      Boolean(
-        booking &&
-          isFutureLesson &&
-          isPublished &&
-          (
-            booking.status === "REQUESTED" ||
-            booking.status === "CONFIRMED"
-          ),
-      ),
+    canCancelBooking: Boolean(booking && isFutureLesson && isPublished && (booking.status === "REQUESTED" || booking.status === "CONFIRMED") && lesson.startsAt.getTime() - now.getTime() >= 24 * 60 * 60_000),
+    canNotifyAbsence: Boolean(booking && booking.status === "CONFIRMED" && isFutureLesson && isPublished && lesson.startsAt.getTime() - now.getTime() < 24 * 60 * 60_000 && !booking.absenceNotifiedAt),
 
     booking: booking
       ? {
@@ -333,6 +328,7 @@ export async function getStudentLessonDetails(
           cancelledAt:
             booking.cancelledAt?.toISOString() ??
             null,
+          absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
           assessment: publishedAssessment ? {
             observations: publishedAssessment.observations,
             strengths: publishedAssessment.strengths,

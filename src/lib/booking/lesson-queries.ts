@@ -185,6 +185,7 @@ export async function getTeacherLessonDetails(
           declinedAt: true,
           declineReason: true,
           cancelledAt: true,
+          absenceNotifiedAt: true,
           student: {
             select: {
               id: true,
@@ -228,6 +229,7 @@ export async function getTeacherLessonDetails(
         booking.declinedAt?.toISOString() ?? null,
       cancelledAt:
         booking.cancelledAt?.toISOString() ?? null,
+      absenceNotifiedAt: booking.absenceNotifiedAt?.toISOString() ?? null,
     })),
   };
 }
