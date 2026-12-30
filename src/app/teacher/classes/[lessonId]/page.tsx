@@ -44,9 +44,7 @@ async function ClassWorkspaceContent({ params }: ClassWorkspacePageProps) {
     lesson.meeting?.meetingUrl,
   );
   const liveMeetingUrl =
-    lesson.status === "PUBLISHED" &&
-    new Date(lesson.endsAt).getTime() > Date.now() &&
-    meetingUrlResult.success
+    lesson.status === "PUBLISHED" && meetingUrlResult.success
       ? meetingUrlResult.data
       : null;
 
