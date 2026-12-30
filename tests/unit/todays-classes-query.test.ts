@@ -201,7 +201,7 @@ describe("Today's classes query", () => {
           "https://meet.google.com/abc-defg-hij",
 
         href:
-          "/teacher/calendar/lessons/lesson-1",
+          "/teacher/classes/lesson-1",
       },
     ]);
   });
