@@ -98,7 +98,7 @@ export function AvailabilityCalendar({
   const handleLessonClick = useCallback(
     (lessonId: string) => {
       router.push(
-        `/teacher/calendar/lessons/${encodeURIComponent(lessonId)}`,
+        `/teacher/classes/${encodeURIComponent(lessonId)}`,
       );
     },
     [router],
