@@ -113,7 +113,7 @@ async function ClassWorkspaceContent({ params }: ClassWorkspacePageProps) {
               <span className="text-xs text-brand-muted dark:text-neutral-400">Teacher-only</span>
             </div>
             <div className="mt-3 rounded-lg bg-brand-surface p-4 dark:bg-neutral-800/60">
-              <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">No lesson plan is linked to this class yet.</p>
+              <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">Lesson-plan associations are not exposed by the current lesson record.</p>
               <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
                 This workspace does not create or copy planning documents. Use the existing Content Library to access and manage authorized teaching content.
               </p>
@@ -128,7 +128,7 @@ async function ClassWorkspaceContent({ params }: ClassWorkspacePageProps) {
             <div className="mt-3 rounded-lg bg-brand-surface p-4 dark:bg-neutral-800/60">
               <p className="text-sm font-semibold text-brand-deep-navy dark:text-neutral-100">No linked resources found</p>
               <p className="mt-1 text-sm leading-6 text-brand-muted dark:text-neutral-400">
-                Resources are not duplicated in the Class Workspace. Existing authorized resources remain available in the Content Library.
+                The current lesson record does not expose linked resource associations. Existing authorized resources remain available in the Content Library.
               </p>
               <Link href="/teacher/content" className="mt-3 inline-flex min-h-9 items-center text-sm font-semibold text-brand-violet hover:underline">
                 View Content Library <span aria-hidden="true">›</span>
