@@ -3,7 +3,8 @@ import Link from "next/link";
 type WorkspaceIconName =
   | "library"
   | "calendar"
-  | "students";
+  | "students"
+  | "transcripts";
 
 const shortcuts = [
   {
@@ -23,6 +24,12 @@ const shortcuts = [
     description: "Manage your student profiles",
     href: "/teacher/students",
     icon: "students",
+  },
+  {
+    title: "Transcripts",
+    description: "Upload and review lesson transcripts",
+    href: "/teacher/transcripts",
+    icon: "transcripts",
   },
 ] as const;
 
@@ -66,6 +73,13 @@ function WorkspaceIcon({
         </>
       )}
 
+      {name === "transcripts" && (
+        <>
+          <path d="M6 3h8l4 4v14H6z" />
+          <path d="M14 3v5h5M9 12h6M9 16h6" />
+        </>
+      )}
+
       {name === "students" && (
         <>
           <circle cx="9" cy="8" r="3" />
@@ -91,7 +105,7 @@ export function WorkspaceShortcuts() {
         Your workspace
       </h2>
 
-      <div className="grid min-w-0 gap-3.5 @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-3">
+      <div className="grid min-w-0 gap-3.5 @min-[36rem]:grid-cols-2 @min-[54rem]:grid-cols-4">
         {shortcuts.map((shortcut) => (
           <Link
             key={shortcut.href}
