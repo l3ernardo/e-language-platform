@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { getTeacherLessonDetails } from "@/lib/booking/lesson-queries";
+import { googleMeetUrlSchema } from "@/lib/validations/meeting.schema";
 
 type ClassWorkspacePageProps = {
   params: Promise<{ lessonId: string }>;
@@ -39,10 +40,15 @@ async function ClassWorkspaceContent({ params }: ClassWorkspacePageProps) {
   const confirmedBookings = lesson.bookings.filter(
     (booking) => booking.status === "CONFIRMED",
   );
-  const isLiveClassAvailable =
+  const meetingUrlResult = googleMeetUrlSchema.safeParse(
+    lesson.meeting?.meetingUrl,
+  );
+  const liveMeetingUrl =
     lesson.status === "PUBLISHED" &&
     new Date(lesson.endsAt).getTime() > Date.now() &&
-    Boolean(lesson.meeting?.meetingUrl);
+    meetingUrlResult.success
+      ? meetingUrlResult.data
+      : null;
 
   return (
     <div className="@container min-w-0 space-y-5">
@@ -78,9 +84,9 @@ async function ClassWorkspaceContent({ params }: ClassWorkspacePageProps) {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-3">
-          {isLiveClassAvailable ? (
+          {liveMeetingUrl ? (
             <a
-              href={lesson.meeting!.meetingUrl}
+              href={liveMeetingUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-violet px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
