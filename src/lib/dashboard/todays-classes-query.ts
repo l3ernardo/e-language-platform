@@ -110,7 +110,7 @@ export async function getTodaysClasses(
           : null,
 
       href:
-        `/teacher/calendar/lessons/${lesson.id}`,
+        `/teacher/classes/${lesson.id}`,
     };
   });
 }
